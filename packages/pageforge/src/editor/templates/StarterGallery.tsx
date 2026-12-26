@@ -14,6 +14,7 @@ import {
   Lock,
   Sparkles,
 } from "@mystudio/ui/icons";
+import { RouterLink } from "@mystudio/ui/link";
 import { SearchBar } from "@mystudio/ui/search-bar";
 import { WizardStepper } from "@mystudio/ui/wizard-stepper";
 
@@ -189,10 +190,14 @@ export function StarterGallery({
                   {current.label} · {pageCount(current)}
                 </p>
                 <div data-actions="">
-                  <Button href={`${base}?starter=${current.id}&preview=1`} variant="outline">
+                  <Button
+                    href={`${base}?starter=${current.id}&preview=1`}
+                    linkAs={RouterLink}
+                    variant="outline"
+                  >
                     Open live preview
                   </Button>
-                  <Button href={base} variant="ghost">
+                  <Button href={base} linkAs={RouterLink} variant="ghost">
                     Change template
                   </Button>
                 </div>
@@ -238,7 +243,7 @@ export function StarterGallery({
             )}
           </>
         )}
-        <Button href={sitesPath} variant="link">
+        <Button href={sitesPath} linkAs={RouterLink} variant="link">
           <ArrowLeft />
           All sites
         </Button>
@@ -284,21 +289,21 @@ export function StartSite({
             Your site stays private until you publish.
           </p>
           <div data-links="">
-            <Button href={base}>
+            <Button href={base} linkAs={RouterLink}>
               <LayoutGrid />
               Browse site templates
             </Button>
-            <Button href={`${sitesPath}/new`} variant="outline">
+            <Button href={`${sitesPath}/new`} linkAs={RouterLink} variant="outline">
               <FilePlus2 />
               Create a site from a page
             </Button>
           </div>
           <div data-links="">
-            <Button href={`${sitesPath}/assistant`} size="sm" variant="ghost">
+            <Button href={`${sitesPath}/assistant`} linkAs={RouterLink} size="sm" variant="ghost">
               <Sparkles />
               Generate a site draft
             </Button>
-            <Button href={`${sitesPath}/import`} size="sm" variant="ghost">
+            <Button href={`${sitesPath}/import`} linkAs={RouterLink} size="sm" variant="ghost">
               <Import />
               Import a site
             </Button>
@@ -312,7 +317,7 @@ export function StartSite({
         {children}
         <div data-heading="">
           <h2>Start from a design</h2>
-          <Button href={base} variant="link">
+          <Button href={base} linkAs={RouterLink} variant="link">
             All templates →
           </Button>
         </div>

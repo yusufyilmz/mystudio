@@ -3,7 +3,7 @@
 Next.js app for MyStudio. The workspace package is `devstudio`.
 
 - `src/app` owns routes, layouts, metadata and route-bound Server Actions.
-- `src/components` holds screens, page shells and menus, grouped by domain, with their stories and tests.
+- `src/features` groups screens by domain. `src/components` holds shared UI such as page shells and menus. Keep stories and tests beside their source.
 - `src/lib` holds server bindings and shared infrastructure, and `src/actions` shared Server Actions.
 - `src/providers`, `src/stores` and `src/hooks` hold client state, `src/styles` global CSS, and `src/fonts` fonts.
 - `public`, `supabase`, `scripts` and `uitests` hold static assets, database setup, tooling and browser tests.

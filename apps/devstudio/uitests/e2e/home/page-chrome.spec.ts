@@ -120,3 +120,26 @@ test("Studio URLs get the Studio header and route handlers still answer", async 
   for (const url of ["/robots.txt", "/sitemap.xml", "/portfolios/examples/maya-chen/cv.pdf"])
     expect((await page.request.get(url)).status(), url).toBe(200);
 });
+
+test("Studio links keep the document across account and billing", async ({
+  page,
+  context,
+  request,
+}) => {
+  const owner = await seedFixtureOwner(request, "starter");
+  await signInAs(context, owner);
+  await page.goto("/studio");
+  await page.evaluate(() => Object.assign(window, { sameDocument: true }));
+  for (const href of ["/studio/account", "/studio", "/studio/billing"]) {
+    if (href === "/studio") {
+      const menu = page.getByRole("button", { name: "Studio navigation" });
+      if (await menu.isVisible()) await menu.click();
+      await page.getByRole("link", { exact: true, name: "Workspace" }).first().click();
+    } else await page.locator(`main a[href="${href}"]:visible`).first().click();
+    await expect(page).toHaveURL(href);
+    expect(await page.evaluate(() => "sameDocument" in window)).toBe(true);
+  }
+  await page.locator('footer a[href="/studio"]:visible').first().click();
+  await expect(page).toHaveURL("/studio");
+  expect(await page.evaluate(() => "sameDocument" in window)).toBe(true);
+});

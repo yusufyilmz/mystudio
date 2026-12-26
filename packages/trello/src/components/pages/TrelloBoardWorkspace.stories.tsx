@@ -16,8 +16,8 @@ const meta = {
       url: "",
     },
     cards: [],
+    cardsHref: "/studio/trello/boards/release/cards",
     lists: [],
-    readComments: async () => ({ comments: [] }),
   },
   component: TrelloBoardWorkspace,
 } satisfies Meta<typeof TrelloBoardWorkspace>;

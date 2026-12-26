@@ -1,9 +1,9 @@
-import NextLink from "next/link";
-
 import { ArrowUpRight } from "lucide-react";
 
 import { DecorativeIcon } from "../../icons/DecorativeIcon";
 import { cn } from "../../styles/cn";
+import { externalDestination } from "./destination";
+import { RouterLink } from "./RouterLink";
 import type { LinkProps, LinkVariant } from "./types";
 
 const linkVariants = {
@@ -12,8 +12,6 @@ const linkVariants = {
     "text-muted-foreground underline decoration-current/55 hover:text-foreground hover:decoration-current",
   plain: "text-foreground no-underline hover:text-primary hover:underline",
 } satisfies Record<LinkVariant, string>;
-
-const externalDestination = /^(?:[a-z][a-z\d+.-]*:|[/\\]{2})/i;
 
 /** Match the surrounding text size and use Next.js navigation for local routes. */
 export function Link({
@@ -33,8 +31,6 @@ export function Link({
 }: LinkProps) {
   const destination = href.trim();
   const external = externalDestination.test(destination);
-  const native =
-    external || destination.startsWith("#") || (download != null && download !== false);
   const linkProps = {
     ...props,
     className: cn(
@@ -45,10 +41,7 @@ export function Link({
     "data-slot": "link",
     download,
     href: destination,
-    rel:
-      target?.toLowerCase() === "_blank"
-        ? [...new Set([...(rel?.match(/\S+/g) ?? []), "noopener", "noreferrer"])].join(" ")
-        : rel,
+    rel,
     target,
   };
   const content = (
@@ -69,11 +62,9 @@ export function Link({
     </>
   );
 
-  return native ? (
-    <a {...linkProps}>{content}</a>
-  ) : (
-    <NextLink {...linkProps} prefetch={prefetch} replace={replace} scroll={scroll}>
+  return (
+    <RouterLink {...linkProps} prefetch={prefetch} replace={replace} scroll={scroll}>
       {content}
-    </NextLink>
+    </RouterLink>
   );
 }

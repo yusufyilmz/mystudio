@@ -1,4 +1,4 @@
-import { StudioRouteHeader } from "@/components/studio/StudioRouteHeader";
+import { StudioRouteHeader } from "@/components/header/StudioRouteHeader";
 
 export default async function ReviewHeaderSlot({
   params,

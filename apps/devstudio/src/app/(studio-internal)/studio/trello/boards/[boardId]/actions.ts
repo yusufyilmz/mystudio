@@ -8,7 +8,7 @@ import { z } from "zod";
 import type { BoardCommand, BoardCommandResult, BoardCommentsResult } from "@internal/trello/pages";
 import type { TrelloService } from "@internal/trello/service";
 
-import { boardIdPattern, openBoard } from "@/lib/boards/get-board-access";
+import { boardIdPattern, openBoard, openCard } from "@/lib/boards/get-board-access";
 
 const id = z.string().regex(boardIdPattern);
 const name = z.string().trim().min(1).max(100);
@@ -113,19 +113,15 @@ export async function updateBoard(
     };
   }
   revalidatePath("/studio/trello");
-  revalidatePath(`/studio/trello/boards/${boardId}`);
+  revalidatePath(`/studio/trello/boards/${boardId}`, "layout");
   if (command.type === "deleteBoard") redirect("/studio/trello");
   return { ok: true };
 }
 
 export async function readComments(boardId: string, cardId: string): Promise<BoardCommentsResult> {
   if (!id.safeParse(cardId).success) return { error: "Invalid card." };
-  const access = await openBoard(boardId);
-  if (!access?.ok) return { error: "Could not access this board." };
-  const card = await access.service.getCard(cardId);
-  if (!card.success || card.data?.idBoard !== boardId || card.data.closed) {
-    return { error: "This card is no longer available on this board." };
-  }
+  const access = await openCard(boardId, cardId);
+  if (!access) return { error: "This card is no longer available on this board." };
   const result = await access.service.cardService.getComments(cardId);
   return result.success && result.data
     ? { comments: result.data }

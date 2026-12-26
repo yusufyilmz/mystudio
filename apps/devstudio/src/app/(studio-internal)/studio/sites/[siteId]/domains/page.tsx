@@ -4,7 +4,7 @@ import { getPageForgeDomains } from "@internal/lib/services/pageforge-domains";
 import { getPageForgeReleases } from "@internal/lib/services/pageforge-releases";
 import { pageForgeIdSchema } from "@internal/types";
 
-import { DomainView } from "@/components/pageforge/publishing/DomainView";
+import { DomainView } from "@/features/pageforge/publishing/DomainView";
 import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
 import { requirePageForgeBuilder } from "@/lib/pageforge/access/builder-access";
 import {

@@ -918,6 +918,7 @@ export const studioEn = {
   shell: {
     examples: "Examples",
     help: "Help",
+    loading: "Loading Studio…",
     navigation: "Studio navigation",
     open: "Open studio",
     sites: "Sites",

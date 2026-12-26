@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { componentEntries, componentStyleFiles, findMissingStyles } from "./component-styles";
 
 const root = resolve(import.meta.dirname, "..");
-const viewDirectories = [resolve(root, "src/features"), resolve(root, "src/layout")];
+const viewDirectories = [resolve(root, "src/features"), resolve(root, "src/components")];
 const rootLayout = resolve(root, "src/app/layout.tsx");
 const sharedUi = resolve(root, "../../public-packages/ui/src");
 const portfolioLayoutStyles = resolve(
@@ -78,10 +78,15 @@ describe("MyDevStudio view styles", () => {
   });
 
   it("loads the custom styles used by every production view", async () => {
+    const entryPoints = viewDirectories.flatMap((directory) => {
+      const entries = componentEntries(directory);
+      expect(entries.length, directory).toBeGreaterThan(0);
+      return entries;
+    });
     expect(
       await findMissingStyles({
         ...options,
-        entryPoints: viewDirectories.flatMap(componentEntries),
+        entryPoints,
         globalEntry: rootLayout,
       }),
     ).toEqual([]);

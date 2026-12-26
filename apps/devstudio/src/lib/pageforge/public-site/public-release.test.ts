@@ -6,7 +6,7 @@ import { pageForgePageReaderSchema } from "@internal/types";
 import {
   generatePublicSiteMetadata,
   hasPublicSite,
-} from "@/components/pageforge/public-site/PublicSitePage";
+} from "@/features/pageforge/public-site/PublicSitePage";
 
 import { getPublicPageForgePresentation, getPublicRelease } from "./public-release";
 

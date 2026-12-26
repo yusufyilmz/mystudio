@@ -18,6 +18,7 @@ import {
 } from "@mystudio/ui/icons";
 import { Input } from "@mystudio/ui/input";
 import { Label } from "@mystudio/ui/label";
+import { RouterLink } from "@mystudio/ui/link";
 import { SelectField, SelectGroup, SelectItem, SelectLabel } from "@mystudio/ui/select";
 import { TextField } from "@mystudio/ui/text-field";
 
@@ -259,7 +260,7 @@ export function SiteEditor({
                 ? [{ href: links.domains, icon: <Globe />, label: "Custom domain" }]
                 : []),
             ].map(({ href, icon, label }) => (
-              <Button href={href} key={label} variant="outline">
+              <Button href={href} key={label} linkAs={RouterLink} variant="outline">
                 {icon}
                 {label}
                 <ChevronRight />
@@ -296,7 +297,7 @@ export function SiteEditor({
         options: (
           <>
             {links.audience && (
-              <Button href={links.audience(page.id)} variant="outline">
+              <Button href={links.audience(page.id)} linkAs={RouterLink} variant="outline">
                 {getMessages(locale ?? "en").pages.audience.access}
               </Button>
             )}

@@ -314,8 +314,8 @@ Check the [catalog](.agents/skills/using-mystudio-ui/references/CATALOG.md#compo
 
 | Surface | User goal | Design owner |
 | --- | --- | --- |
-| Platform | Understand MyStudio, explore examples or sign in | [Platform components](apps/devstudio/src/components/platform) supply product content, navigation and calls to action. |
-| Studio | Manage sites, tools and account settings | [Studio](apps/devstudio/src/components/studio) keeps navigation stable and makes the active workspace, selection and save status clear. |
+| Platform | Understand MyStudio, explore examples or sign in | [Platform components](apps/devstudio/src/features/platform) supply product content, navigation and calls to action. |
+| Studio | Manage sites, tools and account settings | [Studio](apps/devstudio/src/features/studio) keeps navigation stable and makes the active workspace, selection and save status clear. |
 | Site | Read or interact with a creator’s page | [PageForge](packages/pageforge/README.md) renders the creator’s content, layout and theme. Visibility and access depend on the site. |
 
 ### AI lookup guide
@@ -1079,7 +1079,7 @@ The [Engineer portfolio](packages/pageforge/src/editor/portfolio/EngineerPage.ts
 
 #### Homepage and reusable controls
 
-The [homepage](apps/devstudio/src/components/platform/home/HomePage.tsx) introduces the product, shows websites and Studio, then lets visitors try a theme and browse the library before the FAQ and final action. Preview changes stay inside the preview. The app supplies localized copy, examples, routes and sign-in state.
+The [homepage](apps/devstudio/src/features/platform/home/HomePage.tsx) introduces the product, shows websites and Studio, then lets visitors try a theme and browse the library before the FAQ and final action. Preview changes stay inside the preview. The app supplies localized copy, examples, routes and sign-in state.
 
 | Need | Reuse | Keep with the consumer |
 | --- | --- | --- |
@@ -1178,7 +1178,7 @@ For authentication, billing, AI and saved tasks, **visual polish must not change
 #### Component ownership and reuse
 
 1. Keep reusable controls and section primitives in [UI](public-packages/ui/README.md). UI has no workspace dependencies. Pass labels, routes, state and callbacks through its public API.
-2. Keep builders, templates and published portfolio rendering in [PageForge](packages/pageforge/README.md). Put MyStudio screen composition and server bindings in the app's [components](apps/devstudio/src/components) and [server bindings](apps/devstudio/src/lib).
+2. Keep builders, templates and published portfolio rendering in [PageForge](packages/pageforge/README.md). Put MyStudio screen composition and server bindings in the app's [screens](apps/devstudio/src/features) and [server bindings](apps/devstudio/src/lib).
 3. Cover reusable controls with [Storybook interactions](public-packages/ui/docs/storybook.md) using fictional data. Include a realistic composition and test the same behavior in the host.
 
 ### 12 Figma governance and visual acceptance

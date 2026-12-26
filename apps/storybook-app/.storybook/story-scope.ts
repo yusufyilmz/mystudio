@@ -28,6 +28,7 @@ export function storyGlobs(scope?: string) {
         "../src/stories/@(welcome|foundations|effects|pageforge-guide|migration-qa|section-library|themes).stories.tsx",
         "../../../apps/devportfolio/src/components/**/*.stories.tsx",
         "../../../apps/devstudio/src/components/**/*.stories.tsx",
+        "../../../apps/devstudio/src/features/**/*.stories.tsx",
         mockups,
       ];
   }

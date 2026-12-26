@@ -931,6 +931,7 @@ export const studioTr: StudioMessages = {
   shell: {
     examples: "Örnekler",
     help: "Yardım",
+    loading: "Studio yükleniyor…",
     navigation: "Stüdyo gezinme menüsü",
     open: "Stüdyoyu aç",
     sites: "Siteler",

@@ -155,7 +155,7 @@ export function OriginalPageBuilder({
           </Button>
         </>
       }
-      back={{ href: links.site, label: "Site settings" }}
+      back={{ href: links.site, label: "Site settings", native: true }}
       title={`Edit ${editor.draft.document.title}`}
       width="2xl"
     >

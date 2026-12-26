@@ -9,7 +9,7 @@ import { StudioCompanion } from "@internal/assistant/companion/ui";
 import { urls } from "@internal/config";
 import { getMessages } from "@internal/config/i18n";
 
-import { AccountPreferences } from "@/components/account/AccountPreferences";
+import { AccountPreferences } from "@/components/layout/AccountPreferences";
 import { readAccountPreferences } from "@/lib/account/account-preferences-data";
 import { readAccountTheme } from "@/lib/account/account-theme";
 import { readWorkspaceSnapshot } from "@/lib/auth/get-auth";

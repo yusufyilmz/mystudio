@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 
 import { dateKey } from "@internal/utils/date";
 
-import { CalendarWorkspace } from "@/components/calendar/CalendarWorkspace";
+import { CalendarWorkspace } from "@/features/calendar/CalendarWorkspace";
 import { calendarSession } from "@/lib/calendar/get-access";
 import { googleConfig } from "@/lib/calendar/get-google";
 

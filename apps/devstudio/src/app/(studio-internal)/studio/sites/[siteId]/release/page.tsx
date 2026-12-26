@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getPageForgeReleases } from "@internal/lib/services/pageforge-releases";
 import { pageForgeIdSchema } from "@internal/types";
 
-import { ReleaseReviewView } from "@/components/pageforge/publishing/ReleaseReviewView";
+import { ReleaseReviewView } from "@/features/pageforge/publishing/ReleaseReviewView";
 import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
 import { requirePageForgeBuilder } from "@/lib/pageforge/access/builder-access";
 import { readPublishChecks } from "@/lib/pageforge/publishing/publish-checks";

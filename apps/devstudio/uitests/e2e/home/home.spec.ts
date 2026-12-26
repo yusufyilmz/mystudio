@@ -128,13 +128,14 @@ test("Platform defaults to dark and an explicit light choice survives navigation
     "background-image",
     /radial-gradient/,
   );
-  await expect(page.locator('[data-background-effect="milky-way"]')).toHaveCount(0);
+  // The chat preview owns its own orbit artwork.
+  await expect(
+    page.locator('[data-background-effect="milky-way"]:not([data-slot="chat-window"] *)'),
+  ).toHaveCount(0);
 
-  await page.getByRole("link", { exact: true, name: "Sign in" }).first().click();
-  await expect(page).toHaveURL("/login");
+  await page.goto("/login");
   await expect(root).toHaveAttribute("data-theme", "platform");
   await expect(root).toHaveAttribute("data-mode", "dark");
-  await expect(page.getByRole("main")).toHaveClass(/auth-login/);
   await expect(page.getByRole("button", { name: "Open studio →" })).toHaveCSS(
     "background-color",
     "rgb(118, 224, 235)",
@@ -251,4 +252,21 @@ test("homepage effects preserve the backdrop and controls in reduced motion", as
   await expect(details).toHaveAttribute("aria-expanded", "true");
   await details.press("Escape");
   await expect(details).toHaveAttribute("aria-expanded", "false");
+});
+
+test("Login opens over the homepage and refresh opens the full page", async ({ page }) => {
+  const root = page.locator("html");
+  await page.goto("/");
+  await page.getByRole("link", { exact: true, name: "Sign in" }).first().click();
+  await expect(page).toHaveURL("/login");
+  await expect(root).toHaveAttribute("data-theme", "platform");
+  await expect(root).toHaveAttribute("data-mode", "dark");
+  await expect(page.getByRole("dialog", { name: "Sign in" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL("/");
+  await page.getByRole("link", { exact: true, name: "Sign in" }).first().click();
+  await expect(page.getByRole("dialog", { name: "Sign in" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("dialog", { name: "Sign in" })).toHaveCount(0);
+  await expect(page.locator(".auth-login")).toBeVisible();
 });

@@ -339,6 +339,399 @@
   },
   "overrides": [
     {
+      "includes": ["apps/devstudio/src/features/assistant/**", "!**/*.test.*", "!**/*.stories.*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["devstudio", "devstudio/**", "devportfolio", "devportfolio/**"],
+                    "message": "Apps are entry points. Never import from them; move shared code into a package."
+                  },
+                  {
+                    "group": [
+                      "@/app",
+                      "@/app/**",
+                      "**/../app",
+                      "**/../app/**",
+                      "@/features",
+                      "@/features/**",
+                      "**/../features",
+                      "**/../features/**",
+                      "**/../{billing,calendar,fitness,jobs,pageforge,platform,studio}",
+                      "**/../{billing,calendar,fitness,jobs,pageforge,platform,studio}/**",
+                      "!@/features/assistant",
+                      "!@/features/assistant/**",
+                      "!**/../features/assistant",
+                      "!**/../features/assistant/**"
+                    ],
+                    "message": "Keep Studio layers independent. Pass dependencies through the route."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/devstudio/src/features/billing/**", "!**/*.test.*", "!**/*.stories.*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["devstudio", "devstudio/**", "devportfolio", "devportfolio/**"],
+                    "message": "Apps are entry points. Never import from them; move shared code into a package."
+                  },
+                  {
+                    "group": [
+                      "@/app",
+                      "@/app/**",
+                      "**/../app",
+                      "**/../app/**",
+                      "@/features",
+                      "@/features/**",
+                      "**/../features",
+                      "**/../features/**",
+                      "**/../{assistant,calendar,fitness,jobs,pageforge,platform,studio}",
+                      "**/../{assistant,calendar,fitness,jobs,pageforge,platform,studio}/**",
+                      "!@/features/billing",
+                      "!@/features/billing/**",
+                      "!**/../features/billing",
+                      "!**/../features/billing/**"
+                    ],
+                    "message": "Keep Studio layers independent. Pass dependencies through the route."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/devstudio/src/features/calendar/**", "!**/*.test.*", "!**/*.stories.*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["devstudio", "devstudio/**", "devportfolio", "devportfolio/**"],
+                    "message": "Apps are entry points. Never import from them; move shared code into a package."
+                  },
+                  {
+                    "group": [
+                      "@/app",
+                      "@/app/**",
+                      "**/../app",
+                      "**/../app/**",
+                      "@/features",
+                      "@/features/**",
+                      "**/../features",
+                      "**/../features/**",
+                      "**/../{assistant,billing,fitness,jobs,pageforge,platform,studio}",
+                      "**/../{assistant,billing,fitness,jobs,pageforge,platform,studio}/**",
+                      "!@/features/calendar",
+                      "!@/features/calendar/**",
+                      "!**/../features/calendar",
+                      "!**/../features/calendar/**"
+                    ],
+                    "message": "Keep Studio layers independent. Pass dependencies through the route."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/devstudio/src/features/fitness/**", "!**/*.test.*", "!**/*.stories.*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["devstudio", "devstudio/**", "devportfolio", "devportfolio/**"],
+                    "message": "Apps are entry points. Never import from them; move shared code into a package."
+                  },
+                  {
+                    "group": [
+                      "@/app",
+                      "@/app/**",
+                      "**/../app",
+                      "**/../app/**",
+                      "@/features",
+                      "@/features/**",
+                      "**/../features",
+                      "**/../features/**",
+                      "**/../{assistant,billing,calendar,jobs,pageforge,platform,studio}",
+                      "**/../{assistant,billing,calendar,jobs,pageforge,platform,studio}/**",
+                      "!@/features/fitness",
+                      "!@/features/fitness/**",
+                      "!**/../features/fitness",
+                      "!**/../features/fitness/**"
+                    ],
+                    "message": "Keep Studio layers independent. Pass dependencies through the route."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/devstudio/src/features/jobs/**", "!**/*.test.*", "!**/*.stories.*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["devstudio", "devstudio/**", "devportfolio", "devportfolio/**"],
+                    "message": "Apps are entry points. Never import from them; move shared code into a package."
+                  },
+                  {
+                    "group": [
+                      "@/app",
+                      "@/app/**",
+                      "**/../app",
+                      "**/../app/**",
+                      "@/features",
+                      "@/features/**",
+                      "**/../features",
+                      "**/../features/**",
+                      "**/../{assistant,billing,calendar,fitness,pageforge,platform,studio}",
+                      "**/../{assistant,billing,calendar,fitness,pageforge,platform,studio}/**",
+                      "!@/features/jobs",
+                      "!@/features/jobs/**",
+                      "!**/../features/jobs",
+                      "!**/../features/jobs/**"
+                    ],
+                    "message": "Keep Studio layers independent. Pass dependencies through the route."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/devstudio/src/features/pageforge/**", "!**/*.test.*", "!**/*.stories.*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["devstudio", "devstudio/**", "devportfolio", "devportfolio/**"],
+                    "message": "Apps are entry points. Never import from them; move shared code into a package."
+                  },
+                  {
+                    "group": [
+                      "@/app",
+                      "@/app/**",
+                      "**/../app",
+                      "**/../app/**",
+                      "@/features",
+                      "@/features/**",
+                      "**/../features",
+                      "**/../features/**",
+                      "**/../{assistant,billing,calendar,fitness,jobs,platform,studio}",
+                      "**/../{assistant,billing,calendar,fitness,jobs,platform,studio}/**",
+                      "!@/features/pageforge",
+                      "!@/features/pageforge/**",
+                      "!**/../features/pageforge",
+                      "!**/../features/pageforge/**"
+                    ],
+                    "message": "Keep Studio layers independent. Pass dependencies through the route."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/devstudio/src/features/platform/**", "!**/*.test.*", "!**/*.stories.*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["devstudio", "devstudio/**", "devportfolio", "devportfolio/**"],
+                    "message": "Apps are entry points. Never import from them; move shared code into a package."
+                  },
+                  {
+                    "group": [
+                      "@/app",
+                      "@/app/**",
+                      "**/../app",
+                      "**/../app/**",
+                      "@/features",
+                      "@/features/**",
+                      "**/../features",
+                      "**/../features/**",
+                      "**/../{assistant,billing,calendar,fitness,jobs,pageforge,studio}",
+                      "**/../{assistant,billing,calendar,fitness,jobs,pageforge,studio}/**",
+                      "!@/features/platform",
+                      "!@/features/platform/**",
+                      "!**/../features/platform",
+                      "!**/../features/platform/**"
+                    ],
+                    "message": "Keep Studio layers independent. Pass dependencies through the route."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/devstudio/src/features/studio/**", "!**/*.test.*", "!**/*.stories.*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["devstudio", "devstudio/**", "devportfolio", "devportfolio/**"],
+                    "message": "Apps are entry points. Never import from them; move shared code into a package."
+                  },
+                  {
+                    "group": [
+                      "@/app",
+                      "@/app/**",
+                      "**/../app",
+                      "**/../app/**",
+                      "@/features",
+                      "@/features/**",
+                      "**/../features",
+                      "**/../features/**",
+                      "**/../{assistant,billing,calendar,fitness,jobs,pageforge,platform}",
+                      "**/../{assistant,billing,calendar,fitness,jobs,pageforge,platform}/**",
+                      "!@/features/studio",
+                      "!@/features/studio/**",
+                      "!**/../features/studio",
+                      "!**/../features/studio/**"
+                    ],
+                    "message": "Keep Studio layers independent. Pass dependencies through the route."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/devstudio/src/components/**", "!**/*.test.*", "!**/*.stories.*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["devstudio", "devstudio/**", "devportfolio", "devportfolio/**"],
+                    "message": "Apps are entry points. Never import from them; move shared code into a package."
+                  },
+                  {
+                    "group": [
+                      "@/app",
+                      "@/app/**",
+                      "**/../app",
+                      "**/../app/**",
+                      "@/features",
+                      "@/features/**",
+                      "**/../features",
+                      "**/../features/**"
+                    ],
+                    "message": "Keep Studio layers independent. Pass dependencies through the route."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "apps/devstudio/src/actions/**",
+        "apps/devstudio/src/config/**",
+        "apps/devstudio/src/env/**",
+        "apps/devstudio/src/hooks/**",
+        "apps/devstudio/src/lib/**",
+        "apps/devstudio/src/providers/**",
+        "apps/devstudio/src/stores/**",
+        "apps/devstudio/src/types/**",
+        "!**/*.test.*",
+        "!**/*.stories.*"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["devstudio", "devstudio/**", "devportfolio", "devportfolio/**"],
+                    "message": "Apps are entry points. Never import from them; move shared code into a package."
+                  },
+                  {
+                    "group": [
+                      "@/app",
+                      "@/app/**",
+                      "**/../app",
+                      "**/../app/**",
+                      "@/features",
+                      "@/features/**",
+                      "**/../features",
+                      "**/../features/**",
+                      "@/components",
+                      "@/components/**",
+                      "**/../components",
+                      "**/../components/**"
+                    ],
+                    "message": "Keep Studio layers independent. Pass dependencies through the route."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["public-packages/**"],
       "linter": {
         "rules": {

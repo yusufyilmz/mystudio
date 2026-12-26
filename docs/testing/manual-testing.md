@@ -4,6 +4,7 @@
 
 ## Contents
 
+- [Studio navigation](#studio-navigation)
 - [Visitor theme, mouse glow, account saving and notification bell](#shared-visitor-theme)
 - [UI component families and section imports](#ui-component-families)
 - [Mystudio shared UI migration](#mystudio-shared-ui-migration), including portfolio access, reviews, sign-in, theme switching, the UI foundation and standalone controls
@@ -98,6 +99,7 @@
 - [Mystudio full-page compositions](#page-compositions)
 - [PageForge assistant requests and review](#pageforge-assistant)
 - [PageForge starter gallery, single-page and multi-page setup](#pageforge-block-templates)
+- [Easy builder study](#easy-builder-study)
 - [Simple editor: Create site and Make it yours (trial, ?editor=simple)](#simple-create-site)
 - [PageForge Editorial Portfolio starter](#pageforge-editorial-portfolio)
 - [PageForge site and page workflow, private drafts, layout, motion, languages, addresses and publication](#pageforge-site-page-builder)
@@ -209,6 +211,7 @@ Deployment tooling covers app routing, non-blocking Code Quality, and free Actio
 
 | Feature | Scope/status | Manual steps |
 | --- | --- | --- |
+| Studio navigation | Local navigation, loading screens, login and private card URLs | [Open guide](#studio-navigation) |
 | Authentication, billing and assistant limits | Local fixtures and optional sandbox providers | [Open guide](#request-limits) |
 | Public policies and Google consent branding | Public English/Turkish policies and login/footer links; Google Cloud configuration pending | [Open guide](#auth-policies) |
 | Design system typography and Figma reconciliation | Local code and native Figma evidence; runtime browser checks blocked | [Open guide](#design-system-consistency) |
@@ -248,6 +251,7 @@ Deployment tooling covers app routing, non-blocking Code Quality, and free Actio
 | PageForge starter pilot, limits, and rollout | Optional pilot with billing-backed allocation and operator controls | [Open guide](#pageforge-pilot) |
 | MyStudio Figma page parity | Unavailable public pages and starter live preview | [Open guide](#mystudio-page-parity) |
 | PageForge starter gallery, single-page and multi-page setup | Apply shared starters, clone and transfer drafts, edit lists and approve gallery images | [Open guide](#pageforge-block-templates) |
+| Easy builder study | Local Storybook walkthrough with prepared suggestions | [Open guide](#easy-builder-study) |
 | Simple editor: Create site and Make it yours | Behind `?editor=simple` only: describe or pick a design, choose a look and pages, create a private draft, resume an unfinished setup, add a ready page | [Open guide](#simple-create-site) |
 | PageForge collections | Owner authoring, release projections and public index and detail routes | [Open guide](#pageforge-collections) |
 | PageForge import and export | Private site copies with saved designs, images and collections | [Open guide](#pageforge-transfer) |
@@ -337,6 +341,21 @@ Environment configuration: [Application environment modules](#environment-module
 
 ---
 
+## studio-navigation
+
+Local review for navigation, loading screens and card links. Follow [Before you start](#before-you-start). Use a disposable owner with a site and a saved page. For Trello, use an approved private test board and a platform administrator. Repeat at phone width, with keyboard navigation, both themes and Turkish.
+
+| Step | URL | Route | Action | Expected result | Actual result |
+| --- | --- | --- | --- | --- | --- |
+| 1 | [Studio](http://localhost:3001/studio) | `/studio` | Open Account, return through Workspace and open Billing. | The document stays open. Slow screens show a loading outline with a translated announcement. | Not run |
+| 2 | [Sites](http://localhost:3001/studio/sites) | `/studio/sites` | Check the network log in a production build. Focus a site title, then open it. | Only the focused site loads ahead. An empty list sends no site requests. Long titles wrap. | Not run |
+| 3 | [Sites](http://localhost:3001/studio/sites) | `/studio/sites/{siteId}/pages/{pageId}` | Open a saved page, edit a section heading, choose Done, press Back and cancel. | The browser warns about unsaved work. The draft stays intact. | Not run |
+| 4 | [Boards](http://localhost:3001/studio/trello) | `/studio/trello/boards/{boardId}/cards/{cardId}` | Choose Open board, open a card and press Back. | Cards do not load ahead. The dialog closes and focus returns to its link. | Not run |
+| 5 | [Boards](http://localhost:3001/studio/trello) | `/studio/trello/boards/{boardId}/cards/{cardId}` | Refresh a card URL, close the dialog and drag the card to another list. | Refresh opens the card. Closing returns to the board. The new list persists on reload. | Not run |
+| 6 | [Boards](http://localhost:3001/studio/trello) | `/studio/trello/boards/{boardId}/cards/{cardId}` | Open a copied link signed out, then as an administrator with a different board ID. | Neither case shows the private card or comments. | Not run |
+| 7 | [Home](http://localhost:3001/) | `/` | Signed out, choose Sign in, press Escape, reopen and refresh. | Escape restores the homepage. Refresh opens the full [login page](http://localhost:3001/login). | Not run |
+| 8 | [Sites](http://localhost:3001/studio/sites) | `/studio/sites` | Open a published site on its configured test domain and request an unknown page. | The correct language and theme load. The missing public page returns 404. | Not run |
+
 ## request-limits
 
 **Authentication, billing and assistant limits**
@@ -358,6 +377,15 @@ Production and preview require Redis for request limits. Development and tests c
 | 9 | [Studio chat](http://localhost:3001/studio/chat) | `/studio/chat` | Use a free fixture with ten failed attempts today and try another question. | The provider is skipped. Another free account can still ask a question. | Not run |
 | 10 | [Editor](http://localhost:3001/test-owner/edit) | `/test-owner/edit` | Import a fictional CV with the account at its daily limit. | Extraction stops before calling the provider and the saved draft is unchanged. | Not run |
 | 11 | [Fitness](http://localhost:3001/studio/fitness) | `/studio/fitness` | Enable notifications with a supported test subscription, then send a test notification. | The stub receives one request for the registered channel. Invalid channel paths are rejected before delivery. | Not run |
+
+## easy-builder-study
+
+Run `pnpm storybook` on the study computer. Use fictional details and reload between participants. This local walkthrough uses sample artwork and prepared AI suggestions. The draft disappears on reload. It cannot publish a site. See [PFG-168](https://app.notion.com/p/44031f7bdb5681118cc6e87406ca9eaa) for the study record.
+
+| Step | URL and route | Action | Expected | Result |
+| --- | --- | --- | --- | --- |
+| 1 | [Try it](http://localhost:6006/iframe.html?id=studio-pageforge-easy-builder--try-it&viewMode=story) · `/iframe.html` | Give five first-time participants the same request individually. Ask them to make a site for their work and change the main text, one picture and one color. Give no hints. | Record the time to choose a design, each change, questions and pauses anonymously. At least four choose within five minutes and finish all three changes. | **Not run** |
+| 2 | [Edit and undo](http://localhost:6006/?path=/story/studio-pageforge-easy-builder--edit-and-undo) · `/story/studio-pageforge-easy-builder--edit-and-undo` | After the study, replay the automated example. Watch it select Olive & Ember, name the site, change Mono to Fresh, replace the dish photo and edit the heading. | Ask AI shows Now and Suggested. Use this changes the heading. Undo brings back Our kitchen. | Chromium automation passed at desktop and 390 px widths. Real phone **Not run**. |
 
 ## simple-create-site
 
@@ -1760,7 +1788,7 @@ Use the [shared setup and result rules](#before-you-start). Replace `test-owner`
 
 ### Related evidence and detail
 
-- [Consent, cancellation and draft tests](../../apps/devstudio/src/components/pageforge/portfolios/google-import/GoogleImportEditor.test.tsx)
+- [Consent, cancellation and draft tests](../../apps/devstudio/src/features/pageforge/portfolios/google-import/GoogleImportEditor.test.tsx)
 - [e2e/edit/google-import.spec.ts](../../apps/devstudio/uitests/e2e/edit/google-import.spec.ts)
 
 Return to the [manual testing index](#index).
@@ -2959,7 +2987,7 @@ For repeatable fixture coverage see [starting layouts](../../apps/devstudio/uite
 
 ### Automated checks
 
-- `pnpm exec vitest run --project mystudio --project @internal/lib apps/devstudio/src/components/pageforge apps/devstudio/src/lib/pageforge packages/lib/src/services/pageforge apps/devstudio/supabase/tests/pageforge-builder.test.ts`
+- `pnpm exec vitest run --project mystudio --project @internal/lib apps/devstudio/src/features/pageforge apps/devstudio/src/lib/pageforge packages/lib/src/services/pageforge apps/devstudio/supabase/tests/pageforge-builder.test.ts`
 - [Document, API and Storybook guide](#pageforge-foundation)
 
 ### Draft limits and system appearance

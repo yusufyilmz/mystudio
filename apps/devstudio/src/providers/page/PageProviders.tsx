@@ -7,9 +7,9 @@ import type { CompanionLayoutStorage } from "@mystudio/ui/agent-companion";
 import { PageProviders as SharedPageProviders } from "@mystudio/ui/page-shell";
 import type { ThemeProviderProps } from "@mystudio/ui/theme/providers";
 
+import type { StudioRequest } from "@/providers/requests/request-context";
 import { themeStore } from "@/stores/theme-store";
 
-import type { PageShellOptions } from "../../components/layout/types";
 import { RequestProvider } from "../requests/RequestProvider";
 
 type PageProvidersOptions = Pick<
@@ -17,7 +17,7 @@ type PageProvidersOptions = Pick<
   "accent" | "children" | "defaultMode" | "defaultTheme" | "portfolioTheme"
 > & {
   locale?: Locale;
-  request?: PageShellOptions["request"];
+  request?: StudioRequest;
 };
 
 export function PageProviders({

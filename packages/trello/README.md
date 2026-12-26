@@ -12,6 +12,8 @@ Connect Trello to Studio, change board actions or troubleshoot access to cards, 
 2. Set `TRELLO_WORKSPACE_ID` to choose where new boards are created. If omitted, Trello chooses the connected account's default destination.
 3. Sign in as a platform administrator and open [Trello boards](http://localhost:3001/studio/trello) from the Studio profile menu. Create a private board with starter lists or an empty layout, or select **Open board** for an existing board. Use **Open in Trello** for member management and other board settings.
 
+Open a card to copy its URL at `/studio/trello/boards/{boardId}/cards/{cardId}`. Studio verifies the board and card before loading comments.
+
 Keep credentials on the server. For preview checks, use a disposable Trello board and follow the [manual checklist](../../docs/testing/manual-testing.md#trello).
 
 ## Package entry points
@@ -19,14 +21,14 @@ Keep credentials on the server. For preview checks, use a disposable Trello boar
 | Import | Use |
 | --- | --- |
 | `@internal/trello/service` | `TrelloService` for direct, server-side Trello API access. Its domain services cover boards, lists, cards and members. |
-| `@internal/trello/pages` | `TrelloBoardDirectory`, `TrelloBoardCreateForm` and `TrelloBoardWorkspace` for app-supplied data and server actions. |
+| `@internal/trello/pages` | `TrelloBoardDirectory`, `TrelloBoardCreateForm` `TrelloBoardWorkspace` and `TrelloCardDialog` for app-supplied data and server actions. |
 | `@internal/trello/board-creation` | Board form parsing, validation limits and Trello board links. |
 | `@internal/trello` | Shared types, services, hooks and the Zustand board store. |
 
 ## Trace a Studio board action
 
 1. The [board route](../../apps/devstudio/src/app/(studio-internal)/studio/trello/boards/[boardId]/page.tsx) uses [openBoard](../../apps/devstudio/src/lib/boards/get-board-access.ts) to check administrator access and confirm the board is open and available to the connected account.
-2. Studio passes the board, open lists, cards and bound actions to [TrelloBoardWorkspace](src/components/pages/TrelloBoardWorkspace.tsx). The workspace loads comments on demand.
+2. Studio passes the board, open lists, cards and bound actions to [TrelloBoardWorkspace](src/components/pages/TrelloBoardWorkspace.tsx). The card route checks access and loads comments on the server when a card opens.
 3. The [server actions](../../apps/devstudio/src/app/(studio-internal)/studio/trello/boards/[boardId]/actions.ts) verify that the targeted cards and lists belong to this board. Keep the [cross-board rejection tests](../../apps/devstudio/src/app/(studio-internal)/studio/trello/boards/[boardId]/actions.test.ts) alongside the actions.
 
 ## Existing client integrations

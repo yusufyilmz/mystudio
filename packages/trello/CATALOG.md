@@ -45,9 +45,9 @@ Trello board UI and client services for `@internal/trello`. The package root exp
 
 ### Components
 
-| Name                  | Description | Import                   | Also exports                                                         | Source                                 |
-| --------------------- | ----------- | ------------------------ | -------------------------------------------------------------------- | -------------------------------------- |
-| TrelloBoardCreateForm |             | `@internal/trello/pages` | `TrelloBoardDirectory`, `TrelloBoardPageSSR`, `TrelloBoardWorkspace` | [Entry](src/components/pages/index.ts) |
+| Name                  | Description | Import                   | Also exports                                                                             | Source                                 |
+| --------------------- | ----------- | ------------------------ | ---------------------------------------------------------------------------------------- | -------------------------------------- |
+| TrelloBoardCreateForm |             | `@internal/trello/pages` | `TrelloBoardDirectory`, `TrelloBoardPageSSR`, `TrelloBoardWorkspace`, `TrelloCardDialog` | [Entry](src/components/pages/index.ts) |
 
 ### Services
 

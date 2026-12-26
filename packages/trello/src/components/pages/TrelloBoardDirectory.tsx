@@ -3,6 +3,7 @@ import { Button } from "@mystudio/ui/button";
 import { Card, CardBody, CardFooter, CardHeader } from "@mystudio/ui/card";
 import { EmptyState } from "@mystudio/ui/empty-state";
 import { ExternalLink, Inbox, LayoutDashboard } from "@mystudio/ui/icons";
+import { RouterLink } from "@mystudio/ui/link";
 
 import { trelloBoardHref } from "../../board-creation";
 import type { TrelloBoard } from "../../types";
@@ -35,7 +36,13 @@ export function TrelloBoardDirectory({
     const create = localHref(createHref);
     return (
       <EmptyState
-        actions={create && <Button href={create}>Create board</Button>}
+        actions={
+          create && (
+            <Button href={create} linkAs={RouterLink}>
+              Create board
+            </Button>
+          )
+        }
         description={create ? "Create a board for your next project." : undefined}
         icon={<Inbox />}
         title="No open boards"
@@ -86,6 +93,7 @@ export function TrelloBoardDirectory({
                   <Button
                     aria-label={`Open board: ${board.name}`}
                     href={workspaceHref}
+                    linkAs={RouterLink}
                     size="sm"
                     variant="outline"
                   >

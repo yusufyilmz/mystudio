@@ -79,7 +79,7 @@ Use direct relative imports within a feature, including Next.js routes, utilitie
 These rules apply to both apps, `apps/devstudio` and `apps/devportfolio`. Choose the first matching owner:
 
 1. URL, metadata, handler or route-bound Server Action → `apps/<app>/src/app`.
-2. App-only code → the role folder first, then the domain: screens in `src/components/<domain>`, shared server actions in `src/actions/<domain>`, server bindings in `src/lib/<domain>`.
+2. App-only code → the role folder first, then the domain: Studio screens in `src/features/<domain>`, shared app UI in `src/components/<kind>`, shared server actions in `src/actions/<domain>`, server bindings in `src/lib/<domain>`.
 3. PageForge builder, renderer or document operation → [PageForge](#pageforge).
 4. Chat screens, guide workflows and proposal review → [Assistant](../packages/assistant/README.md#integration-boundaries).
 5. Generic presentation → `@mystudio/ui`. Reusable server operations → `@internal/lib`. Shared contracts → `@internal/types`.
@@ -108,15 +108,18 @@ See [workspace ownership](architecture.md#workspace-ownership) for the full map.
 
 Every workspace follows the same idea: group by domain first, then by role. Keep a domain's code together, share only what two or more domains use, and expose public folder APIs through an `index.ts` where needed. Private support folders do not require barrels.
 
-**App.** Routes stay in `app`. Everything else is grouped by role, then by domain. Apps have no `src/features` folder. Add only the folders the app needs.
+In Studio, routes compose features and shared components. Each feature can use shared components and its own files. Shared components cannot import features. Actions, config, environment bindings, hooks, libraries, providers, stores and types cannot import either UI layer. Only routes can import route modules. Tests and stories are exempt from these layer rules.
+
+**App.** Routes stay in `app`. Everything else is grouped by role, then by domain. Studio groups screens by feature. DevPortfolio keeps screens in `src/components`. Add only the folders the app needs.
 
 ```tree
 apps/<app>/src/
 ├── app/            # Next.js App Router pages, layouts, actions and handlers
 ├── actions/        # Server actions shared by several routes, one folder per domain
-├── components/     # Screens and UI, one folder per domain
+├── components/     # Shared app UI grouped by kind
 ├── config/         # Static content and settings
 ├── env/            # The app's environment binding
+├── features/       # Studio screens and their UI, grouped by domain
 ├── hooks/          # Client hooks, one folder per domain
 ├── i18n/           # Locale helpers
 ├── lib/            # Server bindings and infrastructure, one folder per domain
@@ -175,7 +178,7 @@ Load initial page data directly in Server Components. Where practical, return th
 | How a page looks, in the editor preview and on the public site | [`packages/pageforge/src/renderer`](../packages/pageforge/src/renderer) | Draw a section background or a collection list |
 | What an edit means, independent of React or a signed-in user | [`packages/pageforge/src/document`](../packages/pageforge/src/document) | Theme inheritance, undo, clone and export |
 | A ready-made section or site design | [`packages/pageforge/src/catalog`](../packages/pageforge/src/catalog) | Add a restaurant starter |
-| How a screen connects to Studio | [`apps/devstudio/src/components/pageforge`](../apps/devstudio/src/components/pageforge) | Supply links, loaded data and callbacks to Page Builder |
+| How a screen connects to Studio | [`apps/devstudio/src/features/pageforge`](../apps/devstudio/src/features/pageforge) | Supply links, loaded data and callbacks to Page Builder |
 | How a Studio request uses the feature | [`apps/devstudio/src/lib/pageforge`](../apps/devstudio/src/lib/pageforge) | Check the feature flag, redirect to sign-in, resolve a domain or prepare an image |
 | A URL, Server Action or HTTP response | [`apps/devstudio/src/app`](../apps/devstudio/src/app) | Bind a save action, respond to a media request |
 | A server operation and whose data it can use | [`packages/lib/src/services/pageforge`](../packages/lib/src/services/pageforge) | Open drafts for the confirmed owner or read a published release |
@@ -373,7 +376,7 @@ Keep stable IDs, defaults, and numeric limits in their owning modules. Shared ap
 
 ### Examples
 
-For a jobs feature, the route is `src/app/studio/jobs/page.tsx`, the colocated actions bind mutations, and `src/components/jobs` holds the screens and `src/lib/jobs` the app bindings. Lib owns shared listing normalization. HTTP requests use `src/app/api/jobs/route.ts`. For copy changes use [interface text](#interface-text).
+For a jobs feature, the route is `src/app/(studio-internal)/studio/jobs/page.tsx`, the colocated actions bind mutations, and `src/features/jobs` holds the screens and `src/lib/jobs` the app bindings. Lib owns shared listing normalization. HTTP requests use `src/app/api/jobs/route.ts`. For copy changes use [interface text](#interface-text).
 
 ## Tooling and dependencies
 

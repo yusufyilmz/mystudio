@@ -50,7 +50,9 @@ test("Studio opens a private first page before a public handle is claimed", asyn
   await page.getByRole("button", { name: "Create page" }).click();
   await expect(page).toHaveURL(/\/studio\/sites\/[a-f0-9-]+\/pages\/[a-f0-9-]+$/);
   await page.getByRole("link", { name: "Back to Site Builder" }).click();
-  await expect(page.getByText("Private draft", { exact: true })).toBeVisible();
+  await expect(
+    page.locator("#page-content").getByText("Private draft", { exact: true }),
+  ).toBeVisible();
   await expect(page).toHaveURL(/\/studio\/sites\/[a-f0-9-]+$/);
   await expect(page.getByRole("group", { name: "Site tools" })).toBeVisible();
   const url = page.url();
@@ -1071,7 +1073,10 @@ fixtureTest(
       await page.getByRole("link", { name: "App pages" }).click();
       await expect(page.getByRole("heading", { name: "App pages" })).toBeVisible();
       await expect(page.getByText("Coming soon", { exact: true })).toHaveCount(6);
-      expect((await other.request.get(page.url())).status()).toBe(404);
+      const unavailable = await other.newPage();
+      await unavailable.goto(page.url());
+      await expect(unavailable.getByRole("heading", { name: "Page Not Found" })).toBeVisible();
+      await unavailable.close();
       expect((await request.get(`/${claimed}-retry/about`)).status()).toBe(404);
 
       await page.goto("/studio/sites/templates?starter=studio-starter");
@@ -1109,4 +1114,53 @@ fixtureTest("SaaS Minimal opens its saved homepage directly", async ({ page, see
   await expect(
     page.getByRole("form", { name: "Rename page" }).getByRole("textbox", { name: "Page name" }),
   ).toHaveValue("Home");
+});
+
+fixtureTest("Back warns before leaving a modified page", async ({ page, seedOwner }) => {
+  await seedOwner("pageforge");
+  await page.goto("/studio/sites/new");
+  await page.getByRole("textbox", { name: "Page title" }).fill("Draft guard");
+  await page.getByRole("button", { name: "Create page" }).click();
+  await saveFaqDesign(page);
+  const editor = page.url();
+  await page.getByRole("link", { name: "Back to Site Builder" }).click();
+  await expect(page).toHaveURL(/\/studio\/sites\/[a-f0-9-]+$/);
+  await page.evaluate(() => Object.assign(window, { sameDocument: true }));
+  await page
+    .locator(`a[href="${new URL(editor).pathname}"]:visible`)
+    .first()
+    .click();
+  await expect(page).toHaveURL(editor);
+  expect(await page.evaluate(() => "sameDocument" in window)).toBe(false);
+  await page.getByRole("button", { exact: true, name: "Edit section" }).click();
+  await page.getByRole("textbox", { exact: true, name: "Heading" }).fill("Unsaved");
+  await page.getByRole("button", { exact: true, name: "Done" }).click();
+  const warning = page.waitForEvent("dialog");
+  await page.evaluate(() => window.history.back());
+  const dialog = await warning;
+  expect(dialog.type()).toBe("beforeunload");
+  await dialog.dismiss();
+  await expect(page).toHaveURL(editor);
+});
+
+fixtureTest("Site data loads ahead only after keyboard focus", async ({ page, seedOwner }) => {
+  await seedOwner("pageforge");
+  await page.goto("/studio/sites/new");
+  await page.getByRole("textbox", { name: "Page title" }).fill("Focus test");
+  await page.getByRole("button", { name: "Create page" }).click();
+  await expect(page).toHaveURL(/\/pages\/[a-f0-9-]+$/);
+  const site = new URL(page.url()).pathname.split("/pages/")[0];
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === site && request.headers().rsc === "1")
+      requests.push(request.url());
+  });
+  await page.goto("/studio/sites");
+  const link = page.locator(`main h3 a[href="${site}"]`).first();
+  await expect(link).toBeVisible();
+  await link.scrollIntoViewIfNeeded();
+  await page.waitForLoadState("networkidle");
+  expect(requests).toHaveLength(0);
+  await link.focus();
+  await expect.poll(() => requests.length).toBeGreaterThan(0);
 });

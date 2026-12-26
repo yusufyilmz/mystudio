@@ -6,6 +6,7 @@ import { requirePortfolioAdmin } from "@internal/lib/services/managed-portfolios
 import { TrelloBoardDirectory } from "@internal/trello/pages";
 import { TrelloService } from "@internal/trello/service";
 import { Button } from "@mystudio/ui/button";
+import { RouterLink } from "@mystudio/ui/link";
 import { Skeleton } from "@mystudio/ui/skeleton";
 import { StudioPage } from "@mystudio/ui/studio";
 import { Toast } from "@mystudio/ui/toast";
@@ -77,7 +78,7 @@ export default async function TrelloBoardsPage() {
     <StudioPage
       actions={
         config && (
-          <Button href="/studio/trello/new" variant="default">
+          <Button href="/studio/trello/new" linkAs={RouterLink} variant="default">
             Create board
           </Button>
         )

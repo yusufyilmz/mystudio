@@ -2,10 +2,11 @@ import { notFound } from "next/navigation";
 
 import { listManagedPortfolios } from "@internal/lib/services/managed-portfolios";
 import { Button } from "@mystudio/ui/button";
+import { HoverPrefetchLink, RouterLink } from "@mystudio/ui/link";
 import { PageBanner } from "@mystudio/ui/page-banner";
 import { StudioPage } from "@mystudio/ui/studio";
 
-import { CreatePortfolioDialog } from "@/components/pageforge/portfolios/public/create/CreatePortfolioDialog";
+import { CreatePortfolioDialog } from "@/features/pageforge/portfolios/public/create/CreatePortfolioDialog";
 
 import { createManagedPortfolioAction } from "./actions";
 
@@ -21,7 +22,7 @@ export default async function PortfolioManager({
     <StudioPage width="xl">
       <PageBanner
         actions={
-          <Button href="/studio" variant="subtle">
+          <Button href="/studio" linkAs={RouterLink} variant="subtle">
             My portfolio
           </Button>
         }
@@ -60,8 +61,12 @@ export default async function PortfolioManager({
             </ul>
             {!result.portfolios.length && <p>No temporary portfolios yet.</p>}
             <nav aria-label="Managed portfolio pages" className="mt-4 flex gap-4">
-              {page > 0 && <a href={`?page=${page - 1}`}>Previous page</a>}
-              {result.hasNext && <a href={`?page=${page + 1}`}>Next page</a>}
+              {page > 0 && (
+                <HoverPrefetchLink href={`?page=${page - 1}`}>Previous page</HoverPrefetchLink>
+              )}
+              {result.hasNext && (
+                <HoverPrefetchLink href={`?page=${page + 1}`}>Next page</HoverPrefetchLink>
+              )}
             </nav>
           </>
         )}

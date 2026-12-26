@@ -4,6 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { Button } from "@mystudio/ui/button";
 import { ArrowLeft, ArrowRight, Eye, FileText, Globe, House, Plus } from "@mystudio/ui/icons";
+import { RouterLink } from "@mystudio/ui/link";
 
 import { PageOptionsButton, SitePreview, SiteTools } from "./SiteTools";
 import { sitePanel } from "./styles";
@@ -40,7 +41,7 @@ export function SiteBuilder({
         <div data-shell="">
           <header>
             <div>
-              <Button href={links.sites} variant="link">
+              <Button href={links.sites} linkAs={RouterLink} variant="link">
                 <ArrowLeft />
                 Site Builder
               </Button>
@@ -54,7 +55,7 @@ export function SiteBuilder({
                 <Plus />
                 Create page
               </Button>
-              <Button href={links.release} variant="outline">
+              <Button href={links.release} linkAs={RouterLink} variant="outline">
                 Review publication
               </Button>
             </div>

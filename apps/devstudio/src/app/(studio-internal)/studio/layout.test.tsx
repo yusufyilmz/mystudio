@@ -13,7 +13,7 @@ vi.mock("@/lib/platform/home/get-home-links", () => ({
   getHomeAction: async () => ({ href: "/studio", label: "Open", signedIn: mocks.signedIn }),
 }));
 vi.mock("@/lib/i18n/get-interface-locale", () => ({ getInterfaceLocale: async () => "en" }));
-vi.mock("@/components/assistant/StudioRouteCompanion", () => ({
+vi.mock("@/features/assistant/StudioRouteCompanion", () => ({
   StudioRouteCompanion: () => <aside>Companion</aside>,
 }));
 
@@ -44,10 +44,10 @@ describe("Studio layout", () => {
     expect(await render()).not.toContain("Companion");
   });
 
-  it("leaves the full-screen chat and page preview bare", async () => {
+  it("always wraps its children regardless of the initial request", async () => {
     for (const path of ["/studio/chat", "/studio/sites/a/pages/b/preview"]) {
       mocks.path = path;
-      expect(await render()).toBe("<div>Screen</div>");
+      expect(await render()).toContain('data-page="studio"');
     }
   });
 });

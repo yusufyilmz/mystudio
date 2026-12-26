@@ -3,12 +3,12 @@ import type { Metadata } from "next";
 import { handleSendMessageAction } from "@/actions/chat/actions";
 import PortfolioPage, {
   generatePortfolioMetadata,
-} from "@/components/pageforge/portfolios/public/published/PortfolioPage";
+} from "@/features/pageforge/portfolios/public/published/PortfolioPage";
 import PublicSitePage, {
   generatePublicSiteMetadata,
   hasPublicSite,
   type PublicSiteProps,
-} from "@/components/pageforge/public-site/PublicSitePage";
+} from "@/features/pageforge/public-site/PublicSitePage";
 
 // /{handle} is the published homepage (a PageForge site, or else the portfolio).
 // /{handle}/{path} is a published PageForge page or collection.

@@ -68,3 +68,14 @@ export const Variants: Story = {
     </div>
   ),
 };
+
+import { HoverPrefetchLink, PreloadLink, RouterLink } from "./index";
+export const Navigation: Story = {
+  render: () => (
+    <nav className="grid gap-md">
+      <RouterLink href="/studio">Studio</RouterLink>
+      <PreloadLink href="/studio/account">Account</PreloadLink>
+      <HoverPrefetchLink href="/studio/sites">Sites</HoverPrefetchLink>
+    </nav>
+  ),
+};

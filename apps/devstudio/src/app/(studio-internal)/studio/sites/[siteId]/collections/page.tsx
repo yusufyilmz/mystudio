@@ -4,7 +4,7 @@ import { getPageForgeCollections } from "@internal/lib/services/pageforge-collec
 import { getPageForgeReleases } from "@internal/lib/services/pageforge-releases";
 import { pageForgeIdSchema } from "@internal/types";
 
-import { CollectionsView } from "@/components/pageforge/site-builder/CollectionsView";
+import { CollectionsView } from "@/features/pageforge/site-builder/CollectionsView";
 import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
 import { requirePageForgeBuilder } from "@/lib/pageforge/access/builder-access";
 import {

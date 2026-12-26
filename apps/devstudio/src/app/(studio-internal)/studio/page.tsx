@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 
+import { StudioHome } from "@/features/studio/StudioHome";
 import { getHomeAction } from "@/lib/platform/home/get-home-links";
 
-import { StudioHome } from "../../../components/studio/StudioHome";
 import { getInterfaceLocale } from "../../../lib/i18n/get-interface-locale";
 import {
   isPageForgeEnabled,

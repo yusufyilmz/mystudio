@@ -2,6 +2,11 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { TrelloBoard, TrelloCard, TrelloList } from "../../types";
+import { TrelloCardDialog } from "./TrelloCardDialog";
+
+const replace = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
+
 import { TrelloBoardWorkspace } from "./TrelloBoardWorkspace";
 
 const board: TrelloBoard = {
@@ -38,7 +43,7 @@ const card: TrelloCard = {
 describe("Trello workspace", () => {
   afterEach(cleanup);
 
-  it("opens a card from its button, loads comments and sends edited details", async () => {
+  it("renders a linked card with comments and sends edited details", async () => {
     const action = vi.fn().mockResolvedValue({ ok: true });
     const readComments = vi.fn().mockResolvedValue({
       comments: [
@@ -46,20 +51,20 @@ describe("Trello workspace", () => {
       ],
     });
     render(
-      <TrelloBoardWorkspace
+      <TrelloCardDialog
         action={action}
-        board={board}
-        cards={[card]}
+        card={card}
+        closeHref="/board"
+        comments={await readComments()}
         lists={lists}
-        readComments={readComments}
+        reload={readComments}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: card.name }));
     expect(await screen.findByText("Ready for review")).toBeTruthy();
     expect(screen.getByRole("combobox", { name: "Move to list" })).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Publish release notes" } });
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/board"));
     expect(action).toHaveBeenCalledWith({
       cardId: card.id,
       desc: "",
@@ -75,9 +80,12 @@ describe("Trello workspace", () => {
         action={action}
         board={board}
         cards={[card]}
+        cardsHref="/board/cards"
         lists={lists}
-        readComments={vi.fn()}
       />,
+    );
+    expect(screen.getByRole("link", { name: card.name }).getAttribute("href")).toBe(
+      "/board/cards/card",
     );
     fireEvent.drop(screen.getByRole("heading", { name: "Done" }), {
       dataTransfer: { getData: () => card.id },

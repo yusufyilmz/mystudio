@@ -3,7 +3,8 @@ import { expect, signInAs, test } from "../../support/fixture-owners";
 import { confirmPublication } from "../../support/publication";
 
 test("signed out visitors cannot open management pages or private PDFs", async ({ page }) => {
-  expect((await page.goto("/studio/portfolios"))?.status()).toBe(404);
+  await page.goto("/studio/portfolios");
+  await expect(page.getByRole("heading", { name: "Page Not Found" })).toBeVisible();
   const pdf = await page.request.get(
     "/studio/portfolios/99999999-9999-4999-8999-999999999999/cv.pdf",
   );
@@ -120,7 +121,8 @@ test("an administrator creates, edits, publishes, hides and transfers an importe
   await expect(page).toHaveURL("/studio/portfolios");
   await expect(page.getByRole("link", { name: "Edit portfolio" })).toHaveCount(0);
   expect((await page.request.get(`${editorUrl}/cv.pdf`)).status()).toBe(403);
-  expect((await page.goto(editorUrl))?.status()).toBe(404);
+  await page.goto(editorUrl);
+  await expect(page.getByRole("heading", { name: "Page Not Found" })).toBeVisible();
   await context.clearCookies();
   await signInAs(context, recipient);
   await page.goto(`/managed-portfolio-${n}/edit`);
@@ -128,7 +130,8 @@ test("an administrator creates, edits, publishes, hides and transfers an importe
   await expect(page.getByRole("textbox", { exact: true, name: "Full name" })).toHaveValue(
     "Creative Managed",
   );
-  expect((await page.goto("/studio/portfolios"))?.status()).toBe(404);
+  await page.goto("/studio/portfolios");
+  await expect(page.getByRole("heading", { name: "Page Not Found" })).toBeVisible();
   await visitor.close();
 });
 

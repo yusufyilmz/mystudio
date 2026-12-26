@@ -140,6 +140,7 @@
       "components",
       "config",
       "env",
+      "features",
       "fonts",
       "hooks",
       "lib",

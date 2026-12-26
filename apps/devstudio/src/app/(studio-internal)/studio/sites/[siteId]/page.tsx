@@ -4,7 +4,7 @@ import { getPageForgeReleases } from "@internal/lib/services/pageforge-releases"
 import { SiteImages } from "@internal/pageforge/site-builder";
 import { pageForgeIdSchema } from "@internal/types";
 
-import { SiteBuilder } from "@/components/pageforge/site-builder/SitesView";
+import { SiteBuilder } from "@/features/pageforge/site-builder/SitesView";
 import { premiumAiConfigured } from "@/lib/billing/server";
 import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
 import { requirePageForgeBuilder } from "@/lib/pageforge/access/builder-access";

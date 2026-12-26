@@ -111,9 +111,9 @@ function FooterNavigation({
             {title}
           </h2>
           <ul className="m-0 flex list-none flex-col gap-sm p-0">
-            {links.map(({ external, href, id, label: linkLabel }) => (
+            {links.map(({ external, href, id, label: linkLabel, linkAs: Link = "a" }) => (
               <li key={id ?? href}>
-                <a
+                <Link
                   className="inline-flex items-center gap-xs text-sm text-muted-foreground transition-colors motion-duration-fast hover:text-foreground"
                   href={href}
                   rel={external ? "noopener noreferrer" : undefined}
@@ -121,7 +121,7 @@ function FooterNavigation({
                 >
                   {linkLabel}
                   {external && <ArrowUpRight aria-hidden="true" className="size-3.5" />}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

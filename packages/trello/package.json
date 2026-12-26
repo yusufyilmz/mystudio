@@ -24,6 +24,7 @@
     "@internal/config": "workspace:*",
     "@internal/utils": "workspace:*",
     "@mystudio/ui": "workspace:*",
+    "next": "catalog:",
     "react": "catalog:",
     "uuid": "catalog:",
     "zustand": "catalog:"

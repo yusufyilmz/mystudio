@@ -24,7 +24,7 @@ import {
 } from "@internal/types";
 import { CustomPortfolioSection } from "@mystudio/ui/sections";
 
-import { StudioProfileEditor as ProfileEditor } from "@/components/pageforge/portfolios/editor/StudioProfileEditor";
+import { StudioProfileEditor as ProfileEditor } from "@/features/pageforge/portfolios/editor/StudioProfileEditor";
 
 import type { PortfolioActions } from "../src/providers/portfolios/portfolio-actions-context";
 

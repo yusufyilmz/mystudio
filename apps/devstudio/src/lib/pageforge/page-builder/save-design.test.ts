@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PageForgePersistenceError } from "@internal/lib/services/pageforge-drafts";
 
-import { journalDesign } from "@/components/pageforge/page-builder/DesignBuilder.fixtures";
+import { journalDesign } from "@/features/pageforge/page-builder/DesignBuilder.fixtures";
 
 import { saveDesign } from "./save-design";
 

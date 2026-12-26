@@ -1,4 +1,4 @@
-import { PlatformHeader } from "@/components/platform/PlatformHeader";
+import { PlatformHeader } from "@/components/header/PlatformHeader";
 import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
 
 export default async function LoginHeaderSlot() {

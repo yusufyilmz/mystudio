@@ -1,4 +1,4 @@
-import { StudioRouteFooter } from "@/components/studio/StudioRouteFooter";
+import { StudioRouteFooter } from "@/components/footer/StudioRouteFooter";
 
 export default async function StudioPageFooterSlot({
   params,

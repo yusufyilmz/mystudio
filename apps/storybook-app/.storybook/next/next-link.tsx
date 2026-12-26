@@ -11,3 +11,7 @@ export default function Link({
     </a>
   );
 }
+
+export function useLinkStatus() {
+  return { pending: false };
+}

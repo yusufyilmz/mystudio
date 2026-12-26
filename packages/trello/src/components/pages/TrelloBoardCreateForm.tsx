@@ -7,6 +7,7 @@ import { Button } from "@mystudio/ui/button";
 import { Card, CardBody } from "@mystudio/ui/card";
 import { Input } from "@mystudio/ui/input";
 import { Label } from "@mystudio/ui/label";
+import { RouterLink } from "@mystudio/ui/link";
 import { SelectField, SelectItem } from "@mystudio/ui/select";
 import { Textarea } from "@mystudio/ui/textarea";
 
@@ -45,13 +46,17 @@ export function TrelloBoardCreateForm({ action, boardsHref }: TrelloBoardCreateF
           <div className="grid gap-4" ref={result} tabIndex={-1}>
             <Alert description={`“${state.name}” is ready to use.`} title="Board created" />
             <div className="flex flex-wrap gap-3">
-              {state.workspaceHref && <Button href={state.workspaceHref}>Open board</Button>}
+              {state.workspaceHref && (
+                <Button href={state.workspaceHref} linkAs={RouterLink}>
+                  Open board
+                </Button>
+              )}
               {state.href && (
                 <Button href={state.href} variant="subtle">
                   Open in Trello
                 </Button>
               )}
-              <Button href={boardsHref} variant="subtle">
+              <Button href={boardsHref} linkAs={RouterLink} variant="subtle">
                 Back to boards
               </Button>
             </div>
@@ -124,7 +129,7 @@ export function TrelloBoardCreateForm({ action, boardsHref }: TrelloBoardCreateF
               <Button disabled={pending} type="submit">
                 {pending ? "Creating board…" : "Create board"}
               </Button>
-              <Button href={boardsHref} variant="subtle">
+              <Button href={boardsHref} linkAs={RouterLink} variant="subtle">
                 Cancel
               </Button>
             </div>

@@ -101,6 +101,14 @@ describe("PageLayout", () => {
     expect(main.contains(screen.getByRole("contentinfo"))).toBe(false);
   });
 
+  it("does not render stray text after the page frame", () => {
+    const { container } = mount({
+      companion: <aside>Companion</aside>,
+      footer: <footer>Bottom</footer>,
+    });
+    expect(container.textContent).not.toContain("`");
+  });
+
   it("keeps a footer below the first screen, and adds no scroll without one", () => {
     mount({ footer: <footer>Bottom</footer> });
     expect(screen.getByRole("main").classList.contains("min-h-svh")).toBe(true);

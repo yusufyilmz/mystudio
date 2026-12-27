@@ -151,7 +151,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvasElement.textContent).not.toContain("`");
     await expect(canvas.getByRole("main")).toHaveAttribute("id", "page-content");
     await expect(canvas.getByRole("link", { name: "Skip to content" })).toHaveAttribute(
       "href",

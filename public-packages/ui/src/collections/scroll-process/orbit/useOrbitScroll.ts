@@ -13,6 +13,12 @@ import {
   stepIndexForProgress,
 } from "./scroll-process-math";
 
+type PendingJump = { index: number; until: number };
+
+function isWaitingForStep(jump: PendingJump | null, next: number) {
+  return jump !== null && next !== jump.index && performance.now() < jump.until;
+}
+
 export const orbitStepAngle = 40;
 
 type OrbitOptions = ReturnType<typeof useProcessSelection> &
@@ -34,7 +40,7 @@ export function useOrbitScroll({
     typeof window === "undefined" ? 0 : window.innerHeight,
   );
   const rotation = useMotionValue(-active * orbitStepAngle);
-  const pending = useRef<{ index: number; until: number } | null>(null);
+  const pending = useRef<PendingJump | null>(null);
   const previousOrder = useRef(order);
   const offsets = useRef<number[]>([]);
   const lastStep = useRef(active);
@@ -44,12 +50,10 @@ export function useOrbitScroll({
       const { height } = readScrollMetrics(root);
       if (!scrolling) {
         setViewport(height);
-        const content = contentRef.current;
-        if (content)
-          offsets.current = Array.from(
-            content.children,
-            (child) => (child as HTMLElement).offsetTop,
-          );
+        offsets.current = Array.from(
+          contentRef.current?.children ?? [],
+          (child) => (child as HTMLElement).offsetTop,
+        );
       }
       const distance = (root?.getBoundingClientRect().top ?? 0) - track.getBoundingClientRect().top;
       const range = track.offsetHeight - height;
@@ -60,11 +64,14 @@ export function useOrbitScroll({
       const progress = continuous
         ? continuousProgress(distance, height, offsets.current)
         : distance / range;
-      rotation.set(orbitRotation(progress, count, orbitStepAngle));
       const next = stepIndexForProgress(progress, count);
-      // Ignore intermediate steps while a press scrolls to its target.
+      // A measurement may run before a requested scroll reaches its target.
       const jump = pending.current;
-      if (jump && next !== jump.index && performance.now() < jump.until) return;
+      const waiting = isWaitingForStep(jump, next);
+      if (waiting && !scrolling) return;
+      rotation.set(orbitRotation(progress, count, orbitStepAngle));
+      // Animate through intermediate positions without selecting another step.
+      if (waiting) return;
       pending.current = null;
       if (next !== lastStep.current) {
         lastStep.current = next;
@@ -106,8 +113,10 @@ export function useOrbitScroll({
   );
 
   useLayoutEffect(() => {
+    // Selections from this hook already follow the scrolling position. An external
+    // selection (or a reordered track) needs its own rotation and scroll update.
+    if (previousOrder.current === order && lastStep.current === active) return;
     lastStep.current = active;
-    if (previousOrder.current === order) return;
     previousOrder.current = order;
     pending.current = null;
     rotation.set(-active * orbitStepAngle);

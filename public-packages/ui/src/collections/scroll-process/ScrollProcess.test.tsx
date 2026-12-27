@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ScrollProcess, scrollProcessPinnedQuery } from "./ScrollProcess";
@@ -155,6 +155,51 @@ describe("ScrollProcess", () => {
     expect(onStepChange).toHaveBeenCalledWith(0);
     expect(screen.getByText("Add your content and brand.")).toBeTruthy();
   });
+
+  it.each(["orbit", "continuous-orbit"] as const)(
+    "synchronizes %s when the host changes the controlled step",
+    async (variant) => {
+      stubMedia({ pinned: true, reduced: false });
+      const root = document.createElement("div");
+      Object.defineProperty(root, "clientHeight", { value: 500 });
+      root.scrollTo = vi.fn();
+      const scrollContainer = { current: root };
+      const onStepChange = vi.fn();
+      const view = (step: number) => (
+        <ScrollProcess
+          container={scrollContainer}
+          label="Guide"
+          onStepChange={onStepChange}
+          step={step}
+          steps={steps}
+          variant={variant}
+        />
+      );
+      const { container, rerender } = render(view(0));
+      const track = container.querySelector<HTMLElement>('[data-slot="scroll-process-track"]');
+      const orbit = container.querySelector<HTMLElement>('[data-slot="scroll-process-orbit"]');
+      if (!track || !orbit) throw new Error("Missing pinned orbit");
+      Object.defineProperty(track, "offsetHeight", { value: 1500 });
+      root.scrollTop = 100;
+      track.getBoundingClientRect = () => new DOMRect(0, -100, 400, 1500);
+      if (variant === "continuous-orbit") {
+        const sections = track.querySelectorAll('[data-slot="scroll-process-step"]');
+        sections.forEach((section, index) => {
+          Object.defineProperty(section, "offsetTop", { value: index * 500 });
+        });
+      }
+
+      rerender(view(2));
+
+      expect(screen.getByRole("button", { current: "step" }).textContent).toBe("Make it yours");
+      expect(root.scrollTo).toHaveBeenCalledWith({
+        behavior: "instant",
+        top: variant === "orbit" ? (1000 * 2.5) / 3 : 1000,
+      });
+      await waitFor(() => expect(orbit.style.transform).toContain("rotate(-80deg)"));
+      expect(onStepChange).not.toHaveBeenCalled();
+    },
+  );
 
   it("stays static for a single step even when pinning is available", () => {
     stubMedia({ pinned: true, reduced: false });

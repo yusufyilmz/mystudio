@@ -87,9 +87,8 @@ export function PageFrame({
           </main>
           {footer}
         </div>
-        `{" "}
       </WithScrollControls>
-      ` {companion}
+      {companion}
       {pointerCircle ? <MouseCircle /> : null}
       {rail ? <Navigator {...(rail === true ? {} : rail)} /> : null}
       {celebration ? (

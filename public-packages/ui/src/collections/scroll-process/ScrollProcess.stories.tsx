@@ -159,6 +159,33 @@ export const Playable: Story = {
   },
 };
 
+export const ControlledStep: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const navigator = canvas.queryByRole("navigation");
+    if (!navigator) return;
+    await userEvent.click(canvas.getByRole("button", { name: "Select last step" }));
+    await expect(canvas.getByRole("button", { current: "step" })).toHaveTextContent(
+      "Make it yours",
+    );
+    const orbit = navigator.querySelector<HTMLElement>('[data-slot="scroll-process-orbit"]');
+    await waitFor(() => expect(orbit?.style.transform).toContain("rotate(-80deg)"));
+  },
+  render: function ControlledStepDemo(args) {
+    const ref = useRef<HTMLDivElement>(null);
+    const [step, setStep] = useState(0);
+    return (
+      <div className="grid gap-md">
+        <Button className="justify-self-start" onClick={() => setStep(args.steps.length - 1)}>
+          Select last step
+        </Button>
+        <div className="h-[500px] overflow-y-auto" ref={ref}>
+          <ScrollProcess {...args} container={ref} onStepChange={setStep} step={step} />
+        </div>
+      </div>
+    );
+  },
+};
+
 export const ContinuousOrbit: Story = {
   args: { variant: "continuous-orbit" },
 };

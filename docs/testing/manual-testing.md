@@ -6,7 +6,7 @@
 
 - [Shared UI translations and English fallback](#shared-ui-translations)
 - [Shared dev sign-in](#shared-dev-sign-in)
-- [Studio navigation](#studio-navigation)
+- [Studio navigation and active header links](#studio-navigation)
 - [Visitor theme, mouse glow, account saving and notification bell](#shared-visitor-theme)
 - [UI component families and section imports](#ui-component-families)
 - [Mystudio shared UI migration](#mystudio-shared-ui-migration), including portfolio access, reviews, sign-in, theme switching, the UI foundation and standalone controls
@@ -30,7 +30,7 @@
 - [UI layout, sticky sections, split headings, heading actions, toolbar actions, tabs and preview controls](#ui-layout)
 - [Card loading, Card and Background prop galleries, motion, gradient headings and marquee](#ui-surface-effects)
 - [UI icons](#ui-icons)
-- [UI scroll process](#ui-scroll-process)
+- [UI scroll process, including controlled steps](#ui-scroll-process)
 - [UI navigator placement and section previews](#ui-navigator)
 - [Pointer depth, scroll motion, counter, typed phrases, paper burst and glint headings](#ui-motion-effects)
 - [UI scroll and foreground effects](#ui-scroll-effects)
@@ -81,7 +81,7 @@
 - [Fitness task plans — manual testing](#fitness-task-plans)
 - [My Fitness Studio workspaces and shared UI](#fitness-workspaces)
 - [Google profile import and field review](#google-import)
-- [Platform and Studio page layouts, backgrounds and pointer circle](#page-layouts)
+- [Platform and Studio page layouts, clean page frame, backgrounds and pointer circle](#page-layouts)
 - [Homepage (V12) with PageForge entry, full-width examples, theme preview, deferred section library, gallery and FAQ](#home)
 - [English and Turkish interface (homepage, login and custom routes)](#i18n)
 - [Reviewed job-specific CV drafts — task 26](#job-cv)
@@ -375,6 +375,7 @@ Local review for navigation, loading screens and card links. Follow [Before you 
 | 7 | [Home](http://localhost:3001/) | `/` | Signed out, choose Sign in, press Escape, reopen and refresh. | Escape restores the homepage. Refresh opens the full [login page](http://localhost:3001/login). | Not run |
 | 8 | [Sites](http://localhost:3001/studio/sites) | `/studio/sites` | Open a published site on its configured test domain and request an unknown page. | The correct language and theme load. The missing public page returns 404. | Not run |
 | 9 | [Studio](http://localhost:3001/studio) | `/studio/chat` | Open the companion, apply a suggestion, type a message, press Back and reopen. Cancel and then confirm Close. Save, clear the composer and refresh. | The panel restores the draft and message. Only Save writes the profile. Refresh opens standalone chat. | Not run |
+| 10 | [Studio](http://localhost:3001/studio) | `/studio`, `/studio/sites` | With PageForge enabled, select Sites in the header and use Back and Forward. | Only the current destination is selected, including in the mobile menu. | Not run manually. |
 
 ## request-limits
 
@@ -1842,6 +1843,7 @@ Use the local Mystudio fixture build in desktop and mobile Chromium. Start signe
 | 7 | [MyDevPortfolio home](http://localhost:3002/) | `/`, `/setup` | Run `pnpm dev:devportfolio`. Press Tab, then Enter on the home page. Open setup. | **Skip to content** passes the navigation. Setup shows no home navigation. | Not run by hand. Unit tests cover the one `main`, its order and the header slots. |
 | 8 | [Studio account](http://localhost:3100/studio/account) | `/studio/account`, `/studio/chat`, `/studio`, `/[username]/edit` | Sign in as the fixture owner and move between these pages. | Account and Studio home show the Studio header and footer. Chat shows neither. The editor shows only the header. | Passed locally in desktop and mobile Chromium (`page-chrome.spec.ts`). |
 | 9 | [Page Layout with effects](http://localhost:6006/?path=/story/ui-layout-page-shell-page-layout--with-effects) | `/?path=/story/ui-layout-page-shell-page-layout--with-effects` | Open local Storybook with motion and pointer effects enabled. Move the mouse, then set `foreground.pointerCircle` to false in Controls. | The ring follows the mouse until disabled. Orbit rings and ambient light remain on one fixed background. | Storybook checked the artwork, lighting and circle. Manual toggle **Not run**. |
+| 10 | [Page Layout](http://localhost:6006/?path=/story/ui-layout-page-shell-page-layout--default) | `/?path=/story/ui-layout-page-shell-page-layout--default` | Scroll below the footer in the default story. | No stray characters or extra text line appear after the frame. | Not run manually. |
 
 Return to the [manual testing index](#index).
 
@@ -5664,6 +5666,7 @@ Return to the [manual testing index](#index).
 | 10 | [Reorder steps](http://localhost:6006/?path=/story/ui-effects-scroll-process-scroll-process--reordered) | Select Arrange, then move the first step to the end. | Arrange stays selected and becomes step one. | Chromium story passed. |
 | 11 | [Sidebar](http://localhost:6006/?path=/story/ui-effects-scroll-process-scroll-process--sidebar) | Focus Arrange, press Enter, then scroll the panel back manually. | The marker follows the panel. The page stays in place. | Keyboard play test passed. Manual return pending. |
 | 12 | [All Variants](http://localhost:6006/?path=/story/ui-effects-scroll-process-scroll-process--all-variants&globals=mode:dark) | Scroll the first orbit to the last step. Then narrow the preview. | The continuous orbit stays on Select. Both orbits become lists at phone width. | Chromium play test and dark phone preview passed. |
+| 13 | [Controlled step](http://localhost:6006/?path=/story/ui-effects-scroll-process-scroll-process--controlled-step) | Select **Select last step** at desktop width, without clicking the orbit. | The host selects the last step; the wheel, scroll position and current step move together. | Not run manually. |
 
 ## ui-navigator
 

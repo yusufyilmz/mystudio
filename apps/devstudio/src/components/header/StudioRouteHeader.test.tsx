@@ -1,6 +1,9 @@
+// @vitest-environment jsdom
+
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, render as mount, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { StudioRouteHeader } from "./StudioRouteHeader";
 
@@ -23,6 +26,22 @@ vi.mock(import("@/actions/account/save-account-locale"), () => ({
   saveAccountLocaleAction: vi.fn(),
 }));
 vi.mock(import("@/components/account-menu"), () => ({ ProfileMenu: () => null }));
+vi.mock(import("next/navigation"), async (original) => {
+  const { useSyncExternalStore } = await import("react");
+  const subscribe = (listener: () => void) => {
+    window.addEventListener("popstate", listener);
+    return () => window.removeEventListener("popstate", listener);
+  };
+  return {
+    ...(await original()),
+    usePathname: () =>
+      useSyncExternalStore(
+        subscribe,
+        () => window.location.pathname,
+        () => "/studio",
+      ),
+  };
+});
 vi.mock(import("./StudioHeaderLink"), () => ({
   StudioHeaderLink: (props) => <a {...props} />,
 }));
@@ -33,6 +52,32 @@ describe("StudioRouteHeader", () => {
   beforeEach(() => {
     mocks.signedIn = true;
     mocks.readSite.mockReset().mockResolvedValue({ id: site, settings: { title: "My site" } });
+  });
+
+  afterEach(() => {
+    cleanup();
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("updates the active header destination without remounting the layout", async () => {
+    window.history.replaceState(null, "", "/studio");
+    mount(await StudioRouteHeader({ path: "/studio" }));
+    const workspace = screen.getByRole("link", { name: "Workspace" });
+    const sites = screen.getByRole("link", { name: "Sites" });
+    expect(workspace.getAttribute("aria-current")).toBe("page");
+
+    const navigate = (path: string) => {
+      act(() => {
+        window.history.pushState(null, "", path);
+        window.dispatchEvent(new PopStateEvent("popstate"));
+      });
+    };
+    navigate("/studio/sites");
+    expect(sites.getAttribute("aria-current")).toBe("page");
+    expect(workspace.getAttribute("aria-current")).toBeNull();
+    navigate("/studio");
+    expect(workspace.getAttribute("aria-current")).toBe("page");
+    expect(sites.getAttribute("aria-current")).toBeNull();
   });
 
   it("links the member's open site beside the site list", async () => {

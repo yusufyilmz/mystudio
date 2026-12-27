@@ -2,7 +2,6 @@ import { getMessages } from "@internal/config/i18n";
 import { getPageForgeDrafts } from "@internal/lib/services/pageforge-drafts";
 import { pageForgeIdSchema } from "@internal/types";
 import { Brand } from "@mystudio/ui/brand";
-import { PageHeader } from "@mystudio/ui/header";
 
 import { saveAccountLocaleAction } from "@/actions/account/save-account-locale";
 import { ProfileMenu } from "@/components/account-menu";
@@ -14,7 +13,7 @@ import { isPageForgeEnabled } from "@/lib/pageforge/access/builder-access";
 import { sitePath, sitesPath } from "@/lib/pageforge/routes";
 import { getHomeAction } from "@/lib/platform/home/get-home-links";
 
-import { StudioHeaderLink } from "./StudioHeaderLink";
+import { StudioHeader } from "./StudioHeader";
 
 /** Loads the Studio header for a URL: the member's links, open site and account tools. */
 export async function StudioRouteHeader({ path }: { path: string }) {
@@ -35,7 +34,7 @@ export async function StudioRouteHeader({ path }: { path: string }) {
   const copy = studioLayoutLabels(locale, links);
   return (
     <div className={`contents ${studioFieldClass}`}>
-      <PageHeader
+      <StudioHeader
         brand={
           <Brand aria-label="MyStudio" className="max-lg:[&>span]:hidden" href={copy.homeHref} />
         }
@@ -46,9 +45,10 @@ export async function StudioRouteHeader({ path }: { path: string }) {
           ) : undefined
         }
         navigation={{
-          items: copy.links.map((link) => ({ ...link, linkAs: StudioHeaderLink })),
+          items: copy.links,
           label: copy.labels.navigation,
         }}
+        path={path}
         profileMenu={<ProfileMenu action={action} protectDraft={path.endsWith("/edit")} />}
         signedIn={action.signedIn}
         theme

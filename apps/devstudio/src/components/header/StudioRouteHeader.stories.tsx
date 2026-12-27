@@ -9,7 +9,7 @@ import { LocaleProvider } from "@mystudio/ui/locale";
 import { PageLanguage } from "@/components/page-language/PageLanguage";
 import { studioLayoutLabels } from "@/lib/i18n/labels";
 
-function studioArgs(locale: Locale, withSites = true) {
+function studioArgs(locale: Locale, withSites = true, path = "/studio") {
   const copy = studioLayoutLabels(
     locale,
     withSites ? [{ href: "/studio/sites", label: getMessages(locale).studio.shell.sites }] : [],
@@ -19,7 +19,10 @@ function studioArgs(locale: Locale, withSites = true) {
     language: (
       <PageLanguage compact locale={locale} saveLocaleAction={async () => ({ saved: true })} />
     ),
-    navigation: { items: copy.links, label: copy.labels.navigation },
+    navigation: {
+      items: copy.links.map((link) => ({ ...link, current: link.href === path })),
+      label: copy.labels.navigation,
+    },
   };
 }
 
@@ -47,6 +50,23 @@ type Story = StoryObj<typeof meta>;
 export const WithSites: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("banner")).toHaveAttribute("data-context", "studio");
+    await expect(canvas.getByRole("link", { name: "Workspace" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  },
+};
+
+export const SitesCurrent: Story = {
+  args: studioArgs("en", true, "/studio/sites"),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "Sites" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(canvas.getByRole("link", { name: "Workspace" })).not.toHaveAttribute(
+      "aria-current",
+    );
   },
 };
 

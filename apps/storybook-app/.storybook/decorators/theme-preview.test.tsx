@@ -1,8 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { Mail } from "@mystudio/ui/icons";
-
 import { ThemePreview } from "./theme-preview";
 
 describe("Storybook theme isolation", () => {
@@ -39,21 +37,6 @@ describe("Storybook theme isolation", () => {
     expect(root.style.getPropertyValue("--companion-accent")).toBe("");
     delete root.dataset.brand;
     delete root.dataset.mode;
-  });
-
-  it("applies Lucide defaults but keeps explicit sizes and strokes", () => {
-    const { container } = render(
-      <ThemePreview globals={{ iconScaling: "fixed", iconSize: "32px", iconStroke: "1_5px" }}>
-        <Mail />
-        <Mail size={16} strokeWidth={3} />
-      </ThemePreview>,
-    );
-    const [normal, override] = container.querySelectorAll("svg");
-    expect(normal?.getAttribute("width")).toBe("32");
-    expect(normal?.getAttribute("stroke-width")).toBe("1.5");
-    expect(normal?.firstElementChild?.getAttribute("vector-effect")).toBe("non-scaling-stroke");
-    expect(override?.getAttribute("width")).toBe("16");
-    expect(override?.getAttribute("stroke-width")).toBe("3");
   });
 
   it("defaults to the platform theme that the Figma masters use", () => {

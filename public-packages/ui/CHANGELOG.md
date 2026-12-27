@@ -1,5 +1,11 @@
 # @mystudio/ui
 
+## 6.0.1
+
+### Patch Changes
+
+- Remove stray text below PageFrame and synchronize the ScrollProcess orbit and scroll position when a host changes its controlled step.
+
 ## 6.0.0
 
 ### Major Changes

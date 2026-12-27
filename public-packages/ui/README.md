@@ -291,7 +291,7 @@ For a floating companion, `CompanionLayoutContext` from `@mystudio/ui/agent-comp
 
 ## `provider/`
 
-`ThemeProvider`, the store and `useAppearance`. [`labels/`](src/theme/providers/labels) holds the translated text and hidden settings of the controls.
+`ThemeProvider`, the store and `useAppearance`. [`appearanceLabel`](src/theme/variables/labels.ts) provides English names for settings and options.
 
 ## `appearance/`
 

@@ -20,7 +20,8 @@ import type { ForegroundOptions } from "./types";
 
 const radii = ["none", "sm", "md", "lg", "xl", "2xl", "full"] as const;
 const shadows = ["none", "xs", "sm", "md", "lg"] as const;
-const frame = "grid min-h-64 min-w-0 place-items-center border border-border/75 p-lg";
+const frame =
+  "grid min-h-[var(--background-preview-height,16rem)] min-w-0 place-items-center border border-border/75 p-lg";
 
 const meta = {
   args: {
@@ -161,39 +162,48 @@ const groups = {
   )),
 };
 
+// Keep the existing story IDs and capture every group once across the two snapshots.
+type BackgroundGroup = keyof typeof groups;
+const effectsAndMotion: BackgroundGroup[] = [
+  "effect",
+  "composition",
+  "animation",
+  "motion",
+  "hoverEffect",
+  "foreground",
+  "scrollVariant",
+  "scrollProgress",
+  "scrollButton",
+  "scrollToTop",
+];
+const layersAndSurfaces = (Object.keys(groups) as BackgroundGroup[]).filter(
+  (group) => !effectsAndMotion.includes(group),
+);
+
+// Chromatic measures the whole page, including Storybook's padding.
+const checkGallerySize: Story["play"] = async ({ canvasElement }) => {
+  const page = canvasElement.ownerDocument;
+  await page.fonts.ready;
+  const { scrollHeight, scrollWidth } = page.documentElement;
+  await expect(
+    scrollHeight * scrollWidth,
+    `Gallery size ${scrollWidth} x ${scrollHeight}`,
+  ).toBeLessThanOrEqual(25_000_000);
+};
+
 export const AllProps: Story = {
-  render: () => <AllPropGalleries component="Background" groups={groups} />,
+  name: "Layers and surfaces",
+  play: checkGallerySize,
+  render: () => (
+    <AllPropGalleries component="Background" groups={groups} variants={layersAndSurfaces} />
+  ),
 };
 
 export const AllVariants: Story = {
+  name: "Effects and motion",
+  play: checkGallerySize,
   render: () => (
-    <AllPropGalleries
-      component="Background"
-      groups={groups}
-      variants={[
-        "effect",
-        "gradient",
-        "fill",
-        "pattern",
-        "image",
-        "overlay",
-        "dots",
-        "grid",
-        "lines",
-        "animation",
-        "mask",
-        "blur",
-        "radius",
-        "shadow",
-        "surface",
-        "lighting",
-        "borderAccent",
-        "borderEffect",
-        "hoverEffect",
-        "motion",
-        "composition",
-      ]}
-    />
+    <AllPropGalleries component="Background" groups={groups} variants={effectsAndMotion} />
   ),
 };
 

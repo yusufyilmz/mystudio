@@ -60,3 +60,12 @@ export const Dark: Story = {
     await expect(button.querySelector(".lucide-moon")).not.toBeVisible();
   },
 };
+
+export const AllVariants: Story = {
+  render: () => (
+    <div className="flex gap-md">
+      <Example initialMode="light" />
+      <Example initialMode="dark" {...Dark.args} />
+    </div>
+  ),
+};

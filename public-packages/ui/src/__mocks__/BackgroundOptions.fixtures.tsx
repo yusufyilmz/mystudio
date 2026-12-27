@@ -213,7 +213,7 @@ export function AllPropGalleries<T extends Record<string, ReactNode>>({
         component === "Button" &&
           "grid-flow-row-dense xl:grid-cols-2 **:data-variant-gallery:grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))]",
         component === "Background" &&
-          "**:data-variant-gallery:grid-cols-1 sm:**:data-variant-gallery:grid-cols-2 xl:**:data-variant-gallery:grid-cols-3 [&_[data-story-variant]:has([data-preview-title])>div:first-child]:hidden",
+          "[--background-preview-height:9rem] **:data-variant-gallery:grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] [&_[data-story-variant]:has([data-preview-title])>div:first-child]:hidden",
       )}
     >
       <header className="col-span-full flex items-baseline justify-between border-b pb-md">

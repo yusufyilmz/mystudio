@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 
+import { StoryGallery } from "../../__mocks__/StoryGallery";
 import { research } from "../SectionViews.fixtures";
 import { SectionWithHeading } from "./SectionWithHeading";
 
@@ -75,4 +76,13 @@ export const ReadingCard: Story = {
     surface: "card",
     width: "reading",
   },
+};
+
+export const AllVariants: Story = {
+  render: () => (
+    <StoryGallery
+      stories={{ default: meta, ReadingCard, Sticky, WithoutSeparator, WithSeparator }}
+      wide
+    />
+  ),
 };

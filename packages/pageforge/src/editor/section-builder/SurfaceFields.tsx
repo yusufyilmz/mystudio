@@ -9,13 +9,14 @@ import {
 import { Button } from "@mystudio/ui/button";
 import { TextField } from "@mystudio/ui/text-field";
 
+import { cardEffects } from "../../document/sections/card-effects";
 import { AssetField, Choice } from "../shared/DesignFields";
 
 type Values = Record<string, unknown>;
 type Options<S extends z.ZodObject> = { value?: z.output<S>; write: (value?: z.output<S>) => void };
 type Props =
   | ({ assets?: PageForgeAsset[]; kind: "background" } & Options<typeof background>)
-  | ({ kind: "card" } & Options<typeof card>);
+  | ({ kind: "card"; featured?: boolean } & Options<typeof card>);
 
 function fields(value: unknown): Values {
   return typeof value === "object" && value !== null ? { ...value } : {};
@@ -249,21 +250,35 @@ function Controls({
 
 export function SurfaceFields(props: Props) {
   const t = useMessages().studio.sectionTools;
-  const schema = props.kind === "card" ? card : background;
+  const schema =
+    props.kind === "background"
+      ? background
+      : props.featured
+        ? card.omit({ backdrop: true, spotlight: true })
+        : card.omit({ backdrop: true, shimmer: true, spotlight: true });
+  const value =
+    props.kind === "background"
+      ? fields(props.value)
+      : {
+          ...cardEffects(props.value ?? {}, props.featured),
+          ...(props.featured && props.value?.shimmer !== undefined
+            ? { shimmer: props.value.shimmer }
+            : {}),
+        };
   return (
     <details>
       <summary>{t[props.kind]}</summary>
       <Controls
         assets={props.kind === "background" ? props.assets : undefined}
         shape={schema.shape}
-        value={fields(props.value)}
+        value={value}
         write={(next) => {
           if (!Object.keys(next).length) props.write(undefined);
           else if (props.kind === "card") props.write(next as z.output<typeof card>);
           else props.write(next as z.output<typeof background>);
         }}
       />
-      {!schema.safeParse(props.value ?? {}).success && <p role="alert">{t.failed}</p>}
+      {!schema.safeParse(value).success && <p role="alert">{t.failed}</p>}
       <Button
         className="mt-sm w-full"
         disabled={!props.value}

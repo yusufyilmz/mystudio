@@ -1,3 +1,5 @@
+"use client";
+
 import type { ReactNode } from "react";
 
 import { ArrowUpRight } from "lucide-react";
@@ -7,6 +9,7 @@ import { Brand, Wordmark } from "../../navigation/brand";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 import { getNameInitials } from "../../utils/initials";
+import { useUiText } from "../locale";
 import { Separator } from "../separator";
 import type { FooterLink, FooterLinkGroup, FooterProps, FooterViewport } from "./types";
 
@@ -49,8 +52,8 @@ function CreateAction({ children, href }: { children: ReactNode; href: string })
 /** MyStudio attribution and invitation for a portfolio footer. */
 export function FooterPlatform({
   actionHref,
-  actionLabel = "Create your website",
-  description = "Build your own website with MyStudio.",
+  actionLabel: actionLabelProp,
+  description: descriptionProp,
   homeHref = "/",
 }: {
   actionHref: string;
@@ -58,6 +61,14 @@ export function FooterPlatform({
   description?: string;
   homeHref?: string;
 }) {
+  const uiText = useUiText("footer");
+  const actionLabel =
+    actionLabelProp === undefined ? uiText("actionLabel", "Create your website") : actionLabelProp;
+  const description =
+    descriptionProp === undefined
+      ? uiText("buildOwnWebsiteMystudio", "Build your own website with MyStudio.")
+      : descriptionProp;
+
   return (
     <div className="col-span-2 flex flex-col gap-md sm:col-span-1">
       <Brand href={homeHref} kind="mark" label="MyStudio" />
@@ -151,40 +162,43 @@ function FooterBrand({
   );
 }
 
-function renderTopRow({
-  action,
-  createHref,
-  brand,
-  description,
-  explore,
-  groups,
-  labels,
-  navigation,
-  navigationLabel,
-  platform,
-  profile,
-  viewport,
-}: Pick<
-  FooterProps,
-  | "action"
-  | "createHref"
-  | "brand"
-  | "description"
-  | "explore"
-  | "labels"
-  | "groups"
-  | "navigation"
-  | "navigationLabel"
-  | "platform"
-  | "profile"
-> & { viewport: FooterViewport }) {
+function renderTopRow(
+  {
+    action,
+    createHref,
+    brand,
+    description,
+    explore,
+    groups,
+    labels,
+    navigation,
+    navigationLabel,
+    platform,
+    profile,
+    viewport,
+  }: Pick<
+    FooterProps,
+    | "action"
+    | "createHref"
+    | "brand"
+    | "description"
+    | "explore"
+    | "labels"
+    | "groups"
+    | "navigation"
+    | "navigationLabel"
+    | "platform"
+    | "profile"
+  > & { viewport: FooterViewport },
+  uiText: ReturnType<typeof useUiText>,
+) {
   const text = {
-    contact: "Contact",
-    createCv: "Create your CV",
-    explore: "Explore",
-    footer: "Thoughtfully built. Always evolving.",
-    footerNavigation: "Footer navigation",
-    website: "Website",
+    contact: uiText("contact", "Contact"),
+    createCv: uiText("createCv", "Create your CV"),
+    explore: uiText("explore", "Explore"),
+    footer: uiText("footer", "Thoughtfully built. Always evolving."),
+    footerNavigation: uiText("footerNavigation", "Footer navigation"),
+    website: uiText("website", "Website"),
     ...labels,
   };
   const portfolioGroups = profile
@@ -253,6 +267,7 @@ export function Footer({
   viewport = "desktop",
   ...props
 }: FooterProps) {
+  const uiText = useUiText("footer");
   if (asChild) {
     return (
       <Slot.Root {...props} className={className}>
@@ -261,20 +276,23 @@ export function Footer({
     );
   }
 
-  const top = renderTopRow({
-    action,
-    brand,
-    createHref,
-    description,
-    explore,
-    groups,
-    labels,
-    navigation,
-    navigationLabel,
-    platform,
-    profile,
-    viewport,
-  });
+  const top = renderTopRow(
+    {
+      action,
+      brand,
+      createHref,
+      description,
+      explore,
+      groups,
+      labels,
+      navigation,
+      navigationLabel,
+      platform,
+      profile,
+      viewport,
+    },
+    uiText,
+  );
   const settingsGroup = settings ? (
     <div className="flex min-w-0 flex-wrap items-center gap-md">{settings}</div>
   ) : null;

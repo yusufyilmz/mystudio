@@ -1,7 +1,10 @@
+"use client";
+
 import { useId } from "react";
 
 import { Button } from "../../actions/button";
 import { Input } from "../../forms/input";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 
@@ -37,12 +40,19 @@ export function SchedulingTimeWindow({
   state = "default",
   invalidField = "both",
   validationMessage,
-  startLabel = "Start time",
-  endLabel = "End time",
+  startLabel: startLabelProp,
+  endLabel: endLabelProp,
   separatorLabel = "to",
-  removeLabel = "Remove",
+  removeLabel: removeLabelProp,
   className,
 }: SchedulingTimeWindowProps) {
+  const uiText = useUiText("schedulingTimeWindow");
+  const startLabel =
+    startLabelProp === undefined ? uiText("startLabel", "Start time") : startLabelProp;
+  const endLabel = endLabelProp === undefined ? uiText("endLabel", "End time") : endLabelProp;
+  const removeLabel =
+    removeLabelProp === undefined ? uiText("removeLabel", "Remove") : removeLabelProp;
+
   const invalid = state === "invalid";
   const startInvalid = invalid && invalidField !== "end";
   const endInvalid = invalid && invalidField !== "start";

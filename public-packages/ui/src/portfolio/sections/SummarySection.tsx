@@ -59,8 +59,8 @@ export function SummarySection({
             aria-hidden="true"
             className="hero-featured-backdrop"
             effect="aurora"
+            fill="transparent"
             radius="none"
-            surface="transparent"
           />
         )
       ) : (

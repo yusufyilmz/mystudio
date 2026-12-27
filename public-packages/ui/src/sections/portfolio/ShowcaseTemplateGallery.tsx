@@ -5,6 +5,7 @@ import { Button } from "../../actions/button";
 import { Card } from "../../cards/card";
 import { Media } from "../../displays/media";
 import { getSocialWork } from "../../displays/media/social-work";
+import { UiText } from "../../layout/locale";
 import { safeLink as isWebLink } from "../../utils/safe-link";
 import { isSectionImage } from "../content/section-image";
 import type { SectionProps } from "../types";
@@ -75,7 +76,9 @@ function TemplateCard({
               {canStart && <Button href={start.href}>{start.label}</Button>}
               {canPreview && (
                 <Button endIcon={<ArrowRight />} href={item.url} variant="text">
-                  {action?.previewLabel ?? "Preview"}
+                  {action?.previewLabel ?? (
+                    <UiText english="Preview" group="showcaseTemplateGallery" message="preview" />
+                  )}
                 </Button>
               )}
             </div>

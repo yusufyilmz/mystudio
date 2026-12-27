@@ -1,3 +1,5 @@
+"use client";
+
 import "../chat-motion.css";
 
 import type { ComponentProps, ReactNode } from "react";
@@ -5,6 +7,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { X } from "lucide-react";
 
 import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 
@@ -40,11 +43,15 @@ export function AgentNotice({
   onAction,
   showAction = true,
   onDismiss,
-  dismissLabel = "Dismiss notice",
+  dismissLabel: dismissLabelProp,
   arriving,
   className,
   ...props
 }: AgentNoticeProps) {
+  const uiText = useUiText("agentNotice");
+  const dismissLabel =
+    dismissLabelProp === undefined ? uiText("dismissLabel", "Dismiss notice") : dismissLabelProp;
+
   return (
     <div
       className={cn(
@@ -63,7 +70,7 @@ export function AgentNotice({
             type === "notification" && "sr-only",
           )}
         >
-          {kickers[type]}
+          {uiText(type, kickers[type])}
         </span>
         <span className="text-[13px] leading-[21px] font-semibold text-foreground">{title}</span>
         {message && (
@@ -91,12 +98,11 @@ export function AgentNotice({
       </div>
       {onDismiss && (
         <Button
-          aria-label={dismissLabel}
           className="size-7"
           onClick={onDismiss}
-          presentation="icon"
-          size="sm"
-          variant="ghost"
+          size="icon-sm"
+          tooltip={dismissLabel}
+          variant="neutral"
         >
           <X aria-hidden="true" />
         </Button>

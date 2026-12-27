@@ -67,7 +67,7 @@ interface RepositorySettings {
     workspaceDirs?: string[];
     exclude?: string[];
   };
-  supabase?: { typesFile?: string };
+  supabase?: { typesFile?: string; workdir?: string };
   uiModels?: {
     /** Map paths under uiSource to TypeScript sources relative to the project root. */
     files: Record<string, string>;

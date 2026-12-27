@@ -1,3 +1,4 @@
+import type { BackgroundVariable } from "./background-settings";
 import type { EffectVariable } from "./effects";
 import type { AppearanceValue, AppearanceValues } from "./options";
 
@@ -5,10 +6,17 @@ import type { AppearanceValue, AppearanceValues } from "./options";
 type Preset = Required<
   Omit<
     AppearanceValues,
-    EffectVariable | "theme" | "brand" | "accent" | "mode" | "portfolio-theme" | "surface"
+    | BackgroundVariable
+    | EffectVariable
+    | "theme"
+    | "brand"
+    | "accent"
+    | "mode"
+    | "portfolio-theme"
+    | "surface"
   >
 > &
-  Pick<AppearanceValues, "surface">;
+  Pick<AppearanceValues, "surface" | BackgroundVariable>;
 
 const platform = {
   animation: "smooth",

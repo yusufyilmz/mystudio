@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CollectionsView } from "./CollectionsView";
@@ -41,6 +41,19 @@ describe("collection status", () => {
     rerender(<CollectionsView {...props} collections={[]} result="stale" />);
     expect(screen.getByRole("alert").textContent).toContain("changed");
   });
+  it("clears an unsaved entry when switching collections", () => {
+    const other = { ...collection, slug: "events", title: "Events" };
+    const collections = [collection, other];
+    const view = (selected: typeof collection) => (
+      <CollectionsView {...props} collection={selected} collections={collections} />
+    );
+    const { rerender } = render(view(collection));
+    const title = () => screen.getByRole<HTMLInputElement>("textbox", { name: /Entry title/ });
+    fireEvent.change(title(), { target: { value: "News draft" } });
+    rerender(view(other));
+    expect(title().value).toBe("");
+  });
+
   it("separates changed or withdrawn drafts from current entry links", () => {
     render(
       <CollectionsView

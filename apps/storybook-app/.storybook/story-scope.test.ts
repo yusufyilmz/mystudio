@@ -20,7 +20,7 @@ const catalog = "../src/stories/pageforge-mockups/SectionCatalog.stories.tsx";
 const builder = "../src/stories/pageforge-mockups/PageForge.stories.tsx";
 const services = "../src/stories/pageforge-mockups/services-composition.stories.tsx";
 const studio = "../../../apps/devstudio/src/features/studio/StudioHome.stories.tsx";
-const devportfolio = "../../../apps/devportfolio/src/components/home/Home.stories.tsx";
+const devportfolio = "../../../apps/devportfolio/src/features/platform/home/Home.stories.tsx";
 const otherPackage = "../../../packages/example/src/a/b/Widget.stories.tsx";
 const fixtures = [
   current,

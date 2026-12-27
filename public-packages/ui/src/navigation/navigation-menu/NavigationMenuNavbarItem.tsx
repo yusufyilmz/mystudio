@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { NavigationMenu as NavigationMenuPrimitive } from "radix-ui";
 
-import { menuTriggerClass } from "../../overlays/menu-styles";
+import { MenuItem } from "../../overlays/menu-item";
 import { cn } from "../../styles/cn";
 
 export type NavigationMenuNavbarItemProps = {
@@ -33,23 +33,22 @@ export function NavigationMenuNavbarItem({
 }: NavigationMenuNavbarItemProps) {
   return (
     <NavigationMenuPrimitive.Item value={value}>
-      <NavigationMenuPrimitive.Trigger
-        className={cn(
-          menuTriggerClass,
-          "group h-8 cursor-pointer justify-center gap-xs max-sm:px-s text-[length:calc(0.8125rem*var(--text-scale))] leading-5 text-muted-foreground hover:text-foreground focus-visible:outline-offset-2 data-[state=open]:text-foreground data-active:bg-primary/12 data-active:font-medium data-active:text-primary",
-          className,
-        )}
-        data-active={active || undefined}
-        data-slot="navigation-menu-navbar-item"
-      >
-        {label}
-        {showChevron ? (
-          <ChevronDown
-            aria-hidden="true"
-            className="size-3 transition-transform motion-duration-fast group-data-[state=open]:rotate-180"
-            strokeWidth={2}
-          />
-        ) : null}
+      <NavigationMenuPrimitive.Trigger asChild>
+        <MenuItem
+          className={cn("group data-[state=open]:text-foreground", className)}
+          data-active={active || undefined}
+          data-slot="navigation-menu-navbar-item"
+          nav
+        >
+          {label}
+          {showChevron ? (
+            <ChevronDown
+              aria-hidden="true"
+              className="size-3 transition-transform motion-duration-fast group-data-[state=open]:rotate-180"
+              strokeWidth={2}
+            />
+          ) : null}
+        </MenuItem>
       </NavigationMenuPrimitive.Trigger>
       {/* Inline panels sit under the bar; without this they take space inside the row. `w-max` lets
           Radix measure the panel's own width for the shared viewport. */}

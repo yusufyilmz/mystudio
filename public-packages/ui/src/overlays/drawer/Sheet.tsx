@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import {
   modalBackdropClass,
@@ -57,6 +58,8 @@ export function SheetContent({
   children,
   className,
 }: SheetContentProps) {
+  const uiText = useUiText("sheet");
+
   const portal = usePortalScope();
   return (
     <DialogPrimitive.Portal>
@@ -88,7 +91,10 @@ export function SheetContent({
             ) : null}
           </div>
           {showCloseButton ? (
-            <DialogPrimitive.Close aria-label="Close" className={modalCloseClass}>
+            <DialogPrimitive.Close
+              aria-label={uiText("close", "Close")}
+              className={modalCloseClass}
+            >
               <X aria-hidden className="size-4" />
             </DialogPrimitive.Close>
           ) : null}

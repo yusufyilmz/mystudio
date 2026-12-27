@@ -15,7 +15,6 @@ export const appearanceTr: AppearanceMessages = {
   empty: "Ayar bulunamadı. “Gölge” veya “köşeler” yazmayı deneyin.",
   hideCompanion: "Yardımcıyı gizle",
   lightTheme: "Açık temaya geç",
-  locale: "tr",
   mode: "Mod",
   names: {
     "Ambient shadow": "Ortam gölgesi",

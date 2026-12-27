@@ -7,6 +7,7 @@ import { ImagePlus, Send, Smile } from "lucide-react";
 import { Button } from "../../actions/button";
 import { Avatar } from "../../feedback/avatar";
 import { Input } from "../../forms/input";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 
@@ -53,8 +54,12 @@ export function CommentComposer({
   onAddMedia,
   submitting = false,
   error,
-  placeholder = "Write a comment...",
+  placeholder: placeholderProp,
 }: CommentComposerProps) {
+  const uiText = useUiText("commentComposer");
+  const placeholder =
+    placeholderProp === undefined ? uiText("writeComment", "Write a comment...") : placeholderProp;
+
   const [internalValue, setInternalValue] = useState(defaultValue);
   const isControlled = controlledValue !== undefined;
   const value = isControlled ? controlledValue : internalValue;
@@ -88,7 +93,7 @@ export function CommentComposer({
         <Input
           aria-describedby={error ? errorId : undefined}
           aria-invalid={error ? true : undefined}
-          aria-label="Write a comment"
+          aria-label={uiText("writeAComment", "Write a comment")}
           className="min-w-0 flex-1"
           name="comment"
           onChange={(event) => setValue(event.target.value)}
@@ -100,35 +105,35 @@ export function CommentComposer({
         <div className="flex shrink-0 items-center">
           {showEmoji ? (
             <Button
-              aria-label="Add emoji"
               disabled={submitting}
               onClick={onAddEmoji}
-              presentation="icon"
+              size="icon-lg"
+              tooltip={uiText("addEmoji", "Add emoji")}
               type="button"
-              variant="ghost"
+              variant="neutral"
             >
               <Smile />
             </Button>
           ) : null}
           {onAddMedia ? (
             <Button
-              aria-label="Add media"
               disabled={submitting}
               onClick={onAddMedia}
-              presentation="icon"
+              size="icon-lg"
+              tooltip={uiText("addMedia", "Add media")}
               type="button"
-              variant="ghost"
+              variant="neutral"
             >
               <ImagePlus />
             </Button>
           ) : null}
           <Button
-            aria-label="Post comment"
             className="bg-muted"
             disabled={!canSubmit}
             loading={submitting}
-            loadingLabel="Posting comment"
+            loadingLabel={uiText("postingComment", "Posting comment")}
             size="icon-lg"
+            tooltip={uiText("postComment", "Post comment")}
             type="submit"
             variant="ghost"
           >

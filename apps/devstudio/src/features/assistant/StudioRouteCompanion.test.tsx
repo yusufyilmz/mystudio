@@ -7,8 +7,18 @@ import { StudioRouteCompanion } from "./StudioRouteCompanion";
 const pathname = vi.hoisted(() => vi.fn<() => string>());
 vi.mock("next/navigation", () => ({ usePathname: pathname }));
 vi.mock("@internal/assistant/companion/ui", () => ({
-  StudioCompanion: ({ origin, paused }: { origin: string; paused: boolean }) => (
-    <span data-paused={paused}>{origin}</span>
+  StudioCompanion: ({
+    origin,
+    paused,
+    linkAs,
+  }: {
+    origin: string;
+    paused: boolean;
+    linkAs?: unknown;
+  }) => (
+    <span data-panel={!!linkAs} data-paused={paused}>
+      {origin}
+    </span>
   ),
 }));
 
@@ -25,6 +35,7 @@ describe("Studio route companion", () => {
     ] as const) {
       pathname.mockReturnValue(path);
       rerender(<StudioRouteCompanion locale="en" />);
+      expect(screen.getByText(path).dataset.panel).toBe(String(!path.endsWith("/pages/home")));
       expect(screen.getByText(path).dataset.paused).toBe(String(paused));
     }
   });

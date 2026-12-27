@@ -243,9 +243,9 @@ function Placement({ study, open, insertAt, item, slot }: Props & { item: Item; 
           onClick={() => open(item.id)}
           onDragEnd={study.stopDrag}
           onDragStart={(e) => study.startDrag(e, { id: item.id, type: "move" })}
-          presentation="icon"
-          size="sm"
+          size="icon-sm"
           title="Drag to move or click for options"
+          variant="neutral"
         >
           <GripVertical />
         </Button>

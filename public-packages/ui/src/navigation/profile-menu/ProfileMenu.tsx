@@ -4,15 +4,14 @@ import { Fragment } from "react";
 
 import { LogOut } from "lucide-react";
 
+import { useUiText } from "../../layout/locale";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "../../overlays/dropdown-menu";
+  FloatingPanel,
+  FloatingPanelGroup,
+  FloatingPanelLabel,
+  FloatingPanelSeparator,
+} from "../../overlays/floating-panel";
+import { MenuItem } from "../../overlays/menu-item";
 import { cn } from "../../styles/cn";
 import { AccountIdentity } from "../AccountIdentity";
 import { navigationMenuShadow } from "../menu-styles";
@@ -31,9 +30,13 @@ export function ProfileMenu({
   signOut,
   children,
   footer,
-  "aria-label": ariaLabel = "Profile menu",
+  "aria-label": ariaLabelProp,
   ...props
 }: ProfileMenuProps) {
+  const uiText = useUiText("profileMenu");
+  const ariaLabel =
+    ariaLabelProp === undefined ? uiText("ariaLabel", "Profile menu") : ariaLabelProp;
+
   if (presentation === "panel") {
     return (
       <ProfileMenuPanel {...props} aria-label={ariaLabel} footer={footer}>
@@ -43,8 +46,14 @@ export function ProfileMenu({
   }
 
   return (
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
+    <FloatingPanel
+      align="end"
+      className="max-w-[calc(100vw-1.5rem)] border-none bg-transparent p-0 shadow-none"
+      collisionPadding={12}
+      modal={false}
+      mode="menu"
+      sideOffset={10}
+      trigger={
         <UserMenuTrigger
           aria-label={props.initials ? `${ariaLabel}, ${props.initials}` : ariaLabel}
           className="size-[40px] shrink-0 justify-center p-0 [&_[data-slot=avatar]]:size-[32px]"
@@ -53,58 +62,49 @@ export function ProfileMenu({
           layout="compact"
           name={props.name}
         />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        className="max-w-[calc(100vw-1.5rem)] border-none bg-transparent p-0 shadow-none"
-        collisionPadding={12}
-        sideOffset={10}
+      }
+    >
+      <ProfileMenuPanel
+        role="group"
+        {...props}
+        aria-label={ariaLabel}
+        className={cn("max-h-(--radix-dropdown-menu-content-available-height)", props.className)}
+        footer={
+          signOut ? (
+            <>
+              {footer}
+              <MenuItem
+                disabled={signOut.disabled}
+                icon={<LogOut aria-hidden="true" />}
+                onSelect={signOut.onSelect}
+                state="destructive"
+              >
+                {signOut.label}
+              </MenuItem>
+            </>
+          ) : (
+            footer
+          )
+        }
       >
-        <ProfileMenuPanel
-          role="group"
-          {...props}
-          aria-label={ariaLabel}
-          className={cn("max-h-(--radix-dropdown-menu-content-available-height)", props.className)}
-          footer={
-            signOut ? (
-              <>
-                {footer}
-                <DropdownMenuItem
-                  destructive
-                  disabled={signOut.disabled}
-                  icon={<LogOut aria-hidden="true" />}
-                  onSelect={signOut.onSelect}
-                >
-                  {signOut.label}
-                </DropdownMenuItem>
-              </>
-            ) : (
-              footer
-            )
-          }
-        >
-          {groups
-            .filter((group) => group.items.length > 0)
-            .map((group, index) => (
-              <Fragment key={group.id}>
-                {index > 0 && <DropdownMenuSeparator />}
-                <DropdownMenuGroup aria-label={group.label}>
-                  {group.label && <DropdownMenuLabel>{group.label}</DropdownMenuLabel>}
-                  {group.items.map(({ href, icon: Icon, label }) => (
-                    <DropdownMenuItem asChild key={href}>
-                      <a href={href}>
-                        {Icon && <Icon aria-hidden="true" />}
-                        {label}
-                      </a>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuGroup>
-              </Fragment>
-            ))}
-          {children}
-        </ProfileMenuPanel>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        {groups
+          .filter((group) => group.items.length > 0)
+          .map((group, index) => (
+            <Fragment key={group.id}>
+              {index > 0 && <FloatingPanelSeparator />}
+              <FloatingPanelGroup aria-label={group.label}>
+                {group.label && <FloatingPanelLabel>{group.label}</FloatingPanelLabel>}
+                {group.items.map(({ href, icon: Icon, label }) => (
+                  <MenuItem href={href} icon={Icon && <Icon aria-hidden="true" />} key={href}>
+                    {label}
+                  </MenuItem>
+                ))}
+              </FloatingPanelGroup>
+            </Fragment>
+          ))}
+        {children}
+      </ProfileMenuPanel>
+    </FloatingPanel>
   );
 }
 
@@ -117,9 +117,13 @@ function ProfileMenuPanel({
   footer,
   viewport = "desktop",
   children,
-  "aria-label": ariaLabel = "Profile menu",
+  "aria-label": ariaLabelProp,
   ...props
 }: ProfileMenuPanelProps) {
+  const uiText = useUiText("profileMenu");
+  const ariaLabel =
+    ariaLabelProp === undefined ? uiText("ariaLabel", "Profile menu") : ariaLabelProp;
+
   return (
     <section
       aria-label={ariaLabel}

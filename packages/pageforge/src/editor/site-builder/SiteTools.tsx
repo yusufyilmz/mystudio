@@ -2,8 +2,8 @@
 
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 
+import { useMessages } from "@internal/config/i18n/react";
 import type { PageForgeSectionTheme } from "@internal/types/page";
-import { ControlledAppearanceOptions } from "@mystudio/ui/appearance";
 import { Button } from "@mystudio/ui/button";
 import { Check, FileText, SlidersHorizontal } from "@mystudio/ui/icons";
 
@@ -20,16 +20,12 @@ import { type SaveSiteTheme, SiteThemeComparison } from "./SiteThemeComparison";
 
 const titles = {
   add: "Add a page",
-  images: "Images",
   more: "More tools",
   pages: "Page options",
-  settings: "Site settings",
 };
 type Panel = keyof typeof titles | Category;
 const SiteThemeContext = createContext<{
   theme: PageForgeSectionTheme;
-  write: (value: PageForgeSectionTheme) => void;
-  customize: () => void;
 } | null>(null);
 const PageOptionsContext = createContext<((id: string) => void) | null>(null);
 
@@ -47,9 +43,9 @@ export function PageOptionsButton({ id, title }: { id: string; title: string }) 
       aria-label={`Page options for ${title}`}
       disabled={!show}
       onClick={() => show?.(id)}
-      presentation="icon"
-      title="Page options"
-      variant="outline"
+      size="icon-lg"
+      tooltip="Page options"
+      variant="neutral"
     >
       <SlidersHorizontal />
     </Button>
@@ -64,8 +60,6 @@ export function SiteTools({
   add,
   pages,
   archived,
-  settings,
-  images,
   more,
 }: {
   initial: PageForgeSectionTheme;
@@ -75,11 +69,9 @@ export function SiteTools({
   add: ReactNode;
   pages: { id: string; title: string; options: ReactNode }[];
   archived: ReactNode;
-  settings: ReactNode;
-  images?: ReactNode;
   more: ReactNode;
 }) {
-  const [draft, write] = useState<PageForgeSectionTheme>();
+  const [draft, setDraft] = useState<PageForgeSectionTheme>();
   // A comparison saves without navigation. A refreshed settings response supplies
   // the next comparison baseline, independently of any local changes in the dock.
   const [applied, setApplied] = useState<{
@@ -92,35 +84,35 @@ export function SiteTools({
   const [panel, setPanel] = useState<Panel | null>(null);
   const [selected, setSelected] = useState<string>();
   const current = pages.find((page) => page.id === selected) ?? pages[0];
-  const actions: Panel[] = ["add", "pages", "settings"];
-  if (images) actions.push("images");
-  actions.push("more", ...appearanceTools);
-
-  useEffect(() => {
-    // Publication review, image uploads and address changes link back to these forms.
-    function followHash() {
-      const hash = window.location.hash;
-      if (hash === "#images") setPanel("images");
-      if (hash === "#settings" || hash === "#public-handle") setPanel("settings");
-      if (hash === "#pages") setPanel(null);
+  const actions: Panel[] = ["add", "pages", "more", ...appearanceTools];
+  const text = useMessages().studio.siteThemes;
+  const [status, setStatus] = useState<"failed" | "saved" | "stale" | "saving">();
+  function write(value: Parameters<typeof setDraft>[0]) {
+    setDraft(value);
+    setStatus((current) => (current === "saving" ? current : undefined));
+  }
+  async function applyTheme() {
+    if (!saveTheme || status === "saving") return;
+    setStatus("saving");
+    try {
+      const result = await saveTheme(savedTheme, theme);
+      if (result === "saved") {
+        setApplied({ source: initial, theme });
+        setDraft((current) => (current === theme ? undefined : current));
+      }
+      setStatus(result);
+    } catch {
+      setStatus("failed");
     }
-    followHash();
+  }
+  useEffect(() => {
     setReady(true);
-    window.addEventListener("hashchange", followHash);
-    return () => window.removeEventListener("hashchange", followHash);
   }, []);
   function select(next: Panel | null) {
-    if (["#public-handle", "#images", "#settings"].includes(window.location.hash)) {
-      window.history.replaceState(
-        window.history.state,
-        "",
-        window.location.pathname + window.location.search,
-      );
-    }
     setPanel(next);
   }
   return (
-    <SiteThemeContext.Provider value={{ customize: () => select("Theme"), theme, write }}>
+    <SiteThemeContext.Provider value={{ theme }}>
       <PageOptionsContext.Provider
         value={
           ready
@@ -136,17 +128,23 @@ export function SiteTools({
           actions={actions}
           disabled={!ready}
           footer={
-            isCategory(panel) && (
-              <Button form="site-settings" type="submit">
-                Save site settings
-              </Button>
+            isCategory(panel) &&
+            saveTheme && (
+              <>
+                <Button disabled={status === "saving"} onClick={applyTheme} type="button">
+                  {text.apply}
+                </Button>
+                {status && status !== "saving" && (
+                  <p role={status === "saved" ? "status" : "alert"}>{text[status]}</p>
+                )}
+              </>
             )
           }
           keepMounted
           label="Site tools"
           panel={panel}
           select={select}
-          title={isCategory(panel) ? `Site ${panel}` : titles[panel ?? "settings"]}
+          title={isCategory(panel) ? `Site ${panel}` : titles[panel ?? "more"]}
         >
           {panel === "Theme" && saveTheme && (
             <SiteThemeComparison
@@ -210,34 +208,11 @@ export function SiteTools({
             )}
             {archived}
           </div>
-          <div hidden={panel !== "settings"}>{settings}</div>
-          <div hidden={panel !== "images"}>{images}</div>
+
           <div hidden={panel !== "more"}>{more}</div>
         </BuilderDock>
       </PageOptionsContext.Provider>
     </SiteThemeContext.Provider>
-  );
-}
-
-export function SiteMode() {
-  const context = useContext(SiteThemeContext);
-  if (!context) return null;
-  const { mode = "system", ...appearance } = context.theme;
-  return (
-    <>
-      <input name="theme" type="hidden" value={mode} />
-      <input name="appearance" type="hidden" value={JSON.stringify(appearance)} />
-      <ControlledAppearanceOptions
-        mode={mode}
-        onModeChange={(next) => context.write({ ...appearance, mode: next })}
-        onValueChange={() => {}}
-        section={["mode"]}
-        values={{}}
-      />
-      <Button onClick={context.customize} type="button" variant="outline">
-        Customize site theme
-      </Button>
-    </>
   );
 }
 

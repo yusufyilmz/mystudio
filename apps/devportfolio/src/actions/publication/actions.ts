@@ -3,7 +3,7 @@ import {
   changePublicationScheduleAction,
   loadPublicationAction,
   loadPublicationScheduleAction,
-} from "@/app/[username]/edit/actions";
+} from "@/actions/editor/actions";
 
 export const publicationActions = {
   change: changePublicationAction,

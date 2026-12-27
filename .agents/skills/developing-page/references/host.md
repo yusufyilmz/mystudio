@@ -19,11 +19,11 @@ After a change follow the [verification gates](../../../../AGENTS.md#verificatio
 
 | App | Files | Note |
 | --- | --- | --- |
-| MyStudio | [AppLayout](../../../../apps/devstudio/src/components/layout/AppLayout.tsx), [PageProviders](../../../../apps/devstudio/src/providers/page/PageProviders.tsx), [root layout](../../../../apps/devstudio/src/app/layout.tsx) | `AppLayout` is a client component: it follows the URL's theme and passes the navigator a function. |
+| MyStudio | [AppLayout](../../../../apps/devstudio/src/components/layout/AppLayout.tsx), [PageProviders](../../../../apps/devstudio/src/providers/page/PageProviders.tsx), [root layout](../../../../apps/devstudio/src/app/layout.tsx) | `AppLayout` is a client component: it follows the URL's theme. |
 | MyDevPortfolio | [root layout](../../../../apps/devportfolio/src/app/layout.tsx), [PageProviders](../../../../apps/devportfolio/src/providers/PageProviders.tsx) | Renders `PageLayout` on the server and reads the theme from cookies. Copy this one for a simple app. |
 
-- MyStudio's header and footer come from `app/@header` and `app/@footer`. Their folders mirror the route groups: add a `page.tsx` for a URL to give it a header or footer. Every other URL falls to `[...rest]`, which draws nothing. The loaders are in `components/header` and `components/footer`. Run `page-chrome.spec.ts` after a change.
-- `AppLayoutProps` lets the root layout pass only `companion`, `footer`, `header` and `skipLabel` to the frame. `AppLayout` sets the rest itself: the mouse circle, the navigator, `data-*` attributes and the boot script. To add `scroll`, `background` or `celebration` for the whole app, set it in the `frame` object there. It then also reaches customers' published sites, so ask before you do.
+- MyStudio's route layouts choose the header and footer. Use the platform layout for product pages and the Studio layout for workspace pages. Keep published sites and standalone previews free of app navigation. Run `page-chrome.spec.ts` after a change.
+- `AppLayout` owns the document attributes and boot script. [RouteFrame](../../../../apps/devstudio/src/components/layout/RouteFrame.tsx) passes the localized skip link, mouse circle and navigator to `PageFrame`. Changes here also reach published sites.
 - The body class `platform-page-background` paints the platform gradient on themed pages. An opaque page `background` covers it.
 - See every frame prop drawn in the [PageLayout stories](../../../../public-packages/ui/src/layout/page-shell/PageLayout.stories.tsx) and every background in the [Background stories](../../../../public-packages/ui/src/layout/background/Background.stories.tsx).
 - After changing `AppLayout`, run `pnpm test apps/devstudio/src/components/layout` and `pnpm test apps/devstudio/tests/one-main.test.ts`.

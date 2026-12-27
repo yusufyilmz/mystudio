@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Popover, PopoverContent, PopoverTrigger } from "@mystudio/ui/popover";
+import { FloatingPanel } from "@mystudio/ui/floating-panel";
 
 export type InlineAnchor = Pick<DOMRect, "height" | "left" | "top" | "width">;
 
@@ -15,8 +15,13 @@ export type InlinePopoverProps = {
 /** A panel beside clicked canvas content, which stays outlined while it is open. */
 export function InlinePopover({ anchor, title, close, children }: InlinePopoverProps) {
   return (
-    <Popover onOpenChange={(open) => !open && close()} open>
-      <PopoverTrigger asChild>
+    <FloatingPanel
+      collisionPadding={12}
+      mode="popover"
+      onOpenChange={(open) => !open && close()}
+      open
+      title={title}
+      trigger={
         <button
           aria-label={title}
           className="pointer-events-none fixed rounded-sm outline-2 outline-primary"
@@ -29,10 +34,9 @@ export function InlinePopover({ anchor, title, close, children }: InlinePopoverP
           tabIndex={-1}
           type="button"
         />
-      </PopoverTrigger>
-      <PopoverContent collisionPadding={12} title={title}>
-        {children}
-      </PopoverContent>
-    </Popover>
+      }
+    >
+      {children}
+    </FloatingPanel>
   );
 }

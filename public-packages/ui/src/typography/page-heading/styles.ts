@@ -9,6 +9,7 @@ export const pageHeadingTitleStyles = {
   "centered-page": "text-2xl leading-tight @min-[36rem]:text-4xl @min-[36rem]:leading-tight",
   cinematic:
     "text-4xl leading-[1.1] @min-[33rem]:text-[3.75rem] @min-[33rem]:leading-[1.06] @min-[38rem]:text-[5.5rem] @min-[38rem]:leading-none",
+  compact: "text-lg leading-tight",
   landing:
     "text-[3.875rem] leading-[1.02] font-medium tracking-[-0.065em] @min-[27rem]:text-[4.0625rem] @min-[34rem]:text-[5.625rem]",
   standard: "text-3xl leading-[1.08] @min-[36rem]:text-4xl @min-[64rem]:text-5xl",
@@ -19,6 +20,7 @@ export const pageHeadingAccentStyles = {
   "app-page": "text-primary",
   "centered-page": "text-primary",
   cinematic: gradientAccentClass,
+  compact: "text-primary",
   landing: "text-[color:color-mix(in_srgb,var(--foreground)_76%,var(--primary))]",
   standard: "text-primary",
   "standard-accent": gradientAccentClass,
@@ -29,6 +31,7 @@ export const pageHeadingGaps = {
   "app-page": "gap-md",
   "centered-page": "gap-sm",
   cinematic: "gap-lg",
+  compact: "gap-xs",
   landing: "gap-xl",
   off: "gap-md",
   standard: "gap-md",
@@ -40,6 +43,7 @@ export const pageHeadingIntroGaps = {
   "app-page": "gap-xs",
   "centered-page": "gap-xs",
   cinematic: "gap-md",
+  compact: "gap-xs",
   landing: "gap-[1.5625rem]",
   standard: "gap-xs",
   "standard-accent": "gap-xs",

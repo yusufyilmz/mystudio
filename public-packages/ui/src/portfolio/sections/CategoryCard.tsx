@@ -10,8 +10,8 @@ export function CategoryCard({
 }) {
   return (
     <Card
-      backdrop="accent"
       className="grid h-full min-w-0 content-start gap-md border-border/70 p-md @lg:p-lg"
+      gradient="accent-glow"
       interaction="static"
       layout="plain"
     >

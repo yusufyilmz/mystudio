@@ -1,8 +1,10 @@
 "use client";
+
 import { Button } from "../../actions/button";
 import { Input } from "../../forms/input";
 import { Label } from "../../forms/label";
 import { Textarea } from "../../forms/textarea";
+import { useUiText } from "../../layout/locale";
 import type { CvJobReviewViewProps } from "./types";
 export function CvJobReview({
   job,
@@ -15,15 +17,22 @@ export function CvJobReview({
   onCreate,
   children,
 }: CvJobReviewViewProps) {
+  const uiText = useUiText("cvJobReview");
+
   return (
-    <section aria-label="Job-specific CV review" className="grid min-w-0 gap-s">
-      <h3>Find relevant evidence for a job</h3>
+    <section
+      aria-label={uiText("jobSpecificCvReview", "Job-specific CV review")}
+      className="grid min-w-0 gap-s"
+    >
+      <h3>{uiText("findRelevantEvidenceJob", "Find relevant evidence for a job")}</h3>
       <p>
-        Review keyword matches against your existing CV. A word match does not establish that you
-        meet a requirement.
+        {uiText(
+          "description",
+          "Review keyword matches against your existing CV. A word match does not establish that you meet a requirement.",
+        )}
       </p>
       <Label>
-        Job description
+        {uiText("jobDescription", "Job description")}
         <Textarea
           maxLength={20000}
           onChange={(event) => onJobChange(event.target.value)}
@@ -31,14 +40,20 @@ export function CvJobReview({
         />
       </Label>
       <Button disabled={!job.trim() || disabled} onClick={onReview} type="button" variant="outline">
-        Review matching evidence
+        {uiText("reviewMatchingEvidence", "Review matching evidence")}
       </Button>
       {review && (
         <>
           <p>
             {review.length
-              ? "Choose existing items for a separate version. Nothing is selected automatically."
-              : "No matching evidence found. No qualifications have been added."}
+              ? uiText(
+                  "chooseExistingItemsSeparate",
+                  "Choose existing items for a separate version. Nothing is selected automatically.",
+                )
+              : uiText(
+                  "noMatchingEvidenceFound",
+                  "No matching evidence found. No qualifications have been added.",
+                )}
           </p>
           {review.map((item) => {
             const key = item.key;
@@ -55,12 +70,13 @@ export function CvJobReview({
                   }
                   type="checkbox"
                 />
-                {item.title} — Matching terms: {item.matched.join(", ")}
+                {item.title} {uiText("matchingTerms", "— Matching terms:")}{" "}
+                {item.matched.join(", ")}
               </Label>
             );
           })}
           <Button disabled={disabled || !selected.length} onClick={onCreate} type="button">
-            Create reviewed job version
+            {uiText("createReviewedJobVersion", "Create reviewed job version")}
           </Button>
           {children}
         </>

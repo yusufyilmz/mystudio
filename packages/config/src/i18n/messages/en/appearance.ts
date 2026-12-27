@@ -13,7 +13,6 @@ export const appearanceEn = {
   empty: "No settings found. Try “shadow” or “corners”.",
   hideCompanion: "Hide companion",
   lightTheme: "Switch to light theme",
-  locale: "en",
   mode: "Mode",
   names: {
     "Ambient shadow": "Ambient shadow",

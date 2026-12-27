@@ -11,11 +11,10 @@ import {
 } from "react";
 
 import { ExternalLink, Settings } from "lucide-react";
-import { Popover } from "radix-ui";
 
 import { Button } from "../../actions/button";
-import { iconButtonVariants } from "../../actions/button/styles";
-import { usePortalScope } from "../../overlays/usePortalScope";
+import { useUiText } from "../../layout/locale";
+import { FloatingPanel } from "../../overlays/floating-panel";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 import { ActivityItem } from "./ActivityItem";
@@ -115,15 +114,18 @@ export function ActivityPanel({
   onSettings,
   onRetry,
 }: ActivityPanelProps) {
+  const uiText = useUiText("activityPanel");
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const open = controlledOpen ?? internalOpen;
   const panelId = useId();
   const headingId = useId();
-  const portal = usePortalScope();
   const inline = presentation === "inline";
   const triggerRef = useRef<HTMLButtonElement>(null);
   const unread = unreadCount ?? items.filter((item) => !item.read).length;
-  const unreadText = (copy.unreadCount ?? "{count} unread").replace("{count}", `${unread}`);
+  const unreadText = (copy.unreadCount ?? uiText("countUnread", "{count} unread")).replace(
+    "{count}",
+    `${unread}`,
+  );
   const triggerLabel = unread > 0 ? `${copy.triggerLabel}, ${unreadText}` : copy.triggerLabel;
 
   function setOpen(next: boolean) {
@@ -146,7 +148,7 @@ export function ActivityPanel({
 
   const trigger = (
     <Button
-      presentation="icon"
+      size="icon-lg"
       {...(inline
         ? {
             "aria-controls": open ? panelId : undefined,
@@ -154,10 +156,10 @@ export function ActivityPanel({
             onClick: () => setOpen(!open),
           }
         : {})}
-      aria-label={triggerLabel}
-      className="relative"
+      className="relative overflow-visible"
       ref={triggerRef}
-      variant="outline"
+      tooltip={triggerLabel}
+      variant="neutral"
     >
       {icon}
       {unread > 0 ? <UnreadMark count={unread} variant={unreadBadge} /> : null}
@@ -218,27 +220,23 @@ export function ActivityPanel({
           ) : null}
         </>
       ) : (
-        <Popover.Root onOpenChange={setOpen} open={open}>
-          <Popover.Trigger asChild>{trigger}</Popover.Trigger>
-          <Popover.Portal>
-            <Popover.Content
-              align="end"
-              aria-label={label}
-              aria-labelledby={label ? undefined : headingId}
-              className={cn(
-                panelClass,
-                "motion-anchored z-50 max-h-(--radix-popper-available-height) w-[360px] max-w-(--radix-popper-available-width) overflow-y-auto outline-none",
-                portal.className,
-              )}
-              collisionPadding={12}
-              data-slot="activity-panel-popover"
-              sideOffset={6}
-              {...portal.attributes}
-            >
-              {surface}
-            </Popover.Content>
-          </Popover.Portal>
-        </Popover.Root>
+        <FloatingPanel
+          align="end"
+          aria-label={label}
+          aria-labelledby={label ? undefined : headingId}
+          className={cn(
+            panelClass,
+            "max-h-(--radix-popper-available-height) w-[360px] max-w-(--radix-popper-available-width) overflow-y-auto",
+          )}
+          collisionPadding={12}
+          data-slot="activity-panel-popover"
+          mode="popover"
+          onOpenChange={setOpen}
+          open={open}
+          trigger={trigger}
+        >
+          {surface}
+        </FloatingPanel>
       )}
     </div>
   );
@@ -286,36 +284,27 @@ function ActivityPanelHeader({
       {onSeeAll || seeAllHref || onSettings ? (
         <div className="flex items-center gap-xs">
           {seeAllHref ? (
-            <NextLink
-              aria-label={copy.seeAll}
-              className={cn(iconButtonVariants({ size: "sm", variant: "ghost" }), "motion-press")}
+            <Button
+              className="text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               href={seeAllHref}
+              linkAs={NextLink}
               onClick={(event) => {
                 onSeeAll?.();
                 onFollow(event);
               }}
+              size="icon-sm"
+              tooltip={copy.seeAll}
+              variant="neutral"
             >
               <ExternalLink className="size-4" />
-            </NextLink>
+            </Button>
           ) : onSeeAll ? (
-            <Button
-              aria-label={copy.seeAll}
-              onClick={onSeeAll}
-              presentation="icon"
-              size="sm"
-              variant="ghost"
-            >
+            <Button onClick={onSeeAll} size="icon-sm" tooltip={copy.seeAll} variant="neutral">
               <ExternalLink />
             </Button>
           ) : null}
           {onSettings ? (
-            <Button
-              aria-label={copy.settings}
-              onClick={onSettings}
-              presentation="icon"
-              size="sm"
-              variant="ghost"
-            >
+            <Button onClick={onSettings} size="icon-sm" tooltip={copy.settings} variant="neutral">
               <Settings />
             </Button>
           ) : null}
@@ -336,6 +325,8 @@ function ActivityPanelBody({
 }: Pick<ActivityPanelProps, "copy" | "icon" | "items" | "state" | "onItemClick" | "onRetry"> & {
   onFollow: (event?: MouseEvent) => void;
 }) {
+  const uiText = useUiText("activityPanel");
+
   if (state === "loading") {
     return (
       <div role="status">
@@ -353,14 +344,14 @@ function ActivityPanelBody({
     return (
       <div className="flex flex-col items-center gap-sm py-lg text-center" role="alert">
         <Typography as="p" className="text-base font-medium text-foreground" variant="inherit">
-          {copy.errorTitle ?? "Something went wrong"}
+          {copy.errorTitle ?? uiText("somethingWentWrong", "Something went wrong")}
         </Typography>
         <Typography as="p" className="text-sm text-muted-foreground" variant="inherit">
           {copy.errorDescription}
         </Typography>
         {onRetry ? (
-          <Button onClick={onRetry} size="default" variant="outline">
-            {copy.retry ?? "Try again"}
+          <Button onClick={onRetry} size="md" variant="outline">
+            {copy.retry ?? uiText("tryAgain", "Try again")}
           </Button>
         ) : null}
       </div>

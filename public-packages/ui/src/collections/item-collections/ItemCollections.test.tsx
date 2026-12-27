@@ -55,6 +55,23 @@ describe("ItemCollections", () => {
     expect(within(card).getByRole("heading", { name: item.title })).toBeTruthy();
   });
 
+  it.each(["steps", "timeline"] as const)(
+    "staggers %s content by default and supports overrides",
+    (renderer) => {
+      const props = { items, label: "Work", renderer };
+      const { container, rerender } = render(<ItemCollections {...props} />);
+      const entries = container.querySelectorAll<HTMLElement>('ol > li [data-reveal="rise"]');
+      expect(entries).toHaveLength(2);
+      expect(entries[1]?.style.getPropertyValue("--stagger-index")).toBe("1");
+      expect(container.querySelector("li > span")?.closest("[data-reveal]")).toBeNull();
+      rerender(<ItemCollections {...props} scrollVariant={["sweep", "parallax"]} />);
+      expect(container.querySelectorAll('[data-reveal="sweep"] [data-parallax]')).toHaveLength(2);
+      rerender(<ItemCollections {...props} scrollVariant={false} />);
+      expect(container.querySelector("[data-reveal],[data-parallax],[hidden]")).toBeNull();
+      expect(screen.getByText("Body two")).toBeTruthy();
+    },
+  );
+
   it("numbers the steps in order", () => {
     render(<ItemCollections items={items} label="Process" renderer="steps" />);
 

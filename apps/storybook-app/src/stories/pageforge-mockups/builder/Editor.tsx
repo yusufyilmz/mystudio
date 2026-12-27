@@ -86,21 +86,18 @@ export function Outline({
                 aria-label={(off ? "Show " : "Hide ") + path}
                 disabled={parentHidden}
                 onClick={() => update(toggleVisibility(sheet, cell.id))}
-                presentation="icon"
-                size="sm"
-                title={off ? "Show" : "Hide"}
-                variant="ghost"
+                size="icon-sm"
+                tooltip={off ? "Show" : "Hide"}
+                variant="neutral"
               >
                 {off ? <EyeOff /> : <Eye />}
               </Button>
               <Button
-                aria-label={`Delete ${path}`}
                 disabled={parentHidden || entry.siblings.length === 1}
                 onClick={() => update(removeCell(sheet, cell.id))}
-                presentation="icon"
-                size="sm"
-                title={`Delete ${path}`}
-                variant="ghost"
+                size="icon-sm"
+                tooltip={`Delete ${path}`}
+                variant="neutral"
               >
                 <Trash2 />
               </Button>

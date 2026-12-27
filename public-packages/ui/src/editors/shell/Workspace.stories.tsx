@@ -44,7 +44,7 @@ const sidebar = {
 const meta = {
   component: EditorWorkspace,
   parameters: { layout: "padded" },
-  title: "UI/Editors/Workspace",
+  title: "UI/Editors/Shell/Workspace",
 } satisfies Meta<typeof EditorWorkspace>;
 
 export default meta;

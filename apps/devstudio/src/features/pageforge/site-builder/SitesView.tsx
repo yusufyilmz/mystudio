@@ -19,9 +19,13 @@ import {
   releasePath,
   siteAppsPath,
   siteAssistantPath,
+  siteImagesPath,
   sitePath,
+  siteSettingsPath,
   sitesPath,
 } from "@/lib/pageforge/routes";
+
+import { LegacySiteHash } from "./LegacySiteHash";
 
 type Site = { published?: boolean; id: string; handle: string | null; settings: PageForgeSettings };
 const panel = "grid gap-md rounded-xl border border-border bg-card p-lg";
@@ -105,7 +109,7 @@ export function SitesView({
                       {labels.open} <ArrowRight />
                     </Button>
                     <Button
-                      href={`${sitePath(id)}#settings`}
+                      href={siteSettingsPath(id)}
                       linkAs={HoverPrefetchLink}
                       variant="outline"
                     >
@@ -130,22 +134,28 @@ export function SiteBuilder({
 }: Omit<ComponentProps<typeof SiteEditor>, "links"> & { simpleEditor?: boolean }) {
   const id = props.site.id;
   return (
-    <SiteEditor
-      {...props}
-      links={{
-        apps: siteAppsPath(id),
-        assistant: siteAssistantPath(id),
-        audience: (pageId) => audiencePath(id, pageId),
-        collections: collectionsPath(id),
-        create: simpleEditor ? `${newPagePath(id)}?editor=simple` : newPagePath(id),
-        domains: `${sitePath(id)}/domains`,
-        export: `/api${sitePath(id)}/export`,
-        languages: `${sitePath(id)}/languages`,
-        page: (pageId) => pagePath(id, pageId),
-        preview: (pageId) => previewPath(id, pageId),
-        release: releasePath(id),
-        sites: sitesPath,
-      }}
-    />
+    <>
+      {" "}
+      <LegacySiteHash siteId={id} />{" "}
+      <SiteEditor
+        {...props}
+        links={{
+          apps: siteAppsPath(id),
+          assistant: siteAssistantPath(id),
+          audience: (pageId) => audiencePath(id, pageId),
+          collections: collectionsPath(id),
+          create: simpleEditor ? `${newPagePath(id)}?editor=simple` : newPagePath(id),
+          domains: `${sitePath(id)}/domains`,
+          export: `/api${sitePath(id)}/export`,
+          images: siteImagesPath(id) + (simpleEditor ? "?editor=simple" : ""),
+          languages: `${sitePath(id)}/languages`,
+          page: (pageId) => pagePath(id, pageId),
+          preview: (pageId) => previewPath(id, pageId),
+          release: releasePath(id),
+          settings: siteSettingsPath(id) + (simpleEditor ? "?editor=simple" : ""),
+          sites: sitesPath,
+        }}
+      />
+    </>
   );
 }

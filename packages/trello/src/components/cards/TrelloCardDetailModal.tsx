@@ -89,16 +89,15 @@ function CardDetailHeader({
       <Flex align="start" gap="md" justify="between">
         <Flex align="start" className="min-w-0 flex-1" gap="sm">
           <Button
-            aria-label={isCompleted ? "Mark incomplete" : "Mark complete"}
             className={cn(
               "mt-0.5 shrink-0 text-lg",
               isCompleted ? "text-success-text hover:bg-success/10" : "text-muted-foreground",
             )}
             onClick={handleToggleComplete}
-            presentation="icon"
-            size="sm"
+            size="icon-sm"
+            tooltip={isCompleted ? "Mark incomplete" : "Mark complete"}
             type="button"
-            variant="ghost"
+            variant="neutral"
           >
             {isCompleted ? "✅" : "⭕"}
           </Button>
@@ -146,34 +145,26 @@ function CardDetailHeader({
 
         <Flex align="center" className="shrink-0" gap="xs">
           <Button
-            aria-label="Share"
             onClick={() => logger("TrelloCardDetailModal").info("Share clicked")}
-            presentation="icon"
-            size="sm"
+            size="icon-sm"
+            tooltip="Share"
             type="button"
-            variant="ghost"
+            variant="neutral"
           >
             📤
           </Button>
-          <Button aria-label="Cover" presentation="icon" size="sm" type="button" variant="ghost">
+          <Button size="icon-sm" tooltip="Cover" type="button" variant="neutral">
             🖼️
           </Button>
-          <Button
-            aria-label="More actions"
-            presentation="icon"
-            size="sm"
-            type="button"
-            variant="ghost"
-          >
+          <Button size="icon-sm" tooltip="More actions" type="button" variant="neutral">
             ⋯
           </Button>
           <Button
-            aria-label="Close"
             onClick={requestClose}
-            presentation="icon"
-            size="sm"
+            size="icon-sm"
+            tooltip="Close"
             type="button"
-            variant="ghost"
+            variant="neutral"
           >
             ✕
           </Button>
@@ -446,12 +437,11 @@ export const TrelloCardDetailModal: FC<TrelloCardDetailModalProps> = ({
                       </Label>
                     ))}
                     <Button
-                      aria-label="Add a label"
                       className="text-sm"
-                      presentation="icon"
-                      size="sm"
+                      size="icon-sm"
+                      tooltip="Add a label"
                       type="button"
-                      variant="ghost"
+                      variant="neutral"
                     >
                       ➕
                     </Button>

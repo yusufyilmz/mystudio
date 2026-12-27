@@ -2,6 +2,7 @@
 
 import { MessageSquare } from "lucide-react";
 
+import { useUiText } from "../../layout/locale";
 import {
   ActivityPanel,
   type ActivityPanelCopy,
@@ -30,5 +31,21 @@ const copy: ActivityPanelCopy = {
  * trigger's label both state the unread count.
  */
 export function Messages(props: MessagesProps) {
-  return <ActivityPanel {...props} copy={copy} icon={<MessageSquare />} />;
+  const uiText = useUiText("messages");
+  return (
+    <ActivityPanel
+      {...props}
+      copy={{
+        emptyDescription: uiText("emptyDescription", copy.emptyDescription),
+        emptyTitle: uiText("emptyTitle", copy.emptyTitle),
+        errorDescription: uiText("errorDescription", copy.errorDescription),
+        heading: uiText("heading", copy.heading),
+        loading: uiText("loading", copy.loading),
+        seeAll: uiText("seeAll", copy.seeAll),
+        settings: uiText("settings", copy.settings),
+        triggerLabel: uiText("triggerLabel", copy.triggerLabel),
+      }}
+      icon={<MessageSquare />}
+    />
+  );
 }

@@ -18,6 +18,7 @@ type Story = StoryObj<typeof meta>;
 
 const roles = [
   "off",
+  "compact",
   "standard",
   "standard-accent",
   "cinematic",
@@ -164,6 +165,12 @@ function roleStory(role: (typeof roles)[number]): Story {
 }
 
 export const Off: Story = roleStory("off");
+export const Compact: Story = {
+  args: { heading: { ...heading, level: 3 }, role: "compact", titleId: "compact-title" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { level: 3 })).toHaveAttribute("id", "compact-title");
+  },
+};
 export const Standard: Story = roleStory("standard");
 export const StandardAccent: Story = roleStory("standard-accent");
 export const Cinematic: Story = roleStory("cinematic");

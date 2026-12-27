@@ -15,6 +15,9 @@ import { HomeWebsitesSection } from "./sections/HomeWebsitesSection";
 
 export const portfolioExampleHref = "/portfolios/examples/maya-chen";
 
+// Defer painting at page width so the narrower sections can show lifted cards and shadows.
+const deferredSection = "[contain-intrinsic-size:auto_720px] [content-visibility:auto]";
+
 /** Matching PageForge starter for each sample site; blog has no starter yet. */
 const starterIds = {
   restaurant: "restaurant-menu",
@@ -40,39 +43,50 @@ export function HomePage({
   locale?: Locale;
 }) {
   return (
-    // Sections below the first are rendered only as they near the viewport.
-    <div className="overflow-x-clip [&>section:not(:first-child)]:[contain-intrinsic-size:auto_720px] [&>section:not(:first-child)]:[content-visibility:auto]">
+    <div className="overflow-x-clip">
       <HomeHeroSection action={action} createHref={createHref} locale={locale} />
-      <HomeWebsitesSection
-        hrefs={{
-          portfolio: portfolioExampleHref,
-          ...(createHref && {
-            blog: templateHref(),
-            restaurant: templateHref(starterIds.restaurant),
-            services: templateHref(starterIds.services),
-            shop: templateHref(starterIds.shop),
-          }),
-        }}
-        locale={locale}
-      />
+      <div className={`@container ${deferredSection}`}>
+        <HomeWebsitesSection
+          hrefs={{
+            portfolio: portfolioExampleHref,
+            ...(createHref && {
+              blog: templateHref(),
+              restaurant: templateHref(starterIds.restaurant),
+              services: templateHref(starterIds.services),
+              shop: templateHref(starterIds.shop),
+            }),
+          }}
+          locale={locale}
+        />
+      </div>
       {chatLauncher}
-      <HomeStudioSection
-        hrefs={{
-          fitness: urls.base.fitnessPublic,
-          pageforge: createHref,
-          portfolio: portfolioExampleHref,
-          sections: "#section-library",
-          studio: action.href,
-          themes: "#themes",
-        }}
-        locale={locale}
-      />
+      <div className={deferredSection}>
+        <HomeStudioSection
+          hrefs={{
+            fitness: urls.base.fitnessPublic,
+            pageforge: createHref,
+            portfolio: portfolioExampleHref,
+            sections: "#section-library",
+            studio: action.href,
+            themes: "#themes",
+          }}
+          locale={locale}
+        />
+      </div>
       <ThemePreviewProvider>
-        <HomeThemeSection locale={locale} />
-        <HomeLibrarySection action={action} locale={locale} />
+        <div className={deferredSection}>
+          <HomeThemeSection locale={locale} />
+        </div>
+        <div className={deferredSection}>
+          <HomeLibrarySection action={action} locale={locale} />
+        </div>
       </ThemePreviewProvider>
-      <HomeFAQSection locale={locale} />
-      <HomeCTASection action={action} createHref={createHref} locale={locale} />
+      <div className={deferredSection}>
+        <HomeFAQSection locale={locale} />
+      </div>
+      <div className={deferredSection}>
+        <HomeCTASection action={action} createHref={createHref} locale={locale} />
+      </div>
     </div>
   );
 }

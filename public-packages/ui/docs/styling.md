@@ -40,6 +40,26 @@ export function PaperPreview({ children }: { children: ReactNode }) {
 
 For available choices, see the [scope props](../src/theme/providers/theme-scope/types.ts) and [appearance options](../src/theme/variables/options.ts). Use semantic pairs such as `bg-primary text-primary-foreground`. Use `text-destructive-text` for readable validation messages and `text-destructive` for accents.
 
+## Background defaults
+
+Pass `background` to `ThemeProvider` for document defaults or to `ThemeScopeProvider` for a region. A `Background` inside the provider draws the layers. Its own props take priority. Use `isolated` to start a preview without inherited defaults.
+
+```tsx
+import { Background } from "@mystudio/ui/background";
+import { ThemeScopeProvider } from "@mystudio/ui/theme/providers";
+
+export function BackgroundPreview() {
+  return (
+    <ThemeScopeProvider background={{ effect: "aurora", fill: "card", gradient: "ocean" }}>
+      <Background>With aurora</Background>
+      <Background effect="none">Same fill and gradient without aurora</Background>
+    </ThemeScopeProvider>
+  );
+}
+```
+
+The provider writes `data-effect`, `data-fill` and `data-bg-gradient` in this example. Animation, blur, border, gradient, lighting and surface use `data-bg-*` to keep existing theme controls and CSS recipes independent. Use the [setting names](../src/theme/variables/background-settings.ts) with `appearance` or `setAppearanceVariables`. Saved choices override document defaults. Pass custom gradients and layer measurements directly to `Background`.
+
 ## Check a host integration
 
 - Switch between light and dark, then try another brand. Check text, disabled controls and keyboard focus.

@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "../../actions/button";
 import { Input } from "../../forms/input";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 import { Label } from "../label";
@@ -52,10 +53,10 @@ function useClearOnFormReset(
 /** Let people choose one file with a visible name, helper text and error. */
 export function FileUpload({
   accept,
-  browseLabel = "Choose file",
+  browseLabel: browseLabelProp,
   className,
   disabled = false,
-  emptyLabel = "No file selected",
+  emptyLabel: emptyLabelProp,
   error,
   filename,
   helperText,
@@ -64,6 +65,12 @@ export function FileUpload({
   name,
   onChange,
 }: FileUploadProps) {
+  const uiText = useUiText("fileUpload");
+  const browseLabel =
+    browseLabelProp === undefined ? uiText("browseLabel", "Choose file") : browseLabelProp;
+  const emptyLabel =
+    emptyLabelProp === undefined ? uiText("emptyLabel", "No file selected") : emptyLabelProp;
+
   const uid = useId();
   const inputId = id ?? uid;
   const labelId = `${inputId}-label`;

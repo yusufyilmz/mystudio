@@ -6,6 +6,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
 
 import { Button, buttonVariants } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { useReturnFocus } from "../../overlays/useReturnFocus";
 import { cn } from "../../styles/cn";
 import { useThemeScope } from "../../theme/providers/theme-scope/theme-scope-context";
@@ -47,37 +48,37 @@ function pad(value: number) {
 const controlClass = "size-12 rounded-full bg-card text-foreground";
 
 function LightboxNav({ index, ids, onMove }: { index: number; ids: string[]; onMove: Move }) {
+  const uiText = useUiText("lightbox");
+
   return (
     <nav
-      aria-label="Gallery navigation"
+      aria-label={uiText("galleryNavigation", "Gallery navigation")}
       className="col-span-full flex items-center justify-between gap-s px-md pt-sm pb-md sm:contents"
     >
       <Button
-        aria-label="Previous item"
+        aria-label={uiText("previousItem", "Previous item")}
         className={cn(
           controlClass,
           "sm:relative sm:col-span-full sm:row-start-1 sm:ml-(--spacing-md) sm:self-center sm:justify-self-start",
         )}
         disabled={index === 0}
         onClick={() => onMove(-1)}
-        presentation="icon"
-        size="lg"
-        variant="ghost"
+        size="icon-xl"
+        variant="neutral"
       >
         <ArrowLeft aria-hidden className="size-5" />
       </Button>
       <LightboxProgress ids={ids} index={index} />
       <Button
-        aria-label="Next item"
+        aria-label={uiText("nextItem", "Next item")}
         className={cn(
           controlClass,
           "sm:relative sm:col-span-full sm:row-start-1 sm:mr-(--spacing-md) sm:self-center sm:justify-self-end",
         )}
         disabled={index === ids.length - 1}
         onClick={() => onMove(1)}
-        presentation="icon"
-        size="lg"
-        variant="ghost"
+        size="icon-xl"
+        variant="neutral"
       >
         <ArrowRight aria-hidden className="size-5" />
       </Button>
@@ -176,6 +177,8 @@ function LightboxPanel({
   hasTrigger,
   ref,
 }: LightboxPanelProps & Pick<ComponentProps<typeof DialogPrimitive.Content>, "ref">) {
+  const uiText = useUiText("lightbox");
+
   const scope = useThemeScope();
   const focus = useReturnFocus();
   return (
@@ -227,16 +230,15 @@ function LightboxPanel({
           ) : null}
           <DialogPrimitive.Close asChild>
             <Button
-              aria-label="Close"
+              aria-label={uiText("close", "Close")}
               className={cn(
                 "absolute top-(--spacing-sm) right-(--spacing-sm) sm:top-(--spacing-md) sm:right-(--spacing-md)",
                 controlClass,
               )}
-              presentation="icon"
-              variant="ghost"
-            >
-              <X aria-hidden className="size-5" />
-            </Button>
+              size="icon-lg"
+              startIcon={<X aria-hidden className="size-5" />}
+              variant="neutral"
+            />
           </DialogPrimitive.Close>
         </div>
       </div>
@@ -267,7 +269,7 @@ function LightboxPanel({
           {item.href ? (
             <div className="mt-xs flex min-h-8 justify-center">
               <a className={buttonVariants({ size: "sm", variant: "outline" })} href={item.href}>
-                {item.actionLabel ?? "Open full page"}
+                {item.actionLabel ?? uiText("openFullPage", "Open full page")}
                 <ArrowUpRight aria-hidden />
               </a>
             </div>

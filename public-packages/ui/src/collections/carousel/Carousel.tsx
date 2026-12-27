@@ -16,9 +16,10 @@ import AutoScroll from "embla-carousel-auto-scroll";
 import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-react";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 
-import { Button } from "../../actions/button";
+import { Button, type ButtonSize } from "../../actions/button";
 import { ProgressSegment } from "../../feedback/progress/Progress";
 import { useRootAttribute } from "../../hooks/useRootAttribute";
+import { useUiText } from "../../layout/locale";
 import { useMotionPreference } from "../../motion/useMotionPreference";
 import { cn } from "../../styles/cn";
 
@@ -89,6 +90,8 @@ export function Carousel({
   onMouseLeave,
   ...props
 }: CarouselProps) {
+  const uiText = useUiText("carousel");
+
   const glide = autoplay === "glide";
   // The effect below starts and stops the glide, so the plugin does neither by itself.
   const [glidePlugin] = useState(() =>
@@ -249,7 +252,7 @@ export function Carousel({
       }}
     >
       <div
-        aria-roledescription="carousel"
+        aria-roledescription={uiText("role", "carousel")}
         className={cn("relative flex flex-col gap-md", className)}
         data-autoplay={enabled ? (playing ? "playing" : "paused") : undefined}
         data-orientation={orientation}
@@ -300,11 +303,13 @@ export function CarouselContent({ className, ...props }: ComponentProps<"div">) 
 
 /** One slide. Each slide is a labelled group inside the carousel. */
 export function CarouselItem({ className, ...props }: ComponentProps<"div">) {
+  const uiText = useUiText("carousel");
+
   const { orientation } = useCarousel();
 
   return (
     <div
-      aria-roledescription="slide"
+      aria-roledescription={uiText("slideRole", "slide")}
       className={cn(
         "min-w-0 shrink-0 grow-0 basis-full",
         orientation === "horizontal" ? "pl-(--spacing-md)" : "pt-md",
@@ -318,27 +323,31 @@ export function CarouselItem({ className, ...props }: ComponentProps<"div">) {
 }
 
 type CarouselControlProps = Omit<
-  Extract<ComponentProps<typeof Button>, { presentation: "icon" }>,
-  "presentation" | "aria-label" | "children"
-> & { "aria-label"?: string };
+  Extract<ComponentProps<typeof Button>, { href?: never }>,
+  "size" | "aria-label" | "children"
+> & { size?: Extract<ButtonSize, `icon${string}`> } & { "aria-label"?: string };
 
 export function CarouselPrevious({
-  "aria-label": label = "Previous slide",
+  "aria-label": labelProp,
   className,
+  tooltip,
   ...props
 }: CarouselControlProps) {
+  const uiText = useUiText("carousel");
+  const hint = tooltip ?? labelProp ?? uiText("previous", "Previous slide");
+
   const { canScrollPrev, scrollPrev } = useCarousel();
 
   return (
     <Button
-      aria-label={label}
+      aria-label={labelProp}
       className={cn("size-12 rounded-full border-transparent bg-card [&_svg]:size-5", className)}
       data-slot="carousel-previous"
       disabled={!canScrollPrev}
       onClick={scrollPrev}
-      presentation="icon"
-      size="sm"
-      variant="outline"
+      size="icon-sm"
+      tooltip={hint}
+      variant="neutral"
       {...props}
     >
       <ArrowLeft />
@@ -347,21 +356,26 @@ export function CarouselPrevious({
 }
 
 export function CarouselNext({
-  "aria-label": label = "Next slide",
+  "aria-label": labelProp,
   className,
+  tooltip,
   ...props
 }: CarouselControlProps) {
+  const uiText = useUiText("carousel");
+  const hint = tooltip ?? labelProp ?? uiText("next", "Next slide");
+
   const { canScrollNext, scrollNext } = useCarousel();
 
   return (
     <Button
-      aria-label={label}
+      aria-label={labelProp}
       className={cn("size-12 rounded-full border-transparent bg-card [&_svg]:size-5", className)}
       data-slot="carousel-next"
       disabled={!canScrollNext}
       onClick={scrollNext}
-      presentation="icon"
-      size="sm"
+      size="icon-sm"
+      tooltip={hint}
+      variant="neutral"
       {...props}
     >
       <ArrowRight />
@@ -371,6 +385,8 @@ export function CarouselNext({
 
 /** Shows "current / total" and one indicator per slide. */
 export function CarouselStatus({ className, ...props }: ComponentProps<"div">) {
+  const uiText = useUiText("carousel");
+
   const { api, autoplay, scrollTo, selectedIndex, slideCount } = useCarousel();
 
   return (
@@ -391,12 +407,12 @@ export function CarouselStatus({ className, ...props }: ComponentProps<"div">) {
         {(api?.scrollSnapList() ?? []).map((snap, index) => (
           <Button
             aria-current={index === selectedIndex ? "true" : undefined}
-            aria-label={`Go to slide ${index + 1}`}
+            aria-label={uiText("goToSlide", "Go to slide {number}", { number: index + 1 })}
             className="grid min-h-6 min-w-6 cursor-pointer place-items-center rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
             key={snap}
             onClick={() => scrollTo(index)}
             type="button"
-            unstyled
+            variant="unstyled"
           >
             <ProgressSegment active={index === selectedIndex} />
           </Button>
@@ -409,23 +425,27 @@ export function CarouselStatus({ className, ...props }: ComponentProps<"div">) {
 /** Pauses or resumes autoplay. Renders nothing unless the carousel can slide on its own. */
 export function CarouselAutoplayToggle({
   className,
+  tooltip,
   ...props
-}: Omit<
-  Extract<ComponentProps<typeof Button>, { presentation: "icon" }>,
-  "presentation" | "aria-label" | "children"
->) {
+}: Omit<CarouselControlProps, "aria-label">) {
+  const uiText = useUiText("carousel");
+
   const { autoplay } = useCarousel();
   if (!autoplay.enabled) return null;
 
   return (
     <Button
-      aria-label={autoplay.paused ? "Start autoplay" : "Pause autoplay"}
       className={className}
       data-slot="carousel-autoplay-toggle"
       onClick={autoplay.toggle}
-      presentation="icon"
-      size="sm"
-      variant="outline"
+      size="icon-sm"
+      tooltip={
+        tooltip ??
+        (autoplay.paused
+          ? uiText("startAutoplay", "Start autoplay")
+          : uiText("pauseAutoplay", "Pause autoplay"))
+      }
+      variant="neutral"
       {...props}
     >
       {autoplay.paused ? <Play /> : <Pause />}

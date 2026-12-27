@@ -27,7 +27,7 @@ const meta = {
   component: EditorToolbar,
   parameters: { layout: "padded" },
   tags: ["autodocs"],
-  title: "UI/Editors/Editor Toolbar",
+  title: "UI/Editors/Toolbar/Editor Toolbar",
 } satisfies Meta<typeof EditorToolbar>;
 
 export default meta;

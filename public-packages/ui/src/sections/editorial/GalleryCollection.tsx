@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Button } from "../../actions/button";
 import { Lightbox } from "../../displays/lightbox";
+import { useUiText } from "../../layout/locale";
 import { isSectionImage } from "../content/section-image";
 import { galleryCollectionStyles } from "./gallery-styles";
 import type { GalleryCollectionOptions } from "./gallery-types";
@@ -12,6 +13,8 @@ export function GalleryCollection({
   section,
   size,
 }: GalleryCollectionOptions & { size?: "sm" | "md" | "lg" }) {
+  const uiText = useUiText("galleryCollection");
+
   const [index, setIndex] = useState<number | null>(null);
   const items = section.items.filter((item) => isSectionImage(item.imageUrl));
   const image = (item: (typeof items)[number]) => (
@@ -23,7 +26,7 @@ export function GalleryCollection({
       <div className={galleryCollectionStyles.element1}>
         {items.map((item, itemIndex) => (
           <Button
-            aria-label={`View ${item.title}`}
+            aria-label={uiText("viewTitle", "View {title}", { title: item.title })}
             className="grid h-auto min-w-0 grid-cols-[minmax(0,1fr)] gap-s rounded-lg border-border/75 bg-card p-sm text-start whitespace-normal wrap-anywhere hover:border-primary/40 [&_img]:aspect-[4/3] [&_img]:w-full [&_img]:rounded-md [&_img]:object-cover"
             key={item.id}
             onClick={() => setIndex(itemIndex)}

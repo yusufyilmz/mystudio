@@ -221,6 +221,47 @@ export const AuthoredMetrics: Story = {
     await expect(args.openBlock).toHaveBeenCalled();
   },
 };
+export const StepsDirection: Story = {
+  args: {
+    section: {
+      ...draft,
+      document: {
+        ...draft.document,
+        content: [
+          {
+            children: [
+              { id: id(5), kind: "card", title: "Plan the visit" },
+              { id: id(6), kind: "card", title: "Choose a time" },
+            ],
+            collection: "steps",
+            id: id(4),
+            kind: "group",
+            layout: "stack",
+          },
+        ],
+      },
+    },
+  },
+  play: async ({ args, canvas, canvasElement, userEvent }) => {
+    const list = canvas.getByRole("list", { name: "Open day" });
+    await expect(list).toHaveAttribute("data-direction", "vertical");
+    await userEvent.click(canvas.getByRole("button", { name: "1 · steps" }));
+    const select = await canvas.findByRole("combobox", { name: "Steps direction" });
+    const menu = within(canvasElement.ownerDocument.body);
+    await userEvent.click(select);
+    await userEvent.click(await menu.findByRole("option", { name: "Horizontal" }));
+    await expect(list).toHaveAttribute("data-direction", "horizontal");
+    await expect(getComputedStyle(list).gridAutoFlow).toBe("column");
+    await expect(saved(args.preview as typeof meta.args.preview).content[0]).toMatchObject({
+      collection: "steps",
+      stepsDirection: "horizontal",
+    });
+    await userEvent.click(select);
+    await userEvent.click(await menu.findByRole("option", { name: "Vertical" }));
+    await expect(list).toHaveAttribute("data-direction", "vertical");
+  },
+};
+
 export const GroupAndRestore: Story = {
   play: async ({ canvas, args, userEvent, canvasElement }) => {
     const click = async (name: string) =>

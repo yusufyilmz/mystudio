@@ -8,7 +8,7 @@ const meta = {
   component: StudioHeader,
   parameters: { layout: "fullscreen" },
   tags: ["autodocs"],
-  title: "App/Page Shell/Studio Header",
+  title: "App/Header/Studio Header",
 } satisfies Meta<typeof StudioHeader>;
 
 export default meta;

@@ -38,6 +38,8 @@ export const chatTr: ChatMessages = {
     sendMessage: "Mesaj gönder",
   },
   chatWindow: {
+    closeDraft:
+      "Asistan kapatılsın mı? Kaydedilmemiş taslağınız Studio’dan ayrılana kadar burada kalacak.",
     conversation: "Sohbet",
     enterToSend: "ile gönder",
     newChat: "Yeni sohbet",

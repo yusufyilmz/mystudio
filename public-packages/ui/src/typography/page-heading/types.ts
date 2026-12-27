@@ -4,6 +4,7 @@ import type { HeadingTextEffect } from "../heading-styles";
 
 export type PageHeadingRole =
   | "off"
+  | "compact"
   | "standard"
   | "cinematic"
   | "landing"
@@ -23,6 +24,8 @@ export type PageHeadingContent = {
 export type PageHeadingProps = {
   role?: PageHeadingRole;
   heading?: PageHeadingContent;
+  /** Connect a surrounding region to the heading. */
+  titleId?: string;
   breadcrumb?: ReactNode;
   actions?: ReactNode;
   children?: ReactNode;

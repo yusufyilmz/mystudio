@@ -64,7 +64,9 @@ describe("site image uploads", () => {
   it("redirects form uploads back to site images", async () => {
     const response = await POST(request(), { params });
     expect(response.status).toBe(303);
-    expect(response.headers.get("location")).toContain(`/studio/sites/${siteId}?media=uploaded`);
+    expect(response.headers.get("location")).toContain(
+      `/studio/sites/${siteId}/images?media=uploaded`,
+    );
   });
 
   it("answers the page editor with the new image id as JSON", async () => {

@@ -44,9 +44,14 @@ export const AllVariants: StoryObj = {
         ],
         [
           "Milestones",
-          <ResponsiveMilestones key="milestones" milestones={[{ id: "one" }, { id: "two" }]}>
-            {[<p key="one">Research</p>, <p key="two">Launch</p>]}
-          </ResponsiveMilestones>,
+          <ol className="list-none p-0" key="milestones">
+            <ResponsiveMilestones
+              milestones={[{ id: "one" }, { id: "two" }]}
+              scrollVariant="staggered"
+            >
+              {[<p key="one">Research</p>, <p key="two">Launch</p>]}
+            </ResponsiveMilestones>
+          </ol>,
         ],
         [
           "Search",

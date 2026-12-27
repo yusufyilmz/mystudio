@@ -1,9 +1,12 @@
+"use client";
+
 import "./plans-section.css";
 
 import { cn } from "cn";
 import { Check } from "lucide-react";
 
 import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { Section } from "../../section/section";
 import { safeLink as isWebLink } from "../../utils/safe-link";
 import type { SectionProps } from "../types";
@@ -12,6 +15,8 @@ export function PlanComparison({
   section,
   type,
 }: Pick<SectionProps, "section"> & { type: "plans" | "pricing" }) {
+  const uiText = useUiText("planComparison");
+
   if (!section.visible || (!section.items.length && !section.options?.description)) return null;
   const headingId = `${section.id}-heading`;
   const features = [...new Set(section.items.flatMap((item) => item.details ?? []))];
@@ -40,7 +45,7 @@ export function PlanComparison({
       </header>
       {section.items.length > 0 && (
         <Section
-          aria-label="Plan comparison table"
+          aria-label={uiText("planComparisonTable", "Plan comparison table")}
           className="relative min-w-0 max-w-full overflow-x-auto rounded-xl border border-border/70 focus-visible:outline-2 focus-visible:outline-ring"
           layout="custom"
           tabIndex={0}
@@ -54,7 +59,7 @@ export function PlanComparison({
             <thead>
               <tr className="divide-x divide-border/70 bg-card text-start">
                 <th className="min-w-20 p-s text-start align-top @lg:min-w-36 @lg:p-md" scope="col">
-                  Features
+                  {uiText("features", "Features")}
                 </th>
                 {section.items.map((item) => (
                   <th
@@ -100,12 +105,12 @@ export function PlanComparison({
                     <td className="p-s text-center @lg:p-md" key={item.id}>
                       {item.details?.includes(feature) ? (
                         <>
-                          <span className="sr-only">Included</span>
+                          <span className="sr-only">{uiText("included", "Included")}</span>
                           <Check aria-hidden="true" className="mx-auto size-4" />
                         </>
                       ) : (
                         <>
-                          <span className="sr-only">Not listed</span>
+                          <span className="sr-only">{uiText("notListed", "Not listed")}</span>
                           <span aria-hidden="true" className="text-muted-foreground">
                             —
                           </span>

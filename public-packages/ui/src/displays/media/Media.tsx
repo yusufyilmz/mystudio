@@ -9,6 +9,7 @@ import { ArrowRight, ArrowUpRight, ImageOff, Link2, Play } from "lucide-react";
 
 import { Button, buttonVariants } from "../../actions/button";
 import { cardVariants } from "../../cards/card";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 import { getSocialWork } from "./social-work";
@@ -88,10 +89,14 @@ const youtubeIdPattern = /^[a-zA-Z0-9_-]{11}$/;
  * Third-party media loads only after the visitor asks.
  */
 export function Media(props: MediaProps) {
+  const uiText = useUiText("media");
   return (
     <MediaContent
       key={`${props.youtubeId}:${props.imageUrl}:${props.sourceUrl}:${props.videoUrl}`}
       {...props}
+      loadLabel={props.loadLabel ?? uiText("loadYoutubeVideo", "Load YouTube video")}
+      unavailableLabel={props.unavailableLabel ?? uiText("mediaUnavailable", "Media unavailable")}
+      unloadLabel={props.unloadLabel ?? uiText("unloadVideo", "Unload video")}
     />
   );
 }
@@ -109,12 +114,14 @@ function MediaContent({
   presentation = "card",
   priority = false,
   sizes,
-  loadLabel = "Load YouTube video",
-  unloadLabel = "Unload video",
-  unavailableLabel = "Media unavailable",
+  loadLabel,
+  unloadLabel,
+  unavailableLabel,
   className,
   ...props
-}: MediaProps) {
+}: MediaProps & Required<Pick<MediaBaseProps, "loadLabel" | "unloadLabel" | "unavailableLabel">>) {
+  const uiText = useUiText("media");
+
   const label = title ?? "";
   const video = youtubeId && youtubeIdPattern.test(youtubeId) ? youtubeId : null;
   const work = getSocialWork(sourceUrl ?? "");
@@ -152,7 +159,12 @@ function MediaContent({
         >
           <source src={native} />
           {isMediaUrl(captionsUrl) && (
-            <track default kind="captions" label="Captions" src={captionsUrl} />
+            <track
+              default
+              kind="captions"
+              label={uiText("captions", "Captions")}
+              src={captionsUrl}
+            />
           )}
         </video>
       )}
@@ -318,6 +330,8 @@ function VideoPanel({
   loadLabel: string;
   unloadLabel: string;
 }) {
+  const uiText = useUiText("media");
+
   const [state, setState] = useState<"consent" | "loading" | "ready" | "unloaded">("consent");
   const loaded = state === "loading" || state === "ready";
 
@@ -351,8 +365,14 @@ function VideoPanel({
             variant="inherit"
           >
             {state === "ready"
-              ? "If playback is unavailable or blocked, open the original video below."
-              : "Loading YouTube. If it is blocked or unavailable, open the original below."}
+              ? uiText(
+                  "ifPlaybackUnavailableOr",
+                  "If playback is unavailable or blocked, open the original video below.",
+                )
+              : uiText(
+                  "loadingYoutubeIfBlocked",
+                  "Loading YouTube. If it is blocked or unavailable, open the original below.",
+                )}
           </Typography>
           <Button onClick={() => setState("unloaded")} ref={focusReplacement} variant="outline">
             {unloadLabel}
@@ -362,7 +382,10 @@ function VideoPanel({
         <>
           <MediaIdentity provider="YouTube" title={title} />
           <Typography as="p" color="muted" variant="small">
-            Loading this video connects to YouTube. You can open the original instead.
+            {uiText(
+              "loadingVideoConnectsYoutube",
+              "Loading this video connects to YouTube. You can open the original instead.",
+            )}
           </Typography>
           <Button
             aria-label={`${loadLabel}: ${title}`}
@@ -375,13 +398,13 @@ function VideoPanel({
         </>
       )}
       <a
-        aria-label={`Open original: ${title}`}
+        aria-label={uiText("openOriginalTitle", "Open original: {title}", { title })}
         className={buttonVariants({ variant: "outline" })}
         href={`https://www.youtube.com/watch?v=${video}`}
         rel="noopener noreferrer"
         target="_blank"
       >
-        Open original
+        {uiText("openOriginal", "Open original")}
         <ArrowUpRight aria-hidden="true" />
       </a>
     </div>
@@ -389,21 +412,26 @@ function VideoPanel({
 }
 
 function SourcePanel({ href, provider, title }: { href: string; provider: string; title: string }) {
+  const uiText = useUiText("media");
+
   return (
     <div className={panelClass()}>
       <MediaIdentity provider={provider} title={title} />
       <Typography as="p" color="muted" variant="small">
-        Selected public work on {provider}. Open the original to view it; no account feed or
-        tracking script is loaded here.
+        {uiText("selectedPublicWork", "Selected public work on")} {provider}
+        {uiText(
+          "openOriginalViewNo",
+          ". Open the original to view it; no account feed or tracking script is loaded here.",
+        )}
       </Typography>
       <a
-        aria-label={`Open original: ${title}`}
+        aria-label={uiText("openOriginalTitle", "Open original: {title}", { title })}
         className={buttonVariants({ variant: "outline" })}
         href={href}
         rel="noopener noreferrer"
         target="_blank"
       >
-        Open original
+        {uiText("openOriginal", "Open original")}
         <ArrowUpRight aria-hidden="true" />
       </a>
     </div>
@@ -411,6 +439,8 @@ function SourcePanel({ href, provider, title }: { href: string; provider: string
 }
 
 function MediaIdentity({ provider, title }: { provider: string; title: string }) {
+  const uiText = useUiText("media");
+
   return (
     <div className="flex items-center gap-sm">
       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-primary">
@@ -426,7 +456,9 @@ function MediaIdentity({ provider, title }: { provider: string; title: string })
           className="font-mono text-xs leading-4 font-medium tracking-[0.06em] text-muted-foreground uppercase"
           variant="inherit"
         >
-          {provider === "YouTube" ? "YouTube · External media" : `${provider} · External link`}
+          {provider === "YouTube"
+            ? uiText("youtubeExternalMedia", "YouTube · External media")
+            : uiText("providerExternalLink", "{provider} · External link", { provider })}
         </Typography>
         <Typography
           as="p"

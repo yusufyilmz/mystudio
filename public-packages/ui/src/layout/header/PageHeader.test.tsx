@@ -2,7 +2,7 @@
 import type { ComponentProps } from "react";
 
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PageHeader } from "./index";
 
@@ -18,6 +18,60 @@ function RouterLink({ children, ...props }: ComponentProps<"a">) {
 
 describe("PageHeader", () => {
   afterEach(cleanup);
+
+  it("offers the same search control without dropping the page links", () => {
+    render(
+      <PageHeader
+        {...labels}
+        brand="Market"
+        links={[{ href: "/all", label: "All" }]}
+        onSearch={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "All" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(document.activeElement).toBe(screen.getByRole("searchbox", { name: "Search" }));
+  });
+
+  it.each(["left", "center", "right"] as const)(
+    "places the %s menu divider next to the correct group with or without search",
+    (navigationPosition) => {
+      const props = {
+        ...labels,
+        actions: "Sign in",
+        brand: "Market",
+        links: [{ href: "/all", label: "All" }],
+        navigationPosition,
+      };
+      const { rerender } = render(<PageHeader {...props} />);
+      for (const onSearch of [undefined, vi.fn()]) {
+        rerender(<PageHeader {...props} onSearch={onSearch} />);
+        const menu = screen.getByRole("navigation").closest('[data-slot="header-navigation"]');
+        if (!menu) throw new Error("Missing inline navigation");
+        const rule = menu.querySelector('[data-slot="separator"]');
+        if (navigationPosition === "center") {
+          expect(rule).toBeNull();
+        } else {
+          expect(rule?.getAttribute("aria-hidden")).toBe("true");
+          expect(rule).toBe(
+            navigationPosition === "left" ? menu.firstElementChild : menu.lastElementChild,
+          );
+        }
+      }
+    },
+  );
+
+  it("leaves out the right divider without neighboring controls", () => {
+    render(
+      <PageHeader
+        {...labels}
+        brand="Market"
+        links={[{ href: "/all", label: "All" }]}
+        navigationPosition="right"
+      />,
+    );
+    expect(screen.getByRole("banner").querySelector('[data-slot="separator"]')).toBeNull();
+  });
 
   it("shows only the host's brand", () => {
     render(<PageHeader {...labels} brand={<a href="/tr">Market</a>} />);
@@ -76,7 +130,7 @@ describe("PageHeader", () => {
     expect(screen.getByRole("link", { name: "Saat" }).hasAttribute("data-router")).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Menüyü aç" }));
     const panel = screen.getByRole("dialog", { name: "Ana gezinme" });
-    expect(panel.getAttribute("data-align")).toBe("start");
+    expect(panel.getAttribute("data-direction")).toBe("left");
     const menu = within(panel);
     expect(menu.getByRole("button", { name: "Menüyü kapat" })).toBeTruthy();
     expect(menu.getByText("Kategoriler")).toBeTruthy();
@@ -84,7 +138,8 @@ describe("PageHeader", () => {
     expect(link.textContent).toBe("Kol saatleri");
     expect(link.hasAttribute("data-router")).toBe(true);
     fireEvent.click(link);
-    expect(screen.queryByRole("dialog")).toBeNull();
+    // The drawer remains mounted through its exit animation in the browser.
+    expect(panel.dataset.state).toBe("closed");
   });
 
   it("places host content after the links and lets the host set the width and bar", () => {

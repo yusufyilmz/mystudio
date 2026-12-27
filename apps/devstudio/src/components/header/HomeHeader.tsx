@@ -1,20 +1,28 @@
+import type { ReactNode } from "react";
+
 import type { Locale } from "@internal/config/i18n";
+import type { PageAction } from "@internal/types";
 
 import { saveAccountLocaleAction } from "@/actions/account/save-account-locale";
 import { localizeAction } from "@/actions/home/localize-action";
-import { ProfileMenu } from "@/components/account-menu";
 import { PageLanguage } from "@/components/page-language/PageLanguage";
-import { getHomeAction } from "@/lib/platform/home/get-home-links";
 
 import { PlatformHeader } from "./PlatformHeader";
 
 /** The homepage header, with the visitor's own action and account menu. */
-export async function HomeHeader({ locale }: { locale: Locale }) {
-  const action = localizeAction(await getHomeAction(), locale);
+export function HomeHeader({
+  accountMenu,
+  action,
+  locale,
+}: {
+  accountMenu: ReactNode;
+  action: PageAction;
+  locale: Locale;
+}) {
   return (
     <PlatformHeader
-      accountMenu={action.signedIn ? <ProfileMenu action={action} /> : null}
-      homeAction={action}
+      accountMenu={action.signedIn ? accountMenu : null}
+      homeAction={localizeAction(action, locale)}
       language={
         <PageLanguage
           compact

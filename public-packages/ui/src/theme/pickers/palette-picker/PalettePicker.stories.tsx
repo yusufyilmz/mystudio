@@ -47,7 +47,7 @@ const meta = {
       />
     );
   },
-  title: "UI/Theme/Appearance/Pickers/Palette Picker",
+  title: "UI/Theme/Pickers/Palette Picker",
 } satisfies Meta<typeof PalettePicker>;
 export default meta;
 type Story = StoryObj<typeof meta>;

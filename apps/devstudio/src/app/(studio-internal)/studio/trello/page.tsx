@@ -78,7 +78,7 @@ export default async function TrelloBoardsPage() {
     <StudioPage
       actions={
         config && (
-          <Button href="/studio/trello/new" linkAs={RouterLink} variant="default">
+          <Button href="/studio/trello/new" linkAs={RouterLink} variant="primary">
             Create board
           </Button>
         )

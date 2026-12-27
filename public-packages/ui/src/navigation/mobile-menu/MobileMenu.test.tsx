@@ -2,26 +2,29 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { MenuItems } from "../navigation-menu";
+import { Menubar } from "../../overlays/menubar";
 import { MobileMenu } from "./MobileMenu";
 
 describe("MobileMenu", () => {
   afterEach(cleanup);
 
-  it.each([undefined, "start", "center"] as const)("aligns the open panel with %s", (align) => {
+  it.each([undefined, "start", "center", "end"] as const)("opens a side drawer for %s", (align) => {
     render(
       <MobileMenu align={align} label="Open" onOpenChange={vi.fn()} open>
         Browse
       </MobileMenu>,
     );
-    expect(screen.getByRole("dialog").getAttribute("data-align")).toBe(align ?? "end");
+    const drawer = screen.getByRole("dialog", { name: "Menu" });
+    expect(drawer.dataset.slot).toBe("drawer-content");
+    expect(drawer.dataset.direction).toBe(align === "end" ? "right" : "left");
+    expect(drawer.hasAttribute("aria-describedby")).toBe(false);
   });
 
   it("asks to open from its trigger and shows the menu when open", () => {
     const onOpenChange = vi.fn();
     const { rerender } = render(
       <MobileMenu label="Open menu" onOpenChange={onOpenChange} open={false}>
-        <MenuItems
+        <Menubar
           aria-label="Sections"
           items={[{ href: "/about", label: "About" }]}
           layout="vertical"
@@ -36,14 +39,17 @@ describe("MobileMenu", () => {
 
     rerender(
       <MobileMenu label="Open menu" onOpenChange={onOpenChange} open>
-        <MenuItems
+        <Menubar
           aria-label="Sections"
           items={[{ href: "/about", label: "About" }]}
           layout="vertical"
         />
       </MobileMenu>,
     );
-    expect(screen.getByRole("link", { name: "About" })).toBeTruthy();
+    const link = screen.getByRole("link", { name: "About" });
+    link.addEventListener("click", (event) => event.preventDefault());
+    fireEvent.click(link);
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
   });
 
   it("names the panel and offers an explicit close action", () => {

@@ -10,6 +10,7 @@ export function ShowcaseBlock({
   headingId,
   eyebrow,
   accent,
+  bleed,
   description,
   items,
   labels,
@@ -34,7 +35,7 @@ export function ShowcaseBlock({
         title={title}
         variant="landing"
       />
-      <ShowcaseCarousel items={items} labels={labels} />
+      <ShowcaseCarousel bleed={bleed} items={items} labels={labels} />
     </Section>
   );
 }

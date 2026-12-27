@@ -1,19 +1,28 @@
 "use client";
+
 import { useState } from "react";
 
 import { Bell, BellOff, BellPlus, BellRing, Download, Volume2 } from "lucide-react";
 
 import { Button } from "../../actions/button";
 import { Alert } from "../../feedback/alert";
+import { useUiText } from "../../layout/locale";
 import type { NotificationPreferencesProps } from "./types";
 
-function guidance(props: NotificationPreferencesProps) {
+function guidance(props: NotificationPreferencesProps, uiText: ReturnType<typeof useUiText>) {
   if (props.requiresHomeScreen)
-    return "On iPhone or iPad, open the browser’s Share menu, choose Add to Home Screen, and open the installed app. Then enable notifications here.";
+    return uiText(
+      "installHelp",
+      "On iPhone or iPad, open the browser’s Share menu, choose Add to Home Screen, and open the installed app. Then enable notifications here.",
+    );
   if (props.permission === "denied")
-    return "Notifications are blocked. Allow notifications in your browser settings, then try again.";
-  if (!props.supported) return "Browser push is unavailable on this device.";
-  if (!props.configured) return "Background notifications have not been configured yet.";
+    return uiText(
+      "permissionDenied",
+      "Notifications are blocked. Allow notifications in your browser settings, then try again.",
+    );
+  if (!props.supported) return uiText("unsupported", "Browser push is unavailable on this device.");
+  if (!props.configured)
+    return uiText("notConfigured", "Background notifications have not been configured yet.");
   return undefined;
 }
 
@@ -28,9 +37,11 @@ type Action = keyof typeof success;
 
 /** The host supplies device state and rejects actions that did not complete. */
 export function NotificationPreferences(props: NotificationPreferencesProps) {
+  const uiText = useUiText("notificationPreferences");
+
   const [pending, setPending] = useState<Action>();
   const [feedback, setFeedback] = useState<{ failed: boolean; title: string }>();
-  const help = guidance(props);
+  const help = guidance(props, uiText);
   const busy = Boolean(props.disabled || pending);
   async function run(action: Action, task: () => Promise<unknown>) {
     if (busy) return;
@@ -40,9 +51,15 @@ export function NotificationPreferences(props: NotificationPreferencesProps) {
       const result = await task();
       if (action === "install" && result === "dismissed") return;
       if (result === false || result === "unavailable") throw new Error();
-      setFeedback({ failed: false, title: success[action] });
+      setFeedback({ failed: false, title: uiText(action, success[action]) });
     } catch {
-      setFeedback({ failed: true, title: "Could not complete the request. Please try again." });
+      setFeedback({
+        failed: true,
+        title: uiText(
+          "couldNotCompleteRequest",
+          "Could not complete the request. Please try again.",
+        ),
+      });
     } finally {
       setPending(undefined);
     }
@@ -50,7 +67,7 @@ export function NotificationPreferences(props: NotificationPreferencesProps) {
   const foreground = props.onAllowForeground;
   return (
     <section
-      aria-label="Notifications on this device"
+      aria-label={uiText("notificationsDevice", "Notifications on this device")}
       className="grid w-full max-w-[440px] gap-md rounded-xl border border-border bg-card p-md text-sm text-card-foreground"
       data-slot="notification-preferences"
     >
@@ -59,15 +76,19 @@ export function NotificationPreferences(props: NotificationPreferencesProps) {
           <Bell aria-hidden="true" className="size-5" />
         </span>
         <div className="grid gap-xs">
-          <h3 className="text-base font-semibold">Notifications on this device</h3>
+          <h3 className="text-base font-semibold">
+            {uiText("notificationsDevice", "Notifications on this device")}
+          </h3>
           <p className="text-muted-foreground">{props.liveStatus}</p>
         </div>
       </header>
       <div className="grid gap-xs text-muted-foreground">
         {help && <p>{help}</p>}
         <p>
-          Browser permission: {props.permission}.{" "}
-          {props.enabled ? "This device is subscribed." : "This device is not subscribed."}
+          {uiText("browserPermission", "Browser permission:")} {props.permission}.{" "}
+          {props.enabled
+            ? uiText("deviceSubscribed", "This device is subscribed.")
+            : uiText("deviceNotSubscribed", "This device is not subscribed.")}
         </p>
       </div>
       {feedback && (
@@ -85,7 +106,7 @@ export function NotificationPreferences(props: NotificationPreferencesProps) {
             variant="outline"
           >
             <Download aria-hidden="true" />
-            Install app
+            {uiText("installApp", "Install app")}
           </Button>
         )}
         {foreground && props.permission === "default" && (
@@ -96,18 +117,18 @@ export function NotificationPreferences(props: NotificationPreferencesProps) {
             variant="outline"
           >
             <Volume2 aria-hidden="true" />
-            Allow open-app reminders
+            {uiText("allowOpenAppReminders", "Allow open-app reminders")}
           </Button>
         )}
         <Button
           disabled={busy || Boolean(help) || props.enabled || props.permission === "unsupported"}
           loading={pending === "enable"}
-          loadingLabel="Enabling notifications…"
+          loadingLabel={uiText("enablingNotifications", "Enabling notifications…")}
           onClick={() => run("enable", props.onEnable)}
           variant="outline"
         >
           <BellPlus aria-hidden="true" />
-          Enable notifications on this device
+          {uiText("enableNotificationsDevice", "Enable notifications on this device")}
         </Button>
         <Button
           disabled={
@@ -122,7 +143,7 @@ export function NotificationPreferences(props: NotificationPreferencesProps) {
           variant="outline"
         >
           <BellRing aria-hidden="true" />
-          Send test notification
+          {uiText("sendTestNotification", "Send test notification")}
         </Button>
         <Button
           disabled={busy || !props.enabled}
@@ -131,7 +152,7 @@ export function NotificationPreferences(props: NotificationPreferencesProps) {
           variant="outline"
         >
           <BellOff aria-hidden="true" />
-          Disable this device
+          {uiText("disableDevice", "Disable this device")}
         </Button>
       </div>
     </section>

@@ -8,7 +8,7 @@ const meta = {
   component: PlatformHeader,
   parameters: { layout: "fullscreen" },
   tags: ["autodocs"],
-  title: "App/Page Shell/Platform Header",
+  title: "App/Header/Platform Header",
 } satisfies Meta<typeof PlatformHeader>;
 
 export default meta;

@@ -368,7 +368,7 @@
                       "!**/../features/assistant",
                       "!**/../features/assistant/**"
                     ],
-                    "message": "Keep Studio layers independent. Pass dependencies through the route."
+                    "message": "Keep app layers independent. Pass dependencies through the route."
                   }
                 ]
               }
@@ -407,7 +407,7 @@
                       "!**/../features/billing",
                       "!**/../features/billing/**"
                     ],
-                    "message": "Keep Studio layers independent. Pass dependencies through the route."
+                    "message": "Keep app layers independent. Pass dependencies through the route."
                   }
                 ]
               }
@@ -446,7 +446,7 @@
                       "!**/../features/calendar",
                       "!**/../features/calendar/**"
                     ],
-                    "message": "Keep Studio layers independent. Pass dependencies through the route."
+                    "message": "Keep app layers independent. Pass dependencies through the route."
                   }
                 ]
               }
@@ -485,7 +485,7 @@
                       "!**/../features/fitness",
                       "!**/../features/fitness/**"
                     ],
-                    "message": "Keep Studio layers independent. Pass dependencies through the route."
+                    "message": "Keep app layers independent. Pass dependencies through the route."
                   }
                 ]
               }
@@ -524,7 +524,89 @@
                       "!**/../features/jobs",
                       "!**/../features/jobs/**"
                     ],
-                    "message": "Keep Studio layers independent. Pass dependencies through the route."
+                    "message": "Keep app layers independent. Pass dependencies through the route."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "apps/devportfolio/src/features/portfolio/**",
+        "!**/*.test.*",
+        "!**/*.stories.*"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["devstudio", "devstudio/**", "devportfolio", "devportfolio/**"],
+                    "message": "Apps are entry points. Never import from them; move shared code into a package."
+                  },
+                  {
+                    "group": [
+                      "@/app",
+                      "@/app/**",
+                      "**/../app",
+                      "**/../app/**",
+                      "@/features",
+                      "@/features/**",
+                      "**/../features",
+                      "**/../features/**",
+                      "**/../platform",
+                      "**/../platform/**",
+                      "!@/features/portfolio",
+                      "!@/features/portfolio/**",
+                      "!**/../features/portfolio",
+                      "!**/../features/portfolio/**"
+                    ],
+                    "message": "Keep app layers independent. Pass dependencies through the route."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/devportfolio/src/features/platform/**", "!**/*.test.*", "!**/*.stories.*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["devstudio", "devstudio/**", "devportfolio", "devportfolio/**"],
+                    "message": "Apps are entry points. Never import from them; move shared code into a package."
+                  },
+                  {
+                    "group": [
+                      "@/app",
+                      "@/app/**",
+                      "**/../app",
+                      "**/../app/**",
+                      "@/features",
+                      "@/features/**",
+                      "**/../features",
+                      "**/../features/**",
+                      "**/../portfolio",
+                      "**/../portfolio/**",
+                      "!@/features/platform",
+                      "!@/features/platform/**",
+                      "!**/../features/platform",
+                      "!**/../features/platform/**"
+                    ],
+                    "message": "Keep app layers independent. Pass dependencies through the route."
                   }
                 ]
               }
@@ -563,7 +645,7 @@
                       "!**/../features/pageforge",
                       "!**/../features/pageforge/**"
                     ],
-                    "message": "Keep Studio layers independent. Pass dependencies through the route."
+                    "message": "Keep app layers independent. Pass dependencies through the route."
                   }
                 ]
               }
@@ -602,7 +684,7 @@
                       "!**/../features/platform",
                       "!**/../features/platform/**"
                     ],
-                    "message": "Keep Studio layers independent. Pass dependencies through the route."
+                    "message": "Keep app layers independent. Pass dependencies through the route."
                   }
                 ]
               }
@@ -641,7 +723,7 @@
                       "!**/../features/studio",
                       "!**/../features/studio/**"
                     ],
-                    "message": "Keep Studio layers independent. Pass dependencies through the route."
+                    "message": "Keep app layers independent. Pass dependencies through the route."
                   }
                 ]
               }
@@ -651,7 +733,12 @@
       }
     },
     {
-      "includes": ["apps/devstudio/src/components/**", "!**/*.test.*", "!**/*.stories.*"],
+      "includes": [
+        "apps/devportfolio/src/components/**",
+        "apps/devstudio/src/components/**",
+        "!**/*.test.*",
+        "!**/*.stories.*"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -674,7 +761,7 @@
                       "**/../features",
                       "**/../features/**"
                     ],
-                    "message": "Keep Studio layers independent. Pass dependencies through the route."
+                    "message": "Keep app layers independent. Pass dependencies through the route."
                   }
                 ]
               }
@@ -685,6 +772,7 @@
     },
     {
       "includes": [
+        "apps/devportfolio/src/{actions,config,env,hooks,lib,providers,schemas,stores,types,utils}/**",
         "apps/devstudio/src/actions/**",
         "apps/devstudio/src/config/**",
         "apps/devstudio/src/env/**",
@@ -722,7 +810,7 @@
                       "**/../components",
                       "**/../components/**"
                     ],
-                    "message": "Keep Studio layers independent. Pass dependencies through the route."
+                    "message": "Keep app layers independent. Pass dependencies through the route."
                   }
                 ]
               }

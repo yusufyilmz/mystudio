@@ -46,7 +46,6 @@ export function ItemControls({
         move={(step) => run([{ id, index: index + step, type: "move-item" }])}
       />
       <Button
-        aria-label={t.duplicateItem}
         disabled={limit !== undefined && count >= limit}
         onClick={() =>
           run([
@@ -57,14 +56,13 @@ export function ItemControls({
             },
           ])
         }
-        presentation="icon"
-        size="sm"
-        variant="ghost"
+        size="icon-sm"
+        tooltip={t.duplicateItem}
+        variant="neutral"
       >
         <Copy />
       </Button>
       <Button
-        aria-label={t.remove}
         onClick={(event) => {
           const row = event.currentTarget.parentElement?.parentElement;
           const next = row?.nextElementSibling ?? row?.previousElementSibling;
@@ -77,9 +75,9 @@ export function ItemControls({
               control?.focus();
             });
         }}
-        presentation="icon"
-        size="sm"
-        variant="ghost"
+        size="icon-sm"
+        tooltip={t.remove}
+        variant="neutral"
       >
         <Trash2 />
       </Button>
@@ -222,7 +220,7 @@ function LinkFields({ item, refresh, card }: Props & { item: ButtonEntry | Link;
               }}
             />
             <Choice
-              choices={buttonShape.style.unwrap().options}
+              choices={buttonShape.style.unwrap().out.options}
               empty={t.default}
               label={a.buttonStyle}
               value={item.style}

@@ -164,7 +164,7 @@ Keep layout wrappers, backgrounds, full-bleed artwork, editorial text and inline
 | --- | --- |
 | Input, including its multiline variant | One `md` on the visible field. Unstyled controls inside ChatInput stay flat. |
 | Standalone Textarea, select trigger, checkbox, unchecked radio, OTP digit, date dropdown | `xs` |
-| SearchBar with filters | Frame `xs`, field `md`, Chip `sm` |
+| SearchBar with filters | Frame `xs`, field `md`, Tag with `presentation="chip"` uses `sm` |
 | AgentAvatar, AssistantFeedbackItem and AgentCompanion | Avatar `md` when thinking or writing and `sm` otherwise. Feedback item `xs`. The companion notice owns `md`. |
 | LookPicker and PreviewFrame | Picker `md`, frame `lg` |
 | SortableList | Panel `sm`, dragged row `lg` until drop or cancellation |
@@ -183,9 +183,9 @@ Keep layout wrappers, backgrounds, full-bleed artwork, editorial text and inline
 | Glass Paper | `lg` with background blur |
 | Floating and compact Toast | `lg` |
 | Avatar, inline Toast and Alert | `md` |
-| Tag and Chip | `sm` on the shared label surface |
+| Tag and its chip presentation | `sm` on the shared label surface |
 | Banner | `xs` |
-| EmptyState icon tile | `sm` |
+| ViewState icon tile in `stack` | `sm` |
 | Interactive card lift on fine-pointer hover and keyboard focus | `lg` |
 | Dialog, alert dialog, command dialog, elevated and glass cards | `lg` |
 | Sheet and Drawer | `shadow/panel/<edge>` in [panel.css](../../public-packages/ui/src/overlays/panel.css) with a 50% black backdrop |

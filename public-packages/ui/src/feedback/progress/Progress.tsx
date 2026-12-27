@@ -1,5 +1,8 @@
+"use client";
+
 import type { ComponentProps } from "react";
 
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 
 type ProgressBase = Omit<ComponentProps<"div">, "children" | "role">;
@@ -66,8 +69,10 @@ function ProgressSegments({
   variant: _variant,
   ...props
 }: ProgressSegmentsProps) {
+  const uiText = useUiText("progress");
+
   const current = Math.min(Math.max(active, 1), count);
-  const text = `Slide ${current} of ${count}`;
+  const text = uiText("slideCurrentCount", "Slide {current} of {count}", { count, current });
 
   return (
     <div

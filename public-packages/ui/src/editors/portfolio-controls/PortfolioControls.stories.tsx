@@ -62,6 +62,20 @@ const meta = {
 
 export default meta;
 
+export const EmptyCollection: StoryObj = {
+  render: () => (
+    <CollectionEditor<{ id: string; name: string }>
+      create={() => ({ id: "new", name: "" })}
+      getTitle={(item) => item.name}
+      items={[]}
+      maxItems={3}
+      onChange={fn()}
+      render={(item) => <p>{item.name}</p>}
+      title="Notes"
+    />
+  ),
+};
+
 export const AllVariants: StoryObj = {
   render: () => (
     <VariantGallery

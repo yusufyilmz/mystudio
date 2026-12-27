@@ -1,14 +1,22 @@
 "use client";
 
 import { type ReactNode, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 
+import { ToastViewport } from "./ToastViewport";
 import { ToastContext, type ToastContextProps, type ToastType } from "./toast-context";
 
 /**
- * Holds the current notification and the show/close actions. It draws nothing:
- * place a viewport (for example `ToastViewport`) inside it.
+ * Shows notifications in the document body. Set `viewport={false}` to place
+ * your own `ToastViewport` inside the provider.
  */
-export function ToastProvider({ children }: { children: ReactNode }) {
+export function ToastProvider({
+  children,
+  viewport = true,
+}: {
+  children: ReactNode;
+  viewport?: boolean;
+}) {
   const [toast, setToast] = useState<ToastContextProps["toast"]>({
     message: "",
     open: false,
@@ -31,5 +39,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<ToastContextProps>(() => ({ ...actions, toast: toast }), [actions, toast]);
 
-  return <ToastContext.Provider value={value}>{children}</ToastContext.Provider>;
+  return (
+    <ToastContext.Provider value={value}>
+      {children}
+      {/* The provider can wrap the entire HTML document. */}
+      {viewport && toast.open && createPortal(<ToastViewport />, document.body)}
+    </ToastContext.Provider>
+  );
 }

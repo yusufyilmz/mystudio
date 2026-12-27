@@ -6,6 +6,8 @@ Read this to compose a page band, arrange content or set text. Defaults are in *
 
 - [Build a section](#build-a-section)
 - [Section parts](#section-parts)
+- [Where to pass background options](#where-to-pass-background-options)
+- [Page effects and structured data](#page-effects-and-structured-data)
 - [Layout components](#layout-components)
 - [Typography](#typography)
 - [Rules](#rules)
@@ -89,6 +91,59 @@ The package has more section views, such as `SectionFrame`, `SectionTabs`, `Sect
 | One list that can switch between views | `ItemCollections` `/item-collections` |
 | A finished section for one subject | `/sections/…`. Search the [catalog](CATALOG.md) |
 
+## Where to pass background options
+
+Pick the component that owns the artwork. All fields in `BackgroundOptions` are optional.
+
+| Owner | How to pass the settings |
+| --- | --- |
+| `Card`, `Background` or `SectionBackground` | Pass the options as individual props or spread the object. |
+| `PageLayout`, `PageFrame`, `PageShell`, `PageMain` or `StudioPage` | Pass the object to `background`. The page draws a fixed, non-interactive layer. |
+| `Section` | Pass an element such as `background={<SectionBackground effect="mesh" />}`. |
+| `PageProviders`, `ThemeProvider` or `ThemeScopeProvider` | Supply [named defaults](theme.md#background-defaults) for nested backgrounds. |
+
+```tsx
+import { Background, type BackgroundOptions } from "@mystudio/ui/background";
+import { Card } from "@mystudio/ui/card";
+import { PageMain } from "@mystudio/ui/page-shell";
+
+const artwork = { effect: "mesh", lighting: "ambient" } satisfies BackgroundOptions;
+
+// Choose one placement for the artwork.
+const panel = (
+  <Background {...artwork} fill="muted">
+    Overview
+  </Background>
+);
+const card = <Card {...artwork} surface="glass" title="Overview" />;
+const page = <PageMain background={artwork}>Overview</PageMain>;
+```
+
+Use `fill` for the base color, `surface` for a finish and `effect` for artwork. A `composition` supplies artwork, lighting, finish and border. For example, `composition="studio-glass" effect="none"` keeps the glass, lighting and border while removing the mesh. Omit a setting to keep its preset value. Use `gradient` for either a name or an object such as `{ type: "linear", from: "accent", to: "primary" }`.
+
+## Page effects and structured data
+
+Use `foreground` on `Background`, `SectionBackground`, `PageFrame` or `PageLayout` for `pointerCircle`, `celebration`, `scrollProgress`, `scrollButton` and `scrollToTop`. Import `ForegroundOptions` from `@mystudio/ui/background` or `@mystudio/ui/page-shell`. Keep `scrollVariant` separate. Only the page frame and layout accept `navigator`.
+
+For a local panel, use `<Background effect="aurora" foreground={{ pointerCircle: true, scrollProgress: true }} scrollVariant="parallax">…</Background>`. The ring and confetti stay inside the panel. Scroll controls follow the nearest scrolling container. Keep `foreground` separate from `BackgroundOptions`. [Card](cards-and-buttons.md#card-props) accepts only `pointerCircle` and `celebration` in its `foreground`.
+
+```tsx
+import type { ReactNode } from "react";
+import { type ForegroundOptions, PageFrame } from "@mystudio/ui/page-shell";
+
+const controls = { scrollProgress: true, scrollToTop: true } satisfies ForegroundOptions;
+
+export function GuideFrame({ children }: { children: ReactNode }) {
+  return (
+    <PageFrame foreground={controls} navigator scrollVariant="reveal">
+      {children}
+    </PageFrame>
+  );
+}
+```
+
+Pass a complete JSON-LD object or array to `structuredData` on `PageLayout` or `PageShell`. The document preserves it and omits the script in `embed` mode. For a separate schema, `JsonLd` from `@mystudio/ui/seo` adds a default `https://schema.org` context to an object. Use `<JsonLd data={data} preserveContext />` to skip that default. Arrays keep their entries unchanged. Emit each schema once.
+
 ## Layout components
 
 | Component | Import | Use | Main props |
@@ -99,11 +154,23 @@ The package has more section views, such as `SectionFrame`, `SectionTabs`, `Sect
 | `ScrollArea` | `/scroll-area` | A region that scrolls vertically | `viewportLabel`. Set a height with `className` |
 | `Separator` | `/separator` | A line between groups | `orientation`, `decorative` (on). Set `false` when it separates distinct content |
 | `Resizable` | `/resizable` | Two panels with a draggable divider | `first`, `second` and `handleLabel` are required. `orientation`, `split`, `onLayoutChange` |
-| `Background` | `/background` | Decoration behind a page or panel | See the `developing-page` skill |
-| `StudioPage` | `/studio` | One app screen with its heading | `title`, `description`, `back`, `actions` |
+| `Background` | `/background` | Decoration around local content | `BackgroundOptions`, `foreground`, `radius`, `shadow`, `scrollVariant` |
+| `PageLayout` | `/page-shell` | One document and frame | `lang` defaults to `en`, `header`, `footer`, `background`, `foreground`, `structuredData` |
+| `PageShell`, `PageFrame` | `/page-shell` | One root document with different route layouts | `lang` and `structuredData` on the shell, `header`, `footer`, `skipLabel` and `foreground` on the frame |
+| `PageMain` | `/page-shell` | A content column inside the existing `main` | `width`, `background` |
+| `StudioPage` | `/studio` | One app screen with its heading | `title`, `description`, `back`, `actions`, `width`, `background` |
 | `PageHeader`, `PageFooter` | `/header`, `/footer` | The site's header and footer | See the `developing-page` skill |
-| `ErrorPage`, `NotFoundPage` | `/error-page`, `/not-found-page` | Error routes in Next.js | `labels`, `homeHref` |
+| `ViewState` | `/view-state` | A custom message in a static Card with a PageHeading | `title`, `description`, `eyebrow`, `icon`, `layout`, `level`, `headingRole`, `type`, `effect`, `actions` |
+| `PageState` | `/page-state` | A localized preset built on ViewState | `variant` is required. Override any ViewState default. |
 | `PreviewToolbar` | `/preview-toolbar` | Device and light or dark switch above a preview | `device`, `appearance` and their change handlers |
+
+Use `<PageState variant="not-found" />` directly in the frame. `loading`, `load-error`, `no-access`, `session-expired` and `unavailable` also fill the page. `offline` and `no-results` default to `inline`. Use `standalone` for a full viewport or `panel` in a column. Local layouts default to h3, full pages to h1. Override the rank with `level` and the style with `headingRole`.
+
+Use `<PageState variant="loading" />` for localized loading or `<ViewState loading title={labels.loading} />` for custom copy. Both use Card’s skeleton and keep the heading visible. Actions return when loading ends. Omit additional skeletons and live regions.
+
+For a collection with no items, use `<ViewState layout="stack" type="ghost" title={labels.empty} actions={addButton} />` directly. The optional icon, text and actions stay in a column at every width. For a filtered list with no matches, use `<PageState variant="no-results" actions={clearFiltersButton} />`.
+
+Set `messages.ui.pageState` on the locale provider using keys such as `notFoundTitle`, `notFoundDescription` and `notFoundEyebrow`. Explicit copy overrides translations. Supply app-owned links and buttons in `actions`. For a custom state use `<ViewState title={labels.sent} type="glass" effect="aurora" />`.
 
 `Paper` renders its title as plain text until you set `titleLevel`.
 
@@ -126,6 +193,7 @@ Choose `Flex` for a toolbar or row, `CollectionGrid` for equal items, `ContentGr
 | ------------------------------- | ------------------------------------------------------- |
 | **standard**, `standard-accent` | Content pages. The second paints `accent` as a gradient |
 | `app-page`                      | App screens                                             |
+| `compact`                       | Local state panels and rows                             |
 | `centered-page`                 | Short centered pages                                    |
 | `cinematic`, `landing`          | Marketing heroes                                        |
 | `off`                           | Breadcrumb and actions without a title                  |

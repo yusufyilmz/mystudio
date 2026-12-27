@@ -112,7 +112,28 @@ export function registerCommands(program: Command) {
   );
   register("clean", "Remove build output, test artifacts or caches", "repository/clean/cli");
   register("lookup", "Search repository symbols and guides");
-  register("skills", "Install, create, validate and link repository skills", "agents/skills/cli");
+  register(
+    "agents",
+    "Inspect and manage active AGENTS.md files",
+    "agents/dashboard/agents",
+    process.cwd(),
+  );
+  register(
+    "ai-report",
+    "Report local AI usage, cost and context",
+    "agents/dashboard/ai-report",
+    process.cwd(),
+  );
+  const manageSkills = entry("agents/skills/cli");
+  const browseSkills = entry("agents/dashboard/skills", process.cwd());
+  forward(program, "skills", "Browse, manage, install and validate skills", (args) => {
+    const first = args[0];
+    if (first === "--help" || first === "-h") {
+      const status = browseSkills(args);
+      return status || manageSkills(args);
+    }
+    return first && !first.startsWith("-") ? manageSkills(args) : browseSkills(args);
+  });
   register("storybook", "Manage Storybook titles", "storybook/cli");
   register("testing", "Convert mocks to import paths", "testing/cli", process.cwd());
 

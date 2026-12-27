@@ -49,7 +49,7 @@ test("each URL gets its own frame on a full load", async ({ page }) => {
     await expectFrame(page, "public");
     await expect(page.getByRole("contentinfo")).toHaveCount(1);
   }
-  for (const url of ["/portfolios/examples/maya-chen", "/?chat=preview"]) {
+  for (const url of ["/portfolios/examples/maya-chen", "/?chat=preview", "/tr?chat=preview"]) {
     await page.goto(url);
     await expectFrame(page, null);
   }
@@ -104,7 +104,7 @@ test("Studio URLs get the Studio header and route handlers still answer", async 
     await expectFrame(page, null);
   }
 
-  // The slots must also change without a reload, from the catch-all to a more specific folder.
+  // The frame must also change when opening chat without a reload.
   await page.goto("/studio/account");
   for (const [url, frame] of [
     ["/studio/chat", null],

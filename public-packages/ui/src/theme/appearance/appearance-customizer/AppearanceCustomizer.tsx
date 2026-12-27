@@ -8,6 +8,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "../../../collections/disclosure-item";
+import { useUiText } from "../../../layout/locale";
 import { cn } from "../../../styles/cn";
 import { Typography } from "../../../typography/typography";
 import {
@@ -40,6 +41,7 @@ export function AppearanceCustomizer({
   samples,
   ...options
 }: AppearanceCustomizerProps) {
+  const uiText = useUiText("appearanceCustomizer");
   return (
     <section
       className="@container grid min-w-0 gap-md rounded-xl border border-border bg-card p-md text-card-foreground shadow-sm"
@@ -100,7 +102,7 @@ export function AppearanceCustomizer({
       {code}
       {options.section && onReset && (
         <Button className="justify-self-start" onClick={onReset} type="button" variant="outline">
-          Reset appearance
+          {uiText("resetAppearance", "Reset appearance")}
         </Button>
       )}
     </section>

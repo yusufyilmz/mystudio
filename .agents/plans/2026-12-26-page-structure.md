@@ -2,9 +2,9 @@
 
 **Goal:** Moving around Studio no longer reloads the page, and likely next pages load ahead. Screens live in `src/features` and shared UI in `src/components`. A site has one sidebar, a Trello card has its own URL, the assistant opens beside the current screen, and each area of the app has its own layout.
 
-**Status:** In progress. D1 to D6 are settled and D7 is open. Easy Builder is paused. Studio screens and shared UI are split in the working tree. The existing staged work is unchanged. No approved sidebar or chat panel frame was found in the register. Kept the shared root per P1.2. No commits or hosted checks.
+**Status:** D1–D7 settled. Commit `4cededea1` contains the first Studio changes. The DevPortfolio split and standalone settings, images and collection routes are local. Use More in Site Builder for settings and images. P6 is complete locally using the shared Studio Chat components. The site sidebar still awaits its Figma link. Keep the shared root per P1.2. No live Trello or hosted checks.
 
-**Scope:** `apps/devstudio` routes and layouts, and the parts of `packages/pageforge`, `packages/trello`, `packages/assistant` and `public-packages/ui` they need. Step 0 also changes the docs, checks and Storybook settings that name `src/components`. Left out: `apps/devportfolio` (D7), database changes, new permissions, visitor-facing design, and the tabs inside the CV editor, Job Hunter and the page builder.
+**Scope:** `apps/devstudio` routes and layouts, and the parts of `packages/pageforge`, `packages/trello`, `packages/assistant` and `public-packages/ui` they need. Step 0 also changes the docs, checks and Storybook settings that name `src/components`. Step 0 includes the DevPortfolio folder split (D7). Left out: database changes, new permissions, visitor-facing design, and the tabs inside the CV editor, Job Hunter and the page builder.
 
 **Starting point:** Branch `main`, commit `7e88a615a`. The code was first read on `feat/improve-components`, which is now merged. On 26 December 2026 all checksums below still matched. One unrelated change is uncommitted: the route folder check in `public-packages/devtools/checks/conventions` with its changeset. [Easy builder and AI](2026-12-24-easy-builder-and-ai.md) has open tasks on the same site screens. Finish or pause it before starting (P0.1).
 
@@ -114,7 +114,7 @@ Unknown:
 - P2 and P3. Full chat and preview now live under `(studio-bare)`. Managed portfolio rows open CV editors and stay native. Pagination uses hover prefetch. The private 404 checks in `managed-portfolios.spec.ts` and the foreign app page in `blank-site.spec.ts` check the rendered missing page. Public and preview response checks stay intact.
 - P5. The layout and card page share cached board reads. Card URLs use an app-supplied base path since server components cannot pass a URL builder function to a client component. Updates invalidate the board layout. No real board was contacted.
 - P8. The platform group uses a nested layout under the shared root. The page and popup share LoginScreen. Google sign-in binds only the validated PageForge creation return from `next`. Session and local sign-in keep their existing Studio destination.
-- **Unknown:** whether an approved Figma frame exists for the site sidebar and chat panel. Check the Figma register before P4.1 and P6.1.
+- **Unknown:** the site sidebar frame for P4.1. The owner supplied the Studio Chat reference for P6.1.
 - **Unknown:** how many database reads each site page costs. P4.7 counts them before the sidebar preloads anything.
 
 ### Checksums
@@ -278,7 +278,7 @@ Only preload a page whose render writes nothing. Server Actions that call `reval
 
 ### Decisions
 
-The owner agreed D1 to D5 on 26 December 2026 and asked for D6 the same day. D7 is a proposal.
+The owner agreed D1 to D5 on 26 December 2026 and asked for D6 the same day. The owner confirmed D7 for both apps.
 
 | ID | Question | Decision |
 | --- | --- | --- |
@@ -288,7 +288,7 @@ The owner agreed D1 to D5 on 26 December 2026 and asked for D6 the same day. D7 
 | D4 | What happens to unsaved chat edits when the panel closes? | Keep them in memory while Studio stays open, and ask before closing |
 | D5 | Does the header still need the open site's link? | No, once the sidebar shows the site |
 | D6 | Should Studio split screens and shared UI into `src/features` and `src/components`? | Yes, as in mezatonline. This replaces the written rule that apps have no `src/features` folder |
-| D7 | Should `apps/devportfolio` get the same split? | Proposed: no. It has 14 component files. The conventions will say that only Studio has `features` |
+| D7 | Should `apps/devportfolio` get the same split? | Yes. Group portfolio editing, CV and publication together, and home and setup under platform. Keep navigation shared. |
 
 ## Steps
 
@@ -404,9 +404,9 @@ Ship this alone, before the other steps, so they add files in the right place. I
 
 ### Step 6: The assistant beside the page
 
-**Paths:** Add `STUDIO/@chat/(.)chat/page.tsx`, `@chat/[...rest]/page.tsx`, `@chat/page.tsx`, `@chat/default.tsx` and `apps/devstudio/src/features/assistant/ChatPanel.tsx` with a story and test. Change `STUDIO/layout.tsx`, `StudioRouteCompanion.tsx`, `packages/assistant/src/companion/ui` and `StudioChat.tsx`.
+**Paths:** Add `STUDIO/@chat/(.)chat/page.tsx`, `@chat/[...path]/page.tsx`, `@chat/page.tsx`, `@chat/default.tsx` and `apps/devstudio/src/features/assistant/ChatPanel.tsx` with a story and test. Change `STUDIO/layout.tsx`, `StudioRouteCompanion.tsx`, `packages/assistant/src/companion/ui` and `StudioChat.tsx`.
 
-**Uses and provides:** Uses `DockedDrawer` or `Dialog` from the UI package. One server loader shared by the panel and the full page, so both check access the same way.
+**Uses and provides:** Uses the shared `Sheet` for focus containment, outside clicks and Escape. The catch-all uses `[...path]` to match the header and footer slots. One server loader shared by the panel and the full page, so both check access the same way.
 
 **Work:**
 
@@ -457,6 +457,8 @@ Lowest priority. After signing in, people go to `/studio` with a full load anywa
 
 ## Verification
 
+The table below records the earlier Studio run. See completion evidence for later work.
+
 | Check | Command or procedure | Result |
 | --- | --- | --- |
 | UI package | `pnpm exec vitest run --project @mystudio/ui public-packages/ui/src/navigation/link` | Focused links, StudioPage and footer passed, 33 tests |
@@ -487,14 +489,14 @@ Lowest priority. After signing in, people go to `/studio` with a full load anywa
 
 ## Execution checklist
 
-- [ ] **P0.1** Easy Builder is paused. Committing the existing work still needs the owner.
+- [x] **P0.1** Easy Builder paused for this work. Initial Studio changes committed in `4cededea1`.
 - [x] **P0.2** Compare the checksums and read changed files again.
 - [x] **P0.3** Agree decisions D1 to D5. Needs the owner.
 - [x] **P0.4** Move single-feature screens to `src/features`.
 - [x] **P0.5** Group shared UI in `src/components`, extend the Storybook scope and make the view style test check real folders.
 - [x] **P0.6** Update the conventions, docs, skills and generated guide.
 - [x] **P0.7** Add the import rules with a test for each allowed and banned import.
-- [ ] **P0.8** Agree D7. Needs the owner.
+- [x] **P0.8** Apply D7 to DevPortfolio.
 - [x] **P1.1** Build the throwaway app with several root layouts, the chat popup and the custom host.
 - [x] **P1.2** Record the result for the popup, `[username]` groups and the 404 page.
 - [x] **P2.1** Add `RouterLink` with tests and a changeset.
@@ -508,23 +510,19 @@ Lowest priority. After signing in, people go to `/studio` with a full load anywa
 - [x] **P3.3** Load list items ahead on hover or focus.
 - [ ] **P4.1** Confirm the sidebar's Figma frame.
 - [ ] **P4.2** Add `SiteSidebar` and the `(manage)` layout.
-- [ ] **P4.3** Test that every site page checks access without the layout.
-- [ ] **P4.4** Give images a page and keep `#images` working.
-- [ ] **P4.5** Give the theme panels their own save, then move settings and keep its hashes working.
-- [ ] **P4.6** Give collections and entries paths and redirect the old query links.
+- [x] **P4.3** Test that every site page checks access without the layout.
+- [x] **P4.4** Give images a page and keep `#images` working.
+- [x] **P4.5** Give the theme panels their own save, then move settings and keep its hashes working.
+- [x] **P4.6** Give collections and entries paths and redirect the old query links.
 - [ ] **P4.7** Count the reads of each site page, then preload the cheap ones from the sidebar.
 - [x] **P5.1** Move the board into a layout and test that changes refresh it.
 - [x] **P5.2** Add the card page with its ownership checks.
 - [ ] **P5.3** Dialog, comments and drag tests passed. Check Back, refresh and focus on an approved disposable board.
-- [ ] **P5.4** Check that showing a board requests no card pages.
-- [ ] **P6.1** Confirm the chat panel's design.
-- [ ] **P6.2** Share the chat loader and add the `@chat` panel.
-- [ ] **P6.3** Keep unsaved chat edits and extend `companion.spec.ts`.
-- [ ] **P7.1** Record today's behavior for one URL per area in a browser test.
-- [ ] **P7.2** Extract `RootShell`.
-- [ ] **P7.3** Move the five areas one at a time and delete the 25 slot files.
-- [ ] **P7.4** Remove unused path checks and update docs and skills.
-- [ ] **P7.5** Check a custom host on a preview deployment. Needs approval.
+- [ ] **P5.4** Unit test confirms prefetch is disabled for every visible card. Check network traffic on the approved disposable board.
+- [x] **P6.1** Confirm the chat panel's design.
+- [x] **P6.2** Share the chat loader and add the `@chat` panel.
+- [x] **P6.3** Keep unsaved chat edits and extend `companion.spec.ts`.
+- **P7.1–P7.5** Dropped after the failed P1.2 experiment. Keep the shared root and slots.
 - [x] **P8.1** Read the login page and add the popup.
 - [ ] **P9.1** Manual guide updated. Finish the remaining verification table rows after the pending changes.
 - [ ] **P9.2** After the UI release, replace mezatonline's own preload links with the package ones. Needs approval.
@@ -553,3 +551,12 @@ Lowest priority. After signing in, people go to `/studio` with a full load anywa
 | P0.5 | Both view folders have entries and all five style checks pass. Both Storybook scope tests pass and all 36 Studio story files remain in scope. |
 | P0.6 | Updated app rules, generated the Studio guide and updated conventions, skills, PageForge docs and manual test links. |
 | P0.7 | Confirmed the original rules missed forbidden imports. All 506 import fixtures now pass. Moved AccountStatus out of the billing screen. |
+| P0.8 | DevPortfolio typecheck and all 107 tests passed. Import fixtures now cover both apps. |
+| P4.3 | Standalone ownership tests cover builder, apps, settings, images, collections, domains, assistant, languages, release and audience. |
+| P4.4 | The builder no longer calls listAssets. Existing hashes keep the query. |
+| P4.5 | Settings preserve appearance and mode. Theme actions compare both and protect the write against concurrent changes. |
+| P4.6 | Collection and entry routes share one loader. Legacy query links redirect after ownership and slug checks. The list still renders in the view pending the sidebar design. |
+| P9.1 | Local verification passed 19 tasks with 3,676 tests passed and 4 skipped. CLI passed 657 tests. Production build passed all 13 tasks. After browser test updates, six desktop and mobile fixture cases passed for first site, settings, images, theme, publication and prefetch. All 47 focused Storybook cases passed across 13 files after story fixes. DevPortfolio typecheck passed again. Full browser suite and live checks remain open. |
+| P6.1 | Owner selected [Studio Chat](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=676-19883). Reused the chat window, composer and proposal controls in a right-side sheet. |
+| P6.2 | StudioChatLoader checks the session and profile for both the panel and full page. Native editor links and refresh open full chat. |
+| P6.3 | In-memory text and applied edits survive Back and confirmed dismissal. Escape and Close prompt on dirty drafts. Verification passed 19 tasks with 3,683 tests passed and 4 skipped. All 22 companion browser cases and 11 focused Chromium stories passed. One fixture preferences error did not recur in the six chat reruns. The Studio production build passed. |

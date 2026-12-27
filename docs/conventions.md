@@ -79,7 +79,7 @@ Use direct relative imports within a feature, including Next.js routes, utilitie
 These rules apply to both apps, `apps/devstudio` and `apps/devportfolio`. Choose the first matching owner:
 
 1. URL, metadata, handler or route-bound Server Action → `apps/<app>/src/app`.
-2. App-only code → the role folder first, then the domain: Studio screens in `src/features/<domain>`, shared app UI in `src/components/<kind>`, shared server actions in `src/actions/<domain>`, server bindings in `src/lib/<domain>`.
+2. App-only code → the role folder first, then the domain: screens in `src/features/<domain>`, shared app UI in `src/components/<kind>`, shared server actions in `src/actions/<domain>`, server bindings in `src/lib/<domain>`.
 3. PageForge builder, renderer or document operation → [PageForge](#pageforge).
 4. Chat screens, guide workflows and proposal review → [Assistant](../packages/assistant/README.md#integration-boundaries).
 5. Generic presentation → `@mystudio/ui`. Reusable server operations → `@internal/lib`. Shared contracts → `@internal/types`.
@@ -108,9 +108,9 @@ See [workspace ownership](architecture.md#workspace-ownership) for the full map.
 
 Every workspace follows the same idea: group by domain first, then by role. Keep a domain's code together, share only what two or more domains use, and expose public folder APIs through an `index.ts` where needed. Private support folders do not require barrels.
 
-In Studio, routes compose features and shared components. Each feature can use shared components and its own files. Shared components cannot import features. Actions, config, environment bindings, hooks, libraries, providers, stores and types cannot import either UI layer. Only routes can import route modules. Tests and stories are exempt from these layer rules.
+In both apps, routes compose features and shared components. Each feature can use shared components and its own files. Shared components cannot import features. Actions, config, environment bindings, hooks, libraries, providers, stores and types cannot import either UI layer. Only routes can import route modules. Tests and stories are exempt from these layer rules.
 
-**App.** Routes stay in `app`. Everything else is grouped by role, then by domain. Studio groups screens by feature. DevPortfolio keeps screens in `src/components`. Add only the folders the app needs.
+**App.** Routes stay in `app`. Everything else is grouped by role, then by domain. Both apps group screens by feature. Add only the folders the app needs.
 
 ```tree
 apps/<app>/src/
@@ -119,7 +119,7 @@ apps/<app>/src/
 ├── components/     # Shared app UI grouped by kind
 ├── config/         # Static content and settings
 ├── env/            # The app's environment binding
-├── features/       # Studio screens and their UI, grouped by domain
+├── features/       # Screens and their UI, grouped by domain
 ├── hooks/          # Client hooks, one folder per domain
 ├── i18n/           # Locale helpers
 ├── lib/            # Server bindings and infrastructure, one folder per domain
@@ -416,7 +416,7 @@ A new saved property needs its type, validator, import/save handling, default an
 
 Choose records from authenticated authority on the server. Never trust payload owner IDs, usernames or editable identity metadata to grant access. Keep publication explicit. Respect revision conflicts instead of silently overwriting newer work.
 
-Keep database migrations in the owning app's `supabase/migrations` directory. After applying one locally, run `pnpm supabase:typegen` and commit the updated types. The [local database helpers](../README.md#local-database-commands) select the app's Supabase project. Do not reintroduce Prisma or a second persistence path. Consult [SECURITY.md](../SECURITY.md) before changing ownership, publication, policies or transfer behavior.
+Keep migrations for all apps in the shared [supabase/migrations](../supabase/migrations) directory at the repository root. After applying one locally, run `pnpm supabase:typegen` and commit the updated types. The [local database helpers](../README.md#local-database-commands) select the app's Supabase project. Do not reintroduce Prisma or a second persistence path. Consult [SECURITY.md](../SECURITY.md) before changing ownership, publication, policies or transfer behavior.
 
 ## Environment configuration
 

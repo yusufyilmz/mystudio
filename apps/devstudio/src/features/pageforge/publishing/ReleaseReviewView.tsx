@@ -13,7 +13,9 @@ import {
   pagePath,
   previewPath,
   publicSitePath,
+  siteImagesPath,
   sitePath,
+  siteSettingsPath,
 } from "@/lib/pageforge/routes";
 
 type Change = (
@@ -156,7 +158,7 @@ function ReviewActions({
       <h2 className="text-xl font-semibold">{copy.address}</h2>
       <Button
         className="w-fit max-w-full whitespace-normal wrap-anywhere text-left"
-        href={`${sitePath(siteId)}#public-handle`}
+        href={`${siteSettingsPath(siteId)}#public-handle`}
         linkAs={RouterLink}
         variant="link"
       >
@@ -173,7 +175,7 @@ function ReviewActions({
       {review.unapprovedImages > 0 && (
         <Button
           className="whitespace-normal text-left"
-          href={`${sitePath(siteId)}#images`}
+          href={siteImagesPath(siteId)}
           linkAs={RouterLink}
           variant="link"
         >

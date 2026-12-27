@@ -1,9 +1,12 @@
+"use client";
+
 import type { ReactNode } from "react";
 
 import { CalendarDays, ChevronRight } from "lucide-react";
 
 import { Button } from "../../actions/button";
 import { Checkbox } from "../../forms/checkbox";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 
 export type AgendaEntryState = "pending" | "completed" | "read-only" | "busy" | "skipped" | "focus";
@@ -43,11 +46,16 @@ export function AgendaEntry({
   showDetail = true,
   onCompletedChange,
   onOpen,
-  openLabel = "Open details",
+  openLabel: openLabelProp,
   className,
 }: AgendaEntryProps) {
+  const uiText = useUiText("agendaEntry");
+  const openLabel =
+    openLabelProp === undefined ? uiText("openLabel", "Open details") : openLabelProp;
+
   const completed = state === "completed";
-  const note = stateLabel ?? stateNotes[state];
+  const stateNote = stateNotes[state];
+  const note = stateLabel ?? (stateNote && uiText(state, stateNote));
   const completionVisible = showCompletion && state !== "read-only";
 
   return (
@@ -84,7 +92,7 @@ export function AgendaEntry({
       {completionVisible ? (
         <span className="flex h-11 w-10 shrink-0 items-center justify-center">
           <Checkbox
-            aria-label={`Mark ${title} complete`}
+            aria-label={uiText("markTitleComplete", "Mark {title} complete", { title })}
             checked={completed}
             disabled={state === "busy"}
             onCheckedChange={(checked) => onCompletedChange?.(checked === true)}
@@ -93,11 +101,11 @@ export function AgendaEntry({
       ) : null}
       {onOpen ? (
         <Button
-          aria-label={`${openLabel}: ${title}`}
           className="h-11 w-10"
           onClick={onOpen}
-          presentation="icon"
-          variant="ghost"
+          size="icon-lg"
+          tooltip={`${openLabel}: ${title}`}
+          variant="neutral"
         >
           <ChevronRight />
         </Button>

@@ -8,6 +8,19 @@ import { ControlledAppearanceOptions } from "./ControlledAppearanceOptions";
 describe("AppearanceOptions", () => {
   afterEach(cleanup);
 
+  it("removes hidden settings from the panel and from search", () => {
+    render(<AppearanceOptions hidden={["companion", "portfolio-theme"]} />);
+    const search = (value: string) =>
+      fireEvent.change(screen.getByRole("searchbox"), { target: { value } });
+    expect(screen.queryByRole("button", { name: "Hide companion" })).toBeNull();
+
+    search("companion");
+    expect(screen.queryByRole("group", { name: "Companion" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Hide companion" })).toBeNull();
+    search("portfolio preset");
+    expect(screen.queryByRole("group", { name: "Portfolio preset" })).toBeNull();
+  });
+
   it("labels Royal Indigo without changing its preference key", () => {
     const change = vi.fn();
     render(

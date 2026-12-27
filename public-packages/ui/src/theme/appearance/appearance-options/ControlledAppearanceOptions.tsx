@@ -5,21 +5,18 @@ import "./appearance-options.css";
 import { type ReactNode, useState } from "react";
 
 import { useRootAttribute } from "../../../hooks/useRootAttribute";
-import {
-  type HiddenSetting,
-  useAppearanceText,
-} from "../../providers/labels/appearance-config-context";
 import { useThemeScopeValue } from "../../providers/theme-scope/theme-scope-context";
 import {
   type AppearanceMode,
-  type AppearancePreference,
   type AppearanceSection,
   type AppearanceTile,
   type AppearanceValue,
+  type EffectVariable,
   interfaceThemePresets,
   isAppearanceValue,
 } from "../../variables";
 import { getPortfolioThemeAppearance } from "../../variables/portfolio-themes";
+import { type HiddenSetting, useAppearanceText } from "../appearance-text";
 import { AppearanceSteps } from "./AppearanceSteps";
 import { AppearanceToolbar } from "./AppearanceToolbar";
 import {
@@ -35,15 +32,13 @@ import { ModeField } from "./ModeField";
 import { PreferenceField } from "./PreferenceField";
 import { matchesSetting, matchingEffects, modeMatches } from "./search";
 
+type PanelPreference = AppearanceTile | EffectVariable;
+
 export type ControlledAppearanceOptionsProps = {
   /** Hosts may show a field's source and reset action beside the control. */
-  renderField?: (
-    key: AppearancePreference | "mode",
-    label: string,
-    control: ReactNode,
-  ) => ReactNode;
+  renderField?: (key: PanelPreference | "mode", label: string, control: ReactNode) => ReactNode;
   /** Resolved parent choices for previews only. Never written to this scope. */
-  inheritedValues?: Partial<Record<AppearancePreference, string>>;
+  inheritedValues?: Partial<Record<PanelPreference, string>>;
   categoryLabel?: string;
   /** Keep an external tool rail in sync with the category tabs. */
   activeCategory?: CategoryTab;
@@ -52,13 +47,10 @@ export type ControlledAppearanceOptionsProps = {
   layoutControls?: ReactNode;
   mode?: AppearanceMode;
   navigation?: "sidebar" | "tabs" | "orbit" | "builder";
-  values: Partial<Record<AppearancePreference, string>>;
+  values: Partial<Record<PanelPreference, string>>;
   onModeChange: (mode: AppearanceMode) => void;
   onReset?: () => void;
-  onValueChange: <K extends AppearancePreference>(
-    key: K,
-    value: AppearanceValue<K> | undefined,
-  ) => void;
+  onValueChange: <K extends PanelPreference>(key: K, value: AppearanceValue<K> | undefined) => void;
   /** Hide advanced effect controls in the full picker. */
   includeOtherPreferences?: boolean;
   /** Settings left out of the panel and of search. */

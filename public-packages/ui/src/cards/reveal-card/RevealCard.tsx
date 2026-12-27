@@ -13,13 +13,14 @@ import {
 import { ArrowUpRight } from "lucide-react";
 
 import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
-import { Card } from "../card";
+import { Card, type CardProps } from "../card";
 
 /** Let opacity settle before the row finishes opening. */
 const foldClass =
-  "grid transition-[grid-template-rows,opacity,visibility] ease-(--ease-out-expo) [transition-duration:calc(var(--transition-medium)*var(--motion-scale,1)),calc(var(--transition-base)*var(--motion-scale,1)),calc(var(--transition-medium)*var(--motion-scale,1))]";
+  "grid transition-[grid-template-rows,opacity,visibility] ease-(--ease-out-expo) [transition-duration:calc(580ms*var(--motion-scale,1)),calc(380ms*var(--motion-scale,1)),calc(580ms*var(--motion-scale,1))]";
 
 /** Text styles for the details slot, matching the live description, project and credit lines. */
 const detailsTextClass =
@@ -48,6 +49,8 @@ export type RevealCardProps = {
   intro?: ReactNode;
   /** Identifies this disclosure amongst several cards on a page. */
   subject?: string;
+  /** Localized disclosure name. aria-expanded announces its state. */
+  toggleLabel?: string;
   /** Figma `Heading`. */
   heading: ReactNode;
   /** Line under the heading, such as a role. */
@@ -60,13 +63,14 @@ export type RevealCardProps = {
   media?: ReactNode;
   /** Figma `Mode`: standard surface, rich with media, or quiet without a surface. */
   mode?: RevealCardMode;
+  /** Keep the surface still when only the disclosure button is clickable. */
+  interaction?: "lift" | "static";
   /** Initial state when uncontrolled. Figma `State` expanded is `true`. */
   defaultExpanded?: boolean;
   /** Controlled expanded state. */
   expanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
-  /** Tinted wash from the top corner, as on the studio feature cards. */
-  backdrop?: "accent" | "none";
+  gradient?: CardProps["gradient"];
   /** Circle an accent arc round the border. On by default outside `quiet`. */
   shimmer?: boolean;
   /**
@@ -160,18 +164,22 @@ function useRevealState({
 function RevealToggle({
   detailsId,
   subject,
+  toggleLabel,
   hints,
   onToggle,
   open,
 }: {
   detailsId: string;
   subject?: string;
+  toggleLabel?: string;
   hints: boolean | RevealCardHints | undefined;
   onToggle: () => void;
   open: boolean;
 }) {
-  const action = open ? "Hide details" : "Show details";
-  const label = subject ? `${action} for ${subject}` : action;
+  const uiText = useUiText("revealCard");
+
+  const action = open ? uiText("action", "Hide details") : uiText("showDetails", "Show details");
+  const label = toggleLabel?.trim() || (subject ? `${action} for ${subject}` : action);
   const arrow = <ArrowUpRight aria-hidden="true" className={cn(arrowClass, open && "rotate-90")} />;
 
   if (!hints) {
@@ -179,13 +187,12 @@ function RevealToggle({
       <Button
         aria-controls={detailsId}
         aria-expanded={open}
-        aria-label={label}
         className="mt-2.5 self-start text-foreground"
         data-reveal-toggle=""
         onClick={onToggle}
-        presentation="icon"
-        size="lg"
-        variant="ghost"
+        size="icon-xl"
+        tooltip={label}
+        variant="neutral"
       >
         {arrow}
       </Button>
@@ -206,10 +213,12 @@ function RevealToggle({
     >
       <span data-slot="reveal-card-hint">
         <span className="pointer-coarse:hidden group-focus-visible/reveal-toggle:hidden">
-          {hintText.hover || "Hover to explore"}
+          {hintText.hover || uiText("hoverExplore", "Hover to explore")}
         </span>
         <span className="hidden pointer-coarse:inline group-focus-visible/reveal-toggle:hidden">
-          {open ? hintText.close || "Tap to close" : hintText.touch || "Tap for details"}
+          {open
+            ? hintText.close || uiText("tapClose", "Tap to close")
+            : hintText.touch || uiText("tapDetails", "Tap for details")}
         </span>
         <span className="hidden group-focus-visible/reveal-toggle:inline">
           {hintText.keyboard || label}
@@ -225,7 +234,7 @@ function RevealToggle({
  * A click pins the state. Escape collapses and returns focus to the button. Touch uses the button.
  */
 export function RevealCard({
-  backdrop = "none",
+  gradient,
   brief,
   className,
   credit,
@@ -236,8 +245,10 @@ export function RevealCard({
   id,
   intro,
   subject,
+  toggleLabel,
   hints,
   media,
+  interaction = "lift",
   mode = "standard",
   onExpandedChange,
   shimmer = true,
@@ -255,20 +266,16 @@ export function RevealCard({
 
   return (
     <Card
-      backdrop={backdrop}
-      className={cn(
-        "w-full",
-        open && surfaced && "border-primary/60 before:[animation-play-state:paused]",
-        className,
-      )}
+      className={cn("w-full", open && surfaced && "border-primary/60 before:paused", className)}
       data-mode={mode}
       data-slot="reveal-card"
       data-state={open ? "expanded" : "compact"}
+      gradient={gradient}
       id={id}
-      interaction={surfaced ? "lift" : "static"}
+      interaction={surfaced ? interaction : "static"}
       layout="stack"
       {...cardEvents}
-      shimmer={shimmer && surfaced}
+      borderEffect={shimmer && surfaced ? "shimmer" : undefined}
       type={surfaced ? "default" : "ghost"}
     >
       <div className="flex min-w-0 flex-col wrap-anywhere">
@@ -316,6 +323,7 @@ export function RevealCard({
           onToggle={onToggle}
           open={open}
           subject={subject}
+          toggleLabel={toggleLabel}
         />
         <div
           aria-hidden={!open}

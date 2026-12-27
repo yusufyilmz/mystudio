@@ -1,22 +1,41 @@
+"use client";
+
 import type { MouseEventHandler, ReactNode } from "react";
 
-import { Button, buttonVariants } from "../../actions/button";
+import {
+  AppWindow,
+  ArrowRight,
+  Check,
+  Eye,
+  FileText,
+  LayoutTemplate,
+  LockKeyhole,
+  PanelsTopLeft,
+} from "lucide-react";
+
+import { ActionGroup } from "../../actions/action-group";
+import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
-import { Typography } from "../../typography/typography";
-import { Card } from "../card";
+import { Card, CardContent, type CardContentProps } from "../card";
 
 export type CatalogItemKind = "app" | "content" | "page" | "template";
 export type CatalogItemState = "default" | "selected" | "unavailable";
 
-export type CatalogItemAction = { label: string } & (
+export type CatalogItemAction = {
+  /** Visible text or the accessible name and tooltip for an icon. */
+  label: string;
+  /** Use an icon-only action. The secondary preview defaults to an eye. */
+  icon?: ReactNode;
+} & (
   | { href: string; onClick?: never }
   | { href?: never; onClick: MouseEventHandler<HTMLButtonElement> }
 );
 
-export type CatalogItemCardProps = {
+export type CatalogItemCardProps = Pick<CardContentProps, "media" | "hoverMedia" | "zoomMedia"> & {
   /** Figma `kind`: the item type shown as a label. */
   kind: CatalogItemKind;
-  /** Figma `state`. Selected adds a primary border; unavailable disables actions. */
+  /** Figma `state`. Selected adds a reflective edge. Unavailable disables actions. */
   state?: CatalogItemState;
   /** Figma `Title`. */
   title: string;
@@ -24,10 +43,6 @@ export type CatalogItemCardProps = {
   summary?: string;
   /** Figma `Metadata`. */
   metadata?: string;
-  /** Figma `Preview media` slot. */
-  preview?: ReactNode;
-  /** Opt-in fine-pointer zoom for the preview media. */
-  zoomPreview?: boolean;
   /** Optional first action (Figma `Primary action`). */
   primaryAction?: CatalogItemAction;
   /** Optional second action (Figma `Preview action`). */
@@ -35,6 +50,19 @@ export type CatalogItemCardProps = {
   kindLabel?: string;
   statusLabel?: string;
   className?: string;
+};
+
+const selectedAppearance = {
+  borderEffect: "reflective",
+  "data-effect-border-width": "1px",
+  lighting: "accent",
+} as const;
+
+const kindIcons = {
+  app: AppWindow,
+  content: FileText,
+  page: PanelsTopLeft,
+  template: LayoutTemplate,
 };
 
 const kindLabels: Record<CatalogItemKind, string> = {
@@ -53,92 +81,90 @@ const stateLabels: Record<CatalogItemState, string | undefined> = {
 export function CatalogItemCard({
   className,
   kind,
-  kindLabel = kindLabels[kind],
+  kindLabel: kindLabelProp,
+  hoverMedia,
+  media,
   metadata,
-  preview,
   primaryAction,
   secondaryAction,
   state = "default",
-  statusLabel = stateLabels[state],
+  statusLabel: statusLabelProp,
   summary,
   title,
-  zoomPreview = false,
+  zoomMedia,
 }: CatalogItemCardProps) {
+  const uiText = useUiText("catalogCard");
+  const selected = state === "selected";
+  const kindLabel = kindLabelProp ?? uiText(kind, kindLabels[kind]);
+  const defaultStatus = stateLabels[state];
+  const statusLabel = statusLabelProp ?? (defaultStatus && uiText(state, defaultStatus));
   const unavailable = state === "unavailable";
+  const KindIcon = kindIcons[kind];
   return (
     <Card
+      {...(selected && selectedAppearance)}
       className={cn(
-        "w-full gap-lg rounded-lg border-border bg-gradient-to-br from-card to-muted/40 p-lg",
-        state === "selected" && "border-2 border-primary",
+        "group/content w-full gap-md rounded-xl p-md text-left",
+        selected && "border-transparent",
+        unavailable && "border-dashed",
         className,
       )}
       data-kind={kind}
       data-slot="catalog-item-card"
       data-state={state}
+      gradient={unavailable ? undefined : "accent-glow"}
       layout="custom"
+      type={unavailable ? "subtle" : "default"}
     >
-      <div className="flex min-h-5.5 items-center justify-between gap-s">
-        <span className="text-xs font-medium text-foreground">{kindLabel}</span>
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-sm text-sm font-medium wrap-anywhere">
+        <span className="inline-flex min-w-0 items-center gap-sm">
+          <span
+            className={cn(
+              "grid size-7 shrink-0 place-items-center rounded-lg",
+              unavailable ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary",
+            )}
+          >
+            <KindIcon aria-hidden size={16} />
+          </span>
+          {kindLabel}
+        </span>
         {statusLabel ? (
           <span
             className={cn(
-              "inline-flex min-h-5.5 items-center rounded-full px-s text-xs",
-              state === "selected"
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted text-muted-foreground",
+              "inline-flex min-w-0 items-center gap-xs rounded-full px-sm py-1 text-xs font-semibold",
+              selected ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
             )}
             data-slot="catalog-item-status"
           >
+            {selected && <Check aria-hidden className="shrink-0" size={14} strokeWidth={2.5} />}
+            {unavailable && <LockKeyhole aria-hidden className="shrink-0" size={13} />}
             {statusLabel}
           </span>
         ) : null}
       </div>
-      {preview ? (
-        <div
-          className="group/preview min-w-0 overflow-hidden rounded-lg"
-          data-slot="catalog-item-preview"
-        >
-          {zoomPreview && !unavailable ? (
-            <div className="motion-safe:transition-transform motion-safe:duration-[calc(var(--transition-medium)*var(--motion-scale,1))] motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover/preview:[scale:calc(1_+_0.03*var(--motion-scale,1))]">
-              {preview}
-            </div>
-          ) : (
-            preview
-          )}
-        </div>
-      ) : null}
-      <div className="grid min-w-0 gap-s wrap-anywhere">
-        <Typography
-          as="h3"
-          className="text-2xl font-semibold leading-7.25 text-foreground"
-          variant="inherit"
-        >
-          {title}
-        </Typography>
-        {summary ? (
-          <Typography
-            as="p"
-            className="text-base leading-6 text-muted-foreground"
-            variant="inherit"
-          >
-            {summary}
-          </Typography>
-        ) : null}
-        {metadata ? (
-          <Typography
-            as="p"
-            className="text-xs leading-4.5 text-muted-foreground"
-            variant="inherit"
-          >
-            {metadata}
-          </Typography>
-        ) : null}
-      </div>
+      <CardContent
+        className={cn(
+          "wrap-anywhere",
+          unavailable &&
+            "[&>[data-slot=card-content-media]]:opacity-70 [&>[data-slot=card-content-media]]:grayscale",
+        )}
+        description={summary}
+        embedded
+        hoverMedia={unavailable ? undefined : hoverMedia}
+        media={media}
+        metadata={metadata}
+        title={title}
+        zoomMedia={!unavailable && zoomMedia}
+      />
       {primaryAction || secondaryAction ? (
-        <div className="flex flex-wrap items-center justify-between gap-s">
-          <CatalogAction action={primaryAction} disabled={unavailable} variant="default" />
-          <CatalogAction action={secondaryAction} disabled={unavailable} variant="link" />
-        </div>
+        <ActionGroup
+          aria-label={title}
+          className="mt-auto items-center gap-sm border-t border-border/70 pt-md"
+          data-slot="catalog-item-actions"
+        >
+          <CatalogAction action={primaryAction} disabled={unavailable} primary />
+          <CatalogAction action={secondaryAction} disabled={unavailable} />
+        </ActionGroup>
       ) : null}
     </Card>
   );
@@ -147,35 +173,41 @@ export function CatalogItemCard({
 function CatalogAction({
   action,
   disabled,
-  variant,
+  primary = false,
 }: {
   action?: CatalogItemAction;
   disabled: boolean;
-  variant: "default" | "link";
+  primary?: boolean;
 }) {
   if (!action) return null;
-  if (action.href && !disabled) {
-    return (
-      <a
-        className={cn(
-          buttonVariants({ size: "lg", variant }),
-          variant === "link" && "text-primary",
-        )}
-        href={action.href}
-      >
-        {action.label}
-      </a>
-    );
-  }
+  const target =
+    action.href && !disabled ? { href: action.href } : { disabled, onClick: action.onClick };
+  const icon = action.icon ?? (primary ? null : <Eye />);
   return (
     <Button
-      className={cn(variant === "link" && "text-primary")}
-      disabled={disabled}
-      onClick={action.onClick}
-      size="lg"
-      variant={variant}
+      {...target}
+      appearance={primary ? "glass" : undefined}
+      className={
+        icon
+          ? "group/tool"
+          : "h-auto min-h-10 min-w-0 max-w-full grow gap-sm py-1 text-center leading-5 whitespace-normal wrap-anywhere"
+      }
+      {...(icon ? { size: "icon-xl", tooltip: action.label } : { size: "lg" })}
+      variant={primary ? "secondary" : "outline"}
     >
-      {action.label}
+      {icon ? (
+        <span
+          aria-hidden
+          className="motion-safe:transition-transform motion-duration-fast motion-safe:group-focus-visible/tool:-translate-y-0.5 motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover/tool:-translate-y-0.5 [&_svg]:size-4.5"
+        >
+          {icon}
+        </span>
+      ) : (
+        <>
+          {action.label}
+          <ArrowRight aria-hidden />
+        </>
+      )}
     </Button>
   );
 }

@@ -1,14 +1,17 @@
+"use client";
+
 import { CalendarDays, ChevronRight } from "lucide-react";
 
 import { Button } from "../../actions/button";
 import { Checkbox } from "../../forms/checkbox";
+import { useUiText } from "../../layout/locale";
 import { Typography } from "../../typography/typography";
 import { AgendaEntry } from "../agenda/AgendaEntry";
 import { longDay } from "./dates";
 import type { CalendarEvent, EventCalendarHandlers } from "./types";
 
-function agendaTime({ time, hour }: CalendarEvent) {
-  return time || (hour === undefined ? "Anytime" : `${String(hour).padStart(2, "0")}:00`);
+function agendaTime({ time, hour }: CalendarEvent, anytime: string) {
+  return time || (hour === undefined ? anytime : `${String(hour).padStart(2, "0")}:00`);
 }
 
 function WeekAgendaRow({
@@ -16,10 +19,12 @@ function WeekAgendaRow({
   onOpenEvent,
   onToggleEvent,
 }: Omit<EventCalendarHandlers, "onSelectDate"> & { event: CalendarEvent }) {
+  const uiText = useUiText("dayAgenda");
+
   return (
     <li className="flex min-h-19 items-center gap-s px-xs">
       <span className="w-14 shrink-0 text-xs text-muted-foreground wrap-anywhere">
-        {agendaTime(event)}
+        {agendaTime(event, uiText("anytime", "Anytime"))}
       </span>
       <span
         aria-hidden="true"
@@ -36,7 +41,7 @@ function WeekAgendaRow({
       {event.completed !== undefined && (
         <span className="flex h-11 w-10 shrink-0 items-center justify-center">
           <Checkbox
-            aria-label={`Complete ${event.title}`}
+            aria-label={uiText("completeTitle", "Complete {title}", { title: event.title })}
             checked={event.completed}
             disabled={!onToggleEvent}
             onCheckedChange={(next) => onToggleEvent?.(event, next === true)}
@@ -45,11 +50,11 @@ function WeekAgendaRow({
       )}
       {onOpenEvent && (
         <Button
-          aria-label={`Open ${event.title}`}
           className="h-11 w-10"
           onClick={() => onOpenEvent(event)}
-          presentation="icon"
-          variant="ghost"
+          size="icon-lg"
+          tooltip={uiText("openTitle", "Open {title}", { title: event.title })}
+          variant="neutral"
         >
           <ChevronRight aria-hidden="true" />
         </Button>
@@ -74,6 +79,7 @@ export function DayAgenda({
   selectedDate,
   weekly = false,
 }: DayAgendaProps) {
+  const uiText = useUiText("dayAgenda");
   return (
     <div className="grid gap-xs" data-slot="event-calendar-agenda">
       <div className="flex items-center justify-between gap-s">
@@ -106,7 +112,7 @@ export function DayAgenda({
                 onOpen={onOpenEvent ? () => onOpenEvent(event) : undefined}
                 showCompletion={event.completed !== undefined}
                 state={event.completed ? "completed" : "pending"}
-                time={agendaTime(event)}
+                time={agendaTime(event, uiText("anytime", "Anytime"))}
                 title={event.title}
               />
             </li>

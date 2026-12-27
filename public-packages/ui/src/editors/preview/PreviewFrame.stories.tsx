@@ -18,7 +18,7 @@ const meta = {
       url: "https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=864-17254",
     },
   },
-  title: "UI/Editors/Preview Frame",
+  title: "UI/Editors/Preview/Preview Frame",
 } satisfies Meta<typeof PreviewFrame>;
 export default meta;
 type Story = StoryObj<typeof meta>;

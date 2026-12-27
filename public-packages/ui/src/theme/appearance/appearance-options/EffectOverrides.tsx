@@ -11,13 +11,13 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "../../../collections/accordion";
-import { useAppearanceText } from "../../providers/labels/appearance-config-context";
 import {
   appearanceLabel,
   type EffectVariable,
   effectOptions,
   isAppearanceValue,
 } from "../../variables";
+import { useAppearanceText } from "../appearance-text";
 import type { ControlledAppearanceOptionsProps } from "./ControlledAppearanceOptions";
 import { matchingEffects } from "./search";
 

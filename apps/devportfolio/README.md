@@ -13,7 +13,9 @@ From the repository root, use the Node version in `.nvmrc` and the pinned pnpm v
 | `pnpm dev:both` | Both development servers |
 | `pnpm build:devportfolio` or `pnpm build:devstudio` | One production build in that workspace's `.next` directory |
 
-Browsing examples needs no credentials. For sign-in, follow the [local database instructions](../../README.md#local-database-commands). Copy [.env.example](.env.example) to `.env.local` in this directory if that file does not exist. Set the same local Supabase URL and publishable key as Studio. Use the exact configured authoring origin in your browser. Allow [the callback](http://127.0.0.1:3002/auth/callback) on the disposable auth project before testing Google. Keep Studio's callbacks. Password-protected publishing requires the same server-only publication secret in both apps. Enable scheduling only when the Studio worker is configured.
+Browsing examples needs no credentials. For shared [hosted dev](../../README.md#hosted-dev), open [MyDevPortfolio login](http://127.0.0.1:3002/login) and use the same test account as Studio.
+
+For a disposable database, follow the [local database instructions](../../README.md#local-database-commands). Copy [.env.example](.env.example) to `.env.local` in this directory if that file does not exist. Set the same local Supabase URL and publishable key as Studio. Use the exact configured authoring origin in your browser. Allow [the callback](http://127.0.0.1:3002/auth/callback) on the disposable auth project before testing Google. Keep Studio's callbacks. Password-protected publishing requires the same server-only publication secret in both apps. Enable scheduling only when the Studio worker is configured.
 
 ## Authoring
 

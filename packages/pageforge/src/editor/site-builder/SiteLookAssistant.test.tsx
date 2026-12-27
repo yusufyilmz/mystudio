@@ -27,7 +27,6 @@ function setup(apply = vi.fn(async () => "saved" as const)) {
       lookAssistant={{ apply, propose }}
       more={null}
       pages={[]}
-      settings={null}
     >
       <div />
     </SiteTools>,

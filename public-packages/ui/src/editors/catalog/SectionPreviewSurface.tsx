@@ -1,6 +1,8 @@
 "use client";
+
 import type { ReactNode } from "react";
 
+import { useUiText } from "../../layout/locale";
 import { PassiveSectionPreview } from "../../sections/content/passive-section-preview";
 
 export function SectionPreviewSurface({
@@ -12,6 +14,8 @@ export function SectionPreviewSurface({
   embedded?: boolean;
   label: string;
 }) {
+  const uiText = useUiText("sectionPreviewSurface");
+
   const blockNavigation = (event: React.MouseEvent<HTMLElement>) => {
     if (event.target instanceof Element && event.target.closest("a[href]")) event.preventDefault();
   };
@@ -33,7 +37,7 @@ export function SectionPreviewSurface({
       onClickCapture={blockNavigation}
     >
       <div className="border-b border-border/70 px-md py-s text-xs font-medium tracking-wide text-muted-foreground">
-        Live section preview
+        {uiText("liveSectionPreview", "Live section preview")}
       </div>
       <PassiveSectionPreview.Provider value>
         <div className="min-w-0 wrap-anywhere px-md sm:px-lg">{children}</div>

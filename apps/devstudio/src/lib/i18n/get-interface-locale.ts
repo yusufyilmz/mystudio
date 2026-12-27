@@ -21,7 +21,7 @@ const accountLocale = cache(async (): Promise<unknown> => {
 });
 
 /** Interface locale for platform and workspace pages. Portfolios use their document language. */
-export const getInterfaceLocale = cache(async (path: string): Promise<Locale> => {
+export const getInterfaceLocale = cache(async (path = ""): Promise<Locale> => {
   const route = routeLocale(path);
   const [account, cookie, acceptLanguage] = await Promise.all([
     route ? undefined : accountLocale(),

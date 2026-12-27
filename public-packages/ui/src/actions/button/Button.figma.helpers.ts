@@ -5,7 +5,7 @@ export const buttonTemplate = {
   render(instance: figma.InstanceHandle) {
     const { renderProp } = figma.helpers.react;
     const variant = instance.getEnum("Type", {
-      default: "default",
+      default: "primary",
       destructive: "destructive",
       ghost: "ghost",
       link: "link",
@@ -17,10 +17,11 @@ export const buttonTemplate = {
       unstyled: "unstyled",
     });
     const size = instance.getEnum("size", {
-      default: "default",
-      icon: "icon",
+      default: "md",
+      icon: "icon-md",
       "icon-control": "icon-control",
       "icon-lg": "icon-lg",
+      "icon-md": "icon-md",
       "icon-sm": "icon-sm",
       "icon-xs": "icon-xs",
       lg: "lg",
@@ -70,7 +71,7 @@ export const buttonTemplate = {
         : undefined;
 
     return {
-      example: figma.code`<Button${renderProp("presentation", iconControl ? "icon" : undefined)}${renderProp("variant", variant)}${renderProp("size", iconControl ? undefined : size)}${renderProp("aria-label", iconOnly ? "Add project" : undefined)}${renderProp("appearance", appearance)}${renderProp("effect", effect)}${renderProp("disabled", disabled)}${renderProp("loading", loading)}${renderProp("loadingLabel", loading ? instance.getString("Loading label") : undefined)}${startIcon && !iconOnly ? figma.code` startIcon={${startIcon}}` : ""}${endIcon ? figma.code` endIcon={${endIcon}}` : ""}>${iconOnly ? (startIcon ?? figma.code`<Plus aria-hidden="true" />`) : instance.getString("Label")}</Button>`,
+      example: figma.code`<Button${renderProp("variant", iconControl ? "neutral" : variant)}${renderProp("size", iconControl ? "icon-lg" : size)}${renderProp("aria-label", iconOnly ? "Add project" : undefined)}${renderProp("appearance", appearance)}${renderProp("effect", effect)}${renderProp("disabled", disabled)}${renderProp("loading", loading)}${renderProp("loadingLabel", loading ? instance.getString("Loading label") : undefined)}${startIcon && !iconOnly ? figma.code` startIcon={${startIcon}}` : ""}${endIcon ? figma.code` endIcon={${endIcon}}` : ""}>${iconOnly ? (startIcon ?? figma.code`<Plus aria-hidden="true" />`) : instance.getString("Label")}</Button>`,
       imports: [
         'import { Button } from "@mystudio/ui/button";',
         ...iconImports,

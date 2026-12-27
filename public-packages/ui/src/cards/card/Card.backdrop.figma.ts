@@ -7,13 +7,13 @@ import figma from "figma";
 const instance = figma.selectedInstance;
 const { renderProp } = figma.helpers.react;
 
-const backdrop = instance.getEnum("backdrop", {
-  accent: "accent",
-  none: "none",
+const gradient = instance.getEnum("backdrop", {
+  accent: "accent-glow",
+  none: undefined,
 });
 
 export default {
-  example: figma.code`<Card${renderProp("backdrop", backdrop)} />`,
+  example: figma.code`<Card${renderProp("gradient", gradient)} />`,
   id: "mystudio-v2-card-backdrop",
   imports: ['import { Card } from "@mystudio/ui/card";'],
   metadata: { nestable: true },

@@ -1,4 +1,4 @@
-const variantsStory = /AllVariants$|^(Variants|VariantMatrix|VariantStates|Gallery)$/;
+const variantsStory = /AllVariants$|^(AllProps|Variants|VariantMatrix|VariantStates|Gallery)$/;
 
 // Leaves Chromatic the variants stories of each file. A file without one keeps `Default`, or its
 // first story. A build-time rewrite, so story files stay as they are and TurboSnap keeps working

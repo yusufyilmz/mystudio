@@ -46,7 +46,7 @@ export function UserMenuTrigger({
       data-layout={layout}
       data-slot="user-menu-trigger"
       type={type}
-      unstyled
+      variant="unstyled"
       {...props}
     >
       <AccountIdentity

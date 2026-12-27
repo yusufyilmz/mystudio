@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 
 import { HomePage } from "@/features/platform/home/HomePage";
 
@@ -18,6 +19,11 @@ type Story = StoryObj<typeof meta>;
 
 export const Visitor: Story = {
   play: async ({ canvas, canvasElement, userEvent }) => {
+    const examples = canvas.getByRole("region", { name: /Different ideas/ });
+    examples.scrollIntoView();
+    const carousel = examples.querySelector('[data-slot="carousel"]');
+    await expect(carousel?.getBoundingClientRect().width).toBeGreaterThan(examples.clientWidth);
+
     await userEvent.click(canvas.getByRole("radio", { name: "magenta" }));
     canvasElement.querySelector("#section-library")?.scrollIntoView();
     await canvas.findByRole("searchbox", {}, { timeout: 10000 });

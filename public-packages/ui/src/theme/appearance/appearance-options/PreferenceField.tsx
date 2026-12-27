@@ -6,12 +6,8 @@ import { RotateCcw, Star } from "lucide-react";
 
 import { Button } from "../../../actions/button";
 import { ColorPicker, PalettePicker, paletteOptions, ThemePicker } from "../../pickers";
-import {
-  type AppearanceText,
-  appearanceText,
-  useAppearanceText,
-} from "../../providers/labels/appearance-config-context";
 import { type AppearanceTile, appearanceOptions, isAppearanceValue } from "../../variables";
+import { type AppearanceText, appearanceText, useAppearanceText } from "../appearance-text";
 import type { ControlledAppearanceOptionsProps } from "./ControlledAppearanceOptions";
 
 export function themePalette(mode: "light" | "dark", text: AppearanceText = appearanceText()) {

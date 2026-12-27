@@ -20,10 +20,10 @@ const styles = [
   ["kiln", "Kiln", "Geist Black"],
 ] as const;
 type Style = (typeof styles)[number][0];
-type Appearance = Omit<Theme, "mode">;
+
 export type SaveSiteTheme = (
-  expected: Appearance,
-  proposed: Appearance,
+  expected: Theme,
+  proposed: Theme,
 ) => Promise<"failed" | "stale" | "saved">;
 type Props = {
   initial: Theme;
@@ -94,10 +94,7 @@ function ThemeReview({
     setBusy(true);
     setFailure(undefined);
     try {
-      const result = await save(
-        resetThemeSetting(initial, "mode"),
-        resetThemeSetting(proposal, "mode"),
-      );
+      const result = await save(initial, proposal);
       if (result !== "saved") return setFailure(result);
       write(proposal);
       close(true);

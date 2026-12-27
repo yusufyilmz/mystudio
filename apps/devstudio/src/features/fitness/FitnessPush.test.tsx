@@ -2,7 +2,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { LocaleProvider } from "@internal/config/i18n/react";
+import { getMessages } from "@internal/config/i18n";
+import { LocaleProvider } from "@mystudio/ui/locale";
 
 import { FitnessPush } from "./FitnessPush";
 
@@ -120,7 +121,7 @@ describe("Fitness push consent", () => {
     await screen.findByText(/Home Screen/);
     push.capabilities.mockReturnValue({ ...browser, permission: "denied" });
     view.rerender(
-      <LocaleProvider locale="tr">
+      <LocaleProvider locale="tr" messages={getMessages("tr")}>
         <FitnessPush accountId="last" />
       </LocaleProvider>,
     );

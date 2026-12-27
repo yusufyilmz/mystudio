@@ -151,7 +151,9 @@ export const FitnessSample: Story = {
   args: { section: sample("Fitness agenda") },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Sample day from a coach’s public program.")).toBeVisible();
-    await expect(canvas.getByText("Quinoa bowl")).toBeVisible();
+    const lunch = canvas.getByText("Quinoa bowl");
+    lunch.scrollIntoView({ behavior: "instant", block: "nearest" });
+    await waitFor(() => expect(lunch).toBeVisible());
     await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
   },
 };

@@ -2,6 +2,7 @@
 
 import { Bell } from "lucide-react";
 
+import { useUiText } from "../../layout/locale";
 import {
   ActivityPanel,
   type ActivityPanelCopy,
@@ -33,5 +34,22 @@ const defaultCopy: ActivityPanelCopy = {
  * trigger's label both state the unread count.
  */
 export function Notifications({ copy, ...props }: NotificationsProps) {
-  return <ActivityPanel {...props} copy={{ ...defaultCopy, ...copy }} icon={<Bell />} />;
+  const uiText = useUiText("notifications");
+  return (
+    <ActivityPanel
+      {...props}
+      copy={{
+        emptyDescription: uiText("emptyDescription", defaultCopy.emptyDescription),
+        emptyTitle: uiText("emptyTitle", defaultCopy.emptyTitle),
+        errorDescription: uiText("errorDescription", defaultCopy.errorDescription),
+        heading: uiText("heading", defaultCopy.heading),
+        loading: uiText("loading", defaultCopy.loading),
+        seeAll: uiText("seeAll", defaultCopy.seeAll),
+        settings: uiText("settings", defaultCopy.settings),
+        triggerLabel: uiText("triggerLabel", defaultCopy.triggerLabel),
+        ...copy,
+      }}
+      icon={<Bell />}
+    />
+  );
 }

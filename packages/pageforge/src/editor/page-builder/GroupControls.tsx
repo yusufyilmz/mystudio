@@ -86,10 +86,9 @@ export function MoveSection({
           draggable
           onDragEnd={drag.end}
           onDragStart={(event) => drag.start(event, placement.id)}
-          presentation="icon"
-          size="sm"
+          size="icon-sm"
           title={title}
-          variant="ghost"
+          variant="neutral"
         >
           <Move />
         </Button>
@@ -194,7 +193,7 @@ export function CombineColumns({ change, page, row }: Props & { row: Row }) {
                 aria-pressed={column === index}
                 key={label}
                 onClick={() => setColumn(index)}
-                variant={column === index ? "default" : "outline"}
+                variant={column === index ? "primary" : "outline"}
               >
                 {label}
               </Button>

@@ -39,7 +39,7 @@ describe("Page audience", () => {
     render(<PageAudience {...props} home result="stale" />);
     expect(screen.getByRole("alert").textContent).toContain("changed");
     expect(screen.getByRole("link", { name: "Choose another homepage" }).getAttribute("href")).toBe(
-      "/studio/sites/olive#settings",
+      "/studio/sites/olive/settings",
     );
     expect(screen.getByRole("link", { name: "Review publication" }).getAttribute("href")).toBe(
       "/studio/sites/olive/release",

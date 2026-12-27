@@ -1,3 +1,5 @@
+"use client";
+
 import type { ReactNode } from "react";
 
 import { ArrowUpRight } from "lucide-react";
@@ -6,6 +8,7 @@ import { Brand } from "../../navigation/brand";
 import { Link } from "../../navigation/link";
 import { cn } from "../../styles/cn";
 import type { ThemeModeSwitchProps } from "../../theme/controls";
+import { useUiText } from "../locale";
 import { Footer } from "./Footer";
 import { FooterThemeMode } from "./FooterThemeMode";
 import type { FooterLinkGroup, FooterProps } from "./types";
@@ -50,8 +53,14 @@ export type PageFooterProps = PageFooterBaseProps &
 
 /** A responsive page footer with theme controls and optional MyStudio platform defaults. */
 export function PageFooter(props: PageFooterProps) {
+  const uiText = useUiText("pageFooter");
   const platform = props.variant === "platform" ? props : undefined;
-  const copy = { ...platformDefaults, ...platform?.footerLabels };
+  const copy = {
+    createWebsite: uiText("createWebsite", platformDefaults.createWebsite),
+    description: uiText("description", platformDefaults.description),
+    navigation: uiText("navigation", platformDefaults.navigation),
+    ...platform?.footerLabels,
+  };
   const brand = props.brand ?? (platform ? <Brand href={platform.homeHref ?? "/"} /> : undefined);
   const action =
     props.action ??

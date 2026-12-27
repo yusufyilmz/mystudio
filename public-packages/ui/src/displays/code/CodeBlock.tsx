@@ -6,6 +6,7 @@ import { type ComponentProps, useState } from "react";
 import { Check } from "lucide-react";
 
 import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 
 export type CodeBlockProps = Omit<ComponentProps<"pre">, "children"> & {
@@ -16,6 +17,8 @@ export type CodeBlockProps = Omit<ComponentProps<"pre">, "children"> & {
 };
 
 function CopyCodeButton({ code }: { code: string }) {
+  const uiText = useUiText("codeBlock");
+
   const [status, setStatus] = useState<"idle" | "pending" | "copied" | "failed">("idle");
 
   async function copy() {
@@ -38,15 +41,15 @@ function CopyCodeButton({ code }: { code: string }) {
         type="button"
         variant="outline"
       >
-        {status === "copied" ? "Copied" : "Copy code"}
+        {status === "copied" ? uiText("copied", "Copied") : uiText("copyCode", "Copy code")}
         {status === "copied" && <Check aria-hidden="true" />}
       </Button>
       <span
         className={status === "failed" ? "text-sm text-destructive-text" : "sr-only"}
         role="status"
       >
-        {status === "copied" && "Copied"}
-        {status === "failed" && "Could not copy code."}
+        {status === "copied" && uiText("copied", "Copied")}
+        {status === "failed" && uiText("couldNotCopyCode", "Could not copy code.")}
       </span>
     </div>
   );
@@ -54,9 +57,11 @@ function CopyCodeButton({ code }: { code: string }) {
 
 /** A keyboard-focusable, horizontally scrollable code sample with optional copying. */
 export function CodeBlock({ children, className, copyable = false, ...props }: CodeBlockProps) {
+  const uiText = useUiText("codeBlock");
+
   return (
     <section
-      aria-label={props["aria-label"] || "Code sample"}
+      aria-label={props["aria-label"] || uiText("codeSample", "Code sample")}
       className="grid min-w-0 gap-xs"
       data-slot="code-block-region"
     >

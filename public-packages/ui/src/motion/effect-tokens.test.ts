@@ -179,7 +179,7 @@ describe("shared effect tokens", async () => {
     const sources = [
       ["data-background-effect", "background-effect|background-pattern"],
       ["data-background-image", "background-image"],
-      ["data-motion", "button-glow"],
+      ["data-hover-effect", "button-glow"],
       ["data-lighting", "lighting"],
       ["data-mask", "mask"],
       ["data-marquee", "marquee"],

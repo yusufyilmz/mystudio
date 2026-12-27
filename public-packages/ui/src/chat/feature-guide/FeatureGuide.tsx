@@ -5,16 +5,11 @@ import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { BellOff } from "lucide-react";
 
 import { Button } from "../../actions/button";
-import { EffectLayer } from "../../effects/background";
-import type { EffectComposition } from "../../effects/surface";
-import {
-  effectCompositionNames,
-  LightingLayer,
-  resolveSurface,
-  surfaceAttributes,
-} from "../../effects/surface";
+import { EffectLayer, LightingLayer } from "../../effects/background";
+import { type Effect, effectAttributes, effectNames, resolveEffect } from "../../effects/presets";
 import { Badge } from "../../feedback/badge";
 import { Toast } from "../../feedback/toast";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 import { AgentAvatar, type AgentAvatarAgent } from "../agent-avatar";
@@ -23,7 +18,7 @@ export type FeatureGuideStep = {
   id: string;
   title: ReactNode;
   detail: ReactNode;
-  composition?: EffectComposition;
+  composition?: Effect;
   used?: boolean;
 };
 
@@ -54,11 +49,17 @@ export function FeatureGuide({
   steps,
   onMarkUsed,
   onDisableTips,
-  disableTipsLabel = "Turn off automatic tips",
+  disableTipsLabel: disableTipsLabelProp,
   syncError,
   className,
   ...props
 }: FeatureGuideProps) {
+  const uiText = useUiText("featureGuide");
+  const disableTipsLabel =
+    disableTipsLabelProp === undefined
+      ? uiText("disableTipsLabel", "Turn off automatic tips")
+      : disableTipsLabelProp;
+
   return (
     <section
       className={cn(
@@ -82,42 +83,46 @@ export function FeatureGuide({
         </div>
         {onDisableTips && (
           <Button
-            aria-label={disableTipsLabel}
             onClick={onDisableTips}
-            presentation="icon"
-            size="sm"
-            title={disableTipsLabel}
+            size="icon-sm"
+            tooltip={disableTipsLabel}
             type="button"
-            variant="ghost"
+            variant="neutral"
           >
             <BellOff aria-hidden="true" />
           </Button>
         )}
       </header>
-      {syncError && <Toast description={syncError} title="Progress did not save" type="danger" />}
+      {syncError && (
+        <Toast
+          description={syncError}
+          title={uiText("progressDidNotSave", "Progress did not save")}
+          type="danger"
+        />
+      )}
       <ol className="motion-safe:motion-stagger flex flex-col gap-2">
         {steps.map((step, index) => {
-          const surface = resolveSurface({
-            composition:
-              step.composition ?? effectCompositionNames[index % effectCompositionNames.length],
+          const resolved = resolveEffect({
+            effect: step.composition ?? effectNames[index % effectNames.length],
           });
+          const { effect, lighting } = resolved.background;
           return (
             <li
-              {...surfaceAttributes(surface)}
+              {...effectAttributes(resolved)}
               className="relative isolate flex items-center gap-3 overflow-hidden rounded-2xl border border-border bg-background p-3 data-[used=true]:border-primary/25 data-[used=true]:bg-primary/5 focus-within:border-primary/40 motion-safe:transition-colors @max-xs:flex-col @max-xs:items-start"
               data-used={step.used ? "true" : "false"}
               key={step.id}
               style={{ "--motion-index": Math.min(index, 5) } as CSSProperties}
             >
-              {surface.effect !== "none" && <EffectLayer effect={surface.effect} />}
-              <LightingLayer lighting={surface.lighting} />
+              {effect !== "none" && <EffectLayer effect={effect} />}
+              <LightingLayer lighting={lighting} />
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-sm font-medium text-foreground">{step.title}</span>
                 <span className="text-xs text-muted-foreground">{step.detail}</span>
               </div>
               {step.used ? (
                 <Badge className="motion-safe:motion-reveal bg-card" variant="outline">
-                  Used
+                  {uiText("used", "Used")}
                 </Badge>
               ) : (
                 onMarkUsed && (
@@ -127,7 +132,7 @@ export function FeatureGuide({
                     type="button"
                     variant="outline"
                   >
-                    Mark as used
+                    {uiText("markUsed", "Mark as used")}
                   </Button>
                 )
               )}

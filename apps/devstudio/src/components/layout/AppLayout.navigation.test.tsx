@@ -10,16 +10,8 @@ import { AppLayout } from "./AppLayout";
 const pathname = vi.hoisted(() => vi.fn<() => string>());
 vi.mock("next/navigation", () => ({ usePathname: pathname }));
 vi.mock("@mystudio/ui/page-shell", () => ({
-  PageLayout: ({
-    bodyClassName,
-    children,
-    navigator,
-  }: {
-    bodyClassName?: string;
-    children: ReactNode;
-    navigator?: unknown;
-  }) => (
-    <div className={bodyClassName} data-navigator={Boolean(navigator)} data-testid="document-shell">
+  PageShell: ({ bodyClassName, children }: { bodyClassName?: string; children: ReactNode }) => (
+    <div className={bodyClassName} data-testid="document-shell">
       {children}
     </div>
   ),
@@ -68,7 +60,6 @@ describe("AppLayout", () => {
     pathname.mockReturnValue("/ada");
     const { rerender } = render(shell());
     expect(screen.getByTestId("page-providers").textContent).toBe("system");
-    expect(screen.getByTestId("document-shell").dataset.navigator).toBe("true");
     expect(screen.getByTestId("page-providers").dataset.locale).toBe("tr");
     for (const [path, mode] of [
       ["/studio", "dark"],

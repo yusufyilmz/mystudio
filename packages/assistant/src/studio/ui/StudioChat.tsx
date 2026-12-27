@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { Save } from "lucide-react";
 
@@ -11,10 +11,12 @@ import { Button } from "@mystudio/ui/button";
 import { AiAssistantEditor } from "./AiAssistantEditor";
 import type { AssistantActions } from "./AssistantActions";
 import { AssistantActionsProvider } from "./AssistantActions";
+import { useStudioChatDraft } from "./StudioChatDraft";
 import type { ProfileActionResult, ProfileSaveInput } from "./types";
 
 type StudioChatProps = {
   initial: ProfileSnapshot;
+  panel?: boolean;
   accountMenu?: ReactNode;
   returnTo?: string;
   assistantActions: AssistantActions;
@@ -30,27 +32,16 @@ export function StudioChat(props: StudioChatProps) {
 
 function OwnerSession({
   initial,
+  panel,
   accountMenu,
   returnTo,
   assistantActions,
   saveProfile,
 }: StudioChatProps) {
-  const [saved, setSaved] = useState(initial);
-  const [draft, setDraft] = useState(initial.profile);
+  const { saved, draft, message, dirty, update } = useStudioChatDraft(initial);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
-  const dirty = JSON.stringify(draft) !== JSON.stringify(saved.profile);
-  useEffect(() => {
-    const warn = (event: BeforeUnloadEvent) => {
-      if (dirty) {
-        event.preventDefault();
-        event.returnValue = "";
-      }
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
   async function save() {
     if (saving || !dirty) return;
     setSaving(true);
@@ -63,8 +54,7 @@ function OwnerSession({
         ...(saved.username ? { username: saved.username } : {}),
       });
       if (!response.ok) throw new Error(response.error || "Could not save your draft.");
-      setSaved(response.snapshot);
-      setDraft(response.snapshot.profile);
+      update({ draft: response.snapshot.profile, saved: response.snapshot });
       setStatus("Saved privately. Publish from the editor to update your public website and CV.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not save.");
@@ -83,12 +73,14 @@ function OwnerSession({
               <span className="max-sm:sr-only">{saving ? "Saving…" : "Save draft"}</span>
             </Button>
           ),
+          composer: panel ? { message, setMessage: (message) => update({ message }) } : undefined,
           editorHref: returnTo ?? (saved.username ? editCvPath(saved.username) : "/studio"),
           error,
+          panel,
           status,
         }}
         managed={false}
-        onChange={setDraft}
+        onChange={(draft) => update({ draft })}
         profile={draft}
         profileId={saved.id}
         revision={saved.revision}

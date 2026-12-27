@@ -2,8 +2,9 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { LocaleProvider } from "@internal/config/i18n/react";
+import { getMessages } from "@internal/config/i18n";
 import type { Activity } from "@internal/lib/services/fitness";
+import { LocaleProvider } from "@mystudio/ui/locale";
 
 import { FitnessDay } from "./FitnessDay";
 
@@ -160,7 +161,7 @@ describe("Fitness day", () => {
   });
   it("uses the current language and handles a stale selection without rendering old details", () => {
     render(
-      <LocaleProvider locale="tr">
+      <LocaleProvider locale="tr" messages={getMessages("tr")}>
         <FitnessDay {...arrange()} activities={[]} selectedId="gone" />
       </LocaleProvider>,
     );

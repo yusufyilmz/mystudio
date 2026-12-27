@@ -27,12 +27,12 @@
   {
     "component": "navigation/nav-documents",
     "effect": "motion",
-    "reason": "Renders NavProjects, whose DropdownMenu and rows supply the shadow and transition."
+    "reason": "Renders NavProjects, whose FloatingPanel and rows supply the shadow and transition."
   },
   {
     "component": "navigation/nav-documents",
     "effect": "shadow-md",
-    "reason": "Renders NavProjects, whose DropdownMenu and rows supply the shadow and transition."
+    "reason": "Renders NavProjects, whose FloatingPanel and rows supply the shadow and transition."
   },
   {
     "component": "navigation/navigation-menu",
@@ -73,16 +73,6 @@
     "component": "effects/navigator",
     "effect": "motion",
     "reason": "NavigatorItem carries the hover transition."
-  },
-  {
-    "component": "overlays/context-menu",
-    "effect": "motion",
-    "reason": "menuPanelClass supplies shadow-md and motion-fade from the shared menu styles."
-  },
-  {
-    "component": "overlays/context-menu",
-    "effect": "shadow",
-    "reason": "menuPanelClass supplies shadow-md and motion-fade from the shared menu styles."
   },
   {
     "component": "overlays/menubar",

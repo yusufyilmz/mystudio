@@ -13,6 +13,7 @@ import { ContentGroup } from "@mystudio/ui/content-group";
 import { Gallery, GalleryItem } from "@mystudio/ui/gallery";
 import { ItemCollections, ItemContent } from "@mystudio/ui/item-collections";
 import { Media } from "@mystudio/ui/media";
+import type { ScrollMotionVariant } from "@mystudio/ui/scroll-motion";
 import { Section } from "@mystudio/ui/section";
 import { SectionBackground } from "@mystudio/ui/section-background";
 import { SectionContent } from "@mystudio/ui/section-content";
@@ -32,6 +33,7 @@ import { ThemeScopeProvider } from "@mystudio/ui/theme/providers";
 
 import { resolveBoundText } from "../document/pages";
 import { isSearchCollection } from "../document/sections/block-layout";
+import { cardSurface } from "../document/sections/card-effects";
 import { sectionReferences } from "../document/sections/identity";
 import { renderSectionBody } from "../document/sections/render";
 import { motionLabels } from "./background-media";
@@ -97,13 +99,13 @@ function cardText(node: CardNode, host: Host) {
 }
 
 function card(node: CardNode, host: Host, collection: Collection, headingLevel: 2 | 3) {
-  const { theme, ...surface } = node.card ?? {};
+  const featured = node.kind === "service" && node.item.highlight;
+  const { theme, surface } = cardSurface(node.card ?? {}, featured);
   const { presentation } = surface;
   // The project and content layouts constrain their image to a clipped frame.
   // Captions belong with the copy in those layouts, outside the crop.
   const framed = presentation?.kind === "content" || presentation?.kind === "project";
   const image = node.media && (framed ? { ...node.media, caption: undefined } : node.media);
-  const featured = node.kind === "service" && node.item.highlight;
   const { body, description, title } = cardText(node, host);
   const copy =
     node.kind === "card"
@@ -124,7 +126,7 @@ function card(node: CardNode, host: Host, collection: Collection, headingLevel: 
         actions={actions(node.actions, host, undefined, title)}
         description={copy.description}
         fallbackTitle={title}
-        featured={featured}
+        featured={featured && node.card?.shimmer ? "shimmer" : featured}
         headingLevel={headingLevel}
         media={image && photo(image, host)}
         surface={surface}
@@ -302,14 +304,27 @@ function decoration(background: Body["background"]) {
   const {
     gradient,
     customGradient,
+    surface: fill,
+    material: surface,
     enabled: _enabled,
     motionMedia: _motion,
+    reveal,
+    parallax,
     ...layers
   } = background;
-  return customGradient ? (
-    <SectionBackground {...layers} className="h-full" customGradient={customGradient} />
-  ) : (
-    <SectionBackground {...layers} className="h-full" gradient={gradient} />
+  // Saved sections store the two motion choices as independent switches.
+  const scrollVariant: ScrollMotionVariant[] = [];
+  if (reveal) scrollVariant.push("reveal");
+  if (parallax) scrollVariant.push("parallax");
+  return (
+    <SectionBackground
+      {...layers}
+      className="h-full"
+      fill={fill ?? "transparent"}
+      gradient={customGradient ?? gradient}
+      scrollVariant={scrollVariant}
+      surface={surface}
+    />
   );
 }
 
@@ -365,7 +380,7 @@ function cardEntries(visible: readonly PageForgeSectionNode[], children: ReactNo
 }
 
 function collectionBody(
-  { collection, gap }: Group,
+  { collection, gap, stepsDirection }: Group,
   children: ReactNode[],
   visible: readonly PageForgeSectionNode[],
   host: Host,
@@ -396,6 +411,7 @@ function collectionBody(
     return (
       <OrderedCards
         device={host.device}
+        direction={stepsDirection}
         label={title || collectionLabels(host)[collection]}
         layout={collection}
         nodes={visible.map((node) => ({
@@ -403,6 +419,7 @@ function collectionBody(
           id: node.id,
           visibility: node.visibility,
         }))}
+        scrollVariant={editing ? false : undefined}
       >
         {children}
       </OrderedCards>

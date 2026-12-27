@@ -18,14 +18,14 @@ const appearanceLayer = cva("pointer-events-none absolute inset-0 rounded-[inher
 /*
  * Motion presets from the Figma "Motion & interaction" board. Lift and Glow follow the motion
  * scale; Sweep runs one light pass on hover and is hidden when motion is reduced. Glow is drawn
- * by theme effects/interactions.css from data-motion="glow".
+ * by theme effects/interactions.css from the button-hover-glow class.
  */
-const motionClass = {
-  glow: "",
+export const hoverEffectClass = {
+  glow: "button-hover-glow",
   lift: "motion-lift",
   none: "",
   sweep:
-    "after:pointer-events-none after:absolute after:inset-0 after:-translate-x-full after:bg-[linear-gradient(100deg,transparent_30%,color-mix(in_srgb,var(--primary-foreground)_30%,transparent)_50%,transparent_70%)] after:transition-transform after:duration-[calc(var(--transition-smooth)*var(--motion-scale,1))] after:ease-(--easing-standard) after:opacity-(--motion-scale) after:content-[''] hover:after:translate-x-full motion-reduce:after:hidden",
+    "after:pointer-events-none after:absolute after:inset-0 after:-translate-x-full after:bg-[linear-gradient(100deg,transparent_30%,color-mix(in_srgb,var(--primary-foreground)_30%,transparent)_50%,transparent_70%)] after:transition-transform after:duration-[calc(var(--transition-smooth)*var(--motion-scale,1))] after:ease-(--easing-standard) after:opacity-(--motion-scale) after:content-[''] hover:after:translate-x-full focus-visible:after:translate-x-full motion-reduce:after:hidden",
 } as const;
 
 /* Every variant shares these heights, so buttons line up side by side. */
@@ -56,14 +56,14 @@ export const buttonVariants = Object.assign(
           // A pale accent behind a light label can overwhelm the primary fill on hover.
           appearance: "aurora",
           className: "[--button-aurora-tint:10%]",
-          variant: ["primary", "default"],
+          variant: "primary",
         },
         {
           // On filled buttons the label sits above both the primary fill and the glass tint.
           appearance: "glass",
           className:
             "text-foreground dark:text-primary-foreground supports-[color:contrast-color(currentColor)]:text-[color:contrast-color(color-mix(in_srgb,var(--card)_30%,var(--primary)))]",
-          variant: ["primary", "default"],
+          variant: "primary",
         },
         {
           appearance: ["glass", "luminous"],
@@ -79,7 +79,7 @@ export const buttonVariants = Object.assign(
         {
           className: landingSize,
           size: "landing",
-          variant: ["primary", "outline", "default", "secondary", "subtle"],
+          variant: ["primary", "outline", "secondary", "subtle"],
         },
         { className: "text-background hover:bg-primary", size: "landing", variant: "primary" },
         // A quiet second action beside the filled one.
@@ -95,10 +95,10 @@ export const buttonVariants = Object.assign(
           signature: "",
         },
         size: {
-          default: sizeClass.md,
-          icon: "size-8",
           "icon-lg": "size-9",
+          "icon-md": "size-8",
           "icon-sm": "size-7 rounded-md",
+          "icon-xl": "size-10",
           "icon-xs": "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
           landing: "",
           lg: sizeClass.lg,
@@ -108,10 +108,11 @@ export const buttonVariants = Object.assign(
           xs: "h-6 gap-1 rounded-md px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
         },
         variant: {
-          default: `border-primary bg-primary text-primary-foreground hover:bg-primary/90 ${mutedDisabled}`,
           destructive: `border-[color:var(--button-danger-fill,var(--destructive))] bg-[color:var(--button-danger-fill,var(--destructive))] text-[color:var(--button-danger-text,var(--destructive-foreground))] hover:bg-[color:var(--button-danger-fill,var(--destructive))]/90 ${mutedDisabled}`,
           ghost: `text-muted-foreground hover:bg-muted hover:text-foreground ${mutedDisabled}`,
           link: `text-foreground underline-offset-4 hover:underline ${mutedDisabled}`,
+          neutral:
+            "rounded-md border-0 bg-transparent text-inherit shadow-none transition-opacity motion-duration-fast hover:opacity-75 disabled:opacity-50",
           outline: `border-border/75 bg-background text-foreground hover:bg-muted ${mutedDisabled}`,
           primary: `border-primary bg-primary text-primary-foreground hover:bg-primary/90 ${strongDisabled}`,
           secondary: `bg-secondary text-secondary-foreground hover:bg-secondary/80 ${mutedDisabled}`,
@@ -122,29 +123,7 @@ export const buttonVariants = Object.assign(
       },
     },
   ),
-  { appearanceLayer, motionClass },
+  { appearanceLayer, hoverEffectClass },
 );
 
 export type ButtonVariants = VariantProps<typeof buttonVariants>;
-
-export const iconButtonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center rounded-md border border-transparent cursor-pointer transition-colors motion-duration-fast focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-  {
-    defaultVariants: { size: "default", variant: "default" },
-    variants: {
-      size: {
-        default: "size-9",
-        lg: "size-10",
-        sm: "size-7",
-        xs: "size-6 [&_svg:not([class*='size-'])]:size-3",
-      },
-      variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
-        outline: "border-border bg-background text-foreground hover:bg-muted",
-      },
-    },
-  },
-);
-
-export type IconButtonVariants = VariantProps<typeof iconButtonVariants>;

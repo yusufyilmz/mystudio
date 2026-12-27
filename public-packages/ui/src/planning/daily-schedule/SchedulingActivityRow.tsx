@@ -1,3 +1,5 @@
+"use client";
+
 import type { ReactNode } from "react";
 
 import { ChevronRight } from "lucide-react";
@@ -5,6 +7,7 @@ import { ChevronRight } from "lucide-react";
 import { Button } from "../../actions/button";
 import { Badge } from "../../feedback/badge";
 import { Checkbox } from "../../forms/checkbox";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 
 export type SchedulingActivityRowLayout = "wide" | "compact";
@@ -39,9 +42,13 @@ export function SchedulingActivityRow({
   state = "pending",
   onCompletedChange,
   onOpen,
-  completedLabel = "Done",
+  completedLabel: completedLabelProp,
   className,
 }: SchedulingActivityRowProps) {
+  const uiText = useUiText("schedulingActivityRow");
+  const completedLabel =
+    completedLabelProp === undefined ? uiText("completedLabel", "Done") : completedLabelProp;
+
   const completed = state === "completed";
 
   return (
@@ -77,18 +84,18 @@ export function SchedulingActivityRow({
       {completed && layout === "wide" ? <Badge variant="outline">{completedLabel}</Badge> : null}
       <span className="flex size-11 shrink-0 items-center justify-center">
         <Checkbox
-          aria-label={`Mark ${title} complete`}
+          aria-label={uiText("markTitleComplete", "Mark {title} complete", { title })}
           checked={completed}
           onCheckedChange={(checked) => onCompletedChange?.(checked === true)}
         />
       </span>
       {onOpen ? (
         <Button
-          aria-label={`Open details: ${title}`}
           className="size-11"
           onClick={onOpen}
-          presentation="icon"
-          variant="ghost"
+          size="icon-lg"
+          tooltip={uiText("openDetailsTitle", "Open details: {title}", { title })}
+          variant="neutral"
         >
           <ChevronRight />
         </Button>

@@ -1,4 +1,7 @@
+"use client";
+
 import { Card } from "../../cards/card";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 
 export type CollectionEntry = {
@@ -17,10 +20,12 @@ export type CollectionListProps = {
 };
 
 export function CollectionList({ title, entries, layout, browseHref }: CollectionListProps) {
+  const uiText = useUiText("collectionContent");
+
   return (
     <div className="grid gap-md" data-collection-layout={layout}>
       <h2 className="text-2xl font-semibold">{title}</h2>
-      {!entries.length && <p>No entries are available.</p>}
+      {!entries.length && <p>{uiText("noEntriesAreAvailable", "No entries are available.")}</p>}
       <ul
         className={cn(
           "grid gap-md",
@@ -45,7 +50,7 @@ export function CollectionList({ title, entries, layout, browseHref }: Collectio
       </ul>
       {browseHref && (
         <a className="underline underline-offset-4" href={browseHref}>
-          Browse {title}
+          {uiText("browse", "Browse")} {title}
         </a>
       )}
     </div>

@@ -22,6 +22,17 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
+export const WithinParent: Story = {
+  play: async ({ canvasElement }) => {
+    await expect(getComputedStyle(glow(canvasElement)).position).toBe("absolute");
+  },
+  render: () => (
+    <div className="relative grid h-48 max-w-sm place-items-center rounded-lg border">
+      <MouseCircle scope="parent" />
+      Move your pointer inside the panel.
+    </div>
+  ),
+};
 export const Narrow: Story = { args: { width: 320 } };
 export const Wide: Story = { args: { width: 960 } };
 
@@ -52,5 +63,5 @@ export const PointerEffectsOn: Story = {
 };
 
 export const AllVariants: Story = {
-  render: () => <StoryGallery stories={{ Default, default: meta, Narrow, Wide }} />,
+  render: () => <StoryGallery stories={{ Default, default: meta, Narrow, Wide, WithinParent }} />,
 };

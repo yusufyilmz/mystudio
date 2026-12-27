@@ -73,7 +73,7 @@ export function PortfolioLayout({
                 <Button
                   className="folio-primary rounded-[3px] border border-primary bg-primary px-5 py-3.5 font-[650] text-primary-foreground! no-underline"
                   href="#work"
-                  variant="default"
+                  variant="primary"
                 >
                   {text.exploreWork} <span aria-hidden="true">↗</span>
                 </Button>

@@ -21,6 +21,8 @@ export type ShowcaseLabels = {
 };
 
 export type ShowcaseBlockProps = Omit<ComponentProps<"section">, "title"> & {
+  /** Center the active site and fade adjacent previews out to the nearest container's edges. */
+  bleed?: boolean;
   title: ReactNode;
   headingId: string;
   eyebrow?: ReactNode;

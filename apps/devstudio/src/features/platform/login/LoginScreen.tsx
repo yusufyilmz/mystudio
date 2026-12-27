@@ -1,73 +1,34 @@
 import Image from "next/image";
 
-import { getMessages } from "@internal/config/i18n";
-import { urls } from "@internal/config/urls";
-import { supabaseConfigured } from "@mystudio/services/auth/config";
-import { localTestLoginEnabled } from "@mystudio/services/auth/login";
-import { googleAuthOrigin } from "@mystudio/services/auth/oauth";
+import { getMessages, type Locale } from "@internal/config/i18n";
 import { SiteLoginScreen } from "@mystudio/ui/site-login";
 
-import { appConfig } from "@/config/app";
-import { env } from "@/env";
-import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
-import { pageForgeCreationReturn } from "@/lib/pageforge/access/creation-return";
+import type { LoginOptions } from "@/lib/auth/get-login-options";
 
-export async function LoginScreen({
-  signInWithGoogle,
-  params,
-  popup,
-}: {
-  params: { error?: string; next?: string };
-  popup?: boolean;
-  signInWithGoogle: (next?: string) => Promise<void>;
-}) {
-  const { error, next } = params;
-  const { login, legal } = getMessages(await getInterfaceLocale("/login"));
-  const googleEnabled =
-    supabaseConfigured(env) &&
-    (!env.GOOGLE_AUTH_ORIGIN || !!googleAuthOrigin(env.GOOGLE_AUTH_ORIGIN));
+import { loginCopy } from "./login-copy";
 
+export function LoginScreen({
+  locale,
+  layout = "page",
+  ...options
+}: LoginOptions & { locale: Locale; layout?: "page" | "dialog" }) {
   return (
     <SiteLoginScreen
-      authFailed={error === "failed"}
-      contentId={popup ? "login-panel" : "admin-content"}
-      errorCode={error}
-      googleAction={
-        googleEnabled ? signInWithGoogle.bind(null, pageForgeCreationReturn(next)) : undefined
-      }
-      labels={login.form}
-      legal={{
-        and: legal.and,
-        googleNotice: legal.googleNotice,
-        notice: legal.notice,
-        privacy: { title: legal.privacy.title },
-        terms: { title: legal.terms.title },
-      }}
-      routes={{
-        backHref: "/",
-        localTestEndpoint: localTestLoginEnabled(env)
-          ? appConfig.routes.localTestLoginApi
-          : undefined,
-        privacyHref: appConfig.routes.privacy,
-        sessionEndpoint: urls.auth.session(),
-        successPath: "/studio",
-        termsHref: appConfig.routes.terms,
-      }}
-      // The page header already carries the brand and the theme switch.
+      {...options}
+      {...loginCopy(getMessages(locale))}
+      contentId={layout === "dialog" ? "login-panel" : "admin-content"}
+      layout={layout}
       showBrandRow={false}
-      siteText={login.siteLoginScreen.mystudio}
       visual={
-        !popup && (
-          // The file has transparent margins, so it grows past the column to line up with the copy.
-          <Image
-            alt=""
-            className="h-auto w-full max-w-md justify-self-center min-[900px]:-my-4 min-[900px]:-ms-[8%] min-[900px]:w-[117%] min-[900px]:max-w-none min-[900px]:justify-self-start motion-safe:motion-fade [--motion-fade-duration:580ms] [[data-animation=none]_&]:animate-none"
-            height={941}
-            sizes="(max-width: 899px) 448px, 592px"
-            src="/login/portfolio-orbit.webp"
-            width={1672}
-          />
-        )
+        // The file has transparent margins, so it grows past the column to line up with the copy.
+        <Image
+          alt=""
+          className="h-auto w-full max-w-md justify-self-center min-[900px]:-my-4 min-[900px]:-ms-[8%] min-[900px]:w-[117%] min-[900px]:max-w-none min-[900px]:justify-self-start motion-safe:motion-fade [--motion-fade-duration:580ms] [[data-animation=none]_&]:animate-none"
+          height={941}
+          sizes="(max-width: 899px) 448px, 592px"
+          src="/login/portfolio-orbit.webp"
+          width={1672}
+        />
       }
     />
   );

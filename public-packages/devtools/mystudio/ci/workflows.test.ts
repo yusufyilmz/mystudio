@@ -287,3 +287,70 @@ describe("GitHub workflows", () => {
     expect(run({ ...env, COVERAGE: "failure" })).toBe(1);
   });
 });
+
+describe("browser artifact retention", () => {
+  it("allows review uploads to fail but keeps build inputs and requested baselines required", () => {
+    const portfolio = yaml(".github/workflows/ci.yml").jobs["browser-mydevportfolio"];
+    const { build, e2e, report, visual } = yaml(".github/workflows/e2e.yml").jobs;
+    const steps = [portfolio, build, e2e, report, visual].flatMap((job) => job.steps);
+    const uploads = steps.filter((step) => step.uses?.startsWith("actions/upload-artifact@"));
+    expect(uploads).toHaveLength(7);
+    for (const step of uploads) {
+      const optional = [
+        "Retain fixture screenshots",
+        "Upload HTML report",
+        "Upload visual report page",
+        "Upload visual diffs",
+      ].includes(step.name);
+      expect(Boolean(step["continue-on-error"]), step.name).toBe(optional);
+      if (optional) expect(step.with["retention-days"]).toBe(3);
+    }
+  });
+
+  it("limits scheduled deletes to old browser reports across all pages", () => {
+    const workflow = yaml(".github/workflows/cleanup-artifacts.yml");
+    expect(Object.keys(workflow.on)).toEqual(["schedule"]);
+    expect(workflow.permissions).toEqual({ actions: "write" });
+    const pages = [
+      ["mydevportfolio-browser", "studio-build", "npm-release", "visual-baselines"],
+      [
+        "visual-report-attempt-1.html",
+        "visual-diffs-attempt-2",
+        "playwright-report-attempt-10",
+        "blob-report-1",
+        "visual-diffs-attempt-3-backup",
+        "mydevportfolio-browser",
+      ],
+    ].map((names, page) => ({
+      artifacts: names.map((name, index) => ({
+        created_at: page && index === 5 ? "2099-01-01T00:00:00Z" : "2020-01-01T00:00:00Z",
+        expired: false,
+        id: page * 10 + index + 1,
+        name,
+      })),
+    }));
+    const script = `
+      gh() {
+        if [[ "$*" == "api --paginate repos/local/test/actions/artifacts?per_page=100" ]]; then
+          echo "$PAGES"
+        else
+          echo "$*"
+        fi
+      }
+      ${workflow.jobs.cleanup.steps[0].run}
+    `;
+    const output = execFileSync("bash", ["-c", script], {
+      encoding: "utf8",
+      env: {
+        GITHUB_REPOSITORY: "local/test",
+        PAGES: pages.map((page) => JSON.stringify(page)).join("\n"),
+        PATH: process.env.PATH,
+      },
+    });
+    expect(output.trim().split("\n")).toEqual(
+      [1, 11, 12, 13, 14].map(
+        (id) => `api --method DELETE repos/local/test/actions/artifacts/${id}`,
+      ),
+    );
+  });
+});

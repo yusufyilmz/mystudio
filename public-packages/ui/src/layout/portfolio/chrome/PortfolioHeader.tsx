@@ -1,13 +1,8 @@
 import { ArrowUpRight, Menu } from "lucide-react";
 
 import { Button } from "../../../actions/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "../../../overlays/dropdown-menu";
+import { FloatingPanel, FloatingPanelLabel } from "../../../overlays/floating-panel";
+import { MenuItem } from "../../../overlays/menu-item";
 import { Header } from "../../header";
 import { HeaderNav } from "./HeaderNav";
 import { headerStyles } from "./styles";
@@ -26,40 +21,38 @@ function HeaderMenu({
 }) {
   return (
     <div className={headerStyles.menu}>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+      <FloatingPanel
+        align="end"
+        className={headerStyles.dropdown}
+        collisionPadding={12}
+        mode="menu"
+        sideOffset={10}
+        trigger={
           <Button
-            aria-label={menuLabel}
             className={headerStyles.menuTrigger}
-            presentation="icon"
-            size="sm"
-            variant="ghost"
+            size="icon-sm"
+            tooltip={menuLabel}
+            variant="neutral"
           >
             <Menu aria-hidden="true" />
           </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="end"
-          className={headerStyles.dropdown}
-          collisionPadding={12}
-          sideOffset={10}
-        >
-          <DropdownMenuLabel className={headerStyles.dropdownHeading}>{label}</DropdownMenuLabel>
-          {links.map(({ href, label: text }) => (
-            <DropdownMenuItem asChild key={href}>
-              <a href={href}>{text}</a>
-            </DropdownMenuItem>
-          ))}
-          {cta && (
-            <DropdownMenuItem asChild className={headerStyles.menuCta}>
-              <a href={cta.href}>
-                {cta.label}
-                <ArrowUpRight aria-hidden="true" size={14} />
-              </a>
-            </DropdownMenuItem>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+        }
+      >
+        <FloatingPanelLabel className={headerStyles.dropdownHeading}>{label}</FloatingPanelLabel>
+        {links.map(({ href, label: text }) => (
+          <MenuItem href={href} key={href}>
+            {text}
+          </MenuItem>
+        ))}
+        {cta && (
+          <MenuItem asChild className={headerStyles.menuCta}>
+            <a href={cta.href}>
+              {cta.label}
+              <ArrowUpRight aria-hidden="true" size={14} />
+            </a>
+          </MenuItem>
+        )}
+      </FloatingPanel>
     </div>
   );
 }

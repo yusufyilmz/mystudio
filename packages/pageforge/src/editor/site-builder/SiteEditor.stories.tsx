@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, screen } from "storybook/test";
+import { expect, fn, screen, waitFor } from "storybook/test";
 
-import { SiteEditor } from "./SiteEditor";
+import { SiteEditor, SiteSettings } from "./SiteEditor";
 import type { SaveSiteTheme } from "./SiteThemeComparison";
 
 const pageId = "10000000-0000-4000-8000-000000000001";
@@ -18,16 +18,18 @@ const meta = {
       create: `${base}/pages/new`,
       domains: `${base}/domains`,
       export: `/api${base}/export`,
+      images: `${base}/images`,
       languages: `${base}/languages`,
       page: (id) => `${base}/pages/${id}`,
       preview: (id) => `${base}/pages/${id}/preview`,
       release: `${base}/release`,
+      settings: `${base}/settings`,
       sites: "/studio/sites",
     },
     manage: async () => {},
     pages: [{ id: pageId, slug: "home", title: "Home" }],
     restore: async () => {},
-    save: async () => {},
+
     site: {
       handle: "coast",
       id: siteId,
@@ -39,7 +41,6 @@ const meta = {
         title: "Coastal journal",
       },
     },
-    usage: null,
   },
   component: SiteEditor,
   title: "PageForge/Site Builder/Site Editor",
@@ -48,12 +49,12 @@ export default meta;
 export const UnpublishedEdits: StoryObj<typeof meta> = {
   args: {
     livePages: [{ changed: true, id: pageId, path: "", title: "Home" }],
-    settingsSaved: true,
   },
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByText("Live · Unpublished edits")).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Settings" }));
-    await expect(await screen.findByText("Site settings saved.")).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: "More" }));
+    await expect(await screen.findByRole("link", { name: "Site settings" })).toBeVisible();
   },
 };
 export const ExportSite: StoryObj<typeof meta> = {
@@ -70,20 +71,27 @@ export const ExportSite: StoryObj<typeof meta> = {
 
 export const SiteNavigation: StoryObj<typeof meta> = {
   args: {
-    claimHandle: async () => {},
     pages: [
       ...meta.args.pages,
       { id: "10000000-0000-4000-8000-000000000003", slug: "about", title: "About" },
     ],
   },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Settings" }));
+  play: async ({ userEvent }) => {
     await expect(await screen.findByRole("textbox", { name: "Site handle" })).toHaveValue("coast");
     await userEvent.click(screen.getByRole("switch", { name: "Show About in navigation" }));
     const move = screen.getByRole("button", { name: "Move About up" });
     await userEvent.click(move);
     await expect(move).toBeDisabled();
   },
+  render: ({ site, pages }) => (
+    <SiteSettings
+      claimHandle={async () => {}}
+      pages={pages}
+      save={async () => {}}
+      site={site}
+      usage={null}
+    />
+  ),
 };
 
 export const CompareSiteThemes: StoryObj<typeof meta> = {
@@ -91,6 +99,8 @@ export const CompareSiteThemes: StoryObj<typeof meta> = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Theme" }));
     await userEvent.click(await screen.findByRole("button", { name: "Compare site themes" }));
-    await expect(await screen.findByRole("img", { name: "Luna table lamp" })).toBeVisible();
+    await waitFor(async () =>
+      expect(await screen.findByRole("img", { name: "Luna table lamp" })).toBeVisible(),
+    );
   },
 };

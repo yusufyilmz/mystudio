@@ -41,9 +41,10 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "../../collections/accordion";
-import { Steps } from "../../collections/steps";
+import { Steps, type StepsProps } from "../../collections/steps";
 import { Avatar } from "../../feedback/avatar";
 import { Badge } from "../../feedback/badge";
+import { UiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { getNameInitials } from "../../utils/initials";
 
@@ -59,7 +60,12 @@ export type ListItem = {
 };
 
 export type ListLabels = { choose: string; popular: string };
-export type ListData = { body?: string; items: readonly ListItem[]; labels?: ListLabels };
+export type ListData = {
+  body?: string;
+  items: readonly ListItem[];
+  labels?: ListLabels;
+  stepsDirection?: StepsProps["direction"];
+};
 
 /** Brand marks are not bundled, so platforms use a fitting glyph next to their name. */
 const icons = {
@@ -181,7 +187,13 @@ function Pricing({ items, labels }: ViewProps) {
           <li>
             <div className="flex flex-wrap items-center justify-between gap-xs">
               <h3 className="wrap-break-word text-lg font-semibold">{item.title}</h3>
-              {item.highlight && <Badge>{labels?.popular ?? "Most popular"}</Badge>}
+              {item.highlight && (
+                <Badge>
+                  {labels?.popular ?? (
+                    <UiText english="Most popular" group="listContent" message="mostPopular" />
+                  )}
+                </Badge>
+              )}
             </div>
             {item.meta && (
               <p className="wrap-break-word text-3xl font-semibold tracking-tight">{item.meta}</p>
@@ -203,9 +215,11 @@ function Pricing({ items, labels }: ViewProps) {
               <Button
                 className="mt-auto w-full"
                 href={item.url}
-                variant={item.highlight ? "default" : "outline"}
+                variant={item.highlight ? "primary" : "outline"}
               >
-                {labels?.choose ?? "Get started"}
+                {labels?.choose ?? (
+                  <UiText english="Get started" group="listContent" message="getStarted" />
+                )}
               </Button>
             )}
           </li>
@@ -310,7 +324,7 @@ function Links({ items }: { items: readonly ListItem[] }) {
               <Button
                 className="h-auto min-h-12 w-full gap-sm whitespace-normal rounded-full px-lg py-sm shadow-xs"
                 href={item.url}
-                variant={item.highlight ? "default" : "outline"}
+                variant={item.highlight ? "primary" : "outline"}
               >
                 {content}
               </Button>
@@ -342,7 +356,7 @@ function Logos({ items }: { items: readonly ListItem[] }) {
   );
 }
 
-type ViewProps = Pick<ListData, "items" | "labels">;
+type ViewProps = Pick<ListData, "items" | "labels" | "stepsDirection">;
 const views = {
   faq: Faq,
   features: Features,
@@ -350,8 +364,9 @@ const views = {
   logos: Logos,
   pricing: Pricing,
   stats: Stats,
-  steps: ({ items }) => (
+  steps: ({ items, stepsDirection }) => (
     <Steps
+      direction={stepsDirection}
       items={keyed(items).map(({ item, key }) => ({
         content: (
           <div className="grid min-w-0 gap-xs pt-xs text-base font-normal text-foreground">
@@ -382,7 +397,7 @@ export const centeredListVariants: ReadonlySet<string> = new Set([
 ]);
 
 export function ListContent({
-  section: { body, items, labels },
+  section: { body, items, labels, stepsDirection },
   variant,
 }: {
   section: ListData;
@@ -403,7 +418,7 @@ export function ListContent({
           {body}
         </p>
       )}
-      {items.length > 0 && <View items={items} labels={labels} />}
+      {items.length > 0 && <View items={items} labels={labels} stepsDirection={stepsDirection} />}
     </div>
   );
 }

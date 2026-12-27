@@ -4,7 +4,7 @@
 
 ## Account and draft
 
-Use one Supabase project per environment. Studio owns [migrations](../../apps/devstudio/supabase/migrations), the [handle registry](../../apps/devstudio/supabase/migrations/20261204093000_handle_claims.sql) and the [scheduled publication worker](../../apps/devstudio/src/app/api/cron/publications/route.ts). Keep production credentials and data out of local tests.
+Use one Supabase project per environment. All apps share [migrations](../../supabase/migrations) and the [handle registry](../../supabase/migrations/20261204093000_handle_claims.sql). Studio runs the [scheduled publication worker](../../apps/devstudio/src/app/api/cron/publications/route.ts). Keep production credentials and data out of local tests.
 
 | Request | Host | Authority and behavior |
 | --- | --- | --- |

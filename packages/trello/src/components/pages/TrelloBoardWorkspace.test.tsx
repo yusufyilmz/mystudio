@@ -4,6 +4,17 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { TrelloBoard, TrelloCard, TrelloList } from "../../types";
 import { TrelloCardDialog } from "./TrelloCardDialog";
 
+const prefetch = vi.hoisted(() => vi.fn());
+vi.mock("next/link", async (importOriginal) => {
+  const original = await importOriginal<typeof import("next/link")>();
+  return {
+    ...original,
+    default: (props: React.ComponentProps<typeof original.default>) => {
+      prefetch(props.href, props.prefetch);
+      return <original.default {...props} />;
+    },
+  };
+});
 const replace = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
 
@@ -71,6 +82,20 @@ describe("Trello workspace", () => {
       name: "Publish release notes",
       type: "editCard",
     });
+  });
+
+  it("disables prefetch for every visible card", () => {
+    const cards = [card, { ...card, id: "second", name: "Second" }];
+    render(
+      <TrelloBoardWorkspace
+        action={vi.fn()}
+        board={board}
+        cards={cards}
+        cardsHref="/board/cards"
+        lists={lists}
+      />,
+    );
+    for (const { id } of cards) expect(prefetch).toHaveBeenCalledWith(`/board/cards/${id}`, false);
   });
 
   it("moves the dragged card to the destination column", async () => {

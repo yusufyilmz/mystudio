@@ -5,6 +5,7 @@ import { useId } from "react";
 import { Label } from "../../forms/label";
 import { TextField } from "../../forms/text-field";
 import { Textarea } from "../../forms/textarea";
+import { useUiText } from "../../layout/locale";
 import type { EditorFieldProps } from "./types";
 
 export function EditorField({ hint, label, multiline, onChange, ...input }: EditorFieldProps) {
@@ -46,7 +47,7 @@ export function EditorField({ hint, label, multiline, onChange, ...input }: Edit
 
 export function LinesField({
   label,
-  hint = "One item per line.",
+  hint: hintProp,
   value,
   onChange,
 }: {
@@ -55,6 +56,9 @@ export function LinesField({
   value: string[];
   onChange: (lines: string[]) => void;
 }) {
+  const uiText = useUiText("portfolioFields");
+  const hint = hintProp === undefined ? uiText("hint", "One item per line.") : hintProp;
+
   return (
     <EditorField
       hint={hint}

@@ -147,7 +147,7 @@ function Catalog<T extends Entry>({
                 }
               }}
               type="button"
-              unstyled
+              variant="unstyled"
             >
               <strong>{duplicate ? `${label} ${type}` : label}</strong>
               <span aria-hidden="true" id={`${id}-${entry.section.id}`}>

@@ -57,7 +57,7 @@ export function WeekDay({
       data-size={resolvedSize}
       data-slot="training-week-day"
       type={type}
-      unstyled
+      variant="unstyled"
       {...props}
     >
       <span

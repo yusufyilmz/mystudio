@@ -29,6 +29,9 @@ Open one only when the task needs it.
 | --- | --- |
 | Which category holds what I need? | [Categories](references/categories.md) |
 | Which card or button, and which variant? | [Cards and buttons](references/cards-and-buttons.md) |
+| How do I share artwork across a card, panel and page? | [Where to pass background options](references/sections-and-layout.md#where-to-pass-background-options) |
+| Where do page controls, scroll motion and JSON-LD go? | [Page effects and structured data](references/sections-and-layout.md#page-effects-and-structured-data) |
+| How do I set defaults for a whole theme or one preview? | [Background defaults](references/theme.md#background-defaults) |
 | How do I build a section, arrange content or set headings and text? | [Sections, layout and typography](references/sections-and-layout.md) |
 | How does the theme work, and how do I set, read or change it? | [Theme](references/theme.md) |
 
@@ -51,11 +54,11 @@ These exports look alike. Each path is a subpath of `@mystudio/ui`. For anything
 
 | Need | Use | Common wrong choice |
 | --- | --- | --- |
-| Confirm a delete or other irreversible action | `AlertDialog` from `/alert-dialog` | `Dialog`. The `AlertDialog` backdrop is inert, so an outside click cannot dismiss it. |
-| Ask for a decision or a short form in a modal | `Dialog` from `/dialog` | `Popover`, which is for a small panel beside its trigger |
+| Confirm a delete or other irreversible action | `<Dialog variant="alert">` from `/dialog`. Supply a description and put `DialogCancel` and `DialogClose` in the `actions` of `DialogContent`. | A regular dialog closes on outside clicks. An alert stays open and focuses Cancel. |
+| Ask for a decision or a short form in a modal | `Dialog` from `/dialog` | `FloatingPanel` with `mode="popover"` for a small panel beside its trigger |
 | Edit beside a canvas that stays interactive | `DockedDrawer` from `/drawer` | `Sheet` or `Drawer`. Both keep focus inside and close on an outside click. |
 | Open a side panel for a longer task | `Sheet` from `/sheet` | `Drawer`, which is for a short task such as display options on a phone. Set its `direction` on the root. |
-| List actions for one item | `DropdownMenu` from `/dropdown-menu` | `Select`, which holds a value |
+| List actions for one item | `FloatingPanel` from `/floating-panel` with `mode="menu"` or `mode="context"` for right-click. Use `MenuItem` from `/menu-item` in both and in `Menubar`. | `Select`, which holds a value |
 | Report the outcome of an action | `Toast` from `/toast` | `Alert` from `/alert`, a static inline message |
 | Keep a message on a page or section | `Banner` from `/banner` | `Toast` |
 | Switch between panels of content | `Tabs` from `/tabs`, or `ContentTabs` from `/content-tabs` for a data array | `SegmentedControl`, which selects a value and renders no panels |
@@ -63,9 +66,9 @@ These exports look alike. Each path is a subpath of `@mystudio/ui`. For anything
 | Turn one setting on or off at once | `Switch` from `/switch` | `Checkbox`, which accepts or selects an option |
 | Submit one choice from a menu with a form | `SelectField` from `/select` | A bare `Select`, which leaves the label and empty choice to the caller |
 | Pick one from a few visible options | `RadioGroup` with `RadioButton`, or `OptionSelector` for pills and swatches | `RadioGroupItem` alone, which needs a separate label |
-| Label a status or count | `Badge` from `/badge` | `Tag` or `Chip` |
-| Label a category that people can click or remove | `Tag` from `/tag` | `Badge`, which is not interactive |
-| Hold the place of loading content | `Skeleton` from `/skeleton` with a loading message | `Skeleton` alone. It is hidden from assistive technology. `Spinner` has its own status role. |
+| Label a status or count | `Badge` from `/badge` | `Tag` |
+| Label a category that people can click or remove | `Tag` from `/tag` with `presentation="chip"` for selectable filters | `Badge`, which is not interactive |
+| Hold the place of loading content | `<Card loading />` for a card, `<PageState variant="loading" />` for a route or `<ViewState loading title={labels.loading} />` for a custom message. Use `Skeleton` with a loading message for individual elements. | `Skeleton` alone. It is hidden from assistive technology. `Spinner` has its own status role. |
 | Enter a date | `DatePicker` from `/calendar` | `Calendar`, kept for existing callers |
 | Show scheduled events | `EventCalendar` from `/event-calendar` | `Calendar` |
 | Hide one optional group | `Collapsible` from `/collapsible` | `Accordion`, which is for several related sections |

@@ -76,7 +76,7 @@ function GuideDialog({
           data-slot="agent-companion-control"
           title={copy.guide}
           type="button"
-          unstyled
+          variant="unstyled"
         >
           <BookOpen aria-hidden="true" size={17} />
         </Button>

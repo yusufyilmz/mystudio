@@ -10,10 +10,13 @@ For any app that installs `@mystudio/ui`, inside or outside this repository. Adj
 
 The root layout wraps every page in the providers and the frame. Follow [app layout](../references/app-layout.md) for a complete example and every prop. If the app already has this, skip to the page.
 
-- `PageLayout` renders `html`, `body`, the skip link and the only `<main>`. No layout or page renders another.
+- For one frame across the app, use `PageLayout`. For different headers by route, use a root `PageShell` with `lang` and put one `PageFrame` in each route layout. Both arrangements provide the skip link and the only `<main>`.
+- Set shared artwork on the layout or shell. Use `PageMain` for a single page. On `PageLayout` or `PageFrame`, group floating effects in `foreground`, for example `foreground={{ pointerCircle: true, scrollProgress: true }}`. Pass `navigator` and `scrollVariant` directly.
 - A page that brings its own skip link hides the app's. A workspace that only previews such a page marks its wrapper with `data-keep-skip-link`.
 
 ## Build a page
+
+If loading or recovery replaces the route, return [PageState](../references/app-layout.md#page-states) directly. Choose `ViewState` with a translated `title` when no preset fits. When only a section changes, keep the page below and use a `panel` or `inline` state inside it.
 
 ```tsx
 import { Button } from "@mystudio/ui/button";

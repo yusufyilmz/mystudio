@@ -1,3 +1,5 @@
+"use client";
+
 import type { ReactNode } from "react";
 
 import {
@@ -9,6 +11,7 @@ import {
   useTable,
 } from "@tanstack/react-table";
 
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { DataTableRow } from "./DataTableRow";
 
@@ -40,12 +43,16 @@ export function DataTable<TData extends RowData>({
   className,
   columns,
   data,
-  emptyMessage = "No results.",
+  emptyMessage: emptyMessageProp,
   footer,
   getRowId,
   selectedRowIds,
   toolbar,
 }: DataTableProps<TData>) {
+  const uiText = useUiText("dataTable");
+  const emptyMessage =
+    emptyMessageProp === undefined ? uiText("emptyMessage", "No results.") : emptyMessageProp;
+
   const table = useTable({ columns, data, features: dataTableFeatures, getRowId });
   const selected = new Set(selectedRowIds ?? []);
   const rows = table.getRowModel().rows;

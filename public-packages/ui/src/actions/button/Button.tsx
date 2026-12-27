@@ -1,186 +1,141 @@
 "use client";
 
-import type { CSSProperties, PointerEvent } from "react";
-import { useState } from "react";
+import type { PointerEventHandler } from "react";
 
+import { moveSpotlight } from "../../effects/background";
+import { type BorderEffect, borderAttributes } from "../../effects/border";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../../overlays/tooltip";
 import { cn } from "../../styles/cn";
 import { ButtonElement } from "./ButtonElement";
-import { buttonVariants, iconButtonVariants } from "./styles";
-import type { ButtonAppearance, ButtonEffect, ButtonProps, NativeButtonProps } from "./types";
+import { buttonVariants, hoverEffectClass } from "./styles";
+import type { ButtonAppearance, ButtonEffect, ButtonProps } from "./types";
 
 export type { ButtonProps } from "./types";
 
-const decoratedVariants = new Set(["primary", "subtle", "default", "outline", "secondary"]);
-
-// Optional never props do not narrow the union when strictNullChecks is disabled.
-function isNativeButton(props: ButtonProps): props is NativeButtonProps {
-  return props.href === undefined;
+function pointerHandler<T extends HTMLElement>(
+  effect: ButtonEffect,
+  onPointerMove?: PointerEventHandler<T>,
+): PointerEventHandler<T> | undefined {
+  if (effect !== "spotlight") return onPointerMove;
+  return (event) => {
+    onPointerMove?.(event);
+    moveSpotlight(event);
+  };
 }
 
-/** Use for an action or a link. Supports compact sizes, icon controls and appearance options. */
-export function Button(props: ButtonProps) {
-  if (isNativeButton(props)) return <NativeButton {...props} />;
+function buttonBorderAttributes(border: BorderEffect) {
+  return {
+    ...borderAttributes(border),
+    "data-effect-beam-width": border === "beam" ? "1px" : undefined,
+    "data-effect-border-width":
+      border === "gradient" || border === "reflective" ? "1px" : undefined,
+  };
+}
 
-  const {
-    appearance,
-    children,
-    className,
-    endIcon,
-    linkAs: Link = "a",
-    motion,
-    size = "md",
-    startIcon,
-    variant = "primary",
-    ...linkProps
-  } = props;
+function iconLabel(size: ButtonProps["size"], tooltip?: string) {
+  return size?.startsWith("icon-") ? tooltip : undefined;
+}
+
+function resolveButton({
+  appearance = "classic",
+  borderEffect = "none",
+  className,
+  effect = "none",
+  hoverEffect = "none",
+  size = "md",
+  tooltip,
+  "aria-label": ariaLabel,
+  variant = "primary",
+  ...target
+}: ButtonProps) {
+  const link = target.href !== undefined;
+  const loading = !link && Boolean(target.loading);
   const styled = variant !== "unstyled";
-  const layer =
-    styled && decoratedVariants.has(variant ?? "") ? (appearance ?? "classic") : "classic";
-  const animation = styled ? (motion ?? "none") : "none";
-  const content = (
+  const active = styled && (link || (!target.disabled && !loading));
+  const finish = active ? appearance : "classic";
+  const decoration = active ? effect : "none";
+  const hover = active ? hoverEffect : "none";
+  const attributes = {
+    ...buttonBorderAttributes(active ? borderEffect : "none"),
+    "aria-label": ariaLabel ?? iconLabel(size, tooltip),
+    className: cn(
+      styled && buttonVariants({ appearance: finish, size, variant }),
+      loading && "relative",
+      active && "motion-press",
+      hoverEffectClass[hover],
+      decoration === "shimmer" && hover !== "sweep" && "motion-shimmer",
+      decoration === "spotlight" && "group/studio",
+      className,
+    ),
+    "data-appearance": link && finish === "classic" ? undefined : finish,
+    "data-effect": link && decoration === "none" ? undefined : decoration,
+    "data-hover-effect": link && hover === "none" ? undefined : hover,
+    "data-size": size,
+    "data-slot": "button",
+    "data-variant": variant,
+  };
+  return { attributes, decoration, finish, hover, target };
+}
+
+/** A native action or navigation link with shared sizing, appearance and effects. */
+export function Button(props: ButtonProps) {
+  const { tooltip } = props;
+  const control = renderControl(props);
+  if (!tooltip) return control;
+  return (
+    <Tooltip disabled={props.href === undefined && (props.disabled || props.loading)}>
+      <TooltipTrigger asChild>{control}</TooltipTrigger>
+      <TooltipContent>{tooltip}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+function renderControl(props: ButtonProps) {
+  const { attributes, decoration, finish, hover, target } = resolveButton(props);
+  const { startIcon, endIcon, children, ...element } = target;
+  const label = (
     <>
       {startIcon}
       {children}
       {endIcon}
     </>
   );
-
-  return (
-    <Link
-      className={
-        styled
-          ? cn(
-              buttonVariants({ appearance: layer, size, variant }),
-              "motion-press",
-              buttonVariants.motionClass[animation],
-              className,
-            )
-          : className
-      }
-      data-appearance={appearance == null ? undefined : layer}
-      data-motion={motion === undefined ? undefined : animation}
-      data-size={size}
-      data-slot="button"
-      data-variant={variant}
-      {...linkProps}
-    >
-      <ButtonLayers appearance={layer} effect="none" />
-      {layer === "classic" ? (
-        content
-      ) : (
-        <span className="relative z-10 inline-flex items-center gap-[inherit]">{content}</span>
-      )}
-    </Link>
-  );
-}
-
-function NativeButton(button: NativeButtonProps) {
-  const {
-    className,
-    loading = false,
-    loadingLabel,
-    startIcon,
-    endIcon,
-    disabled,
-    children,
-    type = "button",
-    onPointerMove,
-    style,
-    unstyled: skipStyles = false,
-    appearance: _appearance,
-    effect: _effect,
-    motion: _motion,
-    presentation: _presentation,
-    size: _size,
-    variant: _variant,
-    ...props
-  } = button;
-  const [spot, setSpot] = useState<{ x: number; y: number } | null>(null);
-  const isDisabled = Boolean(disabled) || loading;
-  const { appearanceValue, classes, effectValue, motionValue, sizeValue, unstyled, variantValue } =
-    getNativeButtonStyle(button, isDisabled);
-  const spotlight = effectValue === "spotlight";
-
-  const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
-    onPointerMove?.(event);
-    const rect = event.currentTarget.getBoundingClientRect();
-    setSpot({ x: event.clientX - rect.left, y: event.clientY - rect.top });
-  };
-
-  const spotStyle = spot
-    ? ({ "--spot-x": `${spot.x}px`, "--spot-y": `${spot.y}px` } as CSSProperties)
-    : undefined;
-
   const content = (
     <>
-      {loading && !skipStyles ? null : startIcon}
-      {children}
-      {endIcon}
+      <ButtonLayers appearance={finish} effect={decoration} />
+      {/* Sweep owns ::after, so a simultaneous shimmer needs its own layer. */}
+      {decoration === "shimmer" && hover === "sweep" && (
+        <span aria-hidden className="motion-shimmer pointer-events-none absolute! inset-0" />
+      )}
+      {finish === "classic" && decoration === "none" ? (
+        label
+      ) : (
+        <span className="relative z-10 inline-flex items-center gap-[inherit]">{label}</span>
+      )}
     </>
   );
 
+  if (element.href !== undefined) {
+    const { linkAs: Link = "a", onPointerMove, ...linkProps } = element;
+    return (
+      <Link
+        {...attributes}
+        {...linkProps}
+        onPointerMove={pointerHandler(decoration, onPointerMove)}
+      >
+        {content}
+      </Link>
+    );
+  }
   return (
     <ButtonElement
-      className={cn(
-        !unstyled && classes,
-        loading && !skipStyles && "relative",
-        !unstyled && !isDisabled && "motion-press",
-        buttonVariants.motionClass[motionValue],
-        effectValue === "shimmer" && "motion-shimmer",
-        spotlight && "group/studio",
-        className,
-      )}
-      data-appearance={appearanceValue}
-      data-effect={effectValue}
-      data-motion={motionValue}
-      data-size={skipStyles ? undefined : sizeValue}
-      data-slot={skipStyles ? undefined : "button"}
-      data-variant={skipStyles ? undefined : variantValue}
-      disabled={isDisabled}
-      loading={loading}
-      loadingLabel={loadingLabel}
-      onPointerMove={spotlight ? handlePointerMove : onPointerMove}
-      showLoadingIndicator={!skipStyles}
-      style={spotlight ? { ...spotStyle, ...style } : style}
-      type={type}
-      {...props}
+      {...attributes}
+      {...element}
+      onPointerMove={pointerHandler(decoration, element.onPointerMove)}
     >
-      <ButtonLayers appearance={appearanceValue} effect={effectValue} />
-      {appearanceValue === "classic" && effectValue === "none" ? (
-        content
-      ) : (
-        <span className="relative z-10 inline-flex items-center gap-[inherit]">{content}</span>
-      )}
+      {content}
     </ButtonElement>
   );
-}
-
-function getNativeButtonStyle(
-  {
-    appearance,
-    effect,
-    motion,
-    presentation,
-    size,
-    unstyled: skipStyles,
-    variant,
-  }: NativeButtonProps,
-  isDisabled: boolean,
-) {
-  const iconControl = presentation === "icon";
-  const variantValue = variant ?? (iconControl ? "default" : "primary");
-  const sizeValue = size ?? (iconControl ? "default" : "md");
-  const unstyled = skipStyles || variantValue === "unstyled";
-  const animated = !unstyled && !isDisabled;
-  const decorated = animated && decoratedVariants.has(variantValue);
-  const appearanceValue = decorated ? (appearance ?? "classic") : "classic";
-  const effectValue = animated ? (effect ?? "none") : "none";
-  const motionValue = animated ? (motion ?? "none") : "none";
-  const classes = iconControl
-    ? iconButtonVariants({ size, variant })
-    : buttonVariants({ appearance: appearanceValue, size: sizeValue, variant: variantValue });
-
-  return { appearanceValue, classes, effectValue, motionValue, sizeValue, unstyled, variantValue };
 }
 
 function ButtonLayers({

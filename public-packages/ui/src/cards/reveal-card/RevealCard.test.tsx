@@ -101,10 +101,10 @@ describe("RevealCard", () => {
   it("circles the accent border except on the quiet surface", () => {
     const { container, rerender } = render(<RevealCard {...copy} />);
     const card = () => container.querySelector("[data-slot='reveal-card']");
-    expect(card()?.getAttribute("data-shimmer")).toBe("true");
+    expect(card()?.getAttribute("data-border-effect")).toBe("shimmer");
 
     rerender(<RevealCard {...copy} mode="quiet" />);
-    expect(card()?.getAttribute("data-shimmer")).toBeNull();
+    expect(card()?.getAttribute("data-border-effect")).toBeNull();
   });
 
   it("lets the active hint name the toggle, including custom labels", () => {

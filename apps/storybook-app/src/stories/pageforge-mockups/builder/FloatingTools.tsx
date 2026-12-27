@@ -214,10 +214,9 @@ export function ToolPanel({
         aria-label="Close panel"
         className={styles.dismiss}
         onClick={panel.close}
-        presentation="icon"
-        size="sm"
-        title="Minimize panel"
-        variant="ghost"
+        size="icon-sm"
+        tooltip="Minimize panel"
+        variant="neutral"
       >
         <Icon aria-hidden="true" />
       </Button>

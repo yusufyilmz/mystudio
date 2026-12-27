@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { SiteSettings } from "@internal/pageforge/site-builder";
+
+import { legacySiteDestination } from "./LegacySiteHash";
 import { SiteBuilder, SitesView } from "./SitesView";
 
 const settings = {
@@ -12,12 +15,12 @@ const settings = {
   title: "Olive Kitchen",
 };
 const action = async () => {};
+const saveTheme = vi.fn().mockResolvedValue("saved");
 function openSite() {
   render(
     <SiteBuilder
       addTemplate={action}
       archived={[]}
-      claimHandle={action}
       livePages={[{ changed: true, id: "home", path: "", title: "Welcome" }]}
       manage={action}
       pages={[
@@ -25,10 +28,8 @@ function openSite() {
         { id: "menu", slug: "menu", title: "Menu" },
       ]}
       restore={action}
-      save={action}
-      settingsSaved
+      saveTheme={saveTheme}
       site={{ handle: null, id: "olive", settings }}
-      usage={null}
     />,
   );
 }
@@ -77,7 +78,7 @@ describe("Site Builder", () => {
     );
   });
 
-  it("shows page release state by ID and confirms the settings save", () => {
+  it("shows page release state by ID", () => {
     openSite();
     expect(screen.getByRole("link", { name: "Welcome" }).closest("li")?.textContent).toContain(
       "Live · Unpublished edits",
@@ -85,41 +86,56 @@ describe("Site Builder", () => {
     expect(screen.getByRole("link", { name: "Menu" }).closest("li")?.textContent).toContain(
       "Draft only",
     );
-    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
-    expect(screen.getByText("Site settings saved.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "More" }));
+    expect(screen.getByRole("link", { name: "Site settings" }).getAttribute("href")).toBe(
+      "/studio/sites/olive/settings",
+    );
+    expect(screen.getByRole("link", { name: "Site images and videos" }).getAttribute("href")).toBe(
+      "/studio/sites/olive/images",
+    );
   });
-
-  it("switches page options without navigating and preserves unsaved settings", () => {
+  it("switches page options without navigating", () => {
     openSite();
-    const settings = screen.getByRole("button", { name: "Settings" });
-    fireEvent.click(settings);
-    fireEvent.change(screen.getByRole("textbox", { name: "Site name" }), {
-      target: { value: "Edited kitchen" },
-    });
     fireEvent.click(screen.getByRole("button", { name: "Page options for Menu" }));
     fireEvent.click(screen.getByText("Rename"));
     const rename = screen.getByRole("form", { name: "Rename page" });
     expect(within(rename).getByDisplayValue("Menu")).toBeTruthy();
     fireEvent.pointerDown(document.body);
     expect(screen.queryByRole("complementary")).toBeNull();
-    fireEvent.click(settings);
-    expect(screen.getByDisplayValue("Edited kitchen")).toBeTruthy();
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(settings.getAttribute("aria-expanded")).toBe("false");
   });
-  it("keeps the selected appearance and ordered navigation in the settings form", () => {
-    openSite();
-    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
-    fireEvent.click(screen.getByRole("button", { name: "Mode: dark" }));
+  it("keeps theme fields out of ordered navigation saves", () => {
+    render(
+      <SiteSettings
+        claimHandle={action}
+        pages={[
+          { id: "home", slug: "home", title: "Welcome" },
+          { id: "menu", slug: "menu", title: "Menu" },
+        ]}
+        save={action}
+        settingsSaved
+        site={{ handle: null, id: "olive", settings }}
+        usage={null}
+      />,
+    );
+    expect(screen.getByText("Site settings saved.")).toBeTruthy();
     fireEvent.click(screen.getByRole("switch", { name: "Show Menu in navigation" }));
     fireEvent.click(screen.getByRole("button", { name: "Move Menu up" }));
     const form = screen.getByRole("button", { name: "Save site settings" }).closest("form");
     if (!form) throw new Error("Missing settings form");
     const values = new FormData(form);
-    expect(values.get("theme")).toBe("dark");
+    expect(values.has("theme")).toBe(false);
+    expect(values.has("appearance")).toBe(false);
     expect(values.get("navigation")).toBe("menu,home");
   });
-  it("previews site defaults on every page and can reset without changing navigation", () => {
+  it("saves the chosen mode independently of settings", async () => {
+    openSite();
+    fireEvent.click(screen.getByRole("button", { name: "Theme" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mode: dark" }));
+    fireEvent.click(screen.getByRole("button", { name: "Apply to draft" }));
+    expect(await screen.findByText("Site theme saved to draft.")).toBeTruthy();
+    expect(saveTheme).toHaveBeenLastCalledWith({ mode: "system" }, { mode: "dark" });
+  });
+  it("previews and saves site defaults on every page", async () => {
     openSite();
     fireEvent.click(screen.getByRole("button", { name: "Font" }));
     fireEvent.click(screen.getByRole("button", { name: "Font: Editorial Serif" }));
@@ -128,22 +144,19 @@ describe("Site Builder", () => {
         font: "serif",
       });
     }
-    const save = screen.getByRole("button", { name: "Save site settings" }) as HTMLButtonElement;
-    if (!save.form) throw new Error("Missing save target");
-    expect(JSON.parse(String(new FormData(save.form).get("appearance")))).toEqual({
-      font: "serif",
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Reset site theme" }));
-    expect(new FormData(save.form).get("appearance")).toBe("{}");
-    expect(new FormData(save.form).get("navigation")).toBe("home");
+    fireEvent.click(screen.getByRole("button", { name: "Apply to draft" }));
+    await screen.findByText("Site theme saved to draft.");
+    expect(saveTheme).toHaveBeenCalledWith(
+      { mode: "system" },
+      expect.objectContaining({ font: "serif" }),
+    );
   });
-  it("opens the public address from the publication review link", () => {
-    window.history.replaceState(null, "", "#public-handle");
-    try {
-      openSite();
-      expect(screen.getByRole("textbox", { name: "Site handle" })).toBeTruthy();
-    } finally {
-      window.history.replaceState(null, "", window.location.pathname);
+  it("keeps old hash links and their query strings", () => {
+    for (const hash of ["#settings", "#public-handle", "#images"]) {
+      expect(legacySiteDestination("olive", { hash, search: "?editor=simple" })).toBe(
+        "/studio/sites/olive/" +
+          (hash === "#images" ? "images?editor=simple" : `settings?editor=simple${hash}`),
+      );
     }
   });
 });

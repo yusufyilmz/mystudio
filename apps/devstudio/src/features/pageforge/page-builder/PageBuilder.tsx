@@ -10,6 +10,7 @@ import {
   pageForgeSectionAssistantPath,
   pagePath,
   previewPath,
+  siteImagesPath,
   sitePath,
 } from "@/lib/pageforge/routes";
 
@@ -24,7 +25,7 @@ export function PageBuilder({ siteId, ...props }: Props) {
         assistant: (id) => pageForgeSectionAssistantPath(siteId, props.pageId, id),
         audience: audiencePath(siteId, props.pageId),
         design: `${pagePath(siteId, props.pageId)}?builder=design`,
-        images: `${sitePath(siteId)}#images`,
+        images: siteImagesPath(siteId),
         preview: (id) => `${previewPath(siteId, id)}?builder=original&from=${props.pageId}`,
         refresh: () => router.refresh(),
         site: sitePath(siteId),

@@ -4,24 +4,27 @@ import "./navigator.css";
 
 import { useEffect, useState } from "react";
 
+import { useUiText } from "../../layout/locale";
 import { currentEntry, discoverEntries } from "./discover";
 import { navigatorStyle, navigatorStyles as styles } from "./styles";
 import type { NavigatorEntry, NavigatorProps } from "./types";
 
-const goTo = (entry: NavigatorEntry) => `Go to ${entry.title}`;
-
 /**
- * A fixed rail of markers on the right edge of the page. It lists `items`, or finds the page
+ * A fixed rail of markers on either edge of the page (right by default). It lists `items`, or finds the page
  * sections itself, marks the one in view and shows its title and description on hover or focus.
  */
 export function Navigator({
   items,
-  label = "Page sections",
-  getItemLabel = goTo,
+  position = "right",
+  label: labelProp,
+  getItemLabel,
   getFallbackId,
   selector,
   headingSelector,
 }: NavigatorProps) {
+  const uiText = useUiText("navigator");
+  const label = labelProp === undefined ? uiText("pageSections", "Page sections") : labelProp;
+
   const [entries, setEntries] = useState<NavigatorEntry[]>([]);
   const [active, setActive] = useState("");
   useEffect(() => {
@@ -61,6 +64,7 @@ export function Navigator({
     <nav
       aria-label={label}
       className={styles.root}
+      data-position={position}
       data-slot="navigator"
       style={navigatorStyle(entries.length)}
     >
@@ -71,7 +75,11 @@ export function Navigator({
           href={`#${encodeURIComponent(entry.id)}`}
           key={entry.id}
         >
-          <span className="sr-only">{getItemLabel(entry)}</span>
+          <span className="sr-only">
+            {getItemLabel
+              ? getItemLabel(entry)
+              : uiText("goTitle", "Go to {title}", { title: entry.title })}
+          </span>
           <span aria-hidden="true" className={styles.marker} />
           <span aria-hidden="true" className={styles.preview}>
             <strong>{entry.title}</strong>

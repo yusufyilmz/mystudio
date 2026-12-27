@@ -126,7 +126,7 @@ export const TrelloList: FC<TrelloListProps> = ({
                 style={{ flex: 1 }}
                 value={editTitle}
               />
-              <Button onClick={handleSaveTitle} size="sm" variant="default">
+              <Button onClick={handleSaveTitle} size="sm" variant="primary">
                 ✓
               </Button>
               <Button onClick={handleCancelTitle} size="sm" variant="secondary">
@@ -210,7 +210,7 @@ export const TrelloList: FC<TrelloListProps> = ({
                 disabled={!newCardName.trim()}
                 onClick={handleAddCard}
                 size="sm"
-                variant="default"
+                variant="primary"
               >
                 Add Card
               </Button>

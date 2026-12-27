@@ -1,16 +1,55 @@
 // @vitest-environment jsdom
 import { cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 
-import { fakeScrollBox } from "../../effects/scroll/testing";
-import { Background, customGradientImage } from "./Background";
-import { backgroundEffects } from "./styles";
+import { type BackgroundOptions, backgroundEffects } from "../../effects/background";
+import { customGradientImage } from "../../effects/background/BackgroundLayers";
+import { fakeScrollBox } from "../../hooks/scroll/testing";
+import { Background } from "./Background";
+import type { BackgroundProps, ForegroundOptions } from "./types";
 
 function layer(container: HTMLElement, name: string) {
   return container.querySelector(`[data-layer="${name}"]`);
 }
 
 describe("Background", () => {
+  it.each([
+    ["left", "width"],
+    ["right", "width"],
+    ["top", "height"],
+    ["bottom", "height"],
+  ] as const)("draws a custom %s accent alongside a border effect", (position, dimension) => {
+    const { container } = render(
+      <Background
+        borderAccent={{ gradient: "linear-gradient(red, blue)", position, size: 7 }}
+        borderEffect="beam"
+      />,
+    );
+    const bar = container.querySelector<HTMLElement>('[data-layer="border-accent"]');
+    expect(bar?.dataset.borderAccent).toBe(position);
+    expect(bar?.style[dimension]).toBe("7px");
+    expect(bar?.style.background).toContain("linear-gradient");
+    expect(bar?.closest('[data-border-effect="beam"]')).not.toBeNull();
+  });
+
+  it("shares the shimmer border and pointer spotlight with Card", () => {
+    const move = vi.fn();
+    render(
+      <Background
+        borderEffect="shimmer"
+        data-testid="surface"
+        hoverEffect="spotlight"
+        onPointerMove={move}
+      />,
+    );
+    const root = screen.getByTestId("surface");
+    expect(root.dataset.borderEffect).toBe("shimmer");
+    expect(root.querySelector('[data-slot="hover-spotlight"]')).not.toBeNull();
+    fireEvent.pointerMove(root, { clientX: 56, clientY: 19, pointerType: "mouse" });
+    expect(root.style.getPropertyValue("--spot-x")).toBe("56px");
+    expect(move).toHaveBeenCalledOnce();
+  });
+
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
@@ -27,12 +66,12 @@ describe("Background", () => {
     );
   });
 
-  it("renders only the surface layer by default and keeps children in the accessibility tree", () => {
+  it("renders only the fill layer by default and keeps children in the accessibility tree", () => {
     const { container } = render(<Background>Content</Background>);
     const root = container.querySelector('[data-slot="background"]');
 
     expect(root?.querySelectorAll("[data-layer]")).toHaveLength(1);
-    expect(layer(container, "surface")?.getAttribute("aria-hidden")).toBe("true");
+    expect(layer(container, "fill")?.getAttribute("aria-hidden")).toBe("true");
     expect(screen.getByText("Content").closest("[aria-hidden='true']")).toBeNull();
   });
 
@@ -112,12 +151,19 @@ describe("Background", () => {
     },
   );
 
-  it("keeps the orbit icon decorative and only shows it with the beam", () => {
-    const icon = <span>Star</span>;
-    const { container, rerender } = render(<Background effect="orbit-beam" orbitIcon={icon} />);
-    expect(screen.getByText("Star").closest("[aria-hidden]")).toBe(layer(container, "effect"));
-    rerender(<Background effect="orbit" orbitIcon={icon} />);
-    expect(screen.queryByText("Star")).toBeNull();
+  it("applies motion and delay to the root independently of animation", () => {
+    const { container, rerender } = render(
+      <Background animation="pulse" motion={{ delay: 350, type: "fade-in" }} />,
+    );
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.dataset.motion).toBe("fade-in");
+    expect(root.classList.contains("motion-reveal")).toBe(true);
+    expect(root.style.animationDelay).toContain("350ms");
+    expect(layer(container, "animation")?.className).toContain("motion-pulse");
+    rerender(<Background motion="float" />);
+    expect(root.dataset.motion).toBe("float");
+    expect(root.style.animationDelay).toBe("");
+    expect(layer(container, "animation")).toBeNull();
   });
 
   it("adds the animation class only to its own artwork layer", () => {
@@ -125,10 +171,28 @@ describe("Background", () => {
     expect(container.firstElementChild?.hasAttribute("data-animation")).toBe(false);
     expect(container.firstElementChild?.getAttribute("data-background-animation")).toBe("pulse");
     expect(layer(container, "animation")?.className).toContain("motion-pulse");
-    expect(layer(container, "surface")?.className).not.toContain("motion-");
+    expect(layer(container, "fill")?.className).not.toContain("motion-");
   });
 
-  it("uses the gradient string or the custom gradient, not both", () => {
+  it("takes a flat set of background options and keeps the foreground readable", () => {
+    const options: BackgroundOptions = {
+      effect: "aurora",
+      fill: "primary",
+      gradient: { from: "accent", type: "linear" },
+      lighting: "ambient",
+      pattern: "stripes",
+    };
+    const { container } = render(<Background {...options} />);
+    const root = container.querySelector('[data-slot="background"]');
+    expect(root?.classList.contains("text-primary-foreground")).toBe(true);
+    expect(layer(container, "fill")?.classList.contains("bg-primary")).toBe(true);
+    expect(layer(container, "custom-gradient")).not.toBeNull();
+    expect(layer(container, "gradient")).toBeNull();
+    expect(layer(container, "lighting")?.getAttribute("data-lighting")).toBe("ambient");
+    expect(layer(container, "pattern")).not.toBeNull();
+  });
+
+  it("renders a named gradient in a single layer", () => {
     const { container } = render(<Background gradient="primary">Content</Background>);
     expect(layer(container, "gradient")).not.toBeNull();
     expect(layer(container, "custom-gradient")).toBeNull();
@@ -136,12 +200,12 @@ describe("Background", () => {
 
   it("limits the gradient to its own geometry and opacity and hides just that layer", () => {
     const paint = { height: 75, opacity: 0.6, type: "linear", width: 65, x: 25, y: 30 } as const;
-    const view = render(<Background customGradient={paint} dots="wide" />);
+    const view = render(<Background dots="wide" gradient={paint} />);
     const gradient = layer(view.container, "custom-gradient") as HTMLElement;
     expect(gradient.style.backgroundSize).toBe("65% 75%");
     expect(gradient.style.backgroundPosition).toBe("25% 30%");
     expect(gradient.style.opacity).toBe("0.6");
-    view.rerender(<Background customGradient={{ ...paint, display: false }} dots="wide" />);
+    view.rerender(<Background dots="wide" gradient={{ ...paint, display: false }} />);
     expect(layer(view.container, "custom-gradient")).toBeNull();
     expect(layer(view.container, "dots")).not.toBeNull();
   });
@@ -255,21 +319,29 @@ describe("Background", () => {
   });
 
   it("puts a material on the surface itself instead of behind a fill layer", () => {
-    const { container } = render(<Background material="iridescent">Content</Background>);
+    const { container } = render(<Background surface="iridescent">Content</Background>);
     const root = container.querySelector('[data-slot="background"]');
 
     expect(root?.getAttribute("data-material")).toBe("iridescent");
-    expect(layer(container, "surface")).toBeNull();
+    expect(layer(container, "fill")).toBeNull();
+  });
+
+  it("lets a border override keep the composition's artwork", () => {
+    const options: BackgroundOptions = { borderEffect: "shine", composition: "studio-glass" };
+    const { container } = render(<Background {...options} />);
+    const root = container.querySelector('[data-slot="background"]');
+
+    expect(root?.getAttribute("data-border-effect")).toBe("shine");
+    expect(root?.getAttribute("data-effect")).toBe("mesh");
+    expect(root?.hasAttribute("borderEffect")).toBe(false);
   });
 
   it("draws a composition and lets one prop override it", () => {
-    const { container } = render(
-      <Background composition="premium-beam" effect="waves">
-        Content
-      </Background>,
-    );
+    const options: BackgroundOptions = { composition: "premium-beam", effect: "waves" };
+    const { container } = render(<Background {...options}>Content</Background>);
     const root = container.querySelector('[data-slot="background"]');
 
+    expect(root?.hasAttribute("composition")).toBe(false);
     expect(root?.getAttribute("data-effect")).toBe("waves");
     expect(root?.getAttribute("data-border-effect")).toBe("beam");
     expect(root?.getAttribute("data-material")).toBe("frosted");
@@ -283,6 +355,51 @@ describe("Background", () => {
     expect(layer(container, "lighting")?.getAttribute("aria-hidden")).toBe("true");
   });
 
+  it("groups floating controls separately from the artwork", () => {
+    expectTypeOf<BackgroundProps["foreground"]>().toEqualTypeOf<ForegroundOptions | undefined>();
+    expectTypeOf<Extract<keyof BackgroundProps, keyof ForegroundOptions>>().toBeNever();
+    expectTypeOf<Extract<keyof BackgroundOptions, "foreground">>().toBeNever();
+  });
+
+  it("tracks the mouse inside one background and clips the confetti there", () => {
+    vi.stubGlobal("matchMedia", () => ({
+      addEventListener: vi.fn(),
+      matches: true,
+      removeEventListener: vi.fn(),
+    }));
+    const move = vi.fn();
+    render(
+      <>
+        <Background
+          data-testid="first"
+          foreground={{ celebration: { burst: 0 }, pointerCircle: true }}
+          onPointerMove={move}
+        />
+        <Background data-testid="second" foreground={{ pointerCircle: true }} />
+      </>,
+    );
+    const first = screen.getByTestId("first");
+    const circle = first.querySelector<HTMLElement>('[data-slot="mouse-circle"]');
+    const other = screen
+      .getByTestId("second")
+      .querySelector<HTMLElement>('[data-slot="mouse-circle"]');
+    expect(first.hasAttribute("foreground")).toBe(false);
+    expect(
+      first.querySelector("canvas")?.parentElement?.classList.contains("overflow-hidden"),
+    ).toBe(true);
+    expect(circle).toBeTruthy();
+    expect(other).toBeTruthy();
+    if (!circle?.parentElement) throw new Error("Missing pointer layer");
+    circle.parentElement.getBoundingClientRect = () => new DOMRect(80, 30, 200, 150);
+    fireEvent.pointerMove(first, { clientX: 120, clientY: 45, pointerType: "mouse" });
+    expect(move).toHaveBeenCalledOnce();
+    expect(circle.style.transform).toContain("translate3d(40px, 15px,");
+    expect(circle.style.opacity).toBe("1");
+    expect(other?.style.transform).toBe("");
+    fireEvent.pointerLeave(first);
+    expect(circle.style.opacity).toBe("0");
+  });
+
   it("adds no scroll controls unless asked", () => {
     const { container } = render(<Background>Content</Background>);
     expect(container.children).toHaveLength(1);
@@ -294,7 +411,9 @@ describe("Background", () => {
       <>
         <section id="one" />
         <section id="two" />
-        <Background scrollButton={["one", "two"]} scrollProgress scrollToTop>
+        <Background
+          foreground={{ scrollButton: ["one", "two"], scrollProgress: true, scrollToTop: true }}
+        >
           Content
         </Background>
       </>,
@@ -306,7 +425,9 @@ describe("Background", () => {
   });
 
   it("adds its own back to top when there is no next button", () => {
-    const { container } = render(<Background scrollToTop>Content</Background>);
+    const { container } = render(
+      <Background foreground={{ scrollToTop: true }}>Content</Background>,
+    );
     expect(container.querySelector('[data-slot="scroll-to-top"]')).toBeTruthy();
   });
 
@@ -319,7 +440,7 @@ describe("Background", () => {
     const original = HTMLElement.prototype.getBoundingClientRect;
     HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, position, 300, 100);
     box.getBoundingClientRect = () => new DOMRect(0, 0, 300, 200);
-    render(<Background reveal>Content</Background>, { container: box });
+    render(<Background scrollVariant="reveal">Content</Background>, { container: box });
     const root = box.querySelector<HTMLElement>('[data-slot="background"]');
     expect(root?.hasAttribute("data-reveal")).toBe(true);
     expect(root?.dataset.seen).toBe("false");
@@ -335,6 +456,16 @@ describe("Background", () => {
     box.remove();
   });
 
+  it("updates and disables combined motion through scrollVariant", () => {
+    const { container, rerender } = render(<Background scrollVariant={["reveal", "parallax"]} />);
+    expect(container.querySelector('[data-reveal="rise"] [data-parallax]')).toBeTruthy();
+    rerender(<Background scrollVariant="sweep" />);
+    expect(container.querySelector('[data-reveal="sweep"]')).toBeTruthy();
+    expect(container.querySelector("[data-parallax]")).toBeNull();
+    rerender(<Background scrollVariant={false} />);
+    expect(container.querySelector("[data-reveal],[data-parallax]")).toBeNull();
+  });
+
   it("feeds the scroll distance to parallax layers", () => {
     const box = document.createElement("div");
     box.style.overflowY = "auto";
@@ -345,12 +476,13 @@ describe("Background", () => {
     HTMLElement.prototype.getBoundingClientRect = () => new DOMRect(0, position, 300, 400);
     box.getBoundingClientRect = () => new DOMRect(0, 0, 300, 200);
     render(
-      <Background effect="aurora" parallax>
+      <Background effect="aurora" scrollVariant={["sweep", "parallax"]}>
         Content
       </Background>,
       { container: box },
     );
     const root = box.querySelector<HTMLElement>('[data-slot="background"]');
+    expect(root?.dataset.reveal).toBe("sweep");
     expect(root?.querySelector("[data-parallax] [data-layer]")).toBeTruthy();
 
     position = -120;

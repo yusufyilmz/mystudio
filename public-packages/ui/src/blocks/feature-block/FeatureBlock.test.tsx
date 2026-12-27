@@ -20,6 +20,7 @@ describe("FeatureBlock", () => {
     render(<FeatureBlock cards={[card]} headingId="features" title="One studio" />);
     expect(screen.getByRole("region", { name: "One studio" })).toBeTruthy();
     expect(screen.getByText("01 / PageForge")).toBeTruthy();
+    expect(screen.getByText("01 / PageForge").closest('[data-interaction="static"]')).toBeTruthy();
     expect(screen.queryByRole("link")).toBeNull();
   });
 

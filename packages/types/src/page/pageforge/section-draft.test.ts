@@ -45,6 +45,25 @@ describe("PageForge section draft boundary", () => {
     }
   });
 
+  it("round-trips the Steps direction and rejects unknown values", () => {
+    const steps = {
+      ...group(2, [{ id: id(3), kind: "card", title: "Plan" }]),
+      collection: "steps",
+    };
+    for (const stepsDirection of ["horizontal", "vertical"]) {
+      const expected = draft([{ ...steps, stepsDirection }]);
+      expect(pageForgeSectionDraftSchema.parse(JSON.parse(JSON.stringify(expected)))).toEqual(
+        expected,
+      );
+    }
+    const original = draft([steps]);
+    expect(pageForgeSectionDraftSchema.parse(original)).toEqual(original);
+    expect(
+      pageForgeSectionDraftSchema.safeParse(draft([{ ...steps, stepsDirection: "diagonal" }]))
+        .success,
+    ).toBe(false);
+  });
+
   it("only allows Markdown in authored text, including inside nested groups", () => {
     const binding = { collection: "news", entry: "spring", field: "summary", kind: "post" };
     const authored = { ...text(4), format: "markdown" };
@@ -93,6 +112,32 @@ describe("PageForge section draft boundary", () => {
     ])
       expect(pageForgeSectionDraftSchema.safeParse(invalid).success).toBe(false);
   });
+  it("normalizes saved default button styles in standalone and grouped actions", () => {
+    const action = {
+      destination: { nodeId: id(2), type: "node" },
+      id: id(3),
+      kind: "button",
+      label: "View",
+      style: "default",
+    };
+    const saved = draft([text(2)], {
+      footer: {
+        actions: [
+          {
+            id: id(4),
+            items: [{ ...action, id: id(5), kind: "studio-button" }],
+            kind: "action-group",
+          },
+        ],
+      },
+      header: { actions: [action] },
+    });
+    const parsed = pageForgeSectionDraftSchema.parse(saved);
+    expect(parsed.document.header?.actions).toMatchObject([{ style: "primary" }]);
+    expect(parsed.document.footer?.actions).toMatchObject([{ items: [{ style: "primary" }] }]);
+    expect(pageForgeSectionDraftSchema.parse(parsed)).toEqual(parsed);
+  });
+
   it("checks item identities, references, credentials, asset counts and disabled actions", () => {
     const action = {
       destination: { nodeId: id(2), type: "node" },

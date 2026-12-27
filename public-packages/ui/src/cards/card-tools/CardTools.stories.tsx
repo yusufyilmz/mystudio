@@ -41,8 +41,29 @@ export const Rest: Story = {
     const link = canvas.getByRole("link", { name: "Workflow" });
     const icon = link.querySelector("[aria-hidden]");
     if (!icon) throw new Error("Missing tool icon");
+    const tiles = canvas.getAllByRole("listitem");
+    if (!tiles[0] || !tiles[1]) throw new Error("Missing tool tiles");
+    await expect(getComputedStyle(tiles[0]).animationName).toBe("none");
+    // Only the browser runner can move a real pointer to trigger CSS :hover.
+    if (process.env.NODE_ENV === "test") {
+      const card = canvas.getByRole("article");
+      const { userEvent: pointer } = await import("vitest/browser");
+      await pointer.hover(card);
+      await expect(card.matches(":hover")).toBe(true);
+      if (
+        window.matchMedia(
+          "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+        ).matches
+      ) {
+        await expect(getComputedStyle(tiles[0]).animationName).toBe("motion-tool-wave");
+        await expect(getComputedStyle(tiles[1]).animationDelay).toBe("0.1s");
+      }
+      await pointer.unhover(card);
+      await expect(getComputedStyle(tiles[0]).animationName).toBe("none");
+    }
     await userEvent.tab();
     await expect(link).toHaveFocus();
+    await expect(getComputedStyle(tiles[0]).animationName).toBe("none");
     await Promise.all(icon.getAnimations().map((animation) => animation.finished));
     await expect(getComputedStyle(link).translate).toBe("none");
     if (getComputedStyle(icon).getPropertyValue("--motion-scale").trim() !== "0") {

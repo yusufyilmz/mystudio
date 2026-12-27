@@ -1,5 +1,8 @@
+"use client";
+
 import { Children, type ComponentProps, type ReactNode } from "react";
 
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 
@@ -15,11 +18,15 @@ export type AssistantFeedbackProps = Omit<ComponentProps<"section">, "children">
  * of the draft. Without any entries the section is not rendered.
  */
 export function AssistantFeedback({
-  heading = "Feedback by section",
+  heading: headingProp,
   children,
   className,
   ...props
 }: AssistantFeedbackProps) {
+  const uiText = useUiText("assistantFeedback");
+  const heading =
+    headingProp === undefined ? uiText("feedbackBySection", "Feedback by section") : headingProp;
+
   if (Children.count(children) === 0) return null;
 
   return (

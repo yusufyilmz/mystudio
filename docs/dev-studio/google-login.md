@@ -2,6 +2,8 @@
 
 The Studio login offers **Continue with Google** alongside email/password when Supabase is configured. The form calls a Server Action and the provider returns to `/auth/callback`. It uses Supabase SSR cookies and PKCE. Google authenticates the identity; the server verifies the confirmed user and opens only that user’s CV workspace. First sign in creates a private profile owned by that UUID. The original site moderation guard remains separate. This requests basic identity only, with no Gmail mailbox access.
 
+For email and password access to the shared development project, follow [hosted dev setup](../../README.md#hosted-dev).
+
 ## Activate the provider
 
 Replace `https://your-app.example` and `YOUR_PROJECT_REF` with the actual deployment origin and Supabase project reference. These are placeholders, not values to paste into production.

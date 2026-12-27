@@ -24,12 +24,9 @@ export const Default: Story = {};
 
 export const TranslatedAppearance: Story = {
   args: {
-    appearanceLabels: {
-      locale: "tr",
-      search: "Görünümde ara",
-      searchPlaceholder: "Ayarlarda ara…",
-    },
     children: <AppearanceOptions />,
+    locale: "tr",
+    messages: { appearance: { search: "Görünümde ara", searchPlaceholder: "Ayarlarda ara…" } },
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByPlaceholderText("Ayarlarda ara…")).toBeVisible();

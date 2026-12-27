@@ -9,6 +9,7 @@ import { loginTr } from "./login";
 import { pagesTr } from "./pages";
 import { sectionsTr } from "./sections";
 import { studioTr } from "./studio";
+import { uiTr } from "./ui";
 
 export const tr: Messages = {
   appearance: appearanceTr,
@@ -21,4 +22,5 @@ export const tr: Messages = {
   pages: pagesTr,
   sections: sectionsTr,
   studio: studioTr,
+  ui: uiTr,
 };

@@ -966,12 +966,12 @@ importers:
 
   packages/config:
     dependencies:
+      '@mystudio/ui':
+        specifier: workspace:*
+        version: link:../../public-packages/ui
       '@t3-oss/env-nextjs':
         specifier: 'catalog:'
         version: 0.13.11(typescript@7.1.2)(zod@4.6.7)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -985,9 +985,6 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.3
       tsdown:
         specifier: 'catalog:'
         version: 0.23.12(@tsdown/css@0.23.12)(tsx@4.23.16)(typescript@7.1.2)

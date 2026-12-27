@@ -1,34 +1,141 @@
 "use client";
 
-import type { ComponentProps, ReactNode } from "react";
+import "../menu-nav.css";
 
-import { Check, ChevronRight } from "lucide-react";
+import { Children, type ComponentProps, type ElementType, type ReactNode } from "react";
+
 import { Menubar as MenubarPrimitive } from "radix-ui";
 
 import { cn } from "../../styles/cn";
 import { useThemeScope } from "../../theme/providers/theme-scope/theme-scope-context";
+import { MenuContext } from "../menu-context";
+import { MenuItem } from "../menu-item";
 import {
-  menuItemClass as itemClass,
-  menuDestructiveItemClass,
-  menuIndicatorItemClass,
   menuLabelClass,
   menuSeparatorClass,
-  menuShortcutClass,
   menuTriggerClass,
+  navigationMenuBackground,
   menuPanelClass as panelClass,
 } from "../menu-styles";
 
-/** The horizontal bar that holds the top-level menu triggers. */
-export function Menubar({ className, ...props }: ComponentProps<typeof MenubarPrimitive.Root>) {
-  return (
-    <MenubarPrimitive.Root
+/** A link or action in a navigation bar. */
+export type MenubarEntry = {
+  label: string;
+  /** Shorter text for stacked tabs on narrow screens. */
+  shortLabel?: string;
+  /** Entries without a destination render a button and call onSelect. */
+  href?: string;
+  /** Marks the current page with aria-current. */
+  active?: boolean;
+  icon?: ReactNode;
+  onSelect?: () => void;
+};
+
+type NavigationListProps = ComponentProps<"ul"> & {
+  /** Use vertical for a drawer or tabs for responsive equal-width columns. */
+  layout?: "horizontal" | "vertical" | "tabs";
+  /** Show a tinted panel around the items. Defaults to true for tabs only. */
+  withBackground?: boolean;
+};
+
+export type MenubarProps =
+  | (ComponentProps<typeof MenubarPrimitive.Root> & { nav?: false; items?: never })
+  | (NavigationListProps & {
+      /** Compose a list inside an existing navigation landmark, such as a Radix NavigationMenu. */
+      nav: true;
+      items?: never;
+      linkAs?: never;
+    })
+  | (NavigationListProps & {
+      /** A flat navigation list. Supply an accessible name for its navigation landmark. */
+      items: readonly MenubarEntry[];
+      "aria-label": string;
+      /** Host router link. Defaults to a native anchor. */
+      linkAs?: ElementType;
+      children?: never;
+      nav?: never;
+    });
+
+const layoutClass = {
+  horizontal: "flex flex-wrap items-center",
+  tabs: "grid w-full @4xl:auto-cols-fr @4xl:grid-flow-col @4xl:grid-cols-none",
+  vertical: "flex w-full flex-col",
+};
+
+/** Pass items for navigation links and actions, or compose menu triggers and commands as children. */
+export function Menubar(props: MenubarProps) {
+  if (!props.items && !props.nav) {
+    const { nav: _nav, items: _items, className, ...root } = props;
+    return (
+      <MenubarPrimitive.Root
+        className={cn(
+          "flex h-9 items-center gap-xs rounded-md border border-border bg-background p-xs",
+          className,
+        )}
+        data-slot="menubar"
+        {...root}
+      />
+    );
+  }
+
+  const {
+    "aria-label": label,
+    nav: _nav,
+    items,
+    linkAs,
+    children,
+    className,
+    layout = "horizontal",
+    withBackground = layout === "tabs",
+    ...list
+  } = props;
+  const tabs = layout === "tabs";
+  const count = tabs ? (items?.length ?? Children.count(children)) : 0;
+  const entries = items?.map((item) => (
+    <li className={cn(layout === "vertical" && "w-full")} key={item.label}>
+      <MenuItem
+        aria-current={item.active ? "page" : undefined}
+        className={cn(tabs && "h-full @max-4xl:min-h-16 @max-4xl:flex-col @max-4xl:gap-xs")}
+        icon={item.icon}
+        nav
+        {...(item.href ? { href: item.href, linkAs } : { onClick: item.onSelect })}
+      >
+        {tabs && item.shortLabel ? (
+          <>
+            <span className="@4xl:hidden">{item.shortLabel}</span>
+            <span className="hidden @4xl:inline">{item.label}</span>
+          </>
+        ) : (
+          item.label
+        )}
+      </MenuItem>
+    </li>
+  ));
+
+  const links = (
+    <ul
+      aria-label={items ? undefined : label}
       className={cn(
-        "flex h-9 items-center gap-xs rounded-md border border-border bg-background p-xs",
+        "max-w-full list-none gap-xs shadow-none",
+        layoutClass[layout],
+        withBackground && navigationMenuBackground,
+        // Two or four tabs fill rows of two. Other counts use rows of three.
+        tabs && (count === 2 || count === 4 ? "grid-cols-2" : "grid-cols-3"),
         className,
       )}
+      data-layout={layout}
       data-slot="menubar"
-      {...props}
-    />
+      {...list}
+    >
+      {entries ?? children}
+    </ul>
+  );
+
+  if (!items) return links;
+  return (
+    <nav aria-label={label} className={cn(tabs && "@container w-full")}>
+      {links}
+    </nav>
   );
 }
 
@@ -67,16 +174,18 @@ export function MenubarContent({
 }: ComponentProps<typeof MenubarPrimitive.Content>) {
   const scope = useThemeScope();
   return (
-    <MenubarPrimitive.Portal>
-      <MenubarPrimitive.Content
-        {...scope}
-        align={align}
-        className={cn(panelClass, "min-w-48", className)}
-        data-slot="menubar-content"
-        sideOffset={sideOffset}
-        {...props}
-      />
-    </MenubarPrimitive.Portal>
+    <MenuContext.Provider value={{ primitive: MenubarPrimitive, slot: "menubar" }}>
+      <MenubarPrimitive.Portal>
+        <MenubarPrimitive.Content
+          {...scope}
+          align={align}
+          className={cn(panelClass, "min-w-48", className)}
+          data-slot="menubar-content"
+          sideOffset={sideOffset}
+          {...props}
+        />
+      </MenubarPrimitive.Portal>
+    </MenuContext.Provider>
   );
 }
 
@@ -94,89 +203,6 @@ export function MenubarSubContent({
         {...props}
       />
     </MenubarPrimitive.Portal>
-  );
-}
-
-export function MenubarItem({
-  className,
-  inset,
-  variant = "default",
-  ...props
-}: ComponentProps<typeof MenubarPrimitive.Item> & {
-  inset?: boolean;
-  variant?: "default" | "destructive";
-}) {
-  return (
-    <MenubarPrimitive.Item
-      className={cn(
-        itemClass,
-        inset && "pl-8",
-        variant === "destructive" && menuDestructiveItemClass,
-        className,
-      )}
-      data-slot="menubar-item"
-      data-variant={variant}
-      {...props}
-    />
-  );
-}
-
-export function MenubarCheckboxItem({
-  className,
-  children,
-  ...props
-}: ComponentProps<typeof MenubarPrimitive.CheckboxItem>) {
-  return (
-    <MenubarPrimitive.CheckboxItem
-      className={cn(itemClass, menuIndicatorItemClass, className)}
-      data-slot="menubar-checkbox-item"
-      {...props}
-    >
-      <span className="absolute left-2 flex size-4 items-center justify-center">
-        <MenubarPrimitive.ItemIndicator>
-          <Check aria-hidden className="size-4" />
-        </MenubarPrimitive.ItemIndicator>
-      </span>
-      {children}
-    </MenubarPrimitive.CheckboxItem>
-  );
-}
-
-export function MenubarRadioItem({
-  className,
-  children,
-  ...props
-}: ComponentProps<typeof MenubarPrimitive.RadioItem>) {
-  return (
-    <MenubarPrimitive.RadioItem
-      className={cn(itemClass, menuIndicatorItemClass, className)}
-      data-slot="menubar-radio-item"
-      {...props}
-    >
-      <span className="absolute left-2 flex size-4 items-center justify-center">
-        <MenubarPrimitive.ItemIndicator>
-          <span aria-hidden className="size-2 rounded-full bg-current" />
-        </MenubarPrimitive.ItemIndicator>
-      </span>
-      {children}
-    </MenubarPrimitive.RadioItem>
-  );
-}
-
-export function MenubarSubTrigger({
-  className,
-  children,
-  ...props
-}: ComponentProps<typeof MenubarPrimitive.SubTrigger>) {
-  return (
-    <MenubarPrimitive.SubTrigger
-      className={cn(itemClass, "data-[state=open]:bg-muted", className)}
-      data-slot="menubar-sub-trigger"
-      {...props}
-    >
-      {children}
-      <ChevronRight aria-hidden className="ml-auto size-4 text-muted-foreground" />
-    </MenubarPrimitive.SubTrigger>
   );
 }
 
@@ -204,15 +230,4 @@ export function MenubarSeparator({
       {...props}
     />
   );
-}
-
-/** Keyboard shortcut hint aligned to the end of a menu item. */
-export function MenubarShortcut({
-  className,
-  children,
-}: {
-  className?: string;
-  children: ReactNode;
-}) {
-  return <span className={cn(menuShortcutClass, className)}>{children}</span>;
 }

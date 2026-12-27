@@ -109,7 +109,7 @@ export const ComposedSection: Story = {
   render: () => (
     <Section
       aria-labelledby="design-services-heading"
-      background={<SectionBackground className="h-full" surface="muted" />}
+      background={<SectionBackground className="h-full" fill="muted" />}
       cover={
         <Media
           caption="Field notes from a design research project"

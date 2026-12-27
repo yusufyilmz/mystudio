@@ -22,7 +22,7 @@ const meta = {
       />
     );
   },
-  title: "UI/Theme/Appearance/Pickers/Color Picker",
+  title: "UI/Theme/Pickers/Color Picker",
 } satisfies Meta<typeof ColorPicker>;
 
 export default meta;

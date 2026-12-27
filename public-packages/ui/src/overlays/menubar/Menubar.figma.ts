@@ -9,16 +9,16 @@ export default {
   <MenubarMenu>
     <MenubarTrigger>File</MenubarTrigger>
     <MenubarContent>
-      <MenubarItem>New tab <MenubarShortcut>⌘T</MenubarShortcut></MenubarItem>
+      <MenuItem shortcut="⌘T">New tab</MenuItem>
       <MenubarSub>
-        <MenubarSubTrigger>Share</MenubarSubTrigger>
+        <MenuItem kind="submenu">Share</MenuItem>
         <MenubarSubContent>
-          <MenubarItem>Copy link</MenubarItem>
+          <MenuItem>Copy link</MenuItem>
         </MenubarSubContent>
       </MenubarSub>
       <MenubarSeparator />
-      <MenubarCheckboxItem checked>Show toolbar</MenubarCheckboxItem>
-      <MenubarItem disabled>Export…</MenubarItem>
+      <MenuItem kind="checkbox" checked>Show toolbar</MenuItem>
+      <MenuItem disabled>Export…</MenuItem>
     </MenubarContent>
   </MenubarMenu>
   <MenubarMenu>
@@ -33,7 +33,8 @@ export default {
 </Menubar>`,
   id: "mystudio-v2-menubar",
   imports: [
-    'import { Menubar, MenubarCheckboxItem, MenubarContent, MenubarItem, MenubarMenu, MenubarSeparator, MenubarShortcut, MenubarSub, MenubarSubContent, MenubarSubTrigger, MenubarTrigger } from "@mystudio/ui/menubar";',
+    'import { MenuItem } from "@mystudio/ui/menu-item";',
+    'import { Menubar, MenubarContent, MenubarMenu, MenubarSeparator, MenubarSub, MenubarSubContent, MenubarTrigger } from "@mystudio/ui/menubar";',
   ],
   metadata: { nestable: false },
 };

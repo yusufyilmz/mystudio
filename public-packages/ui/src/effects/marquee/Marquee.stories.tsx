@@ -8,9 +8,8 @@ import { SegmentedControl } from "../../actions/segmented-control";
 import { Card } from "../../cards/card/Card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../forms/select";
 import { RosetteArtwork } from "../../icons/Artwork";
-import { backgroundGradients, backgroundSurfaces } from "../../layout/background/styles";
 import { Section } from "../../section/section";
-import { surfaceMaterials } from "../surface";
+import { backgroundFills, backgroundGradients, backgroundSurfaces } from "../background";
 import { Marquee } from "./Marquee";
 import type { MarqueeProps } from "./types";
 
@@ -48,9 +47,9 @@ const meta = {
     duration: { control: { max: 60, min: 6, step: 1, type: "range" } },
     fadeEdges: { control: "boolean" },
     gradient: { control: "select", options: backgroundGradients },
-    material: { control: "select", options: surfaceMaterials },
+    material: { control: "select", options: backgroundSurfaces },
     shadow: { control: "select", options: shadows },
-    surface: { control: "select", options: backgroundSurfaces },
+    surface: { control: "select", options: backgroundFills },
     variant: { control: "inline-radio", options: variants.map(({ value }) => value) },
   },
   component: Marquee,
@@ -177,13 +176,13 @@ export const Default: Story = {
           <AppearanceSelect
             label="Surface"
             onChange={(surface) => updateArgs({ surface })}
-            options={backgroundSurfaces}
+            options={backgroundFills}
             value={args.surface}
           />
           <AppearanceSelect
             label="Material"
             onChange={(material) => updateArgs({ material })}
-            options={surfaceMaterials}
+            options={backgroundSurfaces}
             value={args.material}
           />
           <AppearanceSelect

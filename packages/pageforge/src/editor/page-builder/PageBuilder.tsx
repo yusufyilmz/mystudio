@@ -797,9 +797,9 @@ function DesignActions({
         aria-label="Toggle tools"
         aria-pressed={!full}
         onClick={toggle}
-        presentation="icon"
-        title={full ? "Show tools" : "Hide tools"}
-        variant="outline"
+        size="icon-lg"
+        tooltip={full ? "Show tools" : "Hide tools"}
+        variant="neutral"
       >
         <PanelRightClose />
       </Button>

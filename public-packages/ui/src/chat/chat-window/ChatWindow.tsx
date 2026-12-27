@@ -5,6 +5,7 @@ import "../chat-motion.css";
 import { type ReactNode, type Ref, useId, useRef } from "react";
 
 import { EffectLayer } from "../../effects/background";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 import { AssistantGlyph } from "../chat-assistant-glyph";
@@ -37,12 +38,6 @@ export type ChatWindowProps = {
   threadLabel?: string;
   className?: string;
 };
-
-const defaultHint = (
-  <>
-    <kbd>Enter</kbd> to send
-  </>
-);
 
 function ChatWindowIntro({
   title,
@@ -130,16 +125,24 @@ export function ChatWindow({
   status,
   fit = false,
   threadRef,
-  threadLabel = "Conversation",
+  threadLabel: threadLabelProp,
   className,
 }: ChatWindowProps) {
+  const uiText = useUiText("chatWindow");
+  const threadLabel =
+    threadLabelProp === undefined ? uiText("threadLabel", "Conversation") : threadLabelProp;
+
   const localRef = useRef<HTMLTextAreaElement>(null);
   const defaultHeadingId = useId();
   const titleId = headingId ?? defaultHeadingId;
-  const contextLabel = context === "studio" ? "Studio" : "Portfolio";
+  const contextLabel = context === "studio" ? "Studio" : uiText("contextLabel", "Portfolio");
   const {
     badge = <ChatContextBadge label={contextLabel} />,
-    hint = defaultHint,
+    hint = (
+      <>
+        <kbd>Enter</kbd> {uiText("send", "to send")}
+      </>
+    ),
     inputRef = localRef,
     className: composerClassName,
     ...composerProps

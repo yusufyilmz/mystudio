@@ -1,5 +1,8 @@
+"use client";
+
 import { cn } from "cn";
 
+import { useUiText } from "../../layout/locale";
 import { SectionFrame, sectionFrameProseClassName } from "../../section/section-frame";
 import { SectionHeading } from "../../section/section-heading";
 import { NativeCoverVideo } from "../content/NativeCoverVideo";
@@ -14,12 +17,18 @@ function FeaturedVideoReel({
   item: SectionProps["section"]["items"][number];
   language?: SectionProps["language"];
 }) {
+  const uiText = useUiText("videoSection");
+
   return (
     <figure className="m-0 min-w-0 rounded-2xl bg-card p-xs">
       <NativeCoverVideo
         captions={
           item.captionsUrl
-            ? { label: "Captions", language: language ?? "en", src: item.captionsUrl }
+            ? {
+                label: uiText("captions", "Captions"),
+                language: language ?? "en",
+                src: item.captionsUrl,
+              }
             : undefined
         }
         className="relative aspect-video min-w-0 overflow-hidden rounded-xl bg-muted [&>button]:size-14 @min-[48rem]:[&>button]:size-24"

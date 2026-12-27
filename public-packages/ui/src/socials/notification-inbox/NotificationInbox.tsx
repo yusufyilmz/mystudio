@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { Button } from "../../actions/button";
 import { Badge } from "../../feedback/badge";
 import { Input } from "../../forms/input";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 import { FocusOnMount } from "./FocusOnMount";
@@ -63,19 +64,20 @@ export function NotificationMarkAll({
   action,
   through,
   fields = {},
-  label = defaultLabels.markAllRead,
+  label: labelProp,
 }: {
   action: NotificationInboxAction;
   through: string;
   fields?: Fields;
   label?: string;
 }) {
+  const uiText = useUiText("notificationInbox");
   return (
     <form action={action}>
       <HiddenFields fields={{ ...fields, id: through }} />
       <PendingFieldset>
         <Button className="min-h-11" name="operation" type="submit" value="readAll">
-          {label}
+          {labelProp ?? uiText("markAllRead", defaultLabels.markAllRead)}
         </Button>
       </PendingFieldset>
     </form>
@@ -206,7 +208,21 @@ export function NotificationInbox({
   newestHref,
   olderHref,
 }: NotificationInboxProps) {
-  const copy = { ...defaultLabels, ...labels };
+  const uiText = useUiText("notificationInbox");
+  const copy = {
+    archive: uiText("archive", defaultLabels.archive),
+    empty: uiText("empty", defaultLabels.empty),
+    loadFailed: uiText("loadFailed", defaultLabels.loadFailed),
+    markAllRead: uiText("markAllRead", defaultLabels.markAllRead),
+    markRead: uiText("markRead", defaultLabels.markRead),
+    newest: uiText("newest", defaultLabels.newest),
+    older: uiText("older", defaultLabels.older),
+    pages: uiText("pages", defaultLabels.pages),
+    unread: uiText("unread", defaultLabels.unread),
+    unreadCount: uiText("unreadCount", defaultLabels.unreadCount),
+    updateFailed: uiText("updateFailed", defaultLabels.updateFailed),
+    ...labels,
+  };
   return (
     <div className="grid gap-4" data-slot="notification-inbox">
       {loadFailed && <Failure>{copy.loadFailed}</Failure>}

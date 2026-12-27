@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from "react";
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 
 import { VariantGallery } from "../../__mocks__/VariantGallery";
 import { Navigator } from "./Navigator";
@@ -21,17 +21,48 @@ export default meta;
 
 export const Automatic: StoryObj<typeof navigatorStory & { component: typeof Navigator }> = {
   ...navigatorStory,
-  render: () => (
+  play: async ({ args, canvas, userEvent }) => {
+    const links = await canvas.findAllByRole("link");
+    const width = (index: number) =>
+      links[index]?.querySelector(".navigator-marker")?.getBoundingClientRect().width ?? 0;
+    const rail = canvas.getByRole("navigation").getBoundingClientRect();
+    const left = args.position === "left";
+    await expect(rail.left < window.innerWidth / 2).toBe(left);
+    await userEvent.tab();
+    await expect(links[0]).toHaveFocus();
+    await expect(canvas.getByText("Introduction", { selector: "strong" })).toBeVisible();
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(links[3]).toHaveFocus();
+    await waitFor(async () => {
+      await expect(width(3)).toBeGreaterThan(width(2));
+      await expect(width(2)).toBeGreaterThan(width(1));
+      await expect(canvas.getByText("Introduction", { selector: "strong" })).not.toBeVisible();
+      await expect(canvas.getByText("Process", { selector: "strong" })).toBeVisible();
+    });
+    const preview = canvas.getByText("Process", { selector: "strong" }).getBoundingClientRect();
+    await expect(left ? preview.left >= rail.right : preview.right <= rail.left).toBe(true);
+    await expect(links[0]).toHaveAttribute("aria-current", "location");
+  },
+  render: (args) => (
     <main>
-      {["Introduction", "Work", "Contact"].map((title) => (
-        <section key={title} style={{ minHeight: "80vh", padding: 60 }}>
-          <h2>{title}</h2>
-          <p>Explore this section from the page rail.</p>
-        </section>
-      ))}
-      <Navigator />
+      {["Introduction", "Work", "Experience", "Process", "Writing", "About", "Contact"].map(
+        (title) => (
+          <section key={title} style={{ minHeight: "80vh", padding: 60 }}>
+            <h2>{title}</h2>
+            <p>Explore this section from the page rail.</p>
+          </section>
+        ),
+      )}
+      <Navigator {...args} />
     </main>
   ),
+};
+
+export const Left: StoryObj<typeof meta> = {
+  ...Automatic,
+  args: { position: "left" },
 };
 
 export const ExistingAnchorFormat: StoryObj<

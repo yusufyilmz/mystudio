@@ -1,8 +1,11 @@
+"use client";
+
 import type { ComponentProps, ReactNode } from "react";
 
 import { Upload } from "lucide-react";
 
 import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 
@@ -28,11 +31,17 @@ export function Cover({
   viewport = "desktop",
   viewer = "visitor",
   onChangeCover,
-  changeCoverLabel = "Change cover",
+  changeCoverLabel: changeCoverLabelProp,
   actions,
   className,
   ...props
 }: CoverProps) {
+  const uiText = useUiText("cover");
+  const changeCoverLabel =
+    changeCoverLabelProp === undefined
+      ? uiText("changeCoverLabel", "Change cover")
+      : changeCoverLabelProp;
+
   // An explicit viewport caps the layout. Narrow containers can still stack the profile.
   const desktop = viewport === "desktop";
   const tablet = viewport !== "mobile";

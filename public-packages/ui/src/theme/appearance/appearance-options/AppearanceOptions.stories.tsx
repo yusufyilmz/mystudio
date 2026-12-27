@@ -22,6 +22,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+export const HiddenSettings: Story = {
+  args: { hidden: ["companion", "portfolio-theme"] },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("searchbox", { name: "Search appearance" }), "companion");
+    await expect(canvas.queryByRole("button", { name: "Hide companion" })).toBeNull();
+  },
+};
+
 export const Playground: Story = {
   render: () => <EditorPreview navigation="sidebar" />,
 };

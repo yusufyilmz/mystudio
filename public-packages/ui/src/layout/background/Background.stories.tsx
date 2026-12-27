@@ -1,56 +1,35 @@
-import type { ReactNode } from "react";
+import { useState } from "react";
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Sparkles } from "lucide-react";
 import { expect, waitFor } from "storybook/test";
 
+import {
+  AllPropGalleries,
+  backgroundControls,
+  backgroundGalleries,
+  choices,
+} from "../../__mocks__/BackgroundOptions.fixtures";
 import { figmaDesign } from "../../__mocks__/figma-design";
 import { DemoSections, demoSectionIds, ScrollDemo } from "../../__mocks__/Scroll.fixtures";
-import {
-  effectCompositionNames,
-  surfaceBorderEffects,
-  surfaceLightings,
-  surfaceMaterials,
-} from "../../effects/surface";
+import { Button } from "../../actions/button";
+import { backgroundAnimations } from "../../effects/background";
+import { effectNames } from "../../effects/presets";
 import { Background } from "./Background";
-import {
-  backgroundAnimations,
-  backgroundBlurs,
-  backgroundCustomGradientTypes,
-  backgroundDots,
-  backgroundEffects,
-  backgroundGradients,
-  backgroundGrids,
-  backgroundImages,
-  backgroundLines,
-  backgroundMasks,
-  backgroundOverlays,
-  backgroundPatterns,
-  backgroundSurfaces,
-} from "./styles";
-import type { BackgroundProps } from "./types";
+import type { ForegroundOptions } from "./types";
 
-const frame = "h-72 w-full max-w-xl";
-const label = "relative p-lg text-sm font-medium";
 const radii = ["none", "sm", "md", "lg", "xl", "2xl", "full"] as const;
 const shadows = ["none", "xs", "sm", "md", "lg"] as const;
+const frame = "grid min-h-40 min-w-0 place-items-center border border-border/75 p-lg";
 
 const meta = {
-  args: { children: <p className={label}>Foreground content</p>, className: frame },
+  args: {
+    children: <p className="relative">Foreground content</p>,
+    className: "grid h-72 w-full max-w-xl place-items-center",
+  },
   argTypes: {
-    animation: { control: "select", options: [undefined, ...backgroundAnimations] },
-    blur: { control: "select", options: [undefined, ...backgroundBlurs] },
-    dots: { control: "select", options: [undefined, "fine", "wide"] },
-    effect: { control: "select", options: [undefined, ...backgroundEffects] },
-    grid: { control: "select", options: [undefined, "regular", "wide"] },
-    image: { control: "select", options: [undefined, ...backgroundImages] },
-    lines: { control: "select", options: [undefined, "regular", "wide"] },
-    mask: { control: "select", options: [undefined, "fixed-spotlight", "cursor-spotlight"] },
-    overlay: { control: "select", options: [undefined, ...backgroundOverlays] },
-    pattern: { control: "select", options: [undefined, ...backgroundPatterns] },
+    ...backgroundControls,
     radius: { control: "select", options: [...radii] },
     shadow: { control: "select", options: [...shadows] },
-    surface: { control: "select", options: [...backgroundSurfaces] },
   },
   component: Background,
   parameters: { design: figmaDesign("740:8082"), layout: "padded" },
@@ -60,289 +39,142 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-type Sample = {
-  label: string;
-  props: BackgroundProps;
-  detail?: string;
-};
-
-function samples<T extends string>(
-  values: readonly T[],
-  props: (value: T) => BackgroundProps,
-): Sample[] {
-  return values.map((value) => ({ label: value, props: props(value) }));
-}
-
-function BackgroundGallery({ samples }: { samples: readonly Sample[] }) {
-  return (
-    <div className="grid w-full gap-sm sm:grid-cols-2 xl:grid-cols-3">
-      {samples.map(({ detail, label, props }) => (
-        <Background
-          className="grid min-h-64 min-w-0 place-items-center border border-border/75 p-lg"
-          key={label}
-          {...props}
-        >
-          <div className="relative min-w-0 text-center">
-            <p className="text-2xl font-semibold capitalize wrap-break-word">{label}</p>
-            {detail && <p className="mt-s text-sm">{detail}</p>}
-            {props.children}
-          </div>
-        </Background>
-      ))}
-    </div>
-  );
-}
-
-function GallerySection({ children, title }: { children: ReactNode; title: string }) {
-  return (
-    <section aria-label={title} className="grid min-w-0 gap-sm">
-      <h2 className="text-xl font-semibold">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-const dark = { brand: "default", mode: "dark", theme: "platform" } as const;
-const light = { ...dark, mode: "light" } as const;
-const heroEffects = ["waves", "mesh", "orbs", "grid", "spotlight", "grain"] as const;
-const heroGallery = <BackgroundGallery samples={samples(heroEffects, (effect) => ({ effect }))} />;
-
-const galleries = {
-  animations: (
-    <BackgroundGallery
-      samples={samples(backgroundAnimations, (animation) => ({ animation, surface: "card" }))}
-    />
-  ),
-  aurora: (
-    <BackgroundGallery
-      samples={samples(["transparent", "default", "card", "muted"], (surface) => ({
-        effect: "aurora",
-        surface,
-      }))}
-    />
-  ),
-  blurs: (
-    <BackgroundGallery
-      samples={samples(backgroundBlurs, (blur) => ({
-        children: (
-          <Background
-            aria-hidden
-            blur={blur}
-            className="mx-auto mt-sm size-24 border border-border/75"
-            radius="md"
-            surface="transparent"
-          />
-        ),
-        gradient: "rainbow",
-        pattern: "stripes",
-      }))}
-    />
-  ),
-  borders: (
-    <BackgroundGallery
-      samples={samples(surfaceBorderEffects, (borderEffect) => ({
-        borderEffect,
-        radius: "xl",
-        surface: "card",
-      }))}
-    />
-  ),
-  compositions: (
-    <BackgroundGallery
-      samples={samples(effectCompositionNames, (composition) => ({ composition, radius: "xl" }))}
-    />
-  ),
-  customGradients: (
-    <BackgroundGallery
-      samples={samples(backgroundCustomGradientTypes, (type) => ({ customGradient: { type } }))}
-    />
-  ),
-  dots: (
-    <BackgroundGallery samples={samples(backgroundDots, (dots) => ({ dots, surface: "card" }))} />
-  ),
-  effects: <BackgroundGallery samples={samples(backgroundEffects, (effect) => ({ effect }))} />,
-  gradients: (
-    <BackgroundGallery samples={samples(backgroundGradients, (gradient) => ({ gradient }))} />
-  ),
-  grid: (
-    <BackgroundGallery samples={samples(backgroundGrids, (grid) => ({ grid, surface: "card" }))} />
-  ),
-  images: (
-    <BackgroundGallery
-      samples={samples(backgroundImages, (image) => ({ image, surface: "card" }))}
-    />
-  ),
-  layerOptions: (
-    <BackgroundGallery
-      samples={[
-        {
-          detail: "Size 18, radius 1.5",
-          label: "Dots",
-          props: { dots: { radius: 1.5, size: 18 }, surface: "card" },
-        },
-        {
-          detail: "36 × 24 cells",
-          label: "Grid",
-          props: { grid: { height: 24, width: 36 }, surface: "card" },
-        },
-        {
-          detail: "35° angle, 14 px spacing",
-          label: "Lines",
-          props: { lines: { angle: 35, size: 14 }, surface: "card" },
-        },
-        {
-          detail: "Primary color, 60% opacity",
-          label: "Colored dots",
-          props: { dots: { color: "primary", opacity: 0.6, size: 14 }, surface: "card" },
-        },
-      ]}
-    />
-  ),
-  lighting: (
-    <BackgroundGallery
-      samples={samples(surfaceLightings, (lighting) => ({ lighting, surface: "card" }))}
-    />
-  ),
-  lines: (
-    <BackgroundGallery
-      samples={samples(backgroundLines, (lines) => ({ lines, surface: "card" }))}
-    />
-  ),
-  masks: (
-    <BackgroundGallery
-      samples={backgroundMasks.map((mask) => ({
-        detail:
-          mask === "cursor-spotlight"
-            ? "Move your pointer to reveal the grid."
-            : "The grid stays centered.",
-        label: mask,
-        props: { gradient: "primary", mask },
-      }))}
-    />
-  ),
-  materials: (
-    <Background className="p-lg" effect="aurora">
-      <BackgroundGallery
-        samples={samples(surfaceMaterials, (material) => ({ material, radius: "xl" }))}
-      />
-    </Background>
-  ),
-  overlays: (
-    <BackgroundGallery
-      samples={samples(backgroundOverlays, (overlay) => ({
-        gradient: "cosmic",
-        overlay,
-        surface: "transparent",
-      }))}
-    />
-  ),
-  patterns: (
-    <BackgroundGallery
-      samples={samples(backgroundPatterns, (pattern) => ({ pattern, surface: "card" }))}
-    />
-  ),
-  radii: (
-    <BackgroundGallery
-      samples={samples(radii, (radius) => ({ radius, shadow: "md", surface: "card" }))}
-    />
-  ),
-  shadows: (
-    <BackgroundGallery samples={samples(shadows, (shadow) => ({ shadow, surface: "card" }))} />
-  ),
-  surfaces: <BackgroundGallery samples={samples(backgroundSurfaces, (surface) => ({ surface }))} />,
-};
-
-const layerGroups = [
-  ["Dots", galleries.dots],
-  ["Grid", galleries.grid],
-  ["Lines", galleries.lines],
-] as const;
-
-const shapeGroups = [
-  ["Corner radius", galleries.radii],
-  ["Shadow", galleries.shadows],
-] as const;
-
-const overviewGroups = [
-  ["Effects", galleries.effects],
-  ["Gradients", galleries.gradients],
-  ["Custom gradients", galleries.customGradients],
-  ["Surfaces", galleries.surfaces],
-  ["Patterns", galleries.patterns],
-  ["Images", galleries.images],
-  ["Overlays", galleries.overlays],
-  ...layerGroups,
-  ["Animations", galleries.animations],
-] as const;
-
-const allGroups = [
-  ...overviewGroups,
-  ["Aurora surfaces", galleries.aurora],
-  ["Spotlight masks", galleries.masks],
-  ["Custom layer options", galleries.layerOptions],
-  ["Backdrop blur", galleries.blurs],
-  ...shapeGroups,
-  ["Materials", galleries.materials],
-  ["Lighting", galleries.lighting],
-  ["Border effects", galleries.borders],
-  ["Compositions", galleries.compositions],
-] as const;
-
-function BackgroundOverview({ groups }: { groups: readonly (readonly [string, ReactNode])[] }) {
-  return (
-    <div className="grid w-full gap-xl">
-      {groups.map(([title, gallery]) => (
-        <GallerySection key={title} title={title}>
-          {gallery}
-        </GallerySection>
-      ))}
-    </div>
-  );
-}
-
 export const Default: Story = {};
 
-export const AllVariants: Story = { render: () => <BackgroundOverview groups={allGroups} /> };
+const backgrounds = backgroundGalleries((props, label) => (
+  <Background aria-label={label} className={frame} fill="card" {...props}>
+    <p className="relative text-center font-medium">
+      {props.mask === "cursor-spotlight" ? "Move the pointer" : "Field notes"}
+    </p>
+  </Background>
+));
 
-export const Demo: Story = { render: () => <BackgroundOverview groups={overviewGroups} /> };
+function ForegroundDemo() {
+  const [burst, setBurst] = useState(0);
+  return (
+    <Background
+      aria-label="Celebration preview"
+      className="grid h-64 max-w-lg place-content-center justify-items-center gap-md"
+      effect="mesh"
+      foreground={{ celebration: { burst }, pointerCircle: true }}
+    >
+      <Button onClick={() => setBurst((value) => value + 1)}>Celebrate</Button>
+      <p role="status">{burst ? "Well done!" : "Move the pointer inside the panel."}</p>
+    </Background>
+  );
+}
 
-export const HeroEffectsDark: Story = { globals: dark, render: () => heroGallery };
-export const HeroEffectsLight: Story = { globals: light, render: () => heroGallery };
+function ReadingDemo({ foreground }: { foreground: ForegroundOptions }) {
+  return (
+    <ScrollDemo>
+      <Background effect="aurora" foreground={foreground} radius="none">
+        <p className="grid h-96 place-items-center">Scroll to read the next chapter</p>
+        <p className="grid h-96 place-items-center">End of the chapter</p>
+      </Background>
+    </ScrollDemo>
+  );
+}
 
-export const Effects: Story = { render: () => galleries.effects };
-
-export const AuroraSurfaces: Story = { render: () => galleries.aurora };
-
-export const MilkyWay: Story = {
-  args: { className: "min-h-80 w-full p-xl", effect: "milky-way", gradient: "platform" },
-  globals: dark,
+const groups = {
+  ...backgrounds,
+  animation: (
+    <div className="grid gap-md">
+      {backgrounds.animation}
+      <h3 className="font-semibold">Motion disabled</h3>
+      <div className="max-w-sm" data-animation="none" data-testid="motion-off">
+        <Background
+          animation="float"
+          className={frame}
+          effect="aurora"
+          image="topo"
+          mask="cursor-spotlight"
+        />
+      </div>
+    </div>
+  ),
+  effect: (
+    <div className="grid gap-md">
+      {backgrounds.effect}
+      <h3 className="font-semibold">Transitions disabled</h3>
+      <div data-animation="full" data-transition="none">
+        {choices(["aurora", "mesh", "orbs", "spotlight"], (effect) => (
+          <Background className={frame} effect={effect} />
+        ))}
+      </div>
+    </div>
+  ),
+  foreground: <ForegroundDemo />,
+  radius: choices(radii, (radius) => (
+    <Background className={frame} fill="card" radius={radius} shadow="md" />
+  )),
+  scrollButton: (
+    <ScrollDemo>
+      <Background
+        effect="aurora"
+        foreground={{ scrollButton: demoSectionIds, scrollToTop: true }}
+        radius="none"
+      >
+        <DemoSections />
+      </Background>
+    </ScrollDemo>
+  ),
+  scrollProgress: <ReadingDemo foreground={{ scrollProgress: true }} />,
+  scrollToTop: <ReadingDemo foreground={{ scrollToTop: true }} />,
+  scrollVariant: (
+    <ScrollDemo>
+      <Background
+        className="grid h-96 place-content-center gap-md p-lg"
+        effect="aurora"
+        scrollVariant={["staggered", "sweep", "parallax"]}
+      >
+        <h2 className="text-2xl font-semibold">Field notes</h2>
+        <p>A journal of experiments with light, colour and type.</p>
+      </Background>
+      {(["reveal", "sweep", "staggered", "parallax"] as const).map((scrollVariant) => (
+        <Background
+          className="grid h-96 place-content-center gap-md p-lg"
+          effect="mesh"
+          key={scrollVariant}
+          scrollVariant={scrollVariant}
+        >
+          <h3 className="text-xl font-semibold">{scrollVariant}</h3>
+          <p>Scroll to compare the next entrance.</p>
+        </Background>
+      ))}
+    </ScrollDemo>
+  ),
+  shadow: choices(shadows, (shadow) => (
+    <Background className={frame} fill="card" shadow={shadow} />
+  )),
 };
 
-export const MilkyWayLight: Story = {
-  ...MilkyWay,
-  globals: light,
+export const AllProps: Story = {
+  globals: { motion: "reduced" },
+  render: () => <AllPropGalleries component="Background" groups={groups} />,
 };
 
-export const HomeOrbit: Story = {
-  args: {
-    className: "aspect-2/1 w-full max-w-[45rem] max-md:aspect-[375/680]",
-    effect: "home-orbit",
+export const Motion: Story = { render: () => groups.motion };
+
+export const HoverEffect: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const target = canvas.getByLabelText("spotlight");
+    await userEvent.hover(target);
+    await expect(target.style.getPropertyValue("--spot-x")).toMatch(/px$/);
   },
-  globals: dark,
+  render: () => groups.hoverEffect,
+};
+
+export const Fill: Story = { render: () => groups.fill };
+export const Surface: Story = { render: () => groups.surface };
+export const Gradient: Story = { render: () => groups.gradient };
+export const Image: Story = { render: () => groups.image };
+
+export const Effect: Story = {
   play: async ({ canvasElement }) => {
     const effect = canvasElement.querySelector('[data-background-effect="home-orbit"]');
     if (!effect) throw new Error("Missing home orbit");
     await expect(getComputedStyle(effect, "::before").backgroundImage).toContain("radial-gradient");
     await expect(effect.querySelector(".hero-orbit")).toBeNull();
-  },
-};
-
-export const HomeOrbitLight: Story = { ...HomeOrbit, globals: light };
-
-export const Orbit: Story = {
-  args: { className: "aspect-square w-full max-w-[31.25rem]", effect: "orbit" },
-  play: async ({ canvasElement }) => {
     const orbit = canvasElement.querySelector('[data-background-effect="orbit"]');
     if (!orbit) throw new Error("Missing orbit");
     await expect(orbit.querySelectorAll(".border")).toHaveLength(3);
@@ -350,127 +182,74 @@ export const Orbit: Story = {
     const rings = orbit.firstElementChild?.getBoundingClientRect();
     await expect(rings?.width).toBeGreaterThan(0);
     await expect(rings?.width).toEqual(rings?.height);
+    const beam = canvasElement.querySelector('[data-background-effect="orbit-beam"]');
+    if (!beam) throw new Error("Missing orbit beam");
+    await expect(beam.querySelectorAll(".border")).toHaveLength(3);
+    await expect(beam.querySelectorAll(".size-3")).toHaveLength(2);
+    const layers = canvasElement.querySelectorAll(
+      '[data-transition="none"] [data-background-effect]',
+    );
+    await expect(layers).toHaveLength(4);
+    for (const layer of layers) {
+      const style = getComputedStyle(layer, "::before");
+      await expect(style.animationDuration).toBe("0s");
+      await expect(style.backgroundImage).toContain("radial-gradient");
+    }
   },
+  render: () => groups.effect,
 };
 
-export const OrbitBeam: Story = {
-  args: { className: "relative min-h-[32rem] w-full max-w-5xl", effect: "orbit-beam" },
-};
+export const Lighting: Story = { render: () => groups.lighting };
+export const Pattern: Story = { render: () => groups.pattern };
 
-export const OrbitBeamWithIcon: Story = {
-  ...OrbitBeam,
-  args: { ...OrbitBeam.args, orbitIcon: <Sparkles /> },
-};
-
-export const Fold: Story = { args: { effect: "fold" } };
-export const Halo: Story = { args: { ...Orbit.args, effect: "halo" } };
-
-export const Gradients: Story = { render: () => galleries.gradients };
-
-export const CustomGradient: Story = { render: () => galleries.customGradients };
-
-export const SizedGradient: Story = {
-  args: {
-    customGradient: {
-      from: "accent",
-      height: 65,
-      opacity: 0.6,
-      type: "radial",
-      width: 80,
-      x: 40,
-      y: 25,
-    },
-    dots: "fine",
+export const Dots: Story = {
+  play: async ({ canvasElement }) => {
+    const layers = canvasElement.querySelectorAll('[data-layer="dots"]');
+    await expect(
+      Array.from(layers, (layer) => getComputedStyle(layer).opacity).slice(0, 2),
+    ).toEqual(["0.2", "0.13"]);
   },
+  render: () => groups.dots,
 };
 
-export const PlatformGradient: Story = {
-  args: { className: "min-h-80 w-full p-xl", gradient: "platform", surface: "default" },
-  globals: dark,
+export const Grid: Story = {
+  play: async ({ canvasElement }) => {
+    const layers = canvasElement.querySelectorAll('[data-layer="grid"]');
+    const styles = Array.from(layers, (layer) => getComputedStyle(layer));
+    await expect(styles.slice(0, 2).map((style) => style.opacity)).toEqual(["0.14", "0.07"]);
+    await expect(styles[0]?.backgroundSize).toContain("36px 24px");
+    await expect(styles[1]?.backgroundSize).toContain("72px 72px");
+  },
+  render: () => groups.grid,
 };
 
-export const Surfaces: Story = { render: () => galleries.surfaces };
+export const Lines: Story = {
+  play: async ({ canvasElement }) => {
+    const layers = canvasElement.querySelectorAll('[data-layer="lines"]');
+    await expect(
+      Array.from(layers, (layer) => getComputedStyle(layer).opacity).slice(0, 2),
+    ).toEqual(["0.14", "0.049"]);
+  },
+  render: () => groups.lines,
+};
 
-export const Patterns: Story = { render: () => galleries.patterns };
+export const Mask: Story = { render: () => groups.mask };
 
-export const Images: Story = { render: () => galleries.images };
-
-export const Overlays: Story = { render: () => galleries.overlays };
-
-export const Blurs: Story = {
+export const Blur: Story = {
   play: async ({ canvasElement }) => {
     const layers = canvasElement.querySelectorAll('[data-layer="blur"]');
     await expect(Array.from(layers, (layer) => getComputedStyle(layer).backdropFilter)).toEqual(
       [8, 12, 16, 24, 40, 64].map((radius) => `blur(${radius}px)`),
     );
   },
-  render: () => galleries.blurs,
+  render: () => groups.blur,
 };
 
-export const DotsGridsAndLines: Story = {
-  play: async ({ canvasElement }) => {
-    const layers = canvasElement.querySelectorAll(
-      '[data-layer="grid"], [data-layer="dots"], [data-layer="lines"]',
-    );
-    await expect(Array.from(layers, (layer) => getComputedStyle(layer).opacity)).toEqual([
-      "0.2",
-      "0.13",
-      "0.14",
-      "0.07",
-      "0.14",
-      "0.049",
-    ]);
-    const sizes = Array.from(layers, (layer) => getComputedStyle(layer).backgroundSize);
-    await expect(sizes[2]).toContain("36px 24px");
-    await expect(sizes[3]).toContain("72px 72px");
-  },
-  render: () => <BackgroundOverview groups={layerGroups} />,
-};
+export const Overlay: Story = { render: () => groups.overlay };
 
-export const LayerOptions: Story = { render: () => galleries.layerOptions };
-
-export const Layers: Story = {
-  args: {
-    blur: "md",
-    dots: "fine",
-    gradient: "primary",
-    overlay: "subtle",
-    pattern: "noise",
-    surface: "transparent",
-  },
-};
-
-export const SpotlightMasks: Story = { render: () => galleries.masks };
-
-export const CursorSpotlight: Story = {
-  args: { gradient: "primary", mask: "cursor-spotlight" },
-};
-
-export const FixedSpotlight: Story = {
-  args: { gradient: "accent", mask: "fixed-spotlight" },
-};
-
-export const LayeredSpotlight: Story = {
-  render: () => (
-    <Background
-      className="grid min-h-80 w-full place-items-center border border-border p-lg text-center"
-      dots={{ opacity: 0.65, radius: 1.5, size: 24 }}
-      grid={{ height: 72, opacity: 0.5, width: 72 }}
-      lines={{ angle: 35, opacity: 0.35, size: 18 }}
-      mask={{ cursor: true, radius: 80, x: 50, y: 30 }}
-      surface="card"
-    >
-      <div className="relative">
-        <h2 className="text-2xl font-semibold">Layered spotlight</h2>
-        <p className="text-sm text-muted-foreground">Move your pointer to reveal the pattern.</p>
-      </div>
-    </Background>
-  ),
-};
-
-export const Animated: Story = {
-  play: async ({ canvasElement }) => {
-    const layers = canvasElement.querySelectorAll('[data-layer="animation"]');
+export const Animation: Story = {
+  play: async ({ canvasElement, canvas }) => {
+    const layers = canvasElement.querySelectorAll('[data-story-variant] [data-layer="animation"]');
     await expect(layers).toHaveLength(backgroundAnimations.length);
     const spin = canvasElement.querySelector<HTMLElement>(
       '[data-background-animation="spin"] > [data-layer="animation"]',
@@ -485,44 +264,16 @@ export const Animated: Story = {
       await expect(style.animationDuration).toBe(paused ? "0s" : "3s");
       await expect(style.backgroundImage).toContain("radial-gradient");
     }
-  },
-  render: () => galleries.animations,
-};
-
-export const FloatArtwork: Story = {
-  args: { animation: "float", children: null, className: "aspect-2/1 w-full max-w-[45rem]" },
-};
-
-export const TransitionsOff: Story = {
-  play: async ({ canvasElement }) => {
-    const layers = canvasElement.querySelectorAll("[data-background-effect]");
-    await expect(layers).toHaveLength(4);
-    for (const layer of layers) {
-      const style = getComputedStyle(layer, "::before");
-      await expect(style.animationDuration).toBe("0s");
-      await expect(style.backgroundImage).toContain("radial-gradient");
-    }
-  },
-  render: () => (
-    <div data-animation="full" data-transition="none">
-      <BackgroundGallery
-        samples={samples(["aurora", "mesh", "orbs", "spotlight"], (effect) => ({ effect }))}
-      />
-    </div>
-  ),
-};
-
-export const MotionOff: Story = {
-  play: async ({ canvasElement }) => {
-    const layer = canvasElement.querySelector('[data-layer="animation"]');
+    const disabled = canvas.getByTestId("motion-off");
+    const layer = disabled.querySelector('[data-layer="animation"]');
     if (!layer) throw new Error("Missing artwork");
     await expect(getComputedStyle(layer).animationDuration).toBe("0s");
-    for (const artwork of canvasElement.querySelectorAll(
+    for (const artwork of disabled.querySelectorAll(
       "[data-background-image], [data-background-effect]",
     )) {
       await expect(getComputedStyle(artwork, "::before").animationDuration).toBe("0s");
     }
-    const mask = canvasElement.querySelector<HTMLElement>('[data-layer="mask"]');
+    const mask = disabled.querySelector<HTMLElement>('[data-layer="mask"]');
     const root = mask?.parentElement;
     if (!mask || !root) throw new Error("Missing cursor spotlight");
     const { left, top } = root.getBoundingClientRect();
@@ -531,59 +282,64 @@ export const MotionOff: Story = {
     );
     await expect(mask.style.getPropertyValue("--background-mask-x")).toBe("50%");
   },
-  render: () => (
-    <div className="w-full" data-animation="none">
-      <Background
-        animation="float"
-        className={frame}
-        effect="aurora"
-        image="topo"
-        mask="cursor-spotlight"
-      />
-    </div>
-  ),
+  render: () => groups.animation,
 };
 
-export const RadiusAndShadow: Story = {
-  render: () => <BackgroundOverview groups={shapeGroups} />,
-};
+export const BorderAccent: Story = { render: () => groups.borderAccent };
+export const BorderEffect: Story = { render: () => groups.borderEffect };
 
-export const Materials: Story = { render: () => galleries.materials };
-
-export const Lighting: Story = { render: () => galleries.lighting };
-
-export const BorderEffects: Story = { render: () => galleries.borders };
-
-export const Compositions: Story = {
+export const Composition: Story = {
   parameters: { design: figmaDesign("3936:111859") },
   play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelectorAll("[data-background-effect]")).toHaveLength(5);
+    await expect(canvasElement.querySelectorAll("[data-background-effect]")).toHaveLength(
+      effectNames.length + 1,
+    );
+    const background = canvasElement.querySelector('[aria-label="Custom layers"]');
+    await expect(background).toHaveAttribute("data-fill", "card");
+    await expect(background?.querySelector('[data-layer="pattern"]')).toBeInTheDocument();
+    await expect(background?.querySelector('[data-lighting="ambient"]')).toBeInTheDocument();
   },
-  render: () => galleries.compositions,
+  render: () => groups.composition,
 };
 
-export const ComposedDecoration: Story = {
-  render: () => (
-    <Background
-      className="grid min-h-64 w-full place-items-center border border-border p-lg"
-      effect="aurora"
-      image="topo"
-      overlay="medium"
-      pattern="dots"
-      surface="card"
-    >
-      <h2 className="relative text-2xl font-semibold">Layered background</h2>
-    </Background>
-  ),
+export const Radius: Story = { render: () => groups.radius };
+export const Shadow: Story = { render: () => groups.shadow };
+
+export const ScrollVariant: Story = {
+  play: async ({ canvas }) => {
+    const title = canvas.getByRole("heading", { name: "Field notes" });
+    await expect(title.parentElement).toHaveAttribute("data-reveal", "sweep");
+    await expect(title.closest("[data-parallax]")).toBeNull();
+    await expect(
+      title.closest('[data-slot="background"]')?.querySelector("[data-parallax]"),
+    ).toBeInTheDocument();
+    const box = canvas.getByTestId("scroll-demo");
+    box.scrollTop = box.scrollHeight;
+    await waitFor(() =>
+      expect(canvas.getByText("sweep").closest("[data-reveal]")).not.toHaveAttribute("data-seen"),
+    );
+  },
+  render: () => groups.scrollVariant,
 };
 
-export const ScrollEffects: Story = {
-  parameters: { layout: "padded" },
+export const Foreground: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const panel = canvas.getByLabelText("Celebration preview");
+    const circle = panel.querySelector('[data-slot="mouse-circle"]');
+    const paper = panel.querySelector("canvas");
+    if (!circle || !paper) throw new Error("Missing foreground effects");
+    await expect(getComputedStyle(circle).position).toBe("absolute");
+    await expect(paper.getBoundingClientRect().width).toBe(panel.clientWidth);
+    await userEvent.click(canvas.getByRole("button", { name: "Celebrate" }));
+    await expect(canvas.getByRole("status")).toHaveTextContent("Well done!");
+  },
+  render: () => groups.foreground,
+};
+
+export const ScrollProgress: Story = {
   play: async ({ canvas, canvasElement }) => {
     const box = canvas.getByTestId("scroll-demo");
     box.scrollTop = box.scrollHeight;
-    const card = canvas.getByText("Revealed on scroll").closest<HTMLElement>("[data-reveal]");
-    await waitFor(() => expect(card).not.toHaveAttribute("data-seen"));
     await waitFor(() =>
       expect(
         canvasElement
@@ -591,27 +347,29 @@ export const ScrollEffects: Story = {
           ?.style.getPropertyValue("--scroll-progress"),
       ).toBe("1"),
     );
-    // One floating control, which is back to top by the end.
+  },
+  render: () => groups.scrollProgress,
+};
+
+export const ScrollButton: Story = {
+  play: async ({ canvas }) => {
+    const box = canvas.getByTestId("scroll-demo");
+    await expect(
+      await canvas.findByRole("button", { name: "Scroll to next section" }),
+    ).toBeVisible();
+    box.scrollTop = box.scrollHeight;
     await expect(await canvas.findByRole("button", { name: "Scroll to top" })).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Scroll to next section" })).toBeNull();
   },
-  render: () => (
-    <ScrollDemo>
-      <Background
-        effect="aurora"
-        parallax
-        radius="none"
-        scrollButton={demoSectionIds}
-        scrollProgress
-        scrollToTop
-      >
-        <DemoSections />
-        <div className="p-lg">
-          <Background className="border border-border p-lg" effect="mesh" reveal>
-            <p className="font-semibold">Revealed on scroll</p>
-          </Background>
-        </div>
-      </Background>
-    </ScrollDemo>
-  ),
+  render: () => groups.scrollButton,
+};
+
+export const ScrollToTop: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const box = canvas.getByTestId("scroll-demo");
+    box.scrollTop = box.scrollHeight;
+    await userEvent.click(await canvas.findByRole("button", { name: "Scroll to top" }));
+    await waitFor(() => expect(box.scrollTop).toBe(0));
+  },
+  render: () => groups.scrollToTop,
 };

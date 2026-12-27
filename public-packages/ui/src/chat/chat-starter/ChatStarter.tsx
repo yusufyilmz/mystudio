@@ -11,9 +11,8 @@ import {
 } from "lucide-react";
 
 import { Button } from "../../actions/button";
-import { EffectLayer } from "../../effects/background";
-import type { EffectComposition } from "../../effects/surface";
-import { LightingLayer, resolveSurface, surfaceAttributes } from "../../effects/surface";
+import { EffectLayer, LightingLayer } from "../../effects/background";
+import { type Effect, effectAttributes, resolveEffect } from "../../effects/presets";
 import { cn } from "../../styles/cn";
 
 export type ChatStarterIcon = "pen" | "lines" | "layout";
@@ -30,7 +29,7 @@ export type ChatStarterProps = Omit<ComponentProps<"button">, "children" | "type
   /** One line that says what the starter does. */
   detail: ReactNode;
   icon?: ChatStarterIcon;
-  composition?: EffectComposition;
+  composition?: Effect;
   /** `stacked` suits a grid of cards; `row` suits a list on narrow screens. */
   layout?: "stacked" | "row";
   /** Marks the starter as the one that fills the composer. */
@@ -58,7 +57,8 @@ export function ChatStarter({
   ...props
 }: ChatStarterProps) {
   const Icon = starterIcons[icon];
-  const surface = resolveSurface({ composition });
+  const resolved = resolveEffect({ effect: composition });
+  const { effect, lighting } = resolved.background;
   const copy = (
     <span className="flex min-w-0 flex-col gap-0.5">
       <span className="text-sm leading-[18px] font-bold text-foreground">{title}</span>
@@ -68,7 +68,7 @@ export function ChatStarter({
 
   return (
     <Button
-      {...surfaceAttributes(surface)}
+      {...effectAttributes(resolved)}
       aria-pressed={selected}
       className={cn(
         "group relative isolate min-w-0 cursor-pointer overflow-hidden rounded-xl border border-border bg-card text-start shadow-md outline-none enabled:hover:border-primary/40 enabled:hover:bg-muted enabled:hover:shadow-lg motion-safe:motion-lift motion-safe:enabled:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60 motion-safe:transition-[color,background-color,border-color,box-shadow,translate,scale] motion-safe:duration-150",
@@ -83,11 +83,11 @@ export function ChatStarter({
       data-selected={selected || undefined}
       data-slot="chat-starter"
       type="button"
-      unstyled
+      variant="unstyled"
       {...props}
     >
-      {surface.effect !== "none" && <EffectLayer as="span" effect={surface.effect} />}
-      <LightingLayer lighting={surface.lighting} />
+      {effect !== "none" && <EffectLayer as="span" effect={effect} />}
+      <LightingLayer lighting={lighting} />
       {layout === "row" ? (
         <>
           <span aria-hidden="true" className={iconBox} data-slot="chat-starter-icon">

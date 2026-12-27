@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { DropdownMenuItem } from "../../overlays/dropdown-menu";
+import { MenuItem } from "../../overlays/menu-item";
 import { SidebarNavigationList } from "./index";
 
 describe("SidebarNavigationList", () => {
@@ -51,7 +51,7 @@ describe("SidebarNavigationList", () => {
         items={[
           {
             href: "/docs/brief",
-            menu: <DropdownMenuItem onSelect={onRename}>Rename</DropdownMenuItem>,
+            menu: <MenuItem onSelect={onRename}>Rename</MenuItem>,
             name: "Project brief",
           },
         ]}

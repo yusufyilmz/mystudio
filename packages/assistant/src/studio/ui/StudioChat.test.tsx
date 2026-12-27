@@ -2,8 +2,9 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { LocaleProvider } from "@internal/config/i18n/react";
+import { getMessages } from "@internal/config/i18n";
 import { profile, validateProfile } from "@internal/types";
+import { LocaleProvider } from "@mystudio/ui/locale";
 
 import type { AssistantActions } from "./AssistantActions";
 import { StudioChat } from "./StudioChat";
@@ -125,7 +126,7 @@ describe("Studio companion chat", () => {
       status: async () => ({ enabled: true, limit: 10, ok: true, usage: 0 }),
     };
     const room = (id: string) => (
-      <LocaleProvider locale="tr">
+      <LocaleProvider locale="tr" messages={getMessages("tr")}>
         <StudioChat
           assistantActions={assistantActions}
           initial={{ ...initial, id }}

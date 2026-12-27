@@ -22,10 +22,24 @@ describe("Navigator", () => {
     );
     const nav = screen.getByRole("navigation", { name: "Page sections" });
     expect(nav.getAttribute("data-slot")).toBe("navigator");
+    expect(nav.getAttribute("data-position")).toBe("right");
     expect(screen.getByRole("link", { name: "Go to Selected work" }).getAttribute("href")).toBe(
       "#work",
     );
     expect(screen.getByRole("link", { name: "Go to Contact" })).toBeTruthy();
+  });
+
+  it("can move the rail to the left", () => {
+    render(
+      <Navigator
+        items={[
+          { id: "work", title: "Work" },
+          { id: "contact", title: "Contact" },
+        ]}
+        position="left"
+      />,
+    );
+    expect(screen.getByRole("navigation").getAttribute("data-position")).toBe("left");
   });
 
   it("keeps authored anchors and resolves collisions in host-generated anchors", () => {

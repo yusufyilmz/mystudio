@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-import { PageLayout } from "@mystudio/ui/page-shell";
+import { PageShell } from "@mystudio/ui/page-shell";
 import { themeBootstrapScript } from "@mystudio/ui/theme/document";
 
 import { themeStorage } from "../../lib/account/theme-storage";
@@ -11,9 +11,7 @@ import { getRouteAppearance } from "../../lib/site/site-paths";
 import { PageProviders } from "../../providers/page/PageProviders";
 import type { AppLayoutProps } from "./types";
 
-const portfolioAnchor = (index: number) => `page-section-${index}`;
-
-/** Studio's root layout: the app's providers around the shared page frame. */
+/** Studio's root layout: the document and app-wide providers. */
 export function AppLayout({
   accountTheme,
   appearance,
@@ -24,11 +22,8 @@ export function AppLayout({
   defaultTheme: serverTheme,
   defaultMode: serverMode = "light",
   documentLanguage,
-  footer,
-  header,
   locale,
   portfolioTheme,
-  skipLabel,
   structuredData,
   request,
 }: AppLayoutProps) {
@@ -59,7 +54,7 @@ export function AppLayout({
       portfolioTheme={portfolioTheme}
       request={request}
     >
-      <PageLayout
+      <PageShell
         attributes={{
           "data-accent": appearance.accent,
           "data-platform": "mydevstudio",
@@ -71,18 +66,13 @@ export function AppLayout({
           .filter(Boolean)
           .join(" ")}
         bootScript={themeScript}
-        companion={companion}
-        footer={footer}
-        header={header}
         lang={documentLanguage}
         mode={initialDark ? "dark" : "light"}
-        navigator={{ getFallbackId: portfolioAnchor }}
-        pointer={{ circle: true }}
-        skipLabel={skipLabel}
         structuredData={structuredData}
       >
         {children}
-      </PageLayout>
+        {companion}
+      </PageShell>
     </PageProviders>
   );
 }

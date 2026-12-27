@@ -3,7 +3,7 @@ import { screen, waitFor } from "@testing-library/react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { PageForgePageComposition } from "@internal/pageforge/renderer";
-import { SiteImages } from "@internal/pageforge/site-builder";
+import { SiteSettings } from "@internal/pageforge/site-builder";
 import { pageForgeStarters } from "@internal/pageforge/templates";
 import { pageForgePageContentSchema } from "@internal/types";
 
@@ -54,20 +54,11 @@ const meta = {
   args: {
     addTemplate: action,
     archived: [],
-    claimHandle: action,
-    images: (
-      <SiteImages
-        assets={[]}
-        assetsUrl={`/api/studio/sites/${site.id}/assets`}
-        setApproval={action}
-      />
-    ),
     manage: action,
     pages: [],
     restore: action,
-    save: action,
+    saveTheme: async () => "saved" as const,
     site,
-    usage: null,
   },
   component: SiteBuilder,
   decorators: [
@@ -168,22 +159,10 @@ export const Pages: Story = {
   play: async ({ canvas, userEvent }) => {
     const card = canvas.getByTitle("Saved draft of Home");
     const width = card.getBoundingClientRect().width;
-    await userEvent.click(canvas.getByRole("button", { name: "Settings" }));
-    const title = await canvas.findByRole("textbox", { name: "Site name" });
-    const form = title.closest("form");
-    if (!form) throw new Error("Missing site settings");
-    const homepage = canvas.getByRole("combobox", { name: /Homepage/ });
-    await userEvent.click(homepage);
-    await userEvent.click(await screen.findByRole("option", { name: "Menu" }));
-    await waitFor(() => {
-      if (new FormData(form).get("homePageId") !== menu.id)
-        throw new Error("Homepage was not updated");
-    });
-    await canvas.findByRole("textbox", { name: "Site name" });
+    await userEvent.click(canvas.getByRole("button", { name: "Theme" }));
     await canvas.findByRole("button", { name: "Mode: dark" });
-    await canvas.findByRole("switch", { name: "Show Menu in navigation" });
     if (width !== card.getBoundingClientRect().width)
-      throw new Error("Opening settings resized a page preview");
+      throw new Error("Opening theme resized a page preview");
     await userEvent.click(canvas.getByRole("button", { name: "Page options for Menu" }));
     await canvas.findByRole("complementary", { name: "Page options" });
     await canvas.findByRole("button", { name: "Menu", pressed: true });
@@ -324,3 +303,24 @@ export const ColumnLayout: Story = {
 export const MenuEditor: Story = { name: "Page Builder · Menu", render: () => editor(menu) };
 export const HomeDraft: Story = { name: "Preview · Home", render: () => draft(0) };
 export const MenuDraft: Story = { name: "Preview · Menu", render: () => draft(1) };
+
+export const Settings: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const title = await canvas.findByRole("textbox", { name: "Site name" });
+    const form = title.closest("form");
+    if (!form) throw new Error("Missing site settings");
+    const homepage = canvas.getByRole("combobox", { name: /Homepage/ });
+    await userEvent.click(homepage);
+    await userEvent.click(await screen.findByRole("option", { name: "Menu" }));
+    await waitFor(() => {
+      if (new FormData(form).get("homePageId") !== menu.id)
+        throw new Error("Homepage was not updated");
+    });
+    await canvas.findByRole("textbox", { name: "Site name" });
+
+    await canvas.findByRole("switch", { name: "Show Menu in navigation" });
+  },
+  render: () => (
+    <SiteSettings claimHandle={action} pages={pages} save={action} site={site} usage={null} />
+  ),
+};

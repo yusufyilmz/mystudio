@@ -189,6 +189,7 @@ export function NodeFields({
       {(node.kind === "card" || node.kind === "service") && (
         <>
           <SurfaceFields
+            featured={node.kind === "service" && node.item.highlight}
             kind="card"
             value={node.card}
             write={(value) => {

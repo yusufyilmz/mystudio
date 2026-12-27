@@ -1,6 +1,9 @@
+"use client";
+
 import { cn } from "cn";
 
 import { FAQList } from "../../collections/faq-list";
+import { useUiText } from "../../layout/locale";
 import { Section } from "../../section/section";
 import { SectionAccordion } from "../../section/section-accordion";
 import { SectionHeading } from "../../section/section-heading";
@@ -82,6 +85,8 @@ function StandardFAQ({
   className,
   ...props
 }: FAQBlockProps) {
+  const uiText = useUiText("fAQBlock");
+
   const classes = faqLayouts[layout ?? "standard"];
   return (
     <Section
@@ -104,7 +109,9 @@ function StandardFAQ({
         <div className={classes.list}>
           <SectionAccordion
             items={items}
-            label={typeof title === "string" ? title : "Common questions"}
+            label={
+              typeof title === "string" ? title : uiText("commonQuestions", "Common questions")
+            }
           />
         </div>
       )}

@@ -1,7 +1,10 @@
+"use client";
+
 import { type ComponentProps, type ComponentPropsWithoutRef, type ReactNode, useId } from "react";
 
 import { Button } from "../../actions/button";
 import { Label } from "../../forms/label";
+import { useUiText } from "../../layout/locale";
 import { SearchBar } from "../../navigation/search-bar";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
@@ -39,7 +42,7 @@ export function CatalogPicker({
   previewNote,
   previewProps,
   footer,
-  emptyMessage = "No matches.",
+  emptyMessage: emptyMessageProp,
   resultsLabel,
   showClearFilter = true,
   state = "results",
@@ -47,6 +50,10 @@ export function CatalogPicker({
   className,
   ...sectionProps
 }: CatalogPickerProps) {
+  const uiText = useUiText("catalogPicker");
+  const emptyMessage =
+    emptyMessageProp === undefined ? uiText("emptyMessage", "No matches.") : emptyMessageProp;
+
   const filterId = useId();
   const isCompact = viewport === "compact" || viewport === "mobile";
   return (
@@ -101,7 +108,7 @@ export function CatalogPicker({
                     type="button"
                     variant="outline"
                   >
-                    Clear filter
+                    {uiText("clearFilter", "Clear filter")}
                   </Button>
                 )}
               </div>

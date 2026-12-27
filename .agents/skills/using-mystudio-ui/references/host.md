@@ -27,7 +27,7 @@ Studio runs the boot script from [AppLayout](../../../../apps/devstudio/src/comp
 | Choices and validation | [options](../../../../public-packages/ui/src/theme/variables/options.ts), [preferences](../../../../public-packages/ui/src/theme/variables/preferences.ts). After adding a choice, [sync the packaged model](../../../../docs/reference/shared-packages.md#synchronize-persisted-choices). |
 | Cards and buttons | [cards](../../../../public-packages/ui/src/cards), [button](../../../../public-packages/ui/src/actions/button) |
 | Section, layout and typography | [section](../../../../public-packages/ui/src/section), [layout](../../../../public-packages/ui/src/layout), [typography](../../../../public-packages/ui/src/typography) |
-| Scopes and portals | [ThemeScopeProvider](../../../../public-packages/ui/src/theme/providers/theme-scope/ThemeScopeProvider.tsx), [useThemeScope](../../../../public-packages/ui/src/theme/providers/theme-scope/theme-scope-context.ts), forwarding in [DropdownMenu](../../../../public-packages/ui/src/overlays/dropdown-menu/DropdownMenu.tsx), the isolated example in [its stories](../../../../public-packages/ui/src/theme/providers/theme-scope/ThemeScopeProvider.stories.tsx) |
+| Scopes and portals | [ThemeScopeProvider](../../../../public-packages/ui/src/theme/providers/theme-scope/ThemeScopeProvider.tsx), [useThemeScope](../../../../public-packages/ui/src/theme/providers/theme-scope/theme-scope-context.ts), forwarding in [FloatingPanel](../../../../public-packages/ui/src/overlays/floating-panel/FloatingPanel.tsx), the isolated example in [its stories](../../../../public-packages/ui/src/theme/providers/theme-scope/ThemeScopeProvider.stories.tsx) |
 
 ## Verify
 

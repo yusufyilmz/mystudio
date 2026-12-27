@@ -44,6 +44,9 @@ describe("LoginPanel", () => {
       title: "Open Studio",
     };
     const { container, rerender } = render(<LoginPanel {...props} backgroundMotion="float" />);
+    expect(container.querySelector('[data-slot="card"]')?.getAttribute("data-material")).toBe(
+      "frosted",
+    );
     const artwork = container.querySelector('[data-background-effect="orbs"]');
     expect(artwork?.closest('[data-login-background="float"]')?.getAttribute("aria-hidden")).toBe(
       "true",

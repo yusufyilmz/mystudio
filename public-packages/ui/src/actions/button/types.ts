@@ -1,49 +1,47 @@
 import type { UrlObject } from "node:url";
 import type { ComponentProps, ElementType, ReactNode } from "react";
 
-import type { ButtonVariants, IconButtonVariants } from "./styles";
+import type { BorderEffect } from "../../effects/border";
+import type { ButtonVariants, hoverEffectClass } from "./styles";
 
-export type ButtonContentProps = ComponentProps<"button"> & {
-  /** Shows a spinner, keeps the label's width and blocks clicks. */
-  loading?: boolean;
-  /** Text announced while loading. Defaults to "Loading". */
-  loadingLabel?: string;
-  /** Skips variant styles and decorative motion. */
-  unstyled?: boolean;
+export type ButtonAppearance = NonNullable<ButtonVariants["appearance"]>;
+export type ButtonSize = NonNullable<ButtonVariants["size"]>;
+export type ButtonVariant = NonNullable<ButtonVariants["variant"]>;
+export type ButtonEffect = "none" | "shimmer" | "spotlight";
+export type ButtonHoverEffect = keyof typeof hoverEffectClass;
+
+type IconSize = Extract<ButtonSize, `icon-${string}`>;
+
+/** Square controls need a name, including when a responsive size switches to an icon. */
+type ButtonSizing =
+  | { size?: Exclude<ButtonSize, IconSize>; "aria-label"?: string }
+  | { size: ButtonSize; "aria-label": string }
+  | { size: ButtonSize; tooltip: string; "aria-label"?: string };
+
+/** Shared by actions, anchors and router links. */
+export type ButtonOptions = ButtonSizing & {
+  variant?: ButtonVariant;
+  appearance?: ButtonAppearance;
+  /** A one-shot shimmer or pointer spotlight. */
+  effect?: ButtonEffect;
+  /** Feedback on hover or keyboard focus. */
+  hoverEffect?: ButtonHoverEffect;
+  /** A decorative edge independent of the content effect. */
+  borderEffect?: BorderEffect;
+  /** Short hint shown on hover or keyboard focus. Also names icon controls unless aria-label is provided. */
+  tooltip?: string;
   startIcon?: ReactNode;
   endIcon?: ReactNode;
 };
 
-export type ButtonAppearance = NonNullable<ButtonVariants["appearance"]>;
-export type ButtonEffect = "none" | "shimmer" | "spotlight";
-export type ButtonMotion = "none" | "lift" | "glow" | "sweep";
+type NativeTarget = ComponentProps<"button"> & {
+  href?: never;
+  /** Show an indeterminate progress bar and block clicks until the action finishes. */
+  loading?: boolean;
+  loadingLabel?: string;
+};
 
-type StandardButtonProps = ButtonContentProps &
-  ButtonVariants & {
-    presentation?: never;
-    /** One-shot sweep or cursor spotlight for enabled buttons. */
-    effect?: ButtonEffect;
-    /** Hover and focus motion for enabled buttons. */
-    motion?: ButtonMotion;
-  };
+type LinkTarget = Omit<ComponentProps<"a">, "href"> &
+  ({ href: string; linkAs?: ElementType } | { href: UrlObject; linkAs: ElementType });
 
-export type IconButtonProps = ButtonContentProps &
-  IconButtonVariants & {
-    presentation: "icon";
-    /** Required: an icon-only control needs a name for assistive technology. */
-    "aria-label": string;
-    appearance?: never;
-    effect?: never;
-    motion?: never;
-  };
-
-export type NativeButtonProps = (StandardButtonProps | IconButtonProps) & { href?: never };
-
-type ButtonLinkProps = Omit<ComponentProps<"a">, "href"> &
-  Pick<
-    StandardButtonProps,
-    "variant" | "size" | "startIcon" | "endIcon" | "appearance" | "motion"
-  > &
-  ({ href: string; linkAs?: never } | { href: string | UrlObject; linkAs: ElementType });
-
-export type ButtonProps = NativeButtonProps | ButtonLinkProps;
+export type ButtonProps = ButtonOptions & (NativeTarget | LinkTarget);

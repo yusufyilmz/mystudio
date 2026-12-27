@@ -135,7 +135,7 @@ export function insertTemplateSections(page: Page, request: Request, assets: rea
             id: crypto.randomUUID(),
             kind: "button",
             label: document.label,
-            style: presentation.variant === "link" ? "link" : "default",
+            style: presentation.variant === "link" ? "link" : "primary",
           },
         ],
         title: document.heading,

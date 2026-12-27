@@ -19,6 +19,13 @@ Scale it to the change. A new page needs every row. A small control needs rows 5
 
 Use the widths, themes and contrast rules in [DESIGN.md](../../../../DESIGN.md). For rows 2 and 3, compare with one approved example that solves a similar problem.
 
+## Cards and backgrounds
+
+- Hover the static card and its inner button separately. Only the button should respond. For a linked card, check the focus ring and follow the link with Enter.
+- Compare a preset with and without its artwork. The finish, light and border should survive `effect="none"`. Check that masks leave the text and controls visible.
+- On a page, check the fixed layer while scrolling. It should stay behind the content and ignore clicks. Check that the skip link reaches the only `main` and the page has one set of scroll controls.
+- Check `foreground` while sections animate. The controls should stay in place. With both buttons enabled, the next button should return to the top at the last section. Check that the pointer ring and confetti leave links clickable.
+
 ## When a check fails
 
 - Fix what is inside the request, then check that row again.

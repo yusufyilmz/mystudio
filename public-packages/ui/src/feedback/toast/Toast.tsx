@@ -1,9 +1,12 @@
+"use client";
+
 import type { ComponentProps, ReactNode } from "react";
 
 import { cva, type VariantProps } from "class-variance-authority";
 import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "lucide-react";
 
 import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 
@@ -72,9 +75,13 @@ export function Toast({
   showDescription = true,
   showClose = false,
   onClose,
-  closeLabel = "Dismiss",
+  closeLabel: closeLabelProp,
   ...props
 }: ToastProps) {
+  const uiText = useUiText("toast");
+  const closeLabel =
+    closeLabelProp === undefined ? uiText("closeLabel", "Dismiss") : closeLabelProp;
+
   const Icon = icons[type ?? "info"];
   const isDanger = type === "danger";
   const compact = presentation === "compact";
@@ -131,7 +138,7 @@ export function Toast({
           data-slot="toast-dismiss"
           onClick={onClose}
           type="button"
-          unstyled
+          variant="unstyled"
         >
           <X aria-hidden="true" className="size-4" />
         </Button>

@@ -16,7 +16,8 @@ import {
 import { expect, fn, screen, type UserEventObject, waitFor } from "storybook/test";
 
 import { VariantGallery } from "../../__mocks__/VariantGallery";
-import { DropdownMenuItem, DropdownMenuSeparator } from "../../overlays/dropdown-menu";
+import { FloatingPanelSeparator } from "../../overlays/floating-panel";
+import { MenuItem } from "../../overlays/menu-item";
 import {
   NavigationDarkReview,
   NavigationInteractionReview,
@@ -76,8 +77,67 @@ export const IconRail: SidebarStory = {
   },
 };
 
+export const ScrollablePage: SidebarStory = {
+  args: {
+    ...sidebarStory.args,
+    className: "h-52",
+    footer: <NavUser email="ada@example.com" initials="AL" name="Ada Lovelace" />,
+    header: <TeamSwitcher logo="S" name="Studio" />,
+    toggleLabels: { collapse: "Collapse sidebar", expand: "Expand sidebar" },
+  },
+  parameters: { layout: "padded" },
+  play: async ({ canvas, userEvent }) => {
+    const profile = canvas.getByRole("button", { name: /Ada Lovelace/ });
+    const team = canvas.getByRole("button", { name: "Studio" });
+    const links = canvas.getByRole("region", { name: "Workspace" });
+    const profileTop = profile.getBoundingClientRect().top;
+    const teamTop = team.getBoundingClientRect().top;
+    const linksTop = links.getBoundingClientRect().top;
+    canvas.getByRole("link", { name: "Settings" }).focus();
+    await waitFor(() => expect(links.getBoundingClientRect().top).toBeLessThan(linksTop));
+    await expect(team.getBoundingClientRect().top).toBe(teamTop);
+    await expect(profile.getBoundingClientRect().top).toBe(profileTop);
+    await userEvent.click(canvas.getByRole("button", { name: "Collapse sidebar" }));
+    for (const [trigger, name] of [
+      [team, "Studio"],
+      [profile, "Ada Lovelace"],
+    ] as const) {
+      trigger.focus();
+      await expect(await screen.findByRole("tooltip")).toHaveTextContent(name);
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+    }
+    await userEvent.click(canvas.getByRole("button", { name: "Expand sidebar" }));
+    await expect(profile).toHaveTextContent("ada@example.com");
+  },
+};
+
+export const Container: SidebarStory = {
+  args: {
+    ...sidebarStory.args,
+    defaultState: "icon",
+    toggleLabels: { collapse: "Collapse sidebar", expand: "Expand sidebar" },
+    variant: "container",
+  },
+  parameters: { layout: "padded" },
+  play: async ({ canvas, userEvent }) => {
+    const toggle = canvas.getByRole("button", { name: "Expand sidebar" });
+    await userEvent.tab();
+    await expect(toggle).toHaveFocus();
+    await userEvent.tab();
+    await expect(await screen.findByRole("tooltip")).toHaveTextContent("Projects");
+    await userEvent.keyboard("{Escape}");
+    await userEvent.tab({ shift: true });
+    await userEvent.keyboard("{Enter}");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await userEvent.keyboard(" ");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
 export const InteractionReview: SidebarStory = {
   ...sidebarStory,
+  parameters: { chromatic: { viewports: [390, 1440] }, layout: "fullscreen" },
   play: async ({ canvas, userEvent }) => {
     const presence = canvas.getByRole("button", { name: "Hide account menu" });
     await userEvent.click(presence);
@@ -86,13 +146,36 @@ export const InteractionReview: SidebarStory = {
     await userEvent.click(presence);
     await expect(canvas.getByRole("region", { name: "Profile menu" })).toBeInTheDocument();
 
-    const sidebar = canvas.getByRole("button", { name: "Collapse sidebar" });
-    await userEvent.click(sidebar);
-    await expect(
-      canvas.getByRole("complementary", { name: "Workspace icon rail" }),
-    ).toBeInTheDocument();
-    await expect(sidebar).toHaveFocus();
-    await userEvent.click(sidebar);
+    for (const toggle of canvas.getAllByRole("button", { name: "Collapse sidebar" })) {
+      toggle.focus();
+      await userEvent.keyboard("{Enter}");
+      await expect(toggle).toHaveFocus();
+      await expect(toggle).toHaveAccessibleName("Expand sidebar");
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      await userEvent.keyboard(" ");
+      await expect(toggle).toHaveFocus();
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    }
+    for (const name of [
+      "Container profile",
+      "Container header",
+      "Container profile",
+      "Container header",
+    ]) {
+      await userEvent.click(canvas.getByRole("button", { name }));
+      for (const link of canvas.getAllByRole("link", { name: "Account" })) {
+        await expect(link).toHaveAttribute("aria-current", "page");
+      }
+    }
+    await userEvent.click(canvas.getByRole("button", { name: "Türkçe" }));
+    const turkishToggles = canvas.getAllByRole("button", { name: "Kenar çubuğunu daralt" });
+    await expect(turkishToggles).toHaveLength(4);
+    for (const toggle of turkishToggles) {
+      await userEvent.click(toggle);
+      await expect(toggle).toHaveAccessibleName("Kenar çubuğunu genişlet");
+      await userEvent.click(toggle);
+    }
+    await userEvent.click(canvas.getByRole("button", { name: "English" }));
 
     for (const [name, action] of [
       ["Design Engineering", "View Project"],
@@ -260,14 +343,14 @@ const signOut = fn();
 
 const accountItems = (
   <>
-    <DropdownMenuItem icon={<User />}>Profile</DropdownMenuItem>
-    <DropdownMenuItem icon={<Settings />}>Account settings</DropdownMenuItem>
-    <DropdownMenuItem icon={<CreditCard />}>Billing</DropdownMenuItem>
-    <DropdownMenuItem icon={<Bell />}>Notifications</DropdownMenuItem>
-    <DropdownMenuSeparator />
-    <DropdownMenuItem destructive icon={<LogOut />} onSelect={signOut}>
+    <MenuItem icon={<User />}>Profile</MenuItem>
+    <MenuItem icon={<Settings />}>Account settings</MenuItem>
+    <MenuItem icon={<CreditCard />}>Billing</MenuItem>
+    <MenuItem icon={<Bell />}>Notifications</MenuItem>
+    <FloatingPanelSeparator />
+    <MenuItem icon={<LogOut />} onSelect={signOut} state="destructive">
       Sign out
-    </DropdownMenuItem>
+    </MenuItem>
   </>
 );
 
@@ -450,7 +533,7 @@ function DocumentList() {
         {
           href: "#brief",
           icon: <FileText />,
-          menu: <DropdownMenuItem>Rename</DropdownMenuItem>,
+          menu: <MenuItem>Rename</MenuItem>,
           name: "Project brief",
         },
       ]}

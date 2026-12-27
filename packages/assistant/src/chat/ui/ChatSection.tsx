@@ -65,29 +65,27 @@ const ChatControls: React.FC<ChatSectionProps & { leading?: React.ReactNode }> =
         {leading}
         {!portfolioChatHref && (
           <Button
-            aria-label={"Resume Chat"}
             className="rounded-full"
             onClick={() => {
               setType("cv");
               setIsOpen(!isOpen);
             }}
-            presentation="icon"
-            size="lg"
-            variant="outline"
+            size="icon-xl"
+            tooltip={"Resume Chat"}
+            variant="neutral"
           >
             <MessageCircle aria-hidden="true" />
           </Button>
         )}
         <Button
-          aria-label={"Referral Chat"}
           className="rounded-full"
           onClick={() => {
             setType("referral");
             setIsOpen(!isOpen);
           }}
-          presentation="icon"
-          size="lg"
-          variant="outline"
+          size="icon-xl"
+          tooltip={"Referral Chat"}
+          variant="neutral"
         >
           <UserRoundPlus aria-hidden="true" />
         </Button>

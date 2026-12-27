@@ -13,7 +13,7 @@ const layer = (name: string) => {
   return swap?.type === "INSTANCE" ? swap : undefined;
 };
 
-const surface = layer("Surface")?.getEnum("Type", {
+const fill = layer("Surface")?.getEnum("Type", {
   accent: "accent",
   card: "card",
   default: "default",
@@ -114,7 +114,7 @@ const animation = layer("Animation")?.getEnum("animation", {
   wiggle: "wiggle",
 });
 
-const material = layer("Material")?.getEnum("Material", {
+const surface = layer("Material")?.getEnum("Material", {
   Floating: "floating",
   Frosted: "frosted",
   Glass: "glass",
@@ -141,14 +141,14 @@ const borderEffect = layer("Border effect")?.getEnum("Effect", {
 const customGradient = gradient
   ? undefined
   : layer("Custom gradient")?.getEnum("gradient", {
-      "layered-radial": figma.code` customGradient={{ type: "layered-radial", x: 50, y: 20 }}`,
-      linear: figma.code` customGradient={{ type: "linear" }}`,
-      radial: figma.code` customGradient={{ type: "radial", x: 25, y: 0 }}`,
-      "spotlight-preview": figma.code` customGradient={{ type: "spotlight-preview", x: 50, y: 30 }}`,
+      "layered-radial": figma.code` gradient={{ type: "layered-radial", x: 50, y: 20 }}`,
+      linear: figma.code` gradient={{ type: "linear" }}`,
+      radial: figma.code` gradient={{ type: "radial", x: 25, y: 0 }}`,
+      "spotlight-preview": figma.code` gradient={{ type: "spotlight-preview", x: 50, y: 30 }}`,
     });
 
 export default {
-  example: figma.code`<Background${renderProp("surface", surface)}${renderProp("gradient", gradient)}${renderProp("pattern", pattern)}${renderProp("effect", effect)}${renderProp("material", material)}${renderProp("lighting", lighting)}${renderProp("borderEffect", borderEffect)}${renderProp("image", image)}${renderProp("overlay", overlay)}${renderProp("blur", blur)}${renderProp("dots", dots)}${renderProp("grid", grid)}${renderProp("lines", lines)}${renderProp("mask", mask)}${renderProp("animation", animation)}${customGradient ?? ""} />`,
+  example: figma.code`<Background${renderProp("fill", fill)}${renderProp("gradient", gradient)}${renderProp("pattern", pattern)}${renderProp("effect", effect)}${renderProp("surface", surface)}${renderProp("lighting", lighting)}${renderProp("borderEffect", borderEffect)}${renderProp("image", image)}${renderProp("overlay", overlay)}${renderProp("blur", blur)}${renderProp("dots", dots)}${renderProp("grid", grid)}${renderProp("lines", lines)}${renderProp("mask", mask)}${renderProp("animation", animation)}${customGradient ?? ""} />`,
   id: "mystudio-v2-background",
   imports: ['import { Background } from "@mystudio/ui/background";'],
   metadata: { nestable: true },

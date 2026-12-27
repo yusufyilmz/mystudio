@@ -27,6 +27,10 @@ describe("NavigationMenu", () => {
     fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false, pointerType: "mouse" });
     fireEvent.click(trigger);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(trigger.getAttribute("data-state")).toBe("open");
+    expect(trigger.getAttribute("data-slot")).toBe("navigation-menu-navbar-item");
+    expect(trigger.querySelector("button")).toBeNull();
+    expect(screen.queryByRole("menubar")).toBeNull();
     expect(screen.getByText("Templates and pages")).toBeTruthy();
   });
 

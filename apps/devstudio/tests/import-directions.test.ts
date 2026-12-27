@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const root = resolve(import.meta.dirname, "../../..");
-const domains = [
+const studioDomains = [
   "assistant",
   "billing",
   "calendar",
@@ -18,7 +18,10 @@ const domains = [
 ];
 const lower = ["actions", "config", "env", "hooks", "lib", "providers", "stores", "types"];
 
-describe("Studio import directions", () => {
+describe.each([
+  { app: "devstudio", domains: studioDomains },
+  { app: "devportfolio", domains: ["platform", "portfolio"] },
+])("$app import directions", ({ app, domains }) => {
   it("enforces the layer rules for aliases and relative imports", () => {
     const dir = mkdtempSync(join(tmpdir(), "studio-imports-"));
     const expected: string[] = [];
@@ -26,7 +29,7 @@ describe("Studio import directions", () => {
     try {
       copyFileSync(join(root, "biome.json"), join(dir, "biome.json"));
       for (const folder of [...domains.map((name) => `features/${name}`), "components", ...lower]) {
-        const base = `apps/devstudio/src/${folder}`;
+        const base = `apps/${app}/src/${folder}`;
         mkdirSync(join(dir, base), { recursive: true });
         function fixture(target: string, banned: boolean, suffix = ".ts") {
           const file = `${base}/fixture${String(count++)}${suffix}`;
@@ -64,7 +67,7 @@ describe("Studio import directions", () => {
           "--only=style/noRestrictedImports",
           "--reporter=json",
           "--max-diagnostics=none",
-          "apps/devstudio/src",
+          `apps/${app}/src`,
         ],
         { cwd: dir, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 },
       );

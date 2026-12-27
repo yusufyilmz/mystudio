@@ -13,6 +13,10 @@ Find a reusable React component, load its styles or check how it works across th
 | Compare a story with its Figma master or check Code Connect | [Storybook and Code Connect](docs/storybook.md) |
 | Build a reusable section or edit a saved page | [Section primitives](../../.agents/skills/using-mystudio-ui/references/CATALOG.md#sections) and [PageForge’s section contract](../../packages/pageforge/docs/section-contract.md) |
 
+## Translate shared controls
+
+Pass your catalog as `messages` to `PageProviders` or to `LocaleProvider` for standalone controls. Group `messages.ui` by component and message key. For example, set `ui: { pagination: { next: "Sonraki" } }`. Components keep their English text as the fallback. Preserve named placeholders such as `{current}` and `{count}` in translations. Explicit component labels take precedence.
+
 ## Use it in a Next.js app
 
 The workspace uses TypeScript source for local imports. `pnpm build:public` compiles the npm packages, including the UI JavaScript, declarations and CSS. Run `pnpm test:publish` from the repository root to verify the packaged exports in fresh projects. The [npm guide](docs/npm.md) includes an example. Use React and React DOM 19, Next.js 16 and Tailwind CSS 4. To try the package locally, run `pnpm pack` in the UI directory and install the archive with `pnpm add /path/to/archive.tgz`.
@@ -46,6 +50,53 @@ export function BidPreview() {
 - `createShareImage` draws the 1200×630 social image.
 
 Pass only published content: everything here is public.
+
+## Sidebar
+
+Import `Sidebar` and its parts from `@mystudio/ui/sidebar`. Provide localized `toggleLabels` for the floating button. Omit them for a static sidebar or an external control.
+
+```tsx
+import { Sidebar, SidebarNavigationList } from "@mystudio/ui/sidebar";
+import { Settings } from "lucide-react";
+
+<Sidebar
+  aria-label="Account navigation"
+  defaultState="icon"
+  toggleLabels={{ collapse: "Collapse sidebar", expand: "Expand sidebar" }}
+  variant="container"
+>
+  <SidebarNavigationList
+    items={[{ active: true, href: "/settings", icon: <Settings />, name: "Settings" }]}
+  />
+</Sidebar>;
+```
+
+- The default `variant="page"` fills a parent with a defined height and scrolls the links between optional `header` and `footer` slots. The inset `container` grows with its content. Leave space at the inline end for the button and avoid clipping it.
+- Use `defaultState` for an initial `"expanded"` (default) or `"icon"` state. To control it from a parent, pass `state` and `onStateChange` together. A fixed `state` without a callback hides the button.
+- Supply icons and short text labels for rail destinations. `NavUser`, `TeamSwitcher` and the navigation rows keep their names and show tooltips in the rail. The host owns routes and the active item.
+
+**Release dependency.** [MT-156](https://app.notion.com/p/44331f7bdb56812d9491d58149906dd7) needs the first published UI version containing the [Sidebar update](https://app.notion.com/p/44331f7bdb5681ad9696d3f7a2c216a6). Record that version and verify the installed package before [MT-157](https://app.notion.com/p/44331f7bdb5681009190ecd3d671ed31) adopts it in Mezatonline.
+
+## Navigation menus
+
+Pass `items` and an accessible name to `Menubar`. Each entry renders as a link when it has an `href` or as a button that calls `onSelect`. Mark the current page with `active`. Use `linkAs` for router links.
+
+```tsx
+import { Menubar } from "@mystudio/ui/menubar";
+
+<Menubar
+  aria-label="Workspace"
+  items={[
+    { label: "Projects", href: "/projects", active: true },
+    { label: "Settings", href: "/settings" },
+  ]}
+  withBackground
+/>;
+```
+
+The default layout is horizontal. Use `layout="vertical"` in a drawer or `layout="tabs"` for equal-width columns. Tabs can show an icon above a `shortLabel` on narrow screens.
+
+Use `NavigationMenu` for dropdown panels. Use `<Menubar nav>` with custom list children inside an existing navigation landmark. For command menus, pass `MenubarMenu` children with triggers and content.
 
 ## Account menu
 
@@ -107,13 +158,43 @@ The session endpoint receives a JSON POST with the email and password. Only supp
 | `ThemeChoices` from `@mystudio/ui/theme-choices` | Options, value and `onValueChange`. Use `variant="swatch"` for colors. The app decides when to save. |
 | `PageProviders` and `PageLayout` from `@mystudio/ui/page-shell` | Theme store, `header`, `footer`, `companion`, effects and skip link words, once in the root layout. |
 
+## Page states
+
+Use [PageState](src/layout/page-variants/PageState.tsx) for a localized preset. Use [ViewState](src/layout/page-variants/ViewState.tsx) for custom content. Both render a static Card and a PageHeading. Pass card options such as `type` and `effect` directly. The app supplies links, retry handlers and other actions.
+
+```tsx
+import { PageState } from "@mystudio/ui/page-state";
+import { ViewState } from "@mystudio/ui/view-state";
+
+<PageState variant="not-found" />;
+<ViewState layout="stack" type="ghost" title="No projects yet" actions={createProjectButton} />;
+<ViewState layout="panel" level={2} type="glass" effect="aurora" title="Check your inbox" />;
+```
+
+Return the state directly inside `PageLayout` or `PageFrame` to fill the available main area. Use `standalone` for a full viewport, `panel` for a column and `inline` for a row. Local states use compact headings and h3. Full pages use h1. Set `level` for rank and `headingRole` for style.
+
+| Preset                           | Default layout | Heading       | Card     |
+| -------------------------------- | -------------- | ------------- | -------- |
+| `loading`                        | page           | centered-page | ghost    |
+| `not-found`                      | page           | cinematic     | ghost    |
+| `load-error`, `no-access`        | page           | centered-page | elevated |
+| `unavailable`, `session-expired` | page           | centered-page | glass    |
+| `offline`                        | inline         | compact       | subtle   |
+| `no-results`                     | inline         | compact       | ghost    |
+
+The locale provider reads `messages.ui.pageState` keys such as `notFoundTitle`, `notFoundDescription` and `notFoundEyebrow`. Explicit props take precedence over translations and English defaults. Use `icon={null}` to hide the icon. `load-error` and `unavailable` announce an alert. The other presets announce status. `<ViewState loading title="Loading projects" />` also announces status by default. Other custom states can opt in with `announcement`.
+
+`<PageState variant="loading" />` and `ViewState loading` use Card’s skeleton. The heading and description stay visible while the icon and actions are hidden. Use `messages.ui.pageState.loadingTitle` and `loadingDescription` to translate the preset.
+
+For a collection with no items yet, use `ViewState` with `layout="stack"` and `type="ghost"`. The icon, heading and actions stay vertically aligned at the start of the container at every width. For a filtered search with no matches, use `PageState variant="no-results"` and pass a clear-filters button in `actions`.
+
 ## State and notifications
 
 Use `ThemeContext` from `@mystudio/ui/theme/context` to connect mode and preference controls to a store. Without a provider, the controls keep local state. Use `ThemeScopeProvider` to apply those choices to a preview.
 
 To theme the page itself, use `@mystudio/ui/theme/document`. Render `themeBootstrapScript({ storageKey, version, fallbackMode, accountTheme })` first in the body, escaping `<`, so saved choices apply before paint. It reads `{ state: { activeMode, themePreferences }, version }` from local storage. On each change, call `applyDocumentTheme(document.documentElement, theme, restore)` with one `restore` object from `readAppearanceRestore`, so removing a choice brings back what the page had. Omit `mode` when another library manages light and dark. `useIsMobile` from `@mystudio/ui/is-mobile` tracks the 768 pixel breakpoint.
 
-For a floating companion, `CompanionLayoutContext` from `@mystudio/ui/agent-companion` accepts a layout reader, writer and subscription. For notifications, wrap the app in `ToastProvider`, call `useToast` to show a message, and pass `notification` and `close` to `ToastViewport`, all from `@mystudio/ui/toast`. The app decides which events to show and which settings persist.
+For a floating companion, `CompanionLayoutContext` from `@mystudio/ui/agent-companion` accepts a layout reader, writer and subscription. For notifications, use `PageProviders` or wrap the app in `ToastProvider` and call `useToast` from `@mystudio/ui/toast`. For custom placement, render your own `ToastViewport` inside `<ToastProvider viewport={false}>`. The app decides which events to show and which settings persist.
 
 ## Theme
 
@@ -134,6 +215,9 @@ For a floating companion, `CompanionLayoutContext` from `@mystudio/ui/agent-comp
 | --- | --- |
 | [`options.ts`](src/theme/variables/options.ts) | Every saved setting and its allowed values, grouped like the panel's tabs |
 | [`sections.ts`](src/theme/variables/sections.ts) | Which settings the panel shows under each heading |
+| [`background.ts`](src/theme/variables/background.ts) | Background layers, values and custom options |
+| [`background-settings.ts`](src/theme/variables/background-settings.ts) | Named background defaults for the [theme providers](docs/styling.md#background-defaults) |
+| [`effect-presets.ts`](src/theme/variables/effect-presets.ts) | Presets that combine artwork, lighting, surface and border |
 | [`effects.ts`](src/theme/variables/effects.ts) | Single effect overrides |
 | [`presets.ts`](src/theme/variables/presets.ts) | The value of each setting in each theme |
 | [`portfolio-themes.ts`](src/theme/variables/portfolio-themes.ts) | Portfolio themes (generated, do not edit) |

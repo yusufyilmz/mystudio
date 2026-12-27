@@ -1,4 +1,19 @@
 export { appearanceAttributeName, appearanceAttributes, companionAccent } from "./attributes";
+export type { BackgroundOptions } from "./background";
+export {
+  type BackgroundVariable,
+  backgroundOptions,
+  backgroundPreferences,
+  type ThemeBackground,
+  themeBackground,
+} from "./background-settings";
+export {
+  type BorderEffect,
+  borderEffects,
+  type Effect,
+  effectNames,
+  effects,
+} from "./effect-presets";
 export {
   type EffectIntensity,
   type EffectPreference,
@@ -18,6 +33,7 @@ export {
   isAppearanceKey,
   isAppearanceValue,
   type SavedAppearance,
+  themePreferenceOptions,
 } from "./options";
 export { cleanThemePreferences, themePreferenceAliases } from "./preferences";
 export { interfaceThemePresets } from "./presets";

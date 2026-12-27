@@ -11,7 +11,6 @@ import { sitePath, sitesPath } from "@/lib/pageforge/routes";
 import { getHomeAction } from "@/lib/platform/home/get-home-links";
 
 import { StudioHeader } from "./StudioHeader";
-import { hasStudioDraft } from "./studio-navigation";
 
 /** Loads the Studio header for a URL: the member's links, open site and account tools. */
 export async function StudioRouteHeader({ path }: { path: string }) {
@@ -33,7 +32,6 @@ export async function StudioRouteHeader({ path }: { path: string }) {
     <StudioHeader
       links={links}
       locale={locale}
-      native={hasStudioDraft(path)}
       tools={
         <>
           {action.signedIn && (

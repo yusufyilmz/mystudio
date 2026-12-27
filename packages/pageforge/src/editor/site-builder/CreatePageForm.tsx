@@ -66,34 +66,31 @@ function OrderedSections({
               {slot && <small className="text-muted-foreground">{slot}</small>}
             </span>
             <Button
-              aria-label={format(labels.up, { section })}
               disabled={index === 0}
               onClick={() => move(index, -1)}
-              presentation="icon"
-              size="sm"
+              size="icon-sm"
+              tooltip={format(labels.up, { section })}
               type="button"
-              variant="ghost"
+              variant="neutral"
             >
               <ArrowUp />
             </Button>
             <Button
-              aria-label={format(labels.down, { section })}
               disabled={index === sections.length - 1}
               onClick={() => move(index, 1)}
-              presentation="icon"
-              size="sm"
+              size="icon-sm"
+              tooltip={format(labels.down, { section })}
               type="button"
-              variant="ghost"
+              variant="neutral"
             >
               <ArrowDown />
             </Button>
             <Button
-              aria-label={format(labels.remove, { section })}
               onClick={() => change(sections.filter((item) => item !== key))}
-              presentation="icon"
-              size="sm"
+              size="icon-sm"
+              tooltip={format(labels.remove, { section })}
               type="button"
-              variant="ghost"
+              variant="neutral"
             >
               <X />
             </Button>

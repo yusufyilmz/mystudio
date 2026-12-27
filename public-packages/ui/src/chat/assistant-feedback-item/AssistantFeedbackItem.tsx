@@ -1,6 +1,9 @@
+"use client";
+
 import type { ComponentProps, ReactNode } from "react";
 
 import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 
@@ -31,12 +34,17 @@ export function AssistantFeedbackItem({
   resolution = "needs-input",
   resolutionLabel,
   editHref,
-  editLabel = `Open editor to review ${field.toLowerCase()}`,
+  editLabel: editLabelProp,
   showEditAction = true,
   onEdit,
   className,
   ...props
 }: AssistantFeedbackItemProps) {
+  const uiText = useUiText("assistantFeedbackItem");
+  const editLabel =
+    editLabelProp ??
+    uiText("editLabel", "Open editor to review {field}", { field: field.toLowerCase() });
+
   const needsInput = resolution === "needs-input";
   const action = onEdit
     ? { onClick: onEdit, type: "button" as const }
@@ -66,7 +74,10 @@ export function AssistantFeedbackItem({
         {recommendation}
       </Typography>
       <Typography as="p" color="muted" variant="small">
-        {resolutionLabel ?? (needsInput ? "Needs your facts or decision" : "Supported improvement")}
+        {resolutionLabel ??
+          (needsInput
+            ? uiText("needsFactsOrDecision", "Needs your facts or decision")
+            : uiText("supportedImprovement", "Supported improvement"))}
       </Typography>
       {showEditAction && action && (
         <div>

@@ -341,10 +341,9 @@ function Scroll() {
       <Background
         className="overflow-clip"
         effect="aurora"
-        parallax
+        foreground={{ scrollProgress: true, scrollToTop: true }}
         radius="none"
-        scrollProgress
-        scrollToTop
+        scrollVariant="parallax"
       >
         <p className="sticky top-0 z-10 border-b bg-card px-lg py-s text-sm font-semibold">
           Sticky storytelling · scroll inside this panel
@@ -352,7 +351,7 @@ function Scroll() {
         <ol className="m-0 grid list-none gap-lg p-lg">
           {storySteps.map((step, index) => (
             <li key={step}>
-              <Background className="grid gap-xs border bg-background p-md" reveal>
+              <Background className="grid gap-xs border bg-background p-md" scrollVariant="reveal">
                 <span className={label}>
                   {index + 1}. {step}
                 </span>
@@ -647,7 +646,7 @@ const sections = [
   [
     "scroll",
     "08 Scroll",
-    "Reveal, parallax, progress and back to top, each a Background prop.",
+    "Reveal and parallax with scrollVariant, plus progress and back to top.",
     Scroll,
   ],
   [

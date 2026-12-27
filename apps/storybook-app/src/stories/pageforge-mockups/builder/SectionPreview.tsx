@@ -101,10 +101,11 @@ function Target({
 
 function CardPreview({ node, picking }: { node: CardNode; picking?: Picking }) {
   const { theme, fontStyle, type, accent } = node.card ?? {};
+  const position = accent ?? (theme?.brand ? "top" : undefined);
   const [title, subtitle, body] = blockFields(node);
   const card = (
     <Card
-      accent={accent ?? (theme?.brand ? "top" : "off")}
+      borderAccent={position === "off" ? undefined : position}
       className="h-full"
       description={subtitle.value && <InlineText field={subtitle} picking={picking} />}
       style={{ fontStyle }}

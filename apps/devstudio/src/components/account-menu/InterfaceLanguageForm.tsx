@@ -51,9 +51,9 @@ export function InterfaceLanguageForm({
         className="w-fit whitespace-normal"
         disabled={pending}
         lang={compact && !pending ? target : locale}
-        size={compact ? "sm" : "default"}
+        size={compact ? "sm" : "md"}
         type="submit"
-        variant={compact ? "ghost" : "default"}
+        variant={compact ? "ghost" : "primary"}
       >
         {pending ? labels.saving : compact ? localeNames[target] : labels.save}
       </Button>

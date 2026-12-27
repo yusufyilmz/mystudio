@@ -24,6 +24,8 @@ Run `pnpm exec devtools --help` to list the installed checks. See [check categor
 
 | Command | Purpose | Options |
 | --- | --- | --- |
+| `devtools agents` | Inspect and manage active AGENTS.md files | `devtools agents --help` |
+| `devtools ai-report` | Report local AI usage, cost and context | `devtools ai-report --help` |
 | `devtools check` | Check staged changes by default, or run one named check | `devtools check --help` |
 | `devtools check accessibility` | Check source files with Biome accessibility rules | `devtools check accessibility --help` |
 | `devtools check agents` | Check that AGENTS.md is up to date | `devtools check agents --help` |
@@ -63,6 +65,7 @@ Run `pnpm exec devtools --help` to list the installed checks. See [check categor
 | `devtools clean` | Remove build output, test artifacts or caches | `devtools clean --help` |
 | `devtools figma` | Compare releases, manage Code Connect and sync UI models | `devtools figma --help` |
 | `devtools figma sync-ui-models` | Sync files listed in repo-cli.json | `devtools figma sync-ui-models --help` |
+| `devtools fix:tailwind` | Canonicalize Tailwind classes in source files | `devtools fix:tailwind --help` |
 | `devtools generate` | Generate catalogs, exports, types, agent guides and DESIGN.md values | `devtools generate --help` |
 | `devtools generate agents` | Generate the repository agent guide | `devtools generate agents --help` |
 | `devtools generate catalog` | Generate package catalogs | `devtools generate catalog --help` |
@@ -76,7 +79,7 @@ Run `pnpm exec devtools --help` to list the installed checks. See [check categor
 | `devtools pr prepush` | Run package.json scripts before a push | `devtools pr prepush --help` |
 | `devtools publish` | Publish local Changesets releases or check npm archives | `devtools publish --help` |
 | `devtools setup` | Prepare the Studio workspace | `devtools setup --help` |
-| `devtools skills` | Install, create, validate and link repository skills | `devtools skills --help` |
+| `devtools skills` | Browse, manage, install and validate skills | `devtools skills --help` |
 | `devtools storybook` | Manage Storybook titles | `devtools storybook --help` |
 | `devtools testing` | Convert mocks to import paths | `devtools testing --help` |
 | `devtools verify:changeset` | Check that changesets cover each changed public package | `devtools verify:changeset --help` |
@@ -85,7 +88,7 @@ Run `pnpm exec devtools --help` to list the installed checks. See [check categor
 
 ## MyStudio-only commands
 
-These commands are registered only in the MyStudio workspace: `devtools publish`, `devtools setup`, and `devtools verify:changeset`. Use `--help` on each for details.
+These commands are registered only in the MyStudio workspace: `devtools fix:tailwind`, `devtools publish`, `devtools setup`, and `devtools verify:changeset`. Use `--help` on each for details.
 
 ## Maintaining this catalog
 

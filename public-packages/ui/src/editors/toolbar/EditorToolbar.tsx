@@ -1,3 +1,5 @@
+"use client";
+
 import {
   CircleCheck,
   CircleX,
@@ -13,6 +15,7 @@ import {
 
 import { Button } from "../../actions/button";
 import { Toolbar } from "../../actions/toolbar";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 
 export const editorSaveStatuses = [
@@ -87,25 +90,33 @@ export function EditorToolbar({
   status = "draft",
   size = "auto",
   showPages = true,
-  pagesLabel = "Pages",
+  pagesLabel: pagesLabelProp,
   onHome,
   onMenu,
-  pages = [
-    { current: true, id: "home", label: "Home", onClick: onHome },
-    { id: "menu", label: "Menu", onClick: onMenu },
-  ],
+  pages: pagesProp,
   onAddPage,
   onPreview,
   onSave,
 }: EditorToolbarProps) {
+  const uiText = useUiText("editorToolbar");
+  const pagesLabel = pagesLabelProp === undefined ? uiText("pagesLabel", "Pages") : pagesLabelProp;
+
   const phase = saveStatus[status];
+  const pages = pagesProp ?? [
+    { current: true, id: "home", label: uiText("home", "Home"), onClick: onHome },
+    { id: "menu", label: uiText("menu", "Menu"), onClick: onMenu },
+  ];
   const compact = size === "compact";
   const saving = status === "saving";
   const saveLabel =
-    status === "failed" ? "Retry save" : compact && saving ? "Saving…" : "Save page";
+    status === "failed"
+      ? uiText("saveLabel", "Retry save")
+      : compact && saving
+        ? uiText("saving", "Saving…")
+        : uiText("savePage", "Save page");
   const StatusIcon = phase.icon;
   const SaveIcon = status === "failed" ? RotateCw : Save;
-  const iconSize = compact ? "icon-sm" : "icon";
+  const iconSize = compact ? "icon-sm" : "icon-md";
 
   return (
     <Toolbar
@@ -123,40 +134,37 @@ export function EditorToolbar({
           )}
         >
           <span className="min-w-0 text-sm font-semibold wrap-anywhere">{pageName}</span>
-          <span className="inline-flex shrink-0" role="status" title={phase.label}>
+          <span className="inline-flex shrink-0" role="status" title={uiText(status, phase.label)}>
             <StatusIcon aria-hidden="true" className={cn("size-4", phase.color)} />
-            <span className="sr-only">{phase.label}</span>
+            <span className="sr-only">{uiText(status, phase.label)}</span>
           </span>
         </div>
         <div className="ms-auto flex items-center gap-s">
           {showPages && (
             <Button
-              aria-label="Add page"
               disabled={!onAddPage}
               onClick={onAddPage}
               size={iconSize}
-              title="Add page"
+              tooltip={uiText("addPage", "Add page")}
               variant="outline"
             >
               <Plus aria-hidden="true" />
             </Button>
           )}
           <Button
-            aria-label={saveLabel}
             disabled={!phase.canSave || !onSave}
             onClick={onSave}
             size={iconSize}
-            title={saveLabel}
+            tooltip={saveLabel}
           >
             <SaveIcon aria-hidden="true" />
           </Button>
           {(!compact || onPreview) && (
             <Button
-              aria-label="Preview"
               disabled={!onPreview}
               onClick={onPreview}
               size={iconSize}
-              title="Preview"
+              tooltip={uiText("preview", "Preview")}
               variant="outline"
             >
               <Eye aria-hidden="true" />

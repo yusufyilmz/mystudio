@@ -88,12 +88,12 @@ function SetupProgress({ active }: { active: number }) {
   return (
     <div className="group relative mt-2 -ms-6 -me-[max(3rem,1.5rem)] min-w-0">
       <Button
-        aria-label="Previous setup steps"
         className="pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 bg-card opacity-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 data-[edge=end]:right-0 data-[edge=start]:left-0"
         data-edge="start"
         hidden={!edges.start}
         onClick={() => scroll(-1)}
-        size="icon"
+        size="icon-md"
+        tooltip="Previous setup steps"
         type="button"
         variant="ghost"
       >
@@ -117,12 +117,12 @@ function SetupProgress({ active }: { active: number }) {
         ))}
       </ol>
       <Button
-        aria-label="Next setup steps"
         className="pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 bg-card opacity-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 data-[edge=end]:right-0 data-[edge=start]:left-0"
         data-edge="end"
         hidden={!edges.end}
         onClick={() => scroll(1)}
-        size="icon"
+        size="icon-md"
+        tooltip="Next setup steps"
         type="button"
         variant="ghost"
       >

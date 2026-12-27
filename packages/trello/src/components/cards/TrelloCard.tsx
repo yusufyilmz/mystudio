@@ -189,19 +189,18 @@ export const TrelloCard: FC<TrelloCardProps> = ({
 
             {showActions && (
               <Button
-                aria-label="Delete card"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleDelete();
                 }}
-                presentation="icon"
+                size="icon-lg"
                 style={{
                   fontSize: "12px",
                   opacity: 0.7,
                   padding: "2px",
                 }}
-                title="Delete card"
-                variant="outline"
+                tooltip="Delete card"
+                variant="neutral"
               >
                 🗑️
               </Button>

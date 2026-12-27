@@ -4,21 +4,28 @@ import { useState } from "react";
 
 import { Button } from "../../actions/button";
 import { Card } from "../../cards/card";
+import { useUiText } from "../../layout/locale";
 import { TextField } from "../text-field";
 import { passwordGateStyles } from "./styles";
 import type { PasswordGateProps } from "./types";
 
 export function PasswordGate({ unlock }: PasswordGateProps) {
+  const uiText = useUiText("passwordGate");
+
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   return (
     <Card asChild className={passwordGateStyles.root} interaction="static">
       <div id="admin-content">
-        <h1 className={passwordGateStyles.title}>This portfolio is protected</h1>
+        <h1 className={passwordGateStyles.title}>
+          {uiText("portfolioProtected", "This portfolio is protected")}
+        </h1>
         <p className={passwordGateStyles.text}>
-          Enter the password shared by its owner to view the portfolio and CV. Access lasts one
-          hour.
+          {uiText(
+            "description",
+            "Enter the password shared by its owner to view the portfolio and CV. Access lasts one hour.",
+          )}
         </p>
         <form
           className={passwordGateStyles.form}
@@ -32,7 +39,9 @@ export function PasswordGate({ unlock }: PasswordGateProps) {
               setPassword("");
             } catch (reason) {
               setError(
-                reason instanceof Error ? reason.message : "Could not unlock this portfolio.",
+                reason instanceof Error
+                  ? reason.message
+                  : uiText("couldNotUnlockPortfolio", "Could not unlock this portfolio."),
               );
             } finally {
               setBusy(false);
@@ -42,7 +51,7 @@ export function PasswordGate({ unlock }: PasswordGateProps) {
           <TextField
             autoComplete="current-password"
             disabled={busy}
-            label="Portfolio password"
+            label={uiText("portfolioPassword", "Portfolio password")}
             maxLength={128}
             onChange={(event) => setPassword(event.target.value)}
             required
@@ -51,7 +60,9 @@ export function PasswordGate({ unlock }: PasswordGateProps) {
           />
           {error && <p role="alert">{error}</p>}
           <Button disabled={busy || !password} type="submit">
-            {busy ? "Unlocking…" : "Unlock portfolio"}
+            {busy
+              ? uiText("unlocking", "Unlocking…")
+              : uiText("unlockPortfolio", "Unlock portfolio")}
           </Button>
         </form>
       </div>

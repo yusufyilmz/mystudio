@@ -16,8 +16,8 @@
   --floating-glass-highlight-opacity: 15%;
 }
 
-/* data-motion="glow": primary halo on hover and focus. */
-[data-motion="glow"] {
+/* Button halo on hover and focus. */
+[data-hover-effect="glow"] {
   --button-glow-blur: 8px;
   --button-glow-spread: 2px;
   --button-glow-opacity: 36%;

@@ -67,6 +67,12 @@ export const Interactive: Story = {
     );
     await expect(phone).toHaveAttribute("aria-pressed", "true");
     await expect(dark).toHaveAttribute("aria-pressed", "true");
+    for (const choice of [phone, zoom, dark]) {
+      await expect(getComputedStyle(choice).backgroundImage).toContain("linear-gradient");
+    }
+    await expect(
+      getComputedStyle(canvas.getByRole("button", { name: "Fit" })).backgroundImage,
+    ).toBe("none");
   },
   render: () => {
     const [zoom, setZoom] = useState<PreviewZoom>("fit");

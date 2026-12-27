@@ -8,8 +8,8 @@ import { Inbox } from "lucide-react";
 import { Badge } from "@mystudio/ui/badge";
 import { Button } from "@mystudio/ui/button";
 import { Card } from "@mystudio/ui/card";
-import { EmptyState } from "@mystudio/ui/empty-state";
 import { List, ListItem } from "@mystudio/ui/list";
+import { ViewState } from "@mystudio/ui/view-state";
 
 import { reviewSectionStyles as styles } from "@/lib/pageforge/portfolios/review-section/styles";
 import type { ReviewSectionProps } from "@/types/review-section/types";
@@ -39,30 +39,33 @@ export function ReviewSection({ reviews, handleReview }: ReviewSectionProps) {
         )}
       </header>
       {reviews === null ? (
-        <div role="alert">
-          <EmptyState
-            actions={
-              <Button
-                disabled={refreshing}
-                onClick={() => refresh(() => router.refresh())}
-                type="button"
-                variant="outline"
-              >
-                {refreshing ? "Refreshing…" : "Refresh queue"}
-              </Button>
-            }
-            className={styles.empty}
-            description="Refresh the queue to try loading your testimonials again."
-            icon={<Inbox />}
-            title="Couldn’t load reviews"
-          />
-        </div>
+        <ViewState
+          actions={
+            <Button
+              disabled={refreshing}
+              onClick={() => refresh(() => router.refresh())}
+              type="button"
+              variant="outline"
+            >
+              {refreshing ? "Refreshing…" : "Refresh queue"}
+            </Button>
+          }
+          announcement="alert"
+          className={styles.empty}
+          description="Refresh the queue to try loading your testimonials again."
+          icon={<Inbox />}
+          layout="stack"
+          title="Couldn’t load reviews"
+          type="ghost"
+        />
       ) : reviews.length === 0 ? (
-        <EmptyState
+        <ViewState
           className={styles.empty}
           description="New testimonials will appear here when they’re ready for review."
           icon={<Inbox />}
+          layout="stack"
           title="You’re all caught up"
+          type="ghost"
         />
       ) : (
         <List className="grid gap-4 p-0 lg:grid-cols-2" listStyle="none">

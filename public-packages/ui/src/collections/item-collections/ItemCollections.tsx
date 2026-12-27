@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 
 import { CollectionCard } from "../../cards/card";
+import { ScrollMotion, type ScrollVariant } from "../../effects/scroll/ScrollMotion";
 import { ContentTabs } from "../../navigation/tabs";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
@@ -48,6 +49,8 @@ export type ItemCollectionsProps = {
   presentation?: "default" | "entries-grid" | "entries-stack";
   /** Plays a staggered entrance for the cards renderer. */
   animateIn?: boolean;
+  /** Timeline and numbered steps stagger by default. Pass false to disable their entrance. */
+  scrollVariant?: ScrollVariant;
   /** Accessible name for the collection. */
   label: string;
 };
@@ -55,6 +58,7 @@ export type ItemCollectionsProps = {
 /** Lays out a set of items as cards, a grid, a masonry, disclosures, tabs, a carousel, steps, a timeline or plain text. */
 export function ItemCollections({
   animateIn = false,
+  scrollVariant = "staggered",
   items,
   renderer = "cards",
   presentation = "default",
@@ -125,19 +129,26 @@ export function ItemCollections({
               <span className="grid size-8 place-items-center rounded-full bg-primary font-mono text-sm text-primary-foreground">
                 {index + 1}
               </span>
-              <div className="grid gap-xs">
-                <Typography as="h3" className="font-semibold text-foreground" variant="inherit">
-                  {item.title}
-                </Typography>
-                {item.content}
-              </div>
+              <ScrollMotion index={index} variant={scrollVariant}>
+                <div className="grid gap-xs">
+                  <Typography as="h3" className="font-semibold text-foreground" variant="inherit">
+                    {item.title}
+                  </Typography>
+                  {item.content}
+                </div>
+              </ScrollMotion>
             </li>
           ))}
         </ol>
       );
     case "timeline":
       return (
-        <Timeline aria-label={label} data-renderer={renderer} data-slot="item-collections">
+        <Timeline
+          aria-label={label}
+          data-renderer={renderer}
+          data-slot="item-collections"
+          scrollVariant={scrollVariant}
+        >
           {items.map((item) => (
             <TimelineItem key={item.id}>
               <TimelineHeader>

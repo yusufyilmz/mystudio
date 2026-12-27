@@ -9,7 +9,7 @@ const meta = {
   component: PortfolioPreview,
   parameters: { layout: "padded" },
   tags: ["autodocs"],
-  title: "UI/Displays/Portfolio Demo",
+  title: "UI/Displays/Portfolio Preview",
 } satisfies Meta<typeof PortfolioPreview>;
 
 export default meta;

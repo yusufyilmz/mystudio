@@ -1,5 +1,8 @@
+"use client";
+
 import type { ComponentProps } from "react";
 
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 
 export type SkipLinkProps = ComponentProps<"a"> & {
@@ -11,9 +14,13 @@ export type SkipLinkProps = ComponentProps<"a"> & {
 export function SkipLink({
   className,
   href = "#main-content",
-  children = "Skip to content",
+  children: childrenProp,
   ...props
 }: SkipLinkProps) {
+  const uiText = useUiText("skipLink");
+  const children =
+    childrenProp === undefined ? uiText("children", "Skip to content") : childrenProp;
+
   return (
     <a
       className={cn(

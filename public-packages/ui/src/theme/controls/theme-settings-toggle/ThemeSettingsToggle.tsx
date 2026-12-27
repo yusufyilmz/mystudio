@@ -9,9 +9,9 @@ import { Moon, Palette, Sun, SwatchBook } from "lucide-react";
 import { Button } from "../../../actions/button";
 import { Dialog, DialogContent, DialogTrigger } from "../../../overlays/dialog";
 import { AppearanceOptions } from "../../appearance";
+import { useAppearanceText } from "../../appearance/appearance-text";
 import type { CompanionSettingsLabels } from "../../appearance/CompanionSettings";
 import { ThemeContext, useThemeControls } from "../../providers";
-import { useAppearanceText } from "../../providers/labels/appearance-config-context";
 
 export type ThemeSettingsToggleOptions = {
   companionLabels?: CompanionSettingsLabels;
@@ -38,31 +38,33 @@ export function ThemeSettingsToggle({
           <Button
             aria-controls={actionsId}
             aria-expanded={expanded}
-            aria-label={text.appearanceControls}
             className="theme-toggle pr-0.5"
             onClick={() => setExpanded((value) => !value)}
-            presentation="icon"
+            size="icon-lg"
+            tooltip={text.appearanceControls}
             type="button"
+            variant="neutral"
           >
             <Palette size={18} />
           </Button>
           <div className="appearance-quick-actions" id={actionsId}>
             <Button
-              aria-label={mode === "dark" ? labels.light : labels.dark}
               className={"theme-toggle"}
               onClick={toggle}
-              presentation="icon"
-              title={mode === "dark" ? labels.light : labels.dark}
+              size="icon-lg"
+              tooltip={mode === "dark" ? labels.light : labels.dark}
               type="button"
+              variant="neutral"
             >
               {mode === "dark" ? <Sun size={18} /> : <Moon size={18} />}
             </Button>
             <DialogTrigger asChild>
               <Button
-                aria-label={text.themeSettings}
                 className="theme-toggle"
-                presentation="icon"
+                size="icon-lg"
+                tooltip={text.themeSettings}
                 type="button"
+                variant="neutral"
               >
                 <SwatchBook aria-hidden="true" size={18} />
               </Button>

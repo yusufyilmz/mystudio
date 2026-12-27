@@ -83,6 +83,10 @@ export const Studio: Story = {
 
 export const ThemeAndLibrary: Story = {
   play: async ({ canvas, canvasElement, userEvent }) => {
+    const cards = canvasElement.querySelectorAll('#section-library [data-slot="card"]');
+    await expect(cards[0]).toHaveAttribute("data-material", "frosted");
+    await expect(cards[0]).toHaveAttribute("data-border-effect", "beam");
+    await expect(cards[1]).toHaveAttribute("data-material", "glass");
     await userEvent.click(canvas.getByRole("radio", { name: "magenta" }));
     await expect(canvasElement.querySelectorAll('[data-preview-accent="magenta"]')).toHaveLength(2);
   },

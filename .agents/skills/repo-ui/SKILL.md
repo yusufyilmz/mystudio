@@ -19,6 +19,16 @@ Before visual edits, check the approved design and affected states in [DESIGN.md
 
 Run lint, typecheck and affected tests for the owner, following the verification gates in `AGENTS.md`. For visual changes, exercise the affected stories and [review the rendered result](#review-in-the-browser) in light, dark and an alternate theme.
 
+## Shared artwork and page layouts
+
+- Keep visual settings in `BackgroundOptions`. `Card` and `Background` take them directly. A page takes the same object through `background`. Keep HTML attributes, children and scroll controls out of the fixed backdrop.
+- Resolve presets and draw shared layers in one place. A `composition` supplies `effect`, `lighting`, `surface` and `borderEffect`. A local override changes only its own layer. Test both omission and explicit `"none"`. Verify that provider defaults reach a nested background while an ordinary card stays plain.
+- Keep information cards static. A button inside a card does not make the entire card actionable. For a single link, test `asChild` with artwork, a keyboard focus ring and no nested controls. Use `interaction="lift"` only on an actionable card.
+- Share document settings and rendering through `PageShell`. `PageLayout` combines the document and frame. Routes with different headers can mount `PageFrame` inside one root shell. `PageMain` is a content column.
+- Share `ForegroundOptions` across `PageLayout`, `PageFrame` and `Background`. Group `pointerCircle`, `celebration` and the three scroll controls in `foreground`. Use `LocalForeground` for the ring and confetti inside `Card` and `Background`. Card accepts only those two effects. Test `asChild` and `allowOverflow`. Render scroll controls beside the background so they stay outside the clipping boundary. Keep `scrollVariant` separate and `navigator` on the frame.
+- Render document `structuredData` through `JsonLd` with `preserveContext` in `PageShell`. Test objects, arrays, escaped `<` and script omission in `embed` mode. Keep schema choices in the app and React context in `PageProviders`.
+- Check the installed public types before changing a caller. Keep stored document names at the data boundary and translate them when rendering. Cover old saved examples when changing the API.
+
 ## Review in the browser
 
 Run the [rendered review](references/rendered-review.md). Use `design-review` only for work inside Figma. Approved Figma masters govern appearance and React governs behavior. Compare the colocated story with the app at desktop and narrow widths. For global styles or providers, check every app surface they reach.

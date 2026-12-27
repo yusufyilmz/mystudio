@@ -42,7 +42,56 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole("list", { name: "Page setup" });
+    await expect(list.querySelectorAll('[data-reveal="rise"]')).toHaveLength(numbered.length);
+    await expect(
+      canvas
+        .getByText("Preview")
+        .closest<HTMLElement>("[data-reveal]")
+        ?.style.getPropertyValue("--stagger-index"),
+    ).toBe("2");
+  },
+};
+
+export const StaggeredSweep: Story = {
+  args: { scrollVariant: ["staggered", "sweep"] },
+};
+
+export const Horizontal: Story = {
+  args: { direction: "horizontal", onStepChange: fn() },
+  play: async ({ args, canvas, userEvent }) => {
+    const list = canvas.getByRole("list");
+    const first = canvas.getByRole("button", { name: /Choose a layout/ });
+    const second = canvas.getByRole("button", { name: /Style the page/ });
+    const markerRow = first.closest("li");
+    if (!markerRow) throw new Error("Missing step list item");
+    const firstBounds = first.getBoundingClientRect();
+    const secondBounds = second.getBoundingClientRect();
+    await expect(getComputedStyle(list).flexDirection).toBe("row");
+    await expect(secondBounds.top).toBe(firstBounds.top);
+    await expect(secondBounds.left).toBeGreaterThan(firstBounds.left);
+    await expect(getComputedStyle(markerRow, "::before").height).toBe("2px");
+    await userEvent.click(first);
+    await expect(args.onStepChange).toHaveBeenCalledWith(0);
+    await expect(first).toHaveAttribute("aria-current", "step");
+
+    const originalMaxWidth = list.style.maxWidth;
+    list.style.maxWidth = "18rem";
+    try {
+      await expect(getComputedStyle(list).overflowX).toBe("auto");
+      await expect(list.scrollWidth).toBeGreaterThan(list.clientWidth);
+    } finally {
+      list.style.maxWidth = originalMaxWidth;
+    }
+  },
+  render: (args) => <Navigator {...args} />,
+};
+
+export const Still: Story = {
+  args: { scrollVariant: false },
+};
 
 export const ReadOnlyContent: Story = {
   args: {
@@ -73,6 +122,7 @@ export const WithIcons: Story = {
     onStepChange: fn(),
   },
   play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.getByRole("list").querySelector("[data-reveal]")).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: "Color" }));
     await expect(args.onStepChange).toHaveBeenCalledWith(1);
     await userEvent.tab();
@@ -86,7 +136,16 @@ export const AllVariants: Story = {
   render: () => (
     <VariantGallery
       variants={[
-        ["Numbered", <Steps current={1} items={numbered} key="numbered" />],
+        ["Vertical", <Steps current={1} items={numbered} key="numbered" />],
+        [
+          "Horizontal",
+          <Steps current={1} direction="horizontal" items={numbered} key="horizontal" />,
+        ],
+        [
+          "Staggered sweep",
+          <Steps items={numbered} key="sweep" scrollVariant={["staggered", "sweep"]} />,
+        ],
+        ["Motion off", <Steps items={numbered} key="off" scrollVariant={false} />],
         ["Full height with icons", <Navigator className="min-h-64" items={icons} key="icons" />],
         ["Narrow sidebar", <Navigator className="w-20" items={icons} key="narrow" />],
       ]}

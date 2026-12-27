@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 
 import type { Locale } from "@internal/config/i18n";
 import type { PortfolioProfile, PortfolioTheme } from "@internal/types";
-import type { PageLayoutProps } from "@mystudio/ui/page-shell";
 import type { AppearanceMode, AppearanceValue } from "@mystudio/ui/theme/appearance";
 import type { ThemeOverrides } from "@mystudio/ui/theme/document";
 
@@ -26,7 +25,6 @@ export type PageShellOptions = {
   request?: StudioRequest;
 };
 
-export type AppLayoutProps = PageShellOptions &
-  Pick<PageLayoutProps, "companion" | "footer" | "header" | "skipLabel">;
+export type AppLayoutProps = PageShellOptions & { companion?: ReactNode };
 
 export type PageAppearance = NonNullable<PortfolioProfile["appearance"]>;

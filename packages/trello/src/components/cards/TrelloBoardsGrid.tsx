@@ -122,7 +122,7 @@ export const TrelloBoardsGrid: FC<TrelloBoardsGridProps> = ({
             <Button disabled={loading} onClick={refetch} variant="secondary">
               {loading ? "Refreshing..." : "Refresh"}
             </Button>
-            <Button onClick={() => setShowCreateDialog(true)} variant="default">
+            <Button onClick={() => setShowCreateDialog(true)} variant="primary">
               Create Board
             </Button>
           </Flex>
@@ -160,7 +160,7 @@ export const TrelloBoardsGrid: FC<TrelloBoardsGridProps> = ({
             >
               Create your first Trello board to get started
             </Typography>
-            <Button onClick={() => setShowCreateDialog(true)} variant="default">
+            <Button onClick={() => setShowCreateDialog(true)} variant="primary">
               Create Board
             </Button>
           </Flex>
@@ -225,7 +225,7 @@ export const TrelloBoardsGrid: FC<TrelloBoardsGridProps> = ({
               <Button
                 disabled={!newBoardName.trim() || loading}
                 onClick={handleCreateBoard}
-                variant="default"
+                variant="primary"
               >
                 {loading ? "Creating..." : "Create Board"}
               </Button>

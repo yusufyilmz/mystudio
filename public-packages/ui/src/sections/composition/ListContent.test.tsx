@@ -45,13 +45,20 @@ describe("List content", () => {
 
   it("uses shared steps with the authored headings, links, metadata and icons", () => {
     const markup = renderToStaticMarkup(<ListContent section={section} variant="steps" />);
-    expect(markup).toContain('<ol data-slot="steps"');
+    expect(markup).toMatch(/<ol [^>]*data-slot="steps"/);
     expect(markup).toContain("<h3");
     expect(markup).toContain('href="https://example.com/free"');
     expect(markup).toContain("€9");
     expect(markup).toContain("One\nTwo");
     expect(markup).toContain("<svg");
     expect(markup).toContain(">1</span>");
+  });
+
+  it("passes the list Steps direction to the shared component", () => {
+    const markup = renderToStaticMarkup(
+      <ListContent section={{ ...section, stepsDirection: "horizontal" }} variant="steps" />,
+    );
+    expect(markup).toContain('data-direction="horizontal"');
   });
 
   it("uses the shared avatar and name initials for testimonial authors", () => {

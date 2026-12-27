@@ -12,8 +12,35 @@ import type { CardContentProps, CardProps } from "@mystudio/ui/card";
 type Paint = z.output<typeof background>;
 type Surface = z.output<typeof card>;
 type Content = Extract<Surface["presentation"], { kind: "content" }>;
-type SharedPaint = Exclude<keyof Paint, "enabled" | "motionMedia">;
-type SharedCard = Exclude<keyof Surface, "theme" | "fontStyle" | "accentGradient" | "presentation">;
+// ComposedSection maps saved names and combines the scroll and gradient options.
+type SharedPaint = Exclude<
+  keyof Paint,
+  | "enabled"
+  | "motionMedia"
+  | "reveal"
+  | "parallax"
+  | "surface"
+  | "material"
+  | "customGradient"
+  | "gradient"
+>;
+type SharedCard = Exclude<
+  keyof Surface,
+  | "theme"
+  | "fontStyle"
+  | "accent"
+  | "accentSize"
+  | "accentGradient"
+  | "presentation"
+  | "material"
+  | "pattern"
+  | "backdrop"
+  | "gradient"
+  | "motion"
+  | "motionDelay"
+  | "spotlight"
+  | "shimmer"
+>;
 type SharedContent = Exclude<keyof Content, "kind" | "descriptionRole">;
 
 function options(field: unknown): unknown[] {
@@ -39,10 +66,20 @@ function options(field: unknown): unknown[] {
 
 describe("Section surfaces", () => {
   it("uses the full public enums and structured layers from the UI owners", () => {
-    // Background's named and custom gradient are mutually exclusive in the UI
-    // union and in the document refinement. Compare each property both ways.
+    expectTypeOf<Extract<keyof BackgroundProps, "reveal" | "parallax">>().toBeNever();
+    expectTypeOf<Paint["surface"]>().toEqualTypeOf<BackgroundProps["fill"]>();
+    expectTypeOf<Paint["material"]>().toEqualTypeOf<BackgroundProps["surface"]>();
+    expectTypeOf<Paint["gradient"] | Paint["customGradient"]>().toEqualTypeOf<
+      BackgroundProps["gradient"]
+    >();
     expectTypeOf<Pick<Paint, SharedPaint>>().toExtend<Pick<BackgroundProps, SharedPaint>>();
     expectTypeOf<Pick<BackgroundProps, SharedPaint>>().toExtend<Pick<Paint, SharedPaint>>();
+    expectTypeOf<Surface["gradient"]>().toEqualTypeOf<Paint["gradient"]>();
+    expectTypeOf<Surface["motion"]>().toExtend<CardProps["motion"]>();
+    expectTypeOf<CardProps["motion"]>().toEqualTypeOf<BackgroundProps["motion"]>();
+    expectTypeOf<Surface["material"]>().toEqualTypeOf<CardProps["surface"]>();
+    expectTypeOf<CardProps["pattern"]>().toEqualTypeOf<BackgroundProps["pattern"]>();
+    expectTypeOf<Exclude<Surface["pattern"], "off">>().toExtend<CardProps["pattern"]>();
     expectTypeOf<Pick<Surface, SharedCard>>().toEqualTypeOf<Pick<CardProps, SharedCard>>();
     expectTypeOf<Pick<Content, SharedContent>>().toEqualTypeOf<
       Pick<CardContentProps, SharedContent>

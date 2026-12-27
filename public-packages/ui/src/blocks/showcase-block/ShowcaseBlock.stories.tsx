@@ -44,3 +44,21 @@ export const Variants: Story = {
     </div>
   ),
 };
+
+export const Bleed: Story = {
+  args: { bleed: true },
+  decorators: [
+    (Story) => (
+      <div className="@container">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const viewport = canvasElement.querySelector('[data-slot="carousel-content"]');
+    if (!viewport) throw new Error("Missing carousel viewport");
+    await expect(getComputedStyle(viewport).maskImage).toContain("linear-gradient");
+    await userEvent.click(canvas.getByRole("button", { name: /Show example 2/ }));
+    await expect(await canvas.findByText("2 / 5")).toBeVisible();
+  },
+};

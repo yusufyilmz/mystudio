@@ -4,6 +4,7 @@ import shared from "./playground.module.css";
 import { useEffect, useState } from "react";
 
 import { Button } from "@mystudio/ui/button";
+import { FloatingPanel } from "@mystudio/ui/floating-panel";
 import {
   ArrowLeft,
   Check,
@@ -16,7 +17,6 @@ import {
   Undo2,
 } from "@mystudio/ui/icons";
 import { Input } from "@mystudio/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@mystudio/ui/popover";
 import { PreviewFrame } from "@mystudio/ui/preview-frame";
 import { PreviewToolbar } from "@mystudio/ui/preview-toolbar";
 import { Sidebar } from "@mystudio/ui/sidebar";
@@ -39,8 +39,14 @@ function Pages({ study }: { study: Study }) {
   const [name, setName] = useState("");
   const [template, setTemplate] = useState<Template>("blank");
   return (
-    <Popover onOpenChange={setOpen} open={open}>
-      <PopoverTrigger asChild>
+    <FloatingPanel
+      align="start"
+      className={css.pages}
+      mode="popover"
+      onOpenChange={setOpen}
+      open={open}
+      title="Pages"
+      trigger={
         <Button
           aria-label={`Pages · ${study.page.name}`}
           className={css.picker}
@@ -50,55 +56,54 @@ function Pages({ study }: { study: Study }) {
           <span>{study.page.name}</span>
           <ChevronDown />
         </Button>
-      </PopoverTrigger>
-      <PopoverContent align="start" className={css.pages} title="Pages">
-        <div className="grid gap-sm">
-          {study.pages.map(({ history: { present: p } }, i) => (
-            <Button
-              key={p.id}
-              onClick={() => {
-                study.switchPage(i);
-                setOpen(false);
-              }}
-              size="sm"
-              variant="ghost"
-            >
-              <span className="truncate">{p.name}</span>
-              {i === study.index && <Check />}
-            </Button>
-          ))}
-          <form
-            className="grid gap-sm border-t border-border pt-sm"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!name.trim()) return;
-              study.create(name.trim(), template);
+      }
+    >
+      <div className="grid gap-sm">
+        {study.pages.map(({ history: { present: p } }, i) => (
+          <Button
+            key={p.id}
+            onClick={() => {
+              study.switchPage(i);
               setOpen(false);
-              setName("");
-              setTemplate("blank");
             }}
+            size="sm"
+            variant="ghost"
           >
-            <Input
-              aria-label="Page name"
-              maxLength={70}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="New page name"
-              value={name}
-            />
-            <Choices
-              choose={setTemplate}
-              name="Starting point"
-              options={["blank", "split", "portfolio"]}
-              value={template}
-            />
-            <Button disabled={!name.trim()} type="submit">
-              <Plus />
-              Add page
-            </Button>
-          </form>
-        </div>
-      </PopoverContent>
-    </Popover>
+            <span className="truncate">{p.name}</span>
+            {i === study.index && <Check />}
+          </Button>
+        ))}
+        <form
+          className="grid gap-sm border-t border-border pt-sm"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!name.trim()) return;
+            study.create(name.trim(), template);
+            setOpen(false);
+            setName("");
+            setTemplate("blank");
+          }}
+        >
+          <Input
+            aria-label="Page name"
+            maxLength={70}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="New page name"
+            value={name}
+          />
+          <Choices
+            choose={setTemplate}
+            name="Starting point"
+            options={["blank", "split", "portfolio"]}
+            value={template}
+          />
+          <Button disabled={!name.trim()} type="submit">
+            <Plus />
+            Add page
+          </Button>
+        </form>
+      </div>
+    </FloatingPanel>
   );
 }
 
@@ -149,24 +154,20 @@ function Top({
               </Button>
             )}
             <Button
-              aria-label="Undo"
               disabled={!history.past.length}
               onClick={() => study.travel("undo")}
-              presentation="icon"
-              size="sm"
-              title="Undo"
-              variant="ghost"
+              size="icon-sm"
+              tooltip="Undo"
+              variant="neutral"
             >
               <Undo2 />
             </Button>
             <Button
-              aria-label="Redo"
               disabled={!history.future.length}
               onClick={() => study.travel("redo")}
-              presentation="icon"
-              size="sm"
-              title="Redo"
-              variant="ghost"
+              size="icon-sm"
+              tooltip="Redo"
+              variant="neutral"
             >
               <Redo2 />
             </Button>

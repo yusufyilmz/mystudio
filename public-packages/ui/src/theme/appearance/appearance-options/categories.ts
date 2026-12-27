@@ -9,11 +9,8 @@ import {
   Type,
 } from "lucide-react";
 
-import type {
-  AppearanceText,
-  HiddenSetting,
-} from "../../providers/labels/appearance-config-context";
 import { type AppearanceTile, appearanceSections, effectGroups } from "../../variables";
+import type { AppearanceText, HiddenSetting } from "../appearance-text";
 
 const categories = [
   ["Theme", LayoutGrid],

@@ -212,7 +212,12 @@ export function CollectionsView(props: Props) {
         </form>
         {collection && saveEntry && (
           <div className="min-w-0 scroll-mt-24" id="entry-form" tabIndex={-1}>
-            <EntryForm collection={collection} entry={entry} save={saveEntry} />
+            <EntryForm
+              collection={collection}
+              entry={entry}
+              key={collection.slug}
+              save={saveEntry}
+            />
           </div>
         )}
       </div>

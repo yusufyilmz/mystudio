@@ -66,13 +66,11 @@ export function FolderStack({
         <div className="flex h-10 items-center justify-end">
           <Button
             aria-controls={listId}
-            aria-label={resetLabel}
             className="size-8 rounded-full bg-card shadow-sm"
             onClick={() => setSelectedId(null)}
-            presentation="icon"
-            size="sm"
-            title={resetLabel}
-            variant="ghost"
+            size="icon-sm"
+            tooltip={resetLabel}
+            variant="neutral"
           >
             <RotateCcw aria-hidden="true" />
           </Button>
@@ -210,7 +208,7 @@ export function FolderStackItem({
           id={tabId}
           onClick={onActivate}
           type="button"
-          unstyled
+          variant="unstyled"
         >
           <span
             aria-hidden="true"

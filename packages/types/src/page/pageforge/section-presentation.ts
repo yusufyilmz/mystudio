@@ -25,7 +25,7 @@ export const pageForgeSectionThemeSchema = z.strictObject(fields).partial();
 export type PageForgeSectionTheme = z.output<typeof pageForgeSectionThemeSchema>;
 
 const surface = {
-  borderEffect: z.enum(["none", "gradient", "beam", "reflective", "shine"]),
+  borderEffect: z.enum(["none", "gradient", "beam", "reflective", "shine", "shimmer"]),
   composition: z.enum([
     "none",
     "editorial",
@@ -55,6 +55,23 @@ const surface = {
     "fold",
     "halo",
   ]),
+  gradient: z.enum([
+    "cosmic",
+    "primary",
+    "secondary",
+    "accent",
+    "accent-glow",
+    "rainbow",
+    "sunset",
+    "ocean",
+    "forest",
+    "fire",
+    "ice",
+    "earth",
+    "sky",
+    "platform",
+  ]),
+  hoverEffect: z.enum(["none", "glow", "tilt", "glow-and-tilt", "spotlight"]),
   lighting: z.enum(["none", "ambient", "directional", "accent", "edge"]),
   material: z.enum([
     "none",
@@ -106,21 +123,6 @@ export const pageForgeSectionBackgroundSchema = z
     dots: z.union([
       z.enum(["fine", "wide"]),
       z.strictObject({ ...tuning, radius: size, size }).partial(),
-    ]),
-    gradient: z.enum([
-      "cosmic",
-      "primary",
-      "secondary",
-      "accent",
-      "rainbow",
-      "sunset",
-      "ocean",
-      "forest",
-      "fire",
-      "ice",
-      "earth",
-      "sky",
-      "platform",
     ]),
     grid: z.union([
       z.enum(["regular", "wide"]),
@@ -200,10 +202,10 @@ export const pageForgeSectionCardSchema = z
     accentSize: z.number().positive().max(32),
     allowOverflow: z.boolean(),
     appearance: z.enum(["default", "header", "muted", "none", "subtle"]),
+    // Read older cards. The editor writes gradient instead.
     backdrop: z.enum(["none", "accent"]),
     fontStyle: z.enum(["normal", "italic"]),
     fullWidth: z.boolean(),
-    hoverEffect: z.enum(["none", "glow", "tilt", "glow-and-tilt"]),
     interaction: z.enum(["lift", "static"]),
     layout: z.enum(["stack", "plain", "custom"]),
     motion: z.enum(["none", "pulse", "entrance", "fade-in", "float"]),

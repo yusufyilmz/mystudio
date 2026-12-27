@@ -10,13 +10,13 @@ const { renderProp } = figma.helpers.react;
 const position = instance.getEnum("position", {
   bottom: "bottom",
   left: "left",
-  off: "off",
+  off: undefined,
   right: "right",
   top: "top",
 });
 
 export default {
-  example: figma.code`<Card${renderProp("accent", position)} />`,
+  example: figma.code`<Card${renderProp("borderAccent", position)} />`,
   id: "mystudio-v2-card-accent",
   imports: ['import { Card } from "@mystudio/ui/card";'],
   metadata: { nestable: true },

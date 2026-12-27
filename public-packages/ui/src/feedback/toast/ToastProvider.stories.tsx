@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, waitFor } from "storybook/test";
+import { expect, waitFor, within } from "storybook/test";
 
 import { VariantGallery } from "../../__mocks__/VariantGallery";
 import { Button } from "../../actions/button";
@@ -12,21 +12,18 @@ import { type ToastType, useToast } from "./toast-context";
 function Actions() {
   const { showError, showInfo, showSuccess, showWarning } = useToast();
   return (
-    <>
-      <div className="flex flex-wrap justify-center gap-sm">
-        <Button onClick={() => showSuccess("Changes saved")}>Save</Button>
-        <Button onClick={() => showInfo("Draft is still private")} variant="secondary">
-          Check draft
-        </Button>
-        <Button onClick={() => showWarning("Check the domain")} variant="secondary">
-          Check domain
-        </Button>
-        <Button onClick={() => showError("Publish failed")} variant="secondary">
-          Publish
-        </Button>
-      </div>
-      <ToastViewport />
-    </>
+    <div className="flex flex-wrap justify-center gap-sm">
+      <Button onClick={() => showSuccess("Changes saved")}>Save</Button>
+      <Button onClick={() => showInfo("Draft is still private")} variant="secondary">
+        Check draft
+      </Button>
+      <Button onClick={() => showWarning("Check the domain")} variant="secondary">
+        Check domain
+      </Button>
+      <Button onClick={() => showError("Publish failed")} variant="secondary">
+        Publish
+      </Button>
+    </div>
   );
 }
 
@@ -52,11 +49,11 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   play: async ({ canvas, userEvent }) => {
-    await expect(canvas.queryByRole("status")).toBeNull();
+    await expect(within(document.body).queryByRole("status")).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
-    await expect(canvas.getByRole("status")).toHaveTextContent("Changes saved");
-    await userEvent.click(canvas.getByRole("button", { name: "Dismiss" }));
-    await waitFor(() => expect(canvas.queryByRole("status")).toBeNull());
+    await expect(within(document.body).getByRole("status")).toHaveTextContent("Changes saved");
+    await userEvent.click(within(document.body).getByRole("button", { name: "Dismiss" }));
+    await waitFor(() => expect(within(document.body).queryByRole("status")).toBeNull());
   },
 };
 
@@ -77,7 +74,7 @@ export const Variants: Story = {
         ] as const
       ).map(([severity, message]) => [
         severity,
-        <ToastProvider key={severity}>
+        <ToastProvider key={severity} viewport={false}>
           <Shown message={message} severity={severity} />
         </ToastProvider>,
       ])}
@@ -89,7 +86,7 @@ export const ReplacesMessage: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await userEvent.click(canvas.getByRole("button", { name: "Publish" }));
-    await waitFor(() => expect(canvas.getByText("Publish failed")).toBeVisible());
-    await expect(canvas.queryByText("Changes saved")).toBeNull();
+    await waitFor(() => expect(within(document.body).getByText("Publish failed")).toBeVisible());
+    await expect(within(document.body).queryByText("Changes saved")).toBeNull();
   },
 };

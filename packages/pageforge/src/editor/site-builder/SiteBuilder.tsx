@@ -121,7 +121,7 @@ function PageCard({ page, home }: { page: Page; home: boolean }) {
           <Button
             aria-label={`Edit ${page.title}`}
             href={page.href}
-            variant={home ? "default" : "outline"}
+            variant={home ? "primary" : "outline"}
           >
             Edit
             <ArrowRight />

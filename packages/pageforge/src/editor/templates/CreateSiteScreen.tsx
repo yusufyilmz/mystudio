@@ -259,8 +259,8 @@ export function CreateSiteScreen({
                     className="h-full gap-md p-md text-left [&>div:last-child]:mt-auto"
                     kind="template"
                     kindLabel={starter.category ?? "Basics"}
+                    media={<StarterPreview size="card" starter={starter} />}
                     metadata={starter.pages.map((page) => page.document.title).join(" · ")}
-                    preview={<StarterPreview size="card" starter={starter} />}
                     primaryAction={{ href: designHref(sitesPath, starter), label: labels.use }}
                     secondaryAction={{
                       href: previewHref(sitesPath, starter),

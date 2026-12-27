@@ -14,6 +14,7 @@ export function HomeWebsitesSection({ hrefs, locale = "en" }: HomeWebsitesSectio
   return (
     <ShowcaseBlock
       accent={websites.accent}
+      bleed
       description={websites.description}
       eyebrow={websites.eyebrow}
       headingId="examples-title"

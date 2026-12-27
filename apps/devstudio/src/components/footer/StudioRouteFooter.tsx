@@ -2,7 +2,6 @@ import { PageFooter } from "@mystudio/ui/footer";
 
 import { saveAccountLocaleAction } from "@/actions/account/save-account-locale";
 import { StudioHeaderLink } from "@/components/header/StudioHeaderLink";
-import { hasStudioDraft } from "@/components/header/studio-navigation";
 import { PageLanguage } from "@/components/page-language/PageLanguage";
 import { studioFieldClass } from "@/components/styles/studio-field";
 import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
@@ -17,14 +16,10 @@ export async function StudioRouteFooter({ path }: { path: string }) {
   return (
     <div className={`contents ${studioFieldClass}`}>
       <PageFooter
-        footerGroups={
-          hasStudioDraft(path)
-            ? footerGroups
-            : footerGroups.map((group) => ({
-                ...group,
-                links: group.links.map((link) => ({ ...link, linkAs: StudioHeaderLink })),
-              }))
-        }
+        footerGroups={footerGroups.map((group) => ({
+          ...group,
+          links: group.links.map((link) => ({ ...link, linkAs: StudioHeaderLink })),
+        }))}
         footerLabels={footerLabels}
         homeHref={homeHref}
         language={

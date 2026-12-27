@@ -8,9 +8,11 @@ import { ThemePreviewBlock } from "./ThemePreviewBlock";
 describe("ThemePreviewBlock", () => {
   afterEach(cleanup);
 
-  it("highlights both panels on hover", () => {
+  it("keeps both panels still while using the picker", () => {
     const { container } = render(<ThemePreviewBlock {...themeDemoProps} />);
-    expect(container.querySelectorAll('[data-slot="card"][data-hover="lift"]')).toHaveLength(2);
+    expect(
+      container.querySelectorAll('[data-slot="card"][data-interaction="static"]'),
+    ).toHaveLength(2);
   });
 
   it("repaints its own preview from the picker without an outer provider", () => {

@@ -72,7 +72,15 @@ export const Compact: AgendaStory = {
     ),
   ],
 };
-export const Empty: AgendaStory = { ...agendaStory, args: { ...agendaStory.args, entries: [] } };
+export const Empty: AgendaStory = {
+  ...agendaStory,
+  args: { ...agendaStory.args, entries: [], onNewEvent: fn() },
+  play: async ({ args, canvas, userEvent }) => {
+    await expect(canvas.getByRole("heading", { level: 3, name: "Nothing planned" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Add event" }));
+    await expect(args.onNewEvent).toHaveBeenCalledTimes(1);
+  },
+};
 
 const agendaEntryStates = [
   "pending",

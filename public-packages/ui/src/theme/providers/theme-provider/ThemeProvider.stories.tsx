@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 
 import { Button } from "../../../actions/button";
+import { Background } from "../../../layout/background";
 import { ThemeProvider } from "./ThemeProvider";
 import { useThemeControls } from "./theme-context";
 import { createThemeStore, type ThemeAccount } from "./theme-store";
@@ -91,18 +92,65 @@ function SetterDemo() {
   );
 }
 
+function BackgroundControls() {
+  const { setAppearanceVariables } = useAppearance();
+  return (
+    <Background className="flex min-h-56 items-end gap-sm p-lg">
+      <Button onClick={() => setAppearanceVariables({ effect: "mesh" })} type="button">
+        Use mesh
+      </Button>
+      <Button
+        onClick={() => setAppearanceVariables({ effect: undefined })}
+        type="button"
+        variant="outline"
+      >
+        Restore aurora
+      </Button>
+    </Background>
+  );
+}
+
+function BackgroundDemo() {
+  const store = useMemo(
+    () => createThemeStore({ storageKey: "storybook:theme-provider:background", version: 1 }),
+    [],
+  );
+  return (
+    <ThemeProvider
+      background={{ effect: "aurora", fill: "card" }}
+      defaultMode="light"
+      store={store}
+    >
+      <BackgroundControls />
+    </ThemeProvider>
+  );
+}
+
 const meta = {
   args: { save: "succeeds" },
   component: Demo,
   parameters: { layout: "padded" },
   tags: ["autodocs"],
-  title: "UI/theme/providers/Theme Provider",
+  title: "UI/Theme/Providers/Theme Provider",
 } satisfies Meta<typeof Demo>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const BackgroundDefaults: Story = {
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const layer = canvasElement.querySelector('[data-layer="effect"]');
+    await userEvent.click(canvas.getByRole("button", { name: "Use mesh" }));
+    await expect(document.documentElement).toHaveAttribute("data-effect", "mesh");
+    await expect(layer).toHaveAttribute("data-background-effect", "mesh");
+    await userEvent.click(canvas.getByRole("button", { name: "Restore aurora" }));
+    await expect(document.documentElement).toHaveAttribute("data-effect", "aurora");
+    await expect(layer).toHaveAttribute("data-background-effect", "aurora");
+  },
+  render: () => <BackgroundDemo />,
+};
 
 export const Saving: Story = {
   args: { save: "waits" },

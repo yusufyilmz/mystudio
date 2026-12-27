@@ -13,6 +13,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Empty: Story = {
   play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { level: 3, name: "No open boards" })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Create board" })).toHaveAttribute(
       "href",
       "/studio/trello/new",

@@ -58,7 +58,7 @@ export function ContactForm({ email, language, preview = false }: ContactFormOpt
           disabled={preview}
           startIcon={<Mail />}
           type={preview ? "button" : "submit"}
-          variant="default"
+          variant="primary"
         >
           {text.formOpenEmail}
         </Button>

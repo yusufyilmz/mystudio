@@ -1,5 +1,7 @@
 "use client";
 
+import "./navigation-menu-destination.css";
+
 import type { ComponentProps, ElementType, ReactNode } from "react";
 
 import { NavigationMenu as NavigationMenuPrimitive } from "radix-ui";

@@ -45,10 +45,10 @@ export function ThemePreviewBlock({
       />
       <PreviewThemeBoundary>
         <div className="grid items-start gap-lg lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
-          <Card className={panel} interaction="lift" layout="custom">
+          <Card className={panel} layout="custom">
             <ThemeDemoPicker {...picker} />
           </Card>
-          <Card className={panel} interaction="lift" layout="custom">
+          <Card className={panel} layout="custom">
             <PortfolioPreview {...preview} controls={false} />
             {note && <p className="mt-sm text-xs text-muted-foreground">{note}</p>}
           </Card>

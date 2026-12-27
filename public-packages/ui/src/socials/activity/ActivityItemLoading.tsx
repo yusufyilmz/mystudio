@@ -1,4 +1,7 @@
+"use client";
+
 import { Skeleton } from "../../feedback/skeleton";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 
 export type ActivityItemLoadingProps = {
@@ -11,10 +14,10 @@ export type ActivityItemLoadingProps = {
  * A placeholder row shaped like ActivityItem while its content loads. The shapes
  * pulse only while this component is mounted; reduced motion makes them static.
  */
-export function ActivityItemLoading({
-  className,
-  label = "Loading activity",
-}: ActivityItemLoadingProps) {
+export function ActivityItemLoading({ className, label: labelProp }: ActivityItemLoadingProps) {
+  const uiText = useUiText("activityItemLoading");
+  const label = labelProp === undefined ? uiText("loadingActivity", "Loading activity") : labelProp;
+
   return (
     <div
       aria-label={label}

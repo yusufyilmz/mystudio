@@ -6,7 +6,7 @@ import { RotateCcw } from "lucide-react";
 
 import { ChoiceTiles } from "../../../editors/ChoiceTiles";
 import { Typography } from "../../../typography/typography";
-import { useAppearanceText } from "../../providers/labels/appearance-config-context";
+import { useAppearanceText } from "../../appearance/appearance-text";
 import { type PortfolioTheme, portfolioThemes } from "../../variables/portfolio-themes";
 
 export type PortfolioThemePickerProps = {

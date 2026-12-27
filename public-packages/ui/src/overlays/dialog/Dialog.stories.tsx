@@ -6,6 +6,7 @@ import { VariantGallery } from "../../__mocks__/VariantGallery";
 import { Button } from "../../actions/button";
 import {
   Dialog,
+  DialogCancel,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -26,9 +27,11 @@ const meta = {
       parameters.variantGallery ? (
         <Story />
       ) : (
-        <Dialog defaultOpen={!parameters.startClosed}>
+        <Dialog defaultOpen={!parameters.startClosed} variant={parameters.variant}>
           <DialogTrigger asChild>
-            <Button variant="outline">Open dialog</Button>
+            <Button variant="outline">
+              {parameters.variant === "alert" ? "Delete draft" : "Open dialog"}
+            </Button>
           </DialogTrigger>
           <Story />
         </Dialog>
@@ -153,5 +156,87 @@ export const CustomHeader: Story = {
       </header>
       Check your details before saving.
     </DialogPanel>
+  ),
+};
+
+const alertActions = (
+  <>
+    <DialogCancel asChild>
+      <Button variant="outline">Cancel</Button>
+    </DialogCancel>
+    <DialogClose asChild>
+      <Button variant="destructive">Delete</Button>
+    </DialogClose>
+  </>
+);
+
+export const Alert: Story = {
+  args: {
+    actions: alertActions,
+    description: "This draft will be permanently deleted.",
+    title: "Delete draft?",
+  },
+  parameters: { design: figmaDesign("244:5471"), variant: "alert" },
+};
+
+export const AlertSmall: Story = {
+  args: { ...Alert.args, size: "sm" },
+  parameters: { ...Alert.parameters, design: figmaDesign("244:5481") },
+};
+
+export const AlertWithMedia: Story = {
+  ...Alert,
+  args: { ...Alert.args, showMedia: true },
+};
+
+export const AlertInteraction: Story = {
+  ...Alert,
+  parameters: { ...Alert.parameters, startClosed: true },
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: "Delete draft" });
+    const portal = within(document.body);
+    await userEvent.click(trigger);
+    const alert = await portal.findByRole("alertdialog", { name: "Delete draft?" });
+    const cancel = within(alert).getByRole("button", { name: "Cancel" });
+    await expect(cancel).toHaveFocus();
+    await userEvent.click(cancel);
+    await waitFor(() => expect(portal.queryByRole("alertdialog")).toBeNull());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
+
+export const AlertCompactWithMedia: Story = {
+  ...AlertSmall,
+  args: { ...AlertSmall.args, showMedia: true },
+  globals: { viewport: { isRotated: false, value: "phone" } },
+};
+
+export const AlertDarkWithMedia: Story = {
+  ...AlertWithMedia,
+  globals: { mode: "dark" },
+};
+
+export const AlertAllVariants: Story = {
+  args: Alert.args,
+  parameters: { design: figmaDesign("244:5470"), layout: "padded", variantGallery: true },
+  render: (args) => (
+    <VariantGallery
+      variants={(
+        [
+          ["Default", "md", false],
+          ["Small", "sm", false],
+          ["With media", "md", true],
+          ["Small with media", "sm", true],
+        ] as const
+      ).map(([label, size, showMedia]) => [
+        label,
+        <Dialog key={label} variant="alert">
+          <DialogTrigger asChild>
+            <Button variant="outline">{`Delete draft · ${label}`}</Button>
+          </DialogTrigger>
+          <DialogContent {...args} showMedia={showMedia} size={size} />
+        </Dialog>,
+      ])}
+    />
   ),
 };

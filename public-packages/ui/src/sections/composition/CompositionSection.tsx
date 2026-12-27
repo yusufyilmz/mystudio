@@ -44,7 +44,7 @@ function sectionBody(section: CompositionContent, variant: string) {
         <Button
           className="h-auto max-w-full whitespace-normal wrap-break-word py-s"
           href={section.href}
-          variant={variant === "link" ? "link" : "default"}
+          variant={variant === "link" ? "link" : "primary"}
         >
           {section.label}
         </Button>

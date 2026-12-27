@@ -1,6 +1,9 @@
-import { Button } from "../../actions/button";
+"use client";
+
 import { Toolbar } from "../../actions/toolbar";
+import { MenuItem } from "../../overlays/menu-item";
 import { cn } from "../../styles/cn";
+import { useUiText } from "../locale";
 
 export const previewDevices = ["desktop", "phone"] as const;
 export const previewAppearances = ["light", "dark"] as const;
@@ -45,10 +48,12 @@ export function PreviewToolbar({
   zoom,
   onZoomChange,
 }: PreviewToolbarProps) {
+  const uiText = useUiText("previewToolbar");
+
   return (
     <Toolbar className={cn("justify-between p-s", className)} data-slot="preview-toolbar">
       <PreviewChoices
-        label={labels?.device ?? "Preview device"}
+        label={labels?.device ?? uiText("previewDevice", "Preview device")}
         labels={labels}
         onChange={onDeviceChange}
         options={previewDevices}
@@ -56,7 +61,7 @@ export function PreviewToolbar({
       />
       {zoom && onZoomChange && (
         <PreviewChoices
-          label={labels?.zoom ?? "Canvas zoom"}
+          label={labels?.zoom ?? uiText("canvasZoom", "Canvas zoom")}
           labels={labels}
           onChange={onZoomChange}
           options={zoomLevels}
@@ -64,7 +69,7 @@ export function PreviewToolbar({
         />
       )}
       <PreviewChoices
-        label={labels?.appearance ?? "Website appearance"}
+        label={labels?.appearance ?? uiText("websiteAppearance", "Website appearance")}
         labels={labels}
         onChange={onAppearanceChange}
         options={previewAppearances}
@@ -87,22 +92,23 @@ function PreviewChoices<T extends Choice>({
   options: readonly T[];
   selected: T;
 }) {
+  const uiText = useUiText("previewToolbar");
   return (
     <fieldset className="m-0 flex min-w-0 flex-wrap items-center gap-xs border-0 p-0">
       <legend className="sr-only">{label}</legend>
       {options.map((option) => {
         const isSelected = option === selected;
         return (
-          <Button
+          <MenuItem
             aria-pressed={isSelected}
-            className="relative h-auto min-h-7 max-w-full text-center whitespace-normal capitalize wrap-anywhere after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:transition-colors after:motion-duration-fast aria-pressed:border-border aria-pressed:bg-primary/8 aria-pressed:after:bg-primary"
+            className="w-auto max-w-full whitespace-normal wrap-anywhere"
+            data-active={isSelected || undefined}
             key={option}
+            nav
             onClick={() => onChange(option)}
-            size="sm"
-            variant={isSelected ? "outline" : "ghost"}
           >
-            {labels?.[option] ?? defaultLabels[option]}
-          </Button>
+            {labels?.[option] ?? uiText(option, defaultLabels[option])}
+          </MenuItem>
         );
       })}
     </fieldset>

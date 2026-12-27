@@ -1,4 +1,5 @@
 import { Button } from "../../actions/button";
+import { UiText } from "../../layout/locale";
 import { cvSectionStyles } from "./cv-section-styles";
 
 type CVSectionProps = {
@@ -16,9 +17,9 @@ export function CVSection({ cvHref = "/cv.pdf", cvFileName = "cv.pdf" }: CVSecti
           className={cvSectionStyles.download}
           download={cvFileName}
           href={cvHref}
-          variant="default"
+          variant="primary"
         >
-          Download CV
+          <UiText english="Download CV" group="cvSection" message="downloadCv" />
         </Button>
         <div aria-hidden="true" className={cvSectionStyles.preview} data-slot="cv-document-preview">
           <div className={cvSectionStyles.paper}>

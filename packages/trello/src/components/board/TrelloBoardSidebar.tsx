@@ -29,16 +29,15 @@ const BoardIcon: FC<BoardIconProps> = ({ board, isSelected = false, onClick, com
   if (compact) {
     return (
       <Button
-        aria-label={board.name}
         className={cn(
           "size-10",
           isSelected ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground",
         )}
         onClick={() => onClick?.(board)}
-        presentation="icon"
-        title={board.name}
+        size="icon-lg"
+        tooltip={board.name}
         type="button"
-        variant="ghost"
+        variant="neutral"
       >
         📋
       </Button>
@@ -55,7 +54,7 @@ const BoardIcon: FC<BoardIconProps> = ({ board, isSelected = false, onClick, com
       )}
       onClick={() => onClick?.(board)}
       type="button"
-      variant={isSelected ? "default" : "outline"}
+      variant={isSelected ? "primary" : "outline"}
     >
       <span aria-hidden className="size-6 shrink-0 rounded-sm" style={{ backgroundColor }} />
       <Flex className="min-w-0 flex-1" direction="column" gap="xs">
@@ -201,12 +200,12 @@ export const TrelloBoardSidebar: FC<TrelloBoardSidebarProps> = ({
       >
         <Flex align="center" className="px-2 py-4" direction="column" gap="sm">
           <Button
-            aria-label="Expand sidebar"
             className="bg-[#0079bf] size-10 text-white hover:bg-[#0079bf]/90"
             onClick={onToggleCollapse}
-            presentation="icon"
-            title="Expand sidebar"
+            size="icon-lg"
+            tooltip="Expand sidebar"
             type="button"
+            variant="neutral"
           >
             ▶
           </Button>
@@ -222,13 +221,12 @@ export const TrelloBoardSidebar: FC<TrelloBoardSidebarProps> = ({
           ))}
 
           <Button
-            aria-label="Create new board"
             className={cn("size-10 border border-dashed text-lg", trelloAccent)}
             onClick={createBoardTrigger}
-            presentation="icon"
-            title="Create new board"
+            size="icon-lg"
+            tooltip="Create new board"
             type="button"
-            variant="ghost"
+            variant="neutral"
           >
             +
           </Button>
@@ -250,13 +248,12 @@ export const TrelloBoardSidebar: FC<TrelloBoardSidebarProps> = ({
             Your Boards
           </Heading>
           <Button
-            aria-label="Collapse sidebar"
             className="text-muted-foreground"
             onClick={onToggleCollapse}
-            presentation="icon"
-            title="Collapse sidebar"
+            size="icon-lg"
+            tooltip="Collapse sidebar"
             type="button"
-            variant="ghost"
+            variant="neutral"
           >
             ◀
           </Button>

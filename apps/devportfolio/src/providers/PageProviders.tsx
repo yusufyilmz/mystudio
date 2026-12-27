@@ -2,24 +2,29 @@
 
 import type { ReactNode } from "react";
 
-import { LocaleProvider } from "@internal/config/i18n/react";
+import { getMessages, type Locale } from "@internal/config/i18n";
 import { PageProviders as SharedPageProviders } from "@mystudio/ui/page-shell";
 
 import { themeStore } from "@/stores/theme/theme-store";
 
 type Props = {
   children: ReactNode;
-  locale: "en" | "tr";
+  locale: Locale;
   mode: "light" | "dark";
   theme: "platform" | "paper";
 };
 
 export function PageProviders({ children, locale, mode, theme }: Props) {
   return (
-    <LocaleProvider locale={locale}>
-      <SharedPageProviders accent="cyan" defaultMode={mode} defaultTheme={theme} store={themeStore}>
-        {children}
-      </SharedPageProviders>
-    </LocaleProvider>
+    <SharedPageProviders
+      accent="cyan"
+      defaultMode={mode}
+      defaultTheme={theme}
+      locale={locale}
+      messages={getMessages(locale)}
+      store={themeStore}
+    >
+      {children}
+    </SharedPageProviders>
   );
 }

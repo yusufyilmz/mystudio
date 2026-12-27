@@ -40,6 +40,20 @@ export const Standard: Story = {
   ),
 };
 
+export const Navigation: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const current = canvas.getByRole("link", { current: "page", name: "Billing" });
+    await expect(getComputedStyle(current).backgroundImage).toContain("linear-gradient");
+    await userEvent.tab();
+    await expect(current).toHaveFocus();
+  },
+  render: () => (
+    <MenuItem aria-current="page" href="#billing" icon={<CreditCard />} nav>
+      Billing
+    </MenuItem>
+  ),
+};
+
 export const RoundedLink: Story = {
   render: () => (
     <MenuItem density="comfortable" href="#billing" icon={<CreditCard />} presentation="rounded">
@@ -97,6 +111,12 @@ export const AllVariants: Story = {
             key="rounded-link"
             presentation="rounded"
           >
+            Billing
+          </MenuItem>,
+        ],
+        [
+          "Current page",
+          <MenuItem aria-current="page" href="#billing" icon={<CreditCard />} key="nav" nav>
             Billing
           </MenuItem>,
         ],

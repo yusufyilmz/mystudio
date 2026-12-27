@@ -1,6 +1,9 @@
+"use client";
+
 import type { ComponentProps, ReactNode } from "react";
 
 import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 
@@ -34,13 +37,13 @@ export type AssistantProposalProps = Omit<ComponentProps<"article">, "title"> & 
  * facts to confirm and the choices to apply, edit or discard. It never saves on its own.
  */
 export function AssistantProposal({
-  title = "Proposed change",
-  status = "Not applied",
+  title: titleProp,
+  status: statusProp,
   summary,
   facts = [],
-  currentLabel = "Now",
+  currentLabel: currentLabelProp,
   currentCopy,
-  suggestedLabel = "Suggested",
+  suggestedLabel: suggestedLabelProp,
   suggestedCopy,
   draftNote,
   layout = "comparison",
@@ -51,6 +54,14 @@ export function AssistantProposal({
   className,
   ...props
 }: AssistantProposalProps) {
+  const uiText = useUiText("assistantProposal");
+  const title = titleProp === undefined ? uiText("proposedChange", "Proposed change") : titleProp;
+  const status = statusProp === undefined ? uiText("notApplied", "Not applied") : statusProp;
+  const currentLabel =
+    currentLabelProp === undefined ? uiText("currentLabel", "Now") : currentLabelProp;
+  const suggestedLabel =
+    suggestedLabelProp === undefined ? uiText("suggestedLabel", "Suggested") : suggestedLabelProp;
+
   const comparison = layout === "comparison";
   const panel = cn(
     "flex min-w-0 flex-col gap-3 rounded-xl border p-4",
@@ -90,7 +101,9 @@ export function AssistantProposal({
       )}
       {facts.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-muted-foreground">Facts to confirm</span>
+          <span className="text-xs font-medium text-muted-foreground">
+            {uiText("factsConfirm", "Facts to confirm")}
+          </span>
           <ul className="flex flex-wrap gap-2">
             {facts.map((fact) => (
               <li
@@ -136,17 +149,17 @@ export function AssistantProposal({
         <div className="flex flex-wrap items-center gap-2">
           {onApply && (
             <Button onClick={onApply} type="button">
-              Apply to draft
+              {uiText("applyDraft", "Apply to draft")}
             </Button>
           )}
           {onEdit && (
             <Button onClick={onEdit} type="button" variant="outline">
-              Edit first
+              {uiText("editFirst", "Edit first")}
             </Button>
           )}
           {onDiscard && (
             <Button onClick={onDiscard} type="button" variant="ghost">
-              Discard
+              {uiText("discard", "Discard")}
             </Button>
           )}
         </div>

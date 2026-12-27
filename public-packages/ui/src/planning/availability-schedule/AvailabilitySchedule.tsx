@@ -1,9 +1,12 @@
+"use client";
+
 import type { ComponentProps } from "react";
 
 import { Clock } from "lucide-react";
 
 import { Button } from "../../actions/button";
 import { Card } from "../../cards/card";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 import {
@@ -122,11 +125,15 @@ export function AvailabilitySchedule({
   onSave,
   onWindowChange,
   saveHelper,
-  saveLabel = "Save availability",
+  saveLabel: saveLabelProp,
   timezone,
   title,
   ...props
 }: AvailabilityScheduleProps) {
+  const uiText = useUiText("availabilitySchedule");
+  const saveLabel =
+    saveLabelProp === undefined ? uiText("saveLabel", "Save availability") : saveLabelProp;
+
   const compact = layout === "compact";
   return (
     <section
@@ -157,7 +164,7 @@ export function AvailabilitySchedule({
               color="muted"
               variant="caption"
             >
-              Time zone
+              {uiText("timeZone", "Time zone")}
               <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted px-md py-s text-sm font-medium text-foreground">
                 <Clock aria-hidden className="size-4" />
                 {timezone}

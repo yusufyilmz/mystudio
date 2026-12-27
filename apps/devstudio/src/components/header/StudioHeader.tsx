@@ -14,13 +14,12 @@ export type StudioHeaderProps = {
   /** Links to the workspace pages this member may open, after "Workspace". */
   links: { href: string; label: string }[];
   locale: Locale;
-  native?: boolean;
   /** Account and workspace controls at the end of the header. */
   tools?: ReactNode;
 };
 
 /** The header of the signed-in workspace. */
-export function StudioHeader({ links, locale, tools, native }: StudioHeaderProps) {
+export function StudioHeader({ links, locale, tools }: StudioHeaderProps) {
   const copy = studioLayoutLabels(locale, links);
   return (
     // `contents` keeps the header sticky against the page rather than this wrapper.
@@ -31,7 +30,7 @@ export function StudioHeader({ links, locale, tools, native }: StudioHeaderProps
           <Brand aria-label="MyStudio" className="max-lg:[&>span]:hidden" href={copy.homeHref} />
         }
         context="studio"
-        linkAs={native ? undefined : StudioHeaderLink}
+        linkAs={StudioHeaderLink}
         links={copy.links}
         menuLabel={copy.labels.navigation}
         navigationLabel={copy.labels.navigation}

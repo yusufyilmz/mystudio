@@ -126,10 +126,70 @@ const reviewGallery: ItemCollectionEntry[] = reviewCards.map((item, index) => ({
   ),
 }));
 
+export const ScrollVariants: ItemCollectionsStory = {
+  args: { items, label: "Project history", renderer: "timeline" },
+  play: async ({ canvas }) => {
+    const list = (name: string) => canvas.getByRole("list", { name });
+    await expect(list("Project steps").querySelectorAll('[data-reveal="rise"]')).toHaveLength(
+      items.length,
+    );
+    await expect(list("Project history").querySelectorAll('[data-reveal="rise"]')).toHaveLength(
+      items.length,
+    );
+    await expect(list("Combined entrance").querySelectorAll('[data-reveal="sweep"]')).toHaveLength(
+      items.length,
+    );
+    await expect(list("Archive").querySelector("[data-reveal]")).toBeNull();
+  },
+  render: ({ items }) => (
+    <div className="mx-auto max-w-3xl">
+      <VariantGallery
+        variants={[
+          [
+            "Timeline · default stagger",
+            <ItemCollections
+              items={items}
+              key="timeline"
+              label="Project history"
+              renderer="timeline"
+            />,
+          ],
+          [
+            "Steps · default stagger",
+            <ItemCollections items={items} key="steps" label="Project steps" renderer="steps" />,
+          ],
+          [
+            "Steps · staggered sweep",
+            <ItemCollections
+              items={items}
+              key="combined"
+              label="Combined entrance"
+              renderer="steps"
+              scrollVariant={["staggered", "sweep"]}
+            />,
+          ],
+          [
+            "Timeline · motion off",
+            <ItemCollections
+              items={items}
+              key="still"
+              label="Archive"
+              renderer="timeline"
+              scrollVariant={false}
+            />,
+          ],
+        ]}
+        wide
+      />
+    </div>
+  ),
+};
+
 export const MotionAndMedia: ItemCollectionsStory = {
   ...itemCollectionsStory,
   render: () => (
     <div className="grid max-w-3xl gap-lg">
+      <ItemCollections items={reviewCards} label="Project steps" renderer="steps" />
       <ItemCollections animateIn items={reviewCards} label="Elevated cards" />
       <ItemCollections
         items={reviewGallery}

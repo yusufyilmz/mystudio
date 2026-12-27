@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 
 import { VariantGallery } from "../../__mocks__/VariantGallery";
 import { Timeline } from "./Timeline";
@@ -32,6 +33,24 @@ type TimelineStory = StoryObj<typeof timelineStory & { component: typeof Timelin
 
 export const Default: TimelineStory = {
   ...timelineStory,
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole("list");
+    await expect(list.querySelectorAll('[data-reveal="rise"]')).toHaveLength(2);
+    await expect(
+      canvas
+        .getByText("2024")
+        .closest<HTMLElement>("[data-reveal]")
+        ?.style.getPropertyValue("--stagger-index"),
+    ).toBe("1");
+  },
+};
+
+export const StaggeredSweep: TimelineStory = {
+  args: { ...timelineStory.args, scrollVariant: ["staggered", "sweep"] },
+};
+
+export const Still: TimelineStory = {
+  args: { ...timelineStory.args, scrollVariant: false },
 };
 
 export const Narrow: TimelineStory = {
@@ -51,6 +70,18 @@ export const AllVariants: TimelineStory = {
         [
           "With current event",
           <Timeline aria-label="Current milestones" key="with-current-event">
+            {timelineStory.args.children}
+          </Timeline>,
+        ],
+        [
+          "Staggered sweep",
+          <Timeline key="sweep" scrollVariant={["staggered", "sweep"]}>
+            {timelineStory.args.children}
+          </Timeline>,
+        ],
+        [
+          "Motion off",
+          <Timeline key="off" scrollVariant={false}>
             {timelineStory.args.children}
           </Timeline>,
         ],

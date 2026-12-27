@@ -7,6 +7,38 @@ import { MenuItem } from "./MenuItem";
 describe("MenuItem", () => {
   afterEach(cleanup);
 
+  it("runs a standalone action once and respects a cancelled click", () => {
+    const onSelect = vi.fn();
+    render(
+      <>
+        <MenuItem onSelect={onSelect}>Pin</MenuItem>
+        <MenuItem onClick={(event: React.MouseEvent) => event.preventDefault()} onSelect={onSelect}>
+          Unpin
+        </MenuItem>
+      </>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Pin" }));
+    fireEvent.click(screen.getByRole("button", { name: "Unpin" }));
+    expect(onSelect).toHaveBeenCalledOnce();
+  });
+
+  it("keeps a navigation link on the host router and the current page accessible", () => {
+    render(
+      <MenuItem
+        aria-current="page"
+        href="/billing"
+        linkAs={(props: React.ComponentProps<"a">) => <a {...props} data-router="host" />}
+        nav
+      >
+        Billing
+      </MenuItem>,
+    );
+    const link = screen.getByRole("link", { current: "page", name: "Billing" });
+    expect(link.getAttribute("data-router")).toBe("host");
+    expect(link.classList).toContain("navigation-menu-item");
+    expect(link.getAttribute("href")).toBe("/billing");
+  });
+
   it("renders a link when given an href and a disabled button otherwise", () => {
     const { unmount } = render(
       <MenuItem href="/portfolio" icon={<span>i</span>} presentation="rounded">

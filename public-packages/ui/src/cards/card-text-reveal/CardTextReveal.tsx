@@ -54,7 +54,7 @@ export function CardTextReveal({
         disabled={state !== undefined}
         onClick={() => setInternalOpen((value) => !value)}
         type="button"
-        unstyled
+        variant="unstyled"
       >
         {title}
         <ChevronDown

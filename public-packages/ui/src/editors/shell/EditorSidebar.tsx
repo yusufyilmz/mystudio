@@ -3,6 +3,7 @@
 import { FileText, PanelLeft } from "lucide-react";
 
 import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { Sidebar, SidebarNavRow } from "../../navigation/sidebar";
 import { Sheet, SheetContent, SheetTrigger } from "../../overlays/drawer/Sheet";
 import type { EditorWorkspaceProps } from "./types";
@@ -48,18 +49,20 @@ function Sections({ active, disabled, groups, onNavigate, sectionIcons, open }: 
 }
 
 export function EditorSidebar(props: SidebarProps) {
+  const uiText = useUiText("editorSidebar");
+
   const { open, onOpenChange, sectionListId, username } = props;
-  const name = username || "Your draft";
+  const name = username || uiText("draft", "Your draft");
   return (
     <div className={open ? "w-[232px] shrink-0" : "w-[64px] shrink-0"}>
       <nav
-        aria-label="Editor sections"
+        aria-label={uiText("editorSections", "Editor sections")}
         className="fixed start-0 top-[var(--studio-masthead-height,0px)] z-20 h-[calc(100dvh-var(--studio-masthead-height,0px))] w-[inherit]"
         data-slot="sidebar-container"
         id={sectionListId}
       >
         <Sidebar
-          aria-label="Portfolio draft"
+          aria-label={uiText("portfolioDraft", "Portfolio draft")}
           className="w-full"
           data-collapsible={open ? undefined : "icon"}
           footer={
@@ -69,7 +72,8 @@ export function EditorSidebar(props: SidebarProps) {
               </span>
               {open && (
                 <div className="grid min-w-0 text-xs">
-                  <span className="truncate font-medium">{name}</span>Portfolio draft
+                  <span className="truncate font-medium">{name}</span>
+                  {uiText("portfolioDraft", "Portfolio draft")}
                 </div>
               )}
             </div>
@@ -78,16 +82,21 @@ export function EditorSidebar(props: SidebarProps) {
             <>
               {open && (
                 <div className="grid min-w-0 flex-1 text-sm font-medium">
-                  Your portfolio<span className="truncate text-xs font-normal">{name}</span>
+                  {uiText("portfolio", "Your portfolio")}
+                  <span className="truncate text-xs font-normal">{name}</span>
                 </div>
               )}
               <Button
                 aria-controls={sectionListId}
                 aria-expanded={open}
-                aria-label={open ? "Collapse sidebar" : "Expand sidebar"}
                 onClick={() => onOpenChange(!open)}
-                presentation="icon"
-                variant="ghost"
+                size="icon-lg"
+                tooltip={
+                  open
+                    ? uiText("collapseSidebar", "Collapse sidebar")
+                    : uiText("expandSidebar", "Expand sidebar")
+                }
+                variant="neutral"
               >
                 <PanelLeft aria-hidden="true" />
               </Button>
@@ -103,15 +112,25 @@ export function EditorSidebar(props: SidebarProps) {
 }
 
 export function MobileEditorSidebar(props: SidebarProps) {
+  const uiText = useUiText("editorSidebar");
+
   return (
     <Sheet onOpenChange={props.onOpenChange} open={props.open}>
       <SheetTrigger asChild>
-        <Button aria-label="Expand sidebar" presentation="icon" variant="ghost">
+        <Button
+          size="icon-lg"
+          tooltip={uiText("expandSidebar", "Expand sidebar")}
+          variant="neutral"
+        >
           <PanelLeft aria-hidden="true" />
         </Button>
       </SheetTrigger>
-      <SheetContent description={props.username || "Your draft"} side="left" title="Your portfolio">
-        <nav aria-label="Editor sections" id={props.sectionListId}>
+      <SheetContent
+        description={props.username || uiText("draft", "Your draft")}
+        side="left"
+        title={uiText("portfolio", "Your portfolio")}
+      >
+        <nav aria-label={uiText("editorSections", "Editor sections")} id={props.sectionListId}>
           <Sections {...props} />
         </nav>
       </SheetContent>

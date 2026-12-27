@@ -1,6 +1,6 @@
 # One page structure: `PageLayout`
 
-Design, 2026-12-24. Status: **approved**.
+Original design approved 2026-12-24. Updated for route layouts in DevStudio.
 
 ## Why
 
@@ -8,7 +8,7 @@ Every app should be built the same way: MyStudio's public pages, Studio, publish
 
 ## Goals
 
-- One `PageLayout` in `@mystudio/ui`, used once per app, in the root layout.
+- One document per app and one shared page frame per route.
 - Exactly one `<main>` on every page. No page or renderer draws its own.
 - Header and footer are props. Leave one out and it is not drawn.
 
@@ -31,11 +31,9 @@ Every app should be built the same way: MyStudio's public pages, Studio, publish
 - Page metadata stays in `page.tsx` and `layout.tsx`. Only JSON-LD can be a component.
 - Removing the old layouts is a major release of `@mystudio/ui`, which is accepted.
 
-## Approaches
+## Layout ownership
 
-1. **`PageLayout` in each route layout.** Simple in Next, but it appears in several places in every app. Not chosen: one structure per app is the point.
-2. **One at the root, header picked in the browser from the URL.** Studio's header needs account and site data from the server, and the root does not re-run to fetch it. Published sites would also load Studio's header code. Not chosen.
-3. **One at the root, header and footer filled by Next parallel routes.** Chosen. The root still holds the only `PageLayout`. The `@header` and `@footer` folders run on the server for each URL.
+Use `PageLayout` when the whole app has one layout. When routes need different navigation, keep `PageShell` at the root and use `PageFrame` in the route layouts. Both use the same landmarks and effects. Reserve parallel routes for independent navigation such as sign-in and chat dialogs.
 
 ## The component
 
@@ -45,12 +43,9 @@ Every app should be built the same way: MyStudio's public pages, Studio, publish
     lang="en"                        // optional, defaults to "en"
     header={header}                  // optional
     footer={footer}                  // optional
-    background={backgroundProps}     // optional, fixed behind the page
-    surface={{ material: "glass" }}  // optional, painted on the same backdrop
-    scroll={{ progress: true, toTop: true }}
-    pointer={{ circle: true }}
+    background={{ effect: "orbit", surface: "glass" }}
+    foreground={{ scrollProgress: true, scrollToTop: true, pointerCircle: true, celebration: { burst } }}
     navigator={navigatorProps}       // or true
-    celebration={{ burst }}
     companion={companion}            // optional
     structuredData={structuredData}
     className={htmlClasses}          // <html>
@@ -65,9 +60,17 @@ Every app should be built the same way: MyStudio's public pages, Studio, publish
 </PageProviders>
 ```
 
-`PageProviders` stays outside and draws nothing of its own, only context. The notification view moves from it into `PageLayout`, because `PageLayout` draws `<html>`. Without a `PageProviders` around it, `PageLayout` draws no notification view.
+`PageProviders` wraps `PageLayout`. Its `ToastProvider` renders open notifications into `document.body` through a portal so no element appears outside `<html>`.
 
-Each folder in `effects/` has its own prop, and an omitted prop draws nothing. Pieces that wrap content, such as `PointerDepth`, `ScrollProcess` and `Unveil`, stay in pages.
+`PageLayout` uses `PageShell` to render the document. They share the document settings, including the language, colour mode, boot script and structured data. `PageLayout` defaults to English. Pass `lang` explicitly when using `PageShell` directly.
+
+`PageLayout`, `PageFrame`, `PageShell` and `PageMain` take `background?: BackgroundOptions` for the fixed backdrop. Put the base colour in `background.fill`, the finish in `background.surface` and any lighting, artwork or border in that same object.
+
+`PageLayout` and `PageFrame` accept `foreground?: ForegroundOptions` from `@mystudio/ui/page-shell`. Group `pointerCircle`, `celebration`, `scrollProgress`, `scrollToTop` and `scrollButton` there. Keep `navigator` and `scrollVariant` on the frame. Pass section IDs to `scrollButton`. With `scrollToTop` the same button returns to the top at the last section.
+
+For a panel, pass the same `foreground` object to `Background` or `SectionBackground`. Import `ForegroundOptions` from `@mystudio/ui/background` or `@mystudio/ui/page-shell`. Pointer rings and confetti stay inside the panel. Scroll controls track the nearest scrolling container, falling back to the page. Avoid adding the same controls twice for one container.
+
+`scrollVariant` accepts `"reveal"`, `"sweep"`, `"staggered"`, `"parallax"` or an array such as `["staggered", "sweep"]`. The layout animates direct children of `main` and leaves the header and footer still. For individual sections, use `ScrollMotion` with `variant`. Read-only `Steps`, direct `TimelineItem` children of `Timeline` and the matching `ItemCollections` renderers stagger by default. Numbered markers and navigation buttons stay still. Pass `scrollVariant={false}` to disable their motion.
 
 `main` is full width with no padding. Each page sets its own width. Studio's look is the default.
 
@@ -77,28 +80,21 @@ A single-surface app passes its header and footer directly. It needs no parallel
 
 ```text
 app/
-  layout.tsx                  PageLayout header={header} footer={footer}
-  @header/                    one page.tsx per URL with a header, in the same route groups
-    [...rest]/page.tsx        every other URL, draws nothing
-  @footer/                    the same, without the editor
-  studio/layout.tsx           form styles and companion only
+  layout.tsx                                    PageProviders and PageShell
+  (platform)/layout.tsx                         home, sign-in, legal pages and examples
+    @auth/(.)login/page.tsx                     sign-in dialog
+  (studio-internal)/studio/layout.tsx            Studio navigation, form styles and drafts
+    @chat/(.)chat/page.tsx                      assistant sheet
+    sites/[siteId]/layout.tsx                   active site navigation
+  (studio-bare)/studio/layout.tsx                standalone chat and previews
+  (studio)/[username]/layout.tsx                 public pages, with Studio layouts for edit and review
 ```
 
-Next ignores optional catch-alls in slots, so `studio` needs both `page.tsx` and `[...path]/page.tsx`. The folders decide the result: public header for home and legal pages, Studio header for Studio and editors, nothing for chat, previews, published sites and every other URL.
+The Studio companion opens `/studio/chat` in the `@chat` slot. Direct visits, refreshes and native links from editors open the standalone chat. Both use the same authenticated profile loader. Back closes the panel. Unsent text and applied profile edits stay in the Studio layout until a full load.
 
-`StudioPage` keeps its title, back button and actions and stops drawing `<main>`.
+The platform frame follows the active page segment. Published sites, portfolios and full-screen previews have no app navigation. The editor has a Studio header only. Review and workspace pages have both controls.
 
-## What is removed
-
-`PlatformLayout` and `StudioLayout`. `PageMain` becomes internal to `PageLayout`. `PageShell` and `PageProviders` stay exported. 17 files render their own `<main>` today and stop doing so.
-
-## Order of work
-
-1. **Prove the slots on a small slice.** The header clears on client navigation, a custom domain shows none, and the build passes with `[username]` beside `[...rest]`. If any of these fails, stop and revisit this design.
-2. Add `PageLayout` with stories and tests.
-3. Switch devstudio and remove every inner `<main>` in the same change, so pages never nest two.
-4. Switch devportfolio.
-5. Remove the old layouts. Update the page skill, devstudio's `AGENTS.md`, the manual testing guide and add the major changeset.
+`StudioPage` keeps its title, back button and actions inside the frame.
 
 ## Verification
 
@@ -106,7 +102,3 @@ Next ignores optional catch-alls in slots, so `studio` needs both `page.tsx` and
 - Browser: home, to Studio, to a published site, checking the header at each step.
 - Custom domain: no MyStudio header or footer.
 - Build both apps, and run `pnpm verify` at the end.
-
-## Left to the builder
-
-Exact prop types, which `PageShell` props pass through, where the gradient and Studio form styles live so published sites do not get them, and the dynamic segment names in the slots.

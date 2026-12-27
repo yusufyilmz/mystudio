@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "../../styles/cn";
+import { HeaderSearch } from "./HeaderSearch";
 import { barSurfaceClass } from "./surface";
 
 export type HeaderContext = "public" | "studio" | "portfolio";
@@ -15,8 +16,12 @@ export interface HeaderProps extends ComponentProps<"header"> {
   leading?: ReactNode;
   /** Primary navigation. Leave it out on narrow screens and move it into a menu. */
   navigation?: ReactNode;
-  /** Optional search field, shown beside the navigation. */
-  search?: ReactNode;
+  /** Center the menu by default, or place it beside the brand or controls with a divider. */
+  navigationPosition?: "left" | "center" | "right";
+  /** Shows the search icon before the actions and receives the query on submit. */
+  onSearch?: (query: string) => void;
+  /** Accessible names for search and close. The search name also labels the field. */
+  searchLabels?: { search: string; close: string };
   /**
    * Appearance and language controls at the very end. On desktop a thin rule separates them
    * from the actions.
@@ -39,9 +44,40 @@ const viewportClasses = {
   tablet: "min-h-14 px-md py-s",
 } satisfies Record<HeaderViewport, string>;
 
+export function HeaderSeparator() {
+  return <span aria-hidden="true" className="h-5 w-px shrink-0 bg-border" data-slot="separator" />;
+}
+
+// Give search the whole row on narrow bars without unmounting the other controls.
+const hideOnNarrow = "@max-2xl/header:group-has-[[data-search-open]]/header:hidden";
+
+function HeaderControls({
+  actions,
+  settings,
+  viewport,
+  onSearch,
+  searchLabels,
+}: Pick<HeaderProps, "actions" | "settings" | "viewport" | "onSearch" | "searchLabels">) {
+  const buttons = (
+    <>
+      {actions}
+      {actions && settings && viewport === "desktop" && <HeaderSeparator />}
+      {settings}
+    </>
+  );
+  if (!onSearch) return buttons;
+  return (
+    <>
+      <HeaderSearch labels={searchLabels} onSearch={onSearch} />
+      {(actions || settings) && (
+        <div className={cn("flex shrink-0 items-center gap-s", hideOnNarrow)}>{buttons}</div>
+      )}
+    </>
+  );
+}
+
 /**
- * Top bar for a page or Studio. It arranges slots but does not own navigation, search or account
- * behaviour, so each app supplies its own controls.
+ * Top bar for a page or Studio. Supply onSearch for built-in search or actions for custom controls.
  */
 export function Header({
   actions,
@@ -49,20 +85,27 @@ export function Header({
   context = "public",
   leading,
   navigation,
-  search,
+  navigationPosition = "center",
+  onSearch,
+  searchLabels,
   settings,
   viewport = "desktop",
   ...props
 }: HeaderProps) {
   const desktop = viewport === "desktop";
   // With centred navigation, both ends take the same share so the links sit in the middle.
-  const centred = (desktop || viewport === "tablet") && Boolean(navigation) && !search;
-  const end = actions || settings;
+  const centred =
+    (desktop || viewport === "tablet") && Boolean(navigation) && navigationPosition === "center";
+  const right = Boolean(navigation) && navigationPosition === "right";
+  const end = Boolean(actions || settings || onSearch);
   return (
     <header
       {...props}
       className={cn(
         "flex min-w-0 items-center gap-s",
+        // The glass backdrop confines the dropdown to this header's stacking context.
+        "has-[[data-slot=navigation-menu-navbar-item][data-state=open]]:z-10",
+        onSearch && "@container/header group/header",
         barSurfaceClass,
         desktop ? contextDesktopClasses[context] : viewportClasses[viewport],
         className,
@@ -71,33 +114,51 @@ export function Header({
       data-material="floating"
       data-viewport={viewport}
     >
-      {leading && (
-        <div className={cn("flex min-w-0 items-center gap-xs", centred ? "flex-1" : "shrink-0")}>
+      {(leading || centred) && (
+        <div
+          className={cn(
+            "flex min-w-0 items-center gap-xs",
+            centred ? "min-w-fit flex-1" : "shrink-0",
+            onSearch && [hideOnNarrow, "group-has-[[data-search-open]]/header:flex-none"],
+          )}
+        >
           {leading}
         </div>
       )}
       {navigation && (
-        <div className={cn("flex min-w-0 items-center gap-xs", !centred && "flex-1")}>
-          {navigation}
-        </div>
-      )}
-      {search && <div className="min-w-0 flex-1 max-w-80">{search}</div>}
-      {end && (
         <div
           className={cn(
-            "ms-auto flex min-w-0 items-center justify-end gap-s",
-            centred ? "flex-1" : "shrink-0",
+            "flex min-w-0 items-center gap-xs",
+            "[&_.navigation-menu-item]:text-[length:calc(0.8125rem*var(--text-scale))] [&_.navigation-menu-item]:leading-5",
+            "[&_.navigation-menu-item:not([aria-current=page],[data-active])]:font-normal",
+            right && "ms-auto",
+            onSearch && "group-has-[[data-search-open]]/header:hidden",
           )}
+          data-slot="header-navigation"
         >
-          {actions}
-          {actions && settings && desktop && (
-            <span
-              aria-hidden="true"
-              className="h-5 w-px shrink-0 bg-border"
-              data-slot="separator"
-            />
+          {navigationPosition === "left" && leading && <HeaderSeparator />}
+          {navigation}
+          {right && end && <HeaderSeparator />}
+        </div>
+      )}
+      {(end || centred) && (
+        <div
+          className={cn(
+            "flex min-w-0 items-center justify-end gap-s",
+            !right && "ms-auto",
+            centred ? "min-w-fit flex-1" : "shrink-0",
+            onSearch &&
+              "group-has-[[data-search-open]]/header:min-w-0 group-has-[[data-search-open]]/header:flex-1",
           )}
-          {settings}
+          data-slot="header-actions"
+        >
+          <HeaderControls
+            actions={actions}
+            onSearch={onSearch}
+            searchLabels={searchLabels}
+            settings={settings}
+            viewport={viewport}
+          />
         </div>
       )}
     </header>

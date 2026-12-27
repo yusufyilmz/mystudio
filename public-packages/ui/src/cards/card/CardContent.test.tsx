@@ -9,6 +9,41 @@ afterEach(cleanup);
 const media = <span aria-hidden className="block size-full bg-muted" />;
 
 describe("CardContent", () => {
+  it("keeps the existing link, text and scrim above the alternate media", () => {
+    const { container, rerender } = render(
+      <CardContent
+        description="A mountain ridge"
+        hoverMedia={<span>Morning</span>}
+        href="#frames"
+        layout="overlay"
+        media={media}
+        overlay="gradient"
+        title="Frames"
+      />,
+    );
+    expect(screen.getByRole("link", { name: "Frames" }).getAttribute("href")).toBe("#frames");
+    expect(screen.getByText("A mountain ridge")).toBeTruthy();
+    const alternate = screen.getByText("Morning").parentElement;
+    expect(alternate?.getAttribute("aria-hidden")).toBe("true");
+    expect(alternate?.nextElementSibling?.getAttribute("data-slot")).toBe("card-content-scrim");
+    rerender(<CardContent href="#frames" layout="overlay" media={media} title="Frames" />);
+    expect(container.querySelector("[data-slot=card-content-hover-media]")).toBeNull();
+    rerender(<CardContent hoverMedia={<span>Morning</span>} title="Frames" />);
+    expect(screen.queryByText("Morning")).toBeNull();
+  });
+
+  it("lets a containing card lay out the media and copy without a second article", () => {
+    const { container } = render(<CardContent embedded media={media} title="Atlas" />);
+    expect(screen.queryByRole("article")).toBeNull();
+    expect(
+      container.querySelector("[data-slot=card-content]")?.classList.contains("contents"),
+    ).toBe(true);
+    expect(
+      container.querySelector("[data-slot=card-content-media]")?.classList.contains("aspect-video"),
+    ).toBe(false);
+    expect(screen.getByRole("heading", { name: "Atlas" })).toBeTruthy();
+  });
+
   it("raises content cards while keeping minimal content flat", () => {
     const { rerender } = render(<CardContent title="Field notes" />);
     const card = screen.getByRole("article");

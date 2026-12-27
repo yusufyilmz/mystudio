@@ -6,6 +6,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Command as CommandPrimitive } from "cmdk";
 import { Search, X } from "lucide-react";
 
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { menuRowClass, menuSeparatorClass, menuShadow, menuShortcutClass } from "../menu-styles";
 import { usePortalScope } from "../usePortalScope";
@@ -147,10 +148,17 @@ export type CommandDialogProps = {
 export function CommandDialog({
   open,
   onOpenChange,
-  title = "Command palette",
-  description = "Search for a command to run.",
+  title: titleProp,
+  description: descriptionProp,
   children,
 }: CommandDialogProps) {
+  const uiText = useUiText("command");
+  const title = titleProp === undefined ? uiText("commandPalette", "Command palette") : titleProp;
+  const description =
+    descriptionProp === undefined
+      ? uiText("searchCommandRun", "Search for a command to run.")
+      : descriptionProp;
+
   const portal = usePortalScope();
   const focus = useReturnFocus();
   return (
@@ -178,7 +186,7 @@ export function CommandDialog({
             {children}
           </Command>
           <DialogPrimitive.Close
-            aria-label="Close"
+            aria-label={uiText("close", "Close")}
             className="absolute top-2.5 right-2 inline-flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
             <X aria-hidden className="size-4" />

@@ -88,4 +88,55 @@ describe("Tag", () => {
     const tag = screen.getByText("Website").closest("[data-slot='tag']");
     expect(tag?.className).toContain("bg-primary/10");
   });
+
+  it("keeps a single padding and gap when overriding Tag spacing", () => {
+    const { container } = render(
+      <Tag className="gap-0 px-xs" label="Design" presentation="chip" size="l" />,
+    );
+    const chip = container.querySelector("[data-slot='tag']");
+    const spacing = Array.from(chip?.classList ?? []).filter((name) => /^(gap|px)-/.test(name));
+    expect(spacing).toEqual(["gap-0", "px-xs"]);
+  });
+
+  it("marks the chip presentation as selected by default", () => {
+    render(<Tag label="Design" onClick={() => undefined} presentation="chip" />);
+    expect(screen.getByRole("button", { name: "Design" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+  });
+
+  it.each([
+    [true, "brand"],
+    [false, "neutral"],
+  ] as const)(
+    "keeps the default chip variant when selected is %s and variant is null",
+    (selected, variant) => {
+      render(<Tag label="Design" presentation="chip" selected={selected} variant={null} />);
+      expect(
+        screen.getByText("Design").closest("[data-slot='tag']")?.getAttribute("data-variant"),
+      ).toBe(variant);
+    },
+  );
+
+  it("toggles aria-pressed without underlining the chip label", () => {
+    const { rerender } = render(
+      <Tag label="Design" onClick={() => undefined} presentation="chip" />,
+    );
+    expect(screen.getByText("Design").classList.contains("underline")).toBe(false);
+
+    rerender(<Tag label="Design" onClick={() => undefined} presentation="chip" selected={false} />);
+    expect(screen.getByText("Design").classList.contains("underline")).toBe(false);
+    expect(screen.getByRole("button", { name: "Design" }).getAttribute("aria-pressed")).toBe(
+      "false",
+    );
+  });
+
+  it("previews focus on the pill without a second offset ring", () => {
+    const { container, rerender } = render(<Tag focused label="Design" presentation="chip" />);
+    const tag = container.querySelector("[data-slot='tag']") as HTMLElement;
+    expect(tag.classList).toContain("outline-2");
+    expect(tag.classList).not.toContain("ring-2");
+    rerender(<Tag label="Design" presentation="chip" />);
+    expect(tag.classList).not.toContain("outline-2");
+  });
 });

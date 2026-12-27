@@ -117,7 +117,7 @@ function Choices({
             key={starter.id}
             kind="template"
             kindLabel={`${starter.category ?? "Basics"} · ${pageCount(starter)}`}
-            preview={
+            media={
               <>
                 <Sample large={featured} starter={starter} />
                 {featured && (

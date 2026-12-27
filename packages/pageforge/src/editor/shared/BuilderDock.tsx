@@ -97,7 +97,7 @@ export function BuilderDock<T extends keyof typeof tools>({
               key={action}
               onClick={() => select(active ? null : action)}
               ref={active ? trigger : undefined}
-              variant={active ? "default" : "ghost"}
+              variant={active ? "primary" : "ghost"}
             >
               <Icon aria-hidden="true" />
               {name}
@@ -140,13 +140,13 @@ export function BuilderDock<T extends keyof typeof tools>({
             <h2>{title}</h2>
           )}
           <Button
-            aria-label={`Close ${title.toLowerCase()}`}
             onClick={() => {
               trigger.current?.focus({ preventScroll: true });
               select(null);
             }}
-            presentation="icon"
-            variant="ghost"
+            size="icon-lg"
+            tooltip={`Close ${title.toLowerCase()}`}
+            variant="neutral"
           >
             <X />
           </Button>

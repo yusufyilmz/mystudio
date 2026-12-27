@@ -3,8 +3,9 @@
 import { Search, X } from "lucide-react";
 
 import { Button } from "../../actions/button";
-import { Chip } from "../../feedback/chip";
+import { Tag } from "../../feedback/tag";
 import { Input, type InputFieldProps } from "../../forms/input";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 
@@ -46,6 +47,8 @@ export function SearchBar({
   value,
   ...props
 }: SearchBarProps) {
+  const uiText = useUiText("searchBar");
+
   const framed = Boolean(
     layout || categories || onReset || loading !== undefined || resultCount !== undefined,
   );
@@ -84,16 +87,17 @@ export function SearchBar({
         />
         {categories && categories.length > 0 && (
           <fieldset
-            aria-label="Categories"
+            aria-label={uiText("categories", "Categories")}
             className="flex min-w-0 flex-wrap items-center gap-1.5 border-0 p-0"
           >
             {categories.map((category) => (
-              <Chip
+              <Tag
                 key={category}
                 label={category}
                 onClick={
                   onCategoryChange && !props.disabled ? () => onCategoryChange(category) : undefined
                 }
+                presentation="chip"
                 selected={category === activeCategory}
               />
             ))}
@@ -101,7 +105,7 @@ export function SearchBar({
         )}
         {filtered && onReset && (
           <Button disabled={props.disabled} onClick={onReset} size="sm" variant="ghost">
-            Clear
+            {uiText("clear", "Clear")}
           </Button>
         )}
       </div>
@@ -121,10 +125,14 @@ function SearchInput({
   layout,
   inputClassName,
   onClear,
-  clearLabel = "Clear search",
+  clearLabel: clearLabelProp,
   value,
   ...props
 }: SearchBarProps & { framed: boolean }) {
+  const uiText = useUiText("searchBar");
+  const clearLabel =
+    clearLabelProp === undefined ? uiText("clearLabel", "Clear search") : clearLabelProp;
+
   const showClear = Boolean(value && onClear && !props.disabled && !props.readOnly);
 
   return (
@@ -148,12 +156,11 @@ function SearchInput({
       />
       {showClear ? (
         <Button
-          aria-label={clearLabel}
           className="absolute end-1 text-muted-foreground"
           onClick={onClear}
-          presentation="icon"
-          size="xs"
-          variant="ghost"
+          size="icon-xs"
+          tooltip={clearLabel}
+          variant="neutral"
         >
           <X />
         </Button>
@@ -167,6 +174,8 @@ function ResultStatus({
   resultCount,
   selectedCategory,
 }: Pick<SearchBarProps, "loading" | "resultCount" | "selectedCategory">) {
+  const uiText = useUiText("searchBar");
+
   if (!loading && resultCount === undefined && !selectedCategory) return null;
   return (
     <Typography
@@ -176,15 +185,27 @@ function ResultStatus({
       variant="inherit"
     >
       {loading ? (
-        "Searching…"
+        uiText("searching", "Searching…")
       ) : (
         <>
           {resultCount !== undefined && (
             <span>
-              {resultCount} matching {resultCount === 1 ? "result" : "results"}
+              {resultCount === 1
+                ? uiText("matchingResult", "{count} matching result", {
+                    count: resultCount,
+                  })
+                : uiText("matchingResults", "{count} matching results", {
+                    count: resultCount,
+                  })}
             </span>
           )}
-          {selectedCategory && <span>{selectedCategory} filter active</span>}
+          {selectedCategory && (
+            <span>
+              {uiText("categoryFilterActive", "{category} filter active", {
+                category: selectedCategory,
+              })}
+            </span>
+          )}
         </>
       )}
     </Typography>

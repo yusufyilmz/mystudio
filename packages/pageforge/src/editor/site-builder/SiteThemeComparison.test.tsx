@@ -24,7 +24,6 @@ describe("site theme comparison", () => {
         more={null}
         pages={[]}
         saveTheme={save}
-        settings={null}
       >
         <div />
       </SiteTools>
@@ -39,16 +38,16 @@ describe("site theme comparison", () => {
       expect(screen.queryByRole("dialog", { name: "Compare site themes" })).toBeNull(),
     );
     expect(save).toHaveBeenLastCalledWith(
-      { brand: "copper", theme: "winter" },
-      { brand: "copper", theme: "riviera" },
+      { brand: "copper", mode: "system", theme: "winter" },
+      { brand: "copper", mode: "system", theme: "riviera" },
     );
     click("Compare site themes");
     click("Kiln");
     click("Apply to draft");
     await waitFor(() =>
       expect(save).toHaveBeenLastCalledWith(
-        { brand: "copper", theme: "riviera" },
-        { brand: "copper", theme: "kiln" },
+        { brand: "copper", mode: "system", theme: "riviera" },
+        { brand: "copper", mode: "system", theme: "kiln" },
       ),
     );
   });
@@ -87,10 +86,12 @@ describe("site theme comparison", () => {
     expect(screen.getByRole("button", { name: "Kiln" })?.getAttribute("aria-pressed")).toBe("true");
     expect(write).not.toHaveBeenCalled();
     click("Apply to draft");
-    await waitFor(() => expect(write).toHaveBeenCalledWith({ ...initial, theme: "kiln" }));
+    await waitFor(() =>
+      expect(write).toHaveBeenCalledWith({ ...initial, mode: "system", theme: "kiln" }),
+    );
     expect(save).toHaveBeenLastCalledWith(
-      { brand: "burgundy", theme: "winter" },
-      { brand: "burgundy", theme: "kiln" },
+      { brand: "burgundy", mode: "system", theme: "winter" },
+      { brand: "burgundy", mode: "system", theme: "kiln" },
     );
   });
 });

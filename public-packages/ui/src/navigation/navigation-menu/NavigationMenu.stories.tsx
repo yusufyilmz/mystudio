@@ -22,9 +22,9 @@ import { VariantGallery } from "../../__mocks__/VariantGallery";
 import { Button } from "../../actions/button";
 import { Card } from "../../cards/card";
 import { Background } from "../../layout/background";
+import { Menubar, type MenubarEntry, type MenubarProps } from "../../overlays/menubar";
 import { Eyebrow } from "../../typography/eyebrow";
-import { MenuItems, type MenuItemsItem } from "./MenuItems";
-import { NavigationMenu } from "./NavigationMenu";
+import { NavigationMenu, type NavigationMenuProps } from "./NavigationMenu";
 import { NavigationMenuDestination } from "./NavigationMenuDestination";
 import { NavigationMenuNavbarItem } from "./NavigationMenuNavbarItem";
 import { NavigationMenuPanel } from "./NavigationMenuPanel";
@@ -44,7 +44,7 @@ const navigationMenuStory = {
 const meta = {
   component: NavigationMenu,
   subcomponents: {
-    MenuItems,
+    Menubar,
     NavigationMenuDestination,
     NavigationMenuNavbarItem,
     NavigationMenuPanel,
@@ -104,7 +104,7 @@ function ExplorePanel() {
           <Background
             className="flex flex-1 flex-col gap-md p-sm sm:p-lg [&>[data-layer=effect]]:opacity-65"
             effect="orbs"
-            surface="muted"
+            fill="muted"
           >
             <Eyebrow className="font-sans text-xs leading-normal tracking-widest text-muted-foreground">
               Start building
@@ -127,17 +127,43 @@ function ExplorePanel() {
   );
 }
 
-export const Default: NavigationMenuStory = {
-  ...navigationMenuStory,
-  render: (args) => (
-    <NavigationMenu {...args}>
+function ExampleNavigation(props: NavigationMenuProps) {
+  return (
+    <NavigationMenu {...props}>
       <NavigationMenuNavbarItem label="Overview" value="overview" />
       <NavigationMenuNavbarItem active label="Explore" showChevron value="explore">
         <ExplorePanel />
       </NavigationMenuNavbarItem>
       <NavigationMenuNavbarItem label="Docs" value="docs" />
     </NavigationMenu>
-  ),
+  );
+}
+
+export const Default: NavigationMenuStory = {
+  ...navigationMenuStory,
+  render: (args) => <ExampleNavigation {...args} />,
+};
+
+export const WithBackground: NavigationMenuStory = {
+  ...Default,
+  args: { ...navigationMenuStory.args, withBackground: true },
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: "Explore" });
+    await expect(getComputedStyle(canvas.getByRole("list")).backgroundImage).toContain(
+      "radial-gradient",
+    );
+    await expect(getComputedStyle(trigger).backgroundImage).toContain("linear-gradient");
+    trigger.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await userEvent.keyboard("{Escape}");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger).toHaveFocus();
+    // The focus outline covers the selected border and leaves the bar's padding clear.
+    const focus = getComputedStyle(trigger);
+    await expect(focus.outlineWidth).toBe("2px");
+    await expect(focus.outlineOffset).toBe("-2px");
+  },
 };
 
 export const OpenPanel: NavigationMenuStory = {
@@ -147,8 +173,16 @@ export const OpenPanel: NavigationMenuStory = {
     // The panel fades in, so it reads as hidden for the first frame.
     const first = await canvas.findByRole("link", { name: /Templates/ });
     await waitFor(() => expect(first).toBeVisible());
-    const panel = first.closest('[data-slot="navigation-menu-panel"]');
+    const panel = first.closest<HTMLElement>('[data-slot="navigation-menu-panel"]');
     if (!panel) throw new Error("Missing open menu panel");
+    const destinations = within(panel).getAllByRole("link");
+    await expect(destinations).toHaveLength(build.length + resources.length);
+    for (const link of destinations) {
+      await expect(getComputedStyle(link).boxShadow).toBe("none");
+      await expect(getComputedStyle(link).borderWidth).toBe("0px");
+      const followsLink = link.previousElementSibling?.matches("a");
+      await expect(getComputedStyle(link, "::before").height).toBe(followsLink ? "1px" : "auto");
+    }
     const effect = panel.querySelector('[data-background-effect="orbs"]');
     if (!effect) throw new Error("Missing featured card artwork");
     await expect(effect.closest('[data-slot="card"]')).toHaveClass("shadow-md");
@@ -221,7 +255,9 @@ export const AllVariants: NavigationMenuStory = {
   ),
 };
 
-const menuItemsStory = {
+type NavigationBarProps = Extract<MenubarProps, { items: readonly MenubarEntry[] }>;
+
+const navigationBarStory = {
   args: {
     "aria-label": "Portfolio sections",
     items: [
@@ -235,21 +271,21 @@ const menuItemsStory = {
     layout: "horizontal",
   },
   parameters: { layout: "padded" },
-  render: (args) => <MenuItems {...args} />,
-} satisfies Meta<typeof MenuItems>;
+  render: (args) => <Menubar {...args} />,
+} satisfies Meta<NavigationBarProps>;
 
-type MenuItemsStory = StoryObj<typeof menuItemsStory & { component: typeof MenuItems }>;
+type NavigationBarStory = StoryObj<NavigationBarProps>;
 
-export const MenuItemsHorizontal: MenuItemsStory = {
-  ...menuItemsStory,
+export const MenuItemsHorizontal: NavigationBarStory = {
+  ...navigationBarStory,
 };
 
-export const MenuItemsVertical: MenuItemsStory = {
-  ...menuItemsStory,
-  args: { ...menuItemsStory.args, layout: "vertical" },
+export const MenuItemsVertical: NavigationBarStory = {
+  ...navigationBarStory,
+  args: { ...navigationBarStory.args, layout: "vertical" },
 };
 
-const accountViews: MenuItemsItem[] = [
+const accountViews: MenubarEntry[] = [
   { href: "#overview", icon: <LayoutGrid />, label: "Genel bakış", shortLabel: "Genel" },
   { href: "#bids", icon: <TrendingUp />, label: "Tekliflerim", shortLabel: "Teklifler" },
   {
@@ -267,8 +303,8 @@ const accountViews: MenuItemsItem[] = [
 const tabPositions = (tabs: HTMLElement[], edge: "left" | "top") =>
   new Set(tabs.map((tab) => Math.round(tab.getBoundingClientRect()[edge]))).size;
 
-export const MenuItemsTabs: MenuItemsStory = {
-  ...menuItemsStory,
+export const MenuItemsTabs: NavigationBarStory = {
+  ...navigationBarStory,
   args: { "aria-label": "Account views", items: accountViews, layout: "tabs" },
   play: async ({ canvas, userEvent }) => {
     const tabs = canvas.getAllByRole("link");
@@ -286,7 +322,7 @@ export const MenuItemsTabs: MenuItemsStory = {
 };
 
 /** Narrow containers stack the icon over the short label, three to a row. */
-export const MenuItemsTabsNarrow: MenuItemsStory = {
+export const MenuItemsTabsNarrow: NavigationBarStory = {
   ...MenuItemsTabs,
   decorators: [
     (Story) => (
@@ -310,28 +346,61 @@ export const MenuItemsTabsNarrow: MenuItemsStory = {
   },
 };
 
-export const MenuItemsAllVariants: MenuItemsStory = {
-  ...menuItemsStory,
-  parameters: { ...menuItemsStory.parameters, layout: "padded" },
-  render: (args) => (
+export const MenuItemsAllVariants: NavigationBarStory = {
+  ...navigationBarStory,
+  parameters: { ...navigationBarStory.parameters, layout: "padded" },
+  play: async ({ canvas }) => {
+    const menus = canvas.getAllByRole("navigation");
+    const selected = getComputedStyle(canvas.getByRole("button", { name: "Explore" }));
+    await expect(selected.backgroundImage).toContain("linear-gradient");
+    for (const menu of menus) {
+      const list = within(menu).getByRole("list");
+      const background = getComputedStyle(list).backgroundImage;
+      if (menu.getAttribute("aria-label") === "Account views") {
+        await expect(background).toContain("radial-gradient");
+      } else {
+        await expect(background).toBe("none");
+      }
+      const current = within(menu).queryByRole("link", { current: "page" });
+      if (current) {
+        await expect(getComputedStyle(current).backgroundImage).toBe(selected.backgroundImage);
+        await expect(getComputedStyle(current).color).toBe(selected.color);
+      }
+    }
+  },
+  render: ({ items }) => (
     <VariantGallery
       variants={[
         [
-          "Horizontal",
-          <MenuItems key="horizontal" {...args} aria-label="Horizontal portfolio sections" />,
+          "Header links",
+          <Menubar aria-label="Horizontal portfolio sections" items={items} key="horizontal" />,
+        ],
+        [
+          "Header with dropdown",
+          <ExampleNavigation aria-label="Header with dropdown" key="dropdown" />,
         ],
         [
           "Vertical",
-          <MenuItems
-            key="vertical"
-            {...args}
+          <Menubar
             aria-label="Vertical portfolio sections"
+            items={items}
+            key="vertical"
             layout="vertical"
           />,
         ],
         [
-          "Tabs",
-          <MenuItems aria-label="Account views" items={accountViews} key="tabs" layout="tabs" />,
+          "Tabs with background",
+          <Menubar aria-label="Account views" items={accountViews} key="tabs" layout="tabs" />,
+        ],
+        [
+          "Tabs without background",
+          <Menubar
+            aria-label="Account views without background"
+            items={accountViews}
+            key="plain-tabs"
+            layout="tabs"
+            withBackground={false}
+          />,
         ],
       ]}
       wide

@@ -41,7 +41,6 @@ export function FeatureBlock({
       <Masonry className="mt-xl" columns={3}>
         {cards.map((card, index) => (
           <RevealCard
-            backdrop="accent"
             brief={card.brief}
             className={featureCardClass}
             details={
@@ -54,8 +53,10 @@ export function FeatureBlock({
                 )}
               </>
             }
+            gradient="accent-glow"
             heading={card.title}
             id={card.id}
+            interaction="static"
             intro={
               <>
                 <Eyebrow

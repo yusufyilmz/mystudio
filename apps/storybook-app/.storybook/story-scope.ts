@@ -27,6 +27,7 @@ export function storyGlobs(scope?: string) {
         "../../../packages/trello/src/**/*.stories.tsx",
         "../src/stories/@(welcome|foundations|effects|pageforge-guide|migration-qa|section-library|themes).stories.tsx",
         "../../../apps/devportfolio/src/components/**/*.stories.tsx",
+        "../../../apps/devportfolio/src/features/**/*.stories.tsx",
         "../../../apps/devstudio/src/components/**/*.stories.tsx",
         "../../../apps/devstudio/src/features/**/*.stories.tsx",
         mockups,

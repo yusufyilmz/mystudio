@@ -57,6 +57,14 @@ describe("PreviewToolbar", () => {
     const { rerender } = render(<PreviewToolbar {...props} />);
     expect(screen.queryByRole("group", { name: "Canvas zoom" })).toBeNull();
     rerender(<PreviewToolbar {...props} onZoomChange={onZoomChange} zoom="fit" />);
+    const choices = screen.getAllByRole("button");
+    expect(choices).toHaveLength(7);
+    for (const choice of choices) {
+      expect(choice.dataset.slot).toBe("menu-item");
+      expect(choice.hasAttribute("data-active")).toBe(
+        choice.getAttribute("aria-pressed") === "true",
+      );
+    }
     expect(screen.getByRole("button", { name: "Fit", pressed: true })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "75%" }));
     expect(onZoomChange).toHaveBeenCalledWith("75");

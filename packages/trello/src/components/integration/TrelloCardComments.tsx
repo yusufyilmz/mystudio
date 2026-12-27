@@ -136,7 +136,7 @@ const AddTrelloCommentReply: FC<AddTrelloCommentReplyProps> = ({
               disabled={isSubmitting || !commentReplyText.trim()}
               onClick={handleSubmit}
               size="sm"
-              variant="default"
+              variant="primary"
             >
               {isSubmitting ? "Saving..." : replyingTo ? "Reply" : "Save"}
             </Button>
@@ -195,7 +195,7 @@ function CommentReplyEditor({
           disabled={isUpdating || !editText.trim()}
           onClick={onSave}
           size="sm"
-          variant="default"
+          variant="primary"
         >
           {isUpdating ? "Saving..." : "Save"}
         </Button>
@@ -325,7 +325,7 @@ const TrelloCommentReply: FC<TrelloCommentReplyProps> = ({
                         color: commentReply.useful ? "primary" : "muted.foreground",
                         fontWeight: commentReply.useful ? "600" : "400",
                       }}
-                      variant="default"
+                      variant="primary"
                     >
                       👍 {commentReply.useful ? 1 : 0}
                     </Button>

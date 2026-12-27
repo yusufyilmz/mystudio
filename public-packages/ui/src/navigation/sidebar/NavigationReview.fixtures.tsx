@@ -12,16 +12,22 @@ import {
   CreditCard,
   FileText,
   Folders,
+  Gavel,
   LayoutGrid,
   LogOut,
   Map as MapIcon,
   MessagesSquare,
+  Package,
   PanelsTopLeft,
   Pencil,
   PieChart,
   Plus,
   Settings2,
+  ShieldCheck,
+  ShoppingBag,
   SquareDashed,
+  Store,
+  User,
   X,
 } from "lucide-react";
 
@@ -29,15 +35,15 @@ import { Button } from "../../actions/button";
 import { NavigatorItem } from "../../effects/navigator";
 import { Header } from "../../layout/header";
 import { useMotionPreference } from "../../motion/useMotionPreference";
-import { DropdownMenuItem, DropdownMenuSeparator } from "../../overlays/dropdown-menu";
+import { FloatingPanelSeparator } from "../../overlays/floating-panel";
 import { MenuItem } from "../../overlays/menu-item";
+import { Menubar } from "../../overlays/menubar";
 import { ThemeModeSwitch } from "../../theme/controls";
 import { type ThemeScopeMode, ThemeScopeProvider } from "../../theme/providers/theme-scope";
 import { Typography } from "../../typography/typography";
 import { Brand, Wordmark } from "../brand";
 import { LanguageSelector } from "../language-selector";
 import { MobileMenu } from "../mobile-menu";
-import { MenuItems } from "../navigation-menu";
 import { ProfileMenu, ProfileMenuGroup } from "../profile-menu";
 import { SkipLink } from "../skip-link";
 import { NavMain } from "./NavMain";
@@ -174,72 +180,203 @@ function AccountPresence() {
   );
 }
 
-function ReviewSidebar({ collapsed = false }: { collapsed?: boolean }) {
+const sidebarWords = {
+  en: {
+    collapse: "Collapse sidebar",
+    container: "Container",
+    docs: "Documentation",
+    expand: "Expand sidebar",
+    group: "Playground",
+    history: "History",
+    models: "Models",
+    more: "More",
+    page: "Page",
+    plan: "Enterprise",
+    platform: "Platform",
+    projects: "Projects",
+    settings: "Settings",
+    space: "Personal space",
+    starred: "Starred",
+  },
+  tr: {
+    collapse: "Kenar çubuğunu daralt",
+    container: "Kutu",
+    docs: "Belgeler",
+    expand: "Kenar çubuğunu genişlet",
+    group: "Deneme alanı",
+    history: "Geçmiş",
+    models: "Modeller",
+    more: "Daha fazla",
+    page: "Sayfa",
+    plan: "Kurumsal",
+    platform: "Platform",
+    projects: "Projeler",
+    settings: "Ayarlar",
+    space: "Kişisel alan",
+    starred: "Yıldızlılar",
+  },
+};
+
+const accountLinks = [
+  { en: "Account", Icon: User, tr: "Hesabım" },
+  { en: "My items", Icon: Package, tr: "Ürünlerim" },
+  { en: "My auctions", Icon: Gavel, tr: "Mezatlarım" },
+  { en: "Orders", Icon: ShoppingBag, tr: "Siparişlerim" },
+  { en: "Storefront", Icon: Store, tr: "Mağazam" },
+  { en: "Business verification", Icon: ShieldCheck, tr: "İşletme doğrulama" },
+];
+const href = "#navigation-review-content";
+
+function ReviewSidebar({
+  collapsed = false,
+  locale = "en",
+  variant = "page",
+  interactive = false,
+  header = true,
+  footer = true,
+}: {
+  collapsed?: boolean;
+  locale?: keyof typeof sidebarWords;
+  variant?: "page" | "container";
+  interactive?: boolean;
+  header?: boolean;
+  footer?: boolean;
+}) {
+  const words = sidebarWords[locale];
+  const [state, setState] = useState<"expanded" | "icon">(collapsed ? "icon" : "expanded");
   return (
-    <div className="h-[660px]">
-      <Sidebar
-        aria-label={collapsed ? "Workspace icon rail" : "Workspace navigation"}
-        footer={<NavUser email="ada@example.com" initials="AL" name="Ada Lovelace" />}
-        header={
+    <Sidebar
+      aria-label={words[variant]}
+      className={variant === "page" ? "h-[660px]" : undefined}
+      footer={footer && <NavUser email="ada@example.com" initials="AL" name="Ada Lovelace" />}
+      header={
+        header && (
           <TeamSwitcher
             logo={<LayoutGrid />}
             name="Signal Studio"
-            plan="Enterprise"
+            plan={words.plan}
             teams={[
-              { active: true, logo: <LayoutGrid />, name: "Signal Studio", plan: "Enterprise" },
+              { active: true, logo: <LayoutGrid />, name: "Signal Studio", plan: words.plan },
             ]}
           />
-        }
-        state={collapsed ? "icon" : "expanded"}
-      >
-        <NavMain
-          aria-label={collapsed ? "Platform shortcuts" : "Platform"}
-          items={[
-            {
-              icon: <Command />,
-              items: [
-                { active: true, href: "#navigation-review-content", title: "History" },
-                { href: "#navigation-review-content", title: "Starred" },
-                { href: "#navigation-review-content", title: "Settings" },
-              ],
-              title: "Playground",
-            },
-            { href: "#navigation-review-content", icon: <PanelsTopLeft />, title: "Models" },
-            { href: "#navigation-review-content", icon: <BookOpen />, title: "Documentation" },
-            { href: "#navigation-review-content", icon: <Settings2 />, title: "Settings" },
-          ]}
-          label="Platform"
-        />
-        {!collapsed ? (
-          <SidebarNavigationList
-            aria-label="Workspace projects"
-            items={projectItems}
-            label="Projects"
-            more={more}
+        )
+      }
+      onStateChange={setState}
+      state={state}
+      toggleLabels={interactive ? words : undefined}
+      variant={variant}
+    >
+      {variant === "page" ? (
+        <>
+          <NavMain
+            items={[
+              {
+                icon: <Command />,
+                items: [
+                  { active: true, href, title: words.history },
+                  { href, title: words.starred },
+                  { href, title: words.settings },
+                ],
+                title: words.group,
+              },
+              { href, icon: <PanelsTopLeft />, title: words.models },
+              { href, icon: <BookOpen />, title: words.docs },
+              { href, icon: <Settings2 />, title: words.settings },
+            ]}
+            label={words.platform}
           />
-        ) : null}
-      </Sidebar>
-    </div>
+          {state === "expanded" && (
+            <SidebarNavigationList
+              items={
+                locale === "en"
+                  ? projectItems
+                  : projectItems.map((item, index) => ({
+                      ...item,
+                      name:
+                        ["Tasarım mühendisliği", "Satış ve pazarlama", "Seyahat"][index] ??
+                        item.name,
+                    }))
+              }
+              label={words.projects}
+              more={{ href, label: words.more }}
+            />
+          )}
+        </>
+      ) : (
+        <SidebarNavigationList
+          items={accountLinks.map(({ Icon, ...names }, index) => ({
+            active: index === 0,
+            href,
+            icon: <Icon />,
+            name: names[locale],
+          }))}
+          label={words.space}
+        />
+      )}
+    </Sidebar>
   );
 }
 
-function SidebarCollapse() {
-  const [collapsed, setCollapsed] = useState(false);
+function SidebarReview() {
+  const [turkish, setTurkish] = useState(false);
+  const [header, setHeader] = useState(false);
+  const [footer, setFooter] = useState(true);
+  const locale = turkish ? "tr" : "en";
+  const words = sidebarWords[locale];
   return (
-    <section aria-label="Sidebar collapse" className="grid min-w-0 content-start gap-md">
-      <Typography as="h2" className="text-lg font-semibold" variant="inherit">
-        Sidebar collapse
-      </Typography>
-      <Button
-        aria-expanded={!collapsed}
-        className="w-fit"
-        onClick={() => setCollapsed((state) => !state)}
-        size="sm"
-        variant="outline"
-      >
-        {collapsed ? "Expand sidebar" : "Collapse sidebar"}
-      </Button>
-      <ReviewSidebar collapsed={collapsed} />
+    <section aria-label="Sidebar layouts" className="grid gap-md" lang={locale}>
+      <div className="flex flex-wrap gap-s">
+        <Button onClick={() => setTurkish(!turkish)} size="sm" variant="outline">
+          {turkish ? "English" : "Türkçe"}
+        </Button>
+        <Button
+          aria-pressed={header}
+          onClick={() => setHeader(!header)}
+          size="sm"
+          variant="outline"
+        >
+          {turkish ? "Kutu başlığı" : "Container header"}
+        </Button>
+        <Button
+          aria-pressed={footer}
+          onClick={() => setFooter(!footer)}
+          size="sm"
+          variant="outline"
+        >
+          {turkish ? "Kutu profili" : "Container profile"}
+        </Button>
+      </div>
+      <div className="grid gap-md xl:grid-cols-2">
+        {(["winter", "royal-indigo"] as const).map((theme) => (
+          <ThemeScopeProvider
+            className="grid min-w-0 content-start gap-lg rounded-2xl p-md"
+            isolated
+            key={theme}
+            mode={theme === "winter" ? "light" : "dark"}
+            theme={theme}
+          >
+            <Typography as="h2" className="text-xl font-semibold" variant="inherit">
+              {theme === "winter" ? "Kış" : "Royal Indigo"}
+            </Typography>
+            <div className="flex flex-wrap items-start gap-xl">
+              {(["page", "container"] as const).map((variant) => (
+                <div className="grid content-start gap-md pe-lg" key={variant}>
+                  <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    {words[variant]}
+                  </span>
+                  <ReviewSidebar
+                    footer={variant === "page" || footer}
+                    header={variant === "page" || header}
+                    interactive
+                    locale={locale}
+                    variant={variant}
+                  />
+                </div>
+              ))}
+            </div>
+          </ThemeScopeProvider>
+        ))}
+      </div>
     </section>
   );
 }
@@ -247,14 +384,12 @@ function SidebarCollapse() {
 function RowActions({ documents = false }: { documents?: boolean }) {
   const menu = (
     <>
-      <DropdownMenuItem icon={<Folders />}>{documents ? "Open" : "View Project"}</DropdownMenuItem>
-      <DropdownMenuItem icon={<ArrowUpRight />}>
-        {documents ? "Share" : "Share Project"}
-      </DropdownMenuItem>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem destructive icon={<X />}>
+      <MenuItem icon={<Folders />}>{documents ? "Open" : "View Project"}</MenuItem>
+      <MenuItem icon={<ArrowUpRight />}>{documents ? "Share" : "Share Project"}</MenuItem>
+      <FloatingPanelSeparator />
+      <MenuItem icon={<X />} state="destructive">
         {documents ? "Delete" : "Delete Project"}
-      </DropdownMenuItem>
+      </MenuItem>
     </>
   );
   const items = (documents ? documentItems : projectItems).map((item) => ({ ...item, menu }));
@@ -288,7 +423,7 @@ function PortfolioMenu({ label = "Open mobile menu" }: { label?: string }) {
       onOpenChange={setOpen}
       open={open}
     >
-      <MenuItems
+      <Menubar
         aria-label="Portfolio sections"
         className="[&_a]:justify-center"
         items={portfolioItems}
@@ -304,9 +439,9 @@ export function NavigationInteractionReview() {
       <Typography as="h1" className="text-2xl font-semibold" variant="inherit">
         Navigation interaction review
       </Typography>
-      <div className="grid gap-xl sm:grid-cols-2 xl:grid-cols-4">
+      <SidebarReview />
+      <div className="grid gap-xl sm:grid-cols-2 xl:grid-cols-3">
         <AccountPresence />
-        <SidebarCollapse />
         <RowActions />
         <RowActions documents />
       </div>

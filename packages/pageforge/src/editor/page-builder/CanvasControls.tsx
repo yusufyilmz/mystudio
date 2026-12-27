@@ -23,37 +23,22 @@ export function CanvasActions({ kind, sides, insert, hide, remove }: Props) {
         const label = `Add ${side === "left" || side === "right" ? "column" : "row"} ${side}`;
         return (
           <Button
-            aria-label={label}
             data-edge={side}
             key={side}
             onClick={() => insert(side)}
-            presentation="icon"
-            size="sm"
-            title={label}
+            size="icon-sm"
+            tooltip={label}
+            variant="neutral"
           >
             <Plus />
           </Button>
         );
       })}
       <div data-item-tools="">
-        <Button
-          aria-label={`Hide ${kind}`}
-          onClick={hide}
-          presentation="icon"
-          size="sm"
-          title={`Hide ${kind}`}
-          variant="outline"
-        >
+        <Button onClick={hide} size="icon-sm" tooltip={`Hide ${kind}`} variant="neutral">
           <EyeOff />
         </Button>
-        <Button
-          aria-label={`Delete ${kind}`}
-          onClick={remove}
-          presentation="icon"
-          size="sm"
-          title={`Delete ${kind}`}
-          variant="outline"
-        >
+        <Button onClick={remove} size="icon-sm" tooltip={`Delete ${kind}`} variant="neutral">
           <Trash2 />
         </Button>
       </div>

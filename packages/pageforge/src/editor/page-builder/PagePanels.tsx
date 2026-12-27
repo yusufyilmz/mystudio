@@ -110,7 +110,7 @@ function ColumnWidth({
             key={value}
             onClick={() => setWidth(value)}
             size="sm"
-            variant={width === value ? "default" : "outline"}
+            variant={width === value ? "primary" : "outline"}
           >
             {value} / {100 - value}
           </Button>
@@ -140,7 +140,7 @@ function ColumnWidth({
                 if (!selected) change({ changes: { pinSlotId }, rowId: row.id, type: "layout" });
               }}
               size="sm"
-              variant={selected ? "default" : "outline"}
+              variant={selected ? "primary" : "outline"}
             >
               {label}
             </Button>
@@ -407,13 +407,12 @@ export function PagePanels({
                               : "Right column"}
                         </Button>
                         <Button
-                          aria-label={`Add to row ${i + 1}, column ${j + 1}`}
                           onClick={() =>
                             selectPanel("add", { rowId: row.id, side: "inside", slotId: slot.id })
                           }
-                          presentation="icon"
-                          size="sm"
-                          variant="ghost"
+                          size="icon-sm"
+                          tooltip={`Add to row ${i + 1}, column ${j + 1}`}
+                          variant="neutral"
                         >
                           <Plus />
                         </Button>
@@ -451,21 +450,18 @@ export function PagePanels({
                                 />
                               )}
                               <Button
-                                aria-label={t.copySection}
                                 onClick={() => duplicate(p.id)}
-                                presentation="icon"
-                                size="sm"
-                                title={t.copySection}
-                                variant="ghost"
+                                size="icon-sm"
+                                tooltip={t.copySection}
+                                variant="neutral"
                               >
                                 <Copy />
                               </Button>
                               <Button
-                                aria-label="Delete section"
                                 onClick={() => change((d) => removeSection(d, section.id))}
-                                presentation="icon"
-                                size="sm"
-                                variant="ghost"
+                                size="icon-sm"
+                                tooltip="Delete section"
+                                variant="neutral"
                               >
                                 <Trash2 />
                               </Button>

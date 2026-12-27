@@ -98,12 +98,10 @@ export function InsertTray({
           {!docked && (
             <Button
               aria-expanded
-              aria-label="Collapse tray"
               onClick={() => setCollapsed(true)}
-              presentation="icon"
-              size="sm"
-              title="Collapse tray"
-              variant="ghost"
+              size="icon-sm"
+              tooltip="Collapse tray"
+              variant="neutral"
             >
               <ChevronDown />
             </Button>

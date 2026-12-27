@@ -6,12 +6,12 @@ import { useFormStatus } from "react-dom";
 import { format, getMessages, type Locale } from "@internal/config/i18n";
 import { Badge } from "@mystudio/ui/badge";
 import { Button } from "@mystudio/ui/button";
-import { Chip } from "@mystudio/ui/chip";
 import { Globe, Lock } from "@mystudio/ui/icons";
 import { RouterLink } from "@mystudio/ui/link";
 import { StudioPage } from "@mystudio/ui/studio";
+import { Tag } from "@mystudio/ui/tag";
 
-import { pagePath, previewPath, releasePath, sitePath } from "@/lib/pageforge/routes";
+import { pagePath, previewPath, releasePath, siteSettingsPath } from "@/lib/pageforge/routes";
 
 type Props = {
   audience: "private" | "public";
@@ -94,14 +94,16 @@ export function PageAudience({
         <fieldset className="grid gap-sm">
           <legend className="mb-sm text-xl font-semibold">{copy.choose}</legend>
           <div className="flex flex-wrap gap-sm">
-            <Chip
+            <Tag
               label={copy.privateOption}
               onClick={() => setChoice("private")}
+              presentation="chip"
               selected={choice === "private"}
             />
-            <Chip
+            <Tag
               label={copy.publicOption}
               onClick={() => setChoice("public")}
+              presentation="chip"
               selected={choice === "public"}
             />
           </div>
@@ -110,7 +112,7 @@ export function PageAudience({
           {home && !available && (
             <div>
               <p>{copy.home}</p>
-              <Button href={`${sitePath(siteId)}#settings`} linkAs={RouterLink} variant="link">
+              <Button href={siteSettingsPath(siteId)} linkAs={RouterLink} variant="link">
                 {copy.replace}
               </Button>
             </div>

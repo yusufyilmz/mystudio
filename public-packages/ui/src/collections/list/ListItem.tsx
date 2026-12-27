@@ -44,7 +44,7 @@ export function ListItem({ children, className, onClick }: ListItemProps) {
           className={cn("w-full text-left", isDisc && "flex items-center gap-s")}
           onClick={onClick}
           type="button"
-          unstyled
+          variant="unstyled"
         >
           {content}
         </Button>

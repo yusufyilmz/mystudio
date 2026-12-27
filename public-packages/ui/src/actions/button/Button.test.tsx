@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Button } from "./Button";
@@ -8,11 +8,59 @@ import { buttonVariants } from "./styles";
 describe("Button", () => {
   afterEach(cleanup);
 
+  it("shows a tooltip on focus without changing the icon button or its accessible name", async () => {
+    const onClick = vi.fn();
+    render(
+      <Button aria-label="Add" onClick={onClick} size="icon-md" tooltip="Add a project">
+        +
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Add" });
+    expect(button.classList.contains("size-8")).toBe(true);
+    expect(button.hasAttribute("tooltip")).toBe(false);
+    fireEvent.focus(button);
+    expect((await screen.findByRole("tooltip")).textContent).toBe("Add a project");
+    fireEvent.keyDown(button, { key: "Escape" });
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("suppresses hints for disabled and loading buttons", () => {
+    render(
+      <>
+        <Button disabled tooltip="Disabled">
+          Save
+        </Button>
+        <Button loading tooltip="Pending">
+          Send
+        </Button>
+      </>,
+    );
+    for (const control of screen.getAllByRole("button")) {
+      fireEvent.focus(control);
+      expect(screen.queryByRole("tooltip")).toBeNull();
+    }
+  });
+
+  it("keeps the link destination when showing a tooltip", async () => {
+    render(
+      <Button href="#preview" tooltip="Preview changes">
+        Preview
+      </Button>,
+    );
+    const link = screen.getByRole("link");
+    fireEvent.focus(link);
+    expect((await screen.findByRole("tooltip")).textContent).toBe("Preview changes");
+    expect(link.getAttribute("href")).toBe("#preview");
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
   it("keeps a plain anchor free of layers and motion attributes", () => {
     render(<Button href="/home">Home</Button>);
     const link = screen.getByRole("link");
     expect(link.innerHTML).toBe("Home");
-    expect(link.hasAttribute("data-motion")).toBe(false);
+    expect(link.hasAttribute("data-hover-effect")).toBe(false);
     expect(link.hasAttribute("data-appearance")).toBe(false);
   });
 
@@ -22,14 +70,20 @@ describe("Button", () => {
       <a href={destination.pathname} {...props} />
     ));
     render(
-      <Button appearance="aurora" href={href} linkAs={RouterLink} motion="sweep" variant="default">
+      <Button
+        appearance="aurora"
+        hoverEffect="sweep"
+        href={href}
+        linkAs={RouterLink}
+        variant="primary"
+      >
         Home
       </Button>,
     );
     expect(RouterLink.mock.calls[0]?.[0].href).toBe(href);
     const link = screen.getByRole("link");
     expect(link.querySelector('span[aria-hidden="true"]')).toBeTruthy();
-    expect(link.className).toContain(buttonVariants.motionClass.sweep);
+    expect(link.className).toContain(buttonVariants.hoverEffectClass.sweep);
     expect(link.textContent).toBe("Home");
   });
 
@@ -53,7 +107,7 @@ describe("Button", () => {
     expect(screen.getByRole("button").classList.contains("motion-press")).toBe(false);
   });
 
-  it("keeps its label in place and shows a spinner while loading", () => {
+  it("keeps its label in place and shows a progress bar while loading", () => {
     render(
       <Button loading loadingLabel="Saving">
         Save
@@ -63,7 +117,10 @@ describe("Button", () => {
     expect(button.getAttribute("aria-busy")).toBe("true");
     expect(button.hasAttribute("disabled")).toBe(true);
     expect(screen.getByText("Save")).toBeTruthy();
-    expect(screen.getByRole("status")).toBeTruthy();
+    const status = screen.getByRole("status", { name: "Saving" });
+    expect(status.dataset.slot).toBe("button-loading");
+    expect(status.firstElementChild?.classList.contains("motion-button-progress")).toBe(true);
+    expect(button.querySelector('[data-slot="spinner"]')).toBeNull();
   });
 
   it("does not fire clicks while loading", () => {
@@ -78,10 +135,10 @@ describe("Button", () => {
   });
 
   it("drops the decorative press class when unstyled", () => {
-    render(<Button unstyled>Raw</Button>);
+    render(<Button variant="unstyled">Raw</Button>);
     const button = screen.getByRole("button");
     expect(button.classList.contains("motion-press")).toBe(false);
-    expect(button.getAttribute("data-variant")).toBeNull();
+    expect(button.getAttribute("data-variant")).toBe("unstyled");
   });
 
   it("exposes variant and size as data attributes", () => {
@@ -95,15 +152,25 @@ describe("Button", () => {
     expect(button.getAttribute("data-size")).toBe("sm");
   });
 
+  it.each(["icon-xs", "icon-sm", "icon-md", "icon-lg", "icon-xl"] as const)(
+    "keeps neutral %s controls flat",
+    (size) => {
+      render(
+        <Button aria-label="Add" size={size} variant="neutral">
+          +
+        </Button>,
+      );
+      const button = screen.getByRole("button", { name: "Add" });
+      expect(button.classList).toContain("border-0");
+      expect(button.classList).toContain("bg-transparent");
+      expect(button.classList).toContain("text-inherit");
+      expect(button.classList).toContain("shadow-none");
+    },
+  );
+
   it("supports the compact icon-control dimensions and accessible loading state", () => {
     const { rerender } = render(
-      <Button
-        aria-label="Save changes"
-        presentation="icon"
-        size="xs"
-        type="submit"
-        variant="outline"
-      >
+      <Button aria-label="Save changes" size="icon-xs" type="submit" variant="neutral">
         <span aria-hidden="true">+</span>
       </Button>,
     );
@@ -111,15 +178,15 @@ describe("Button", () => {
     expect(button.getAttribute("type")).toBe("submit");
     expect(button.className).toContain("size-6");
     expect(button.className).toContain("rounded-md");
-    expect(button.className).toContain("border-border ");
 
     rerender(
       <Button
         aria-label="Save changes"
         loading
         loadingLabel="Saving"
-        presentation="icon"
+        size="icon-lg"
         type="submit"
+        variant="neutral"
       >
         <span aria-hidden="true">+</span>
       </Button>,

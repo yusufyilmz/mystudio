@@ -161,7 +161,7 @@ describe("Release review", () => {
       screen
         .getByRole("link", { name: "Choose a public address before publishing" })
         .getAttribute("href"),
-    ).toBe("/studio/sites/olive#public-handle");
+    ).toBe("/studio/sites/olive/settings#public-handle");
     expect(screen.queryByRole("link", { name: "Visit live site" })).toBeNull();
   });
 

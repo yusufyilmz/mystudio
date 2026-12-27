@@ -1,13 +1,11 @@
+import type { Locale } from "@internal/config/i18n";
 import { PageFooter } from "@mystudio/ui/footer";
 
-import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
 import { platformLayoutLabels } from "@/lib/i18n/labels";
 
 /** The footer of the sign-in and legal pages. */
-export async function LegalFooter({ path }: { path: string }) {
-  const { footerGroups, footerLabels, homeHref } = platformLayoutLabels(
-    await getInterfaceLocale(path),
-  );
+export function LegalFooter({ locale }: { locale: Locale }) {
+  const { footerGroups, footerLabels, homeHref } = platformLayoutLabels(locale);
   return (
     <PageFooter
       footerGroups={footerGroups}

@@ -36,7 +36,7 @@ function Layouts({
           key={choice.id}
           onClick={() => !choice.current && preview(choice.section)}
           size="sm"
-          variant={choice.current ? "default" : "outline"}
+          variant={choice.current ? "primary" : "outline"}
         >
           {t.layouts[choice.id]}
         </Button>

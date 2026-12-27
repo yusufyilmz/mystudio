@@ -14,6 +14,7 @@ import type { PageHeadingProps } from "./types";
 export function PageHeading({
   role = "standard",
   heading,
+  titleId,
   breadcrumb,
   actions,
   children,
@@ -67,6 +68,7 @@ export function PageHeading({
               pageHeadingTitleStyles[role],
               titleEffect && textEffectClass,
             )}
+            id={titleId}
             {...titleEffect}
           >
             {heading.title}

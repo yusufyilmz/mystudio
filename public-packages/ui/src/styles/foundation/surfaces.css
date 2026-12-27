@@ -24,18 +24,16 @@
     [data-slot="popover-content"],
     [data-slot="hover-card-content"],
     [data-slot="dialog-content"],
-    [data-slot="alert-dialog-content"],
     [data-slot="sheet-content"],
     [data-slot="drawer-content"],
     [data-slot="tooltip-content"],
     [data-slot$="-menu-content"],
     [data-slot$="-menu-sub-content"],
     [data-slot="menubar-content"],
-    [data-slot="menu-items"],
+    [data-slot="menubar"][data-layout],
     [data-slot="menu-item"],
     [data-slot="navigation-menu-panel"],
     [data-slot="navigation-menu-viewport"],
-    [data-slot="navigation-menu-destination"],
     [data-slot="navigation-menu-navbar-item"],
     [data-slot="sidebar-nav-row"],
     [data-slot="tabs-list"],
@@ -47,7 +45,6 @@
     [data-slot="theme-customizer"],
     [data-slot="toast"],
     [data-slot="alert"],
-    [data-slot="chip"],
     :is(.bg-card, .border.bg-background, .border.bg-muted):is(
       .rounded-md,
       .rounded-lg,
@@ -96,7 +93,7 @@
     [data-slot="card"]:not(.bg-transparent),
     [data-slot="button"],
     [data-slot="input"]
-  ).shadow-none {
+  ).shadow-none:not(:where([data-variant="neutral"])) {
     @apply shadow-sm;
   }
 }

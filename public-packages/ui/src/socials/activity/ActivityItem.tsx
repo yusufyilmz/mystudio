@@ -1,3 +1,5 @@
+"use client";
+
 import NextLink from "next/link";
 import type { MouseEvent, ReactNode } from "react";
 
@@ -5,6 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { Button } from "../../actions/button";
 import { Avatar } from "../../feedback/avatar";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 
 export const activityItemVariants = cva(
@@ -58,8 +61,12 @@ export function ActivityItem({
   isNew = false,
   onClick,
   href,
-  unreadLabel = "Unread",
+  unreadLabel: unreadLabelProp,
 }: ActivityItemProps) {
+  const uiText = useUiText("activityItem");
+  const unreadLabel =
+    unreadLabelProp === undefined ? uiText("unreadLabel", "Unread") : unreadLabelProp;
+
   const isUnread = state === "unread";
   const content = (
     <>
@@ -113,7 +120,7 @@ export function ActivityItem({
         data-state={state}
         onClick={onClick}
         type="button"
-        unstyled
+        variant="unstyled"
       >
         {content}
       </Button>

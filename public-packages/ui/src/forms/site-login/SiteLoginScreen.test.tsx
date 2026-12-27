@@ -50,6 +50,44 @@ describe("SiteLoginScreen", () => {
     expect(fetcher).toHaveBeenLastCalledWith("/dev/login", { method: "POST" });
   });
 
+  it("keeps sign-in and policies in the dialog without the page columns or back link", () => {
+    const { container } = render(
+      <SiteLoginScreen
+        errorCode="google_failed"
+        googleAction="/accounts/google"
+        layout="dialog"
+        routes={{ ...routes, localTestEndpoint: "/dev/login" }}
+      />,
+    );
+    expect(container.querySelector(".login-layout, .login-visual, .login-page")).toBeNull();
+    expect(screen.queryByRole("link", { name: /Back/ })).toBeNull();
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toContain("portfolio studio");
+    expect(screen.getByLabelText("Email")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Continue with Google" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /local test user/ })).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain("Google sign in did not complete");
+    expect(screen.getByRole("link", { name: "Privacy Policy" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Terms of Service" })).toBeTruthy();
+  });
+
+  it("keeps the branded layout in a dialog when the host supplies artwork", () => {
+    const { container } = render(
+      <SiteLoginScreen
+        layout="dialog"
+        routes={routes}
+        showBrandRow={false}
+        visual={<span>Studio artwork</span>}
+      />,
+    );
+    expect(container.querySelector(".login-layout .login-visual")?.textContent).toContain(
+      "Studio artwork",
+    );
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toContain("portfolio studio");
+    expect(screen.queryByRole("link", { name: /Back/ })).toBeNull();
+    expect(screen.getByLabelText("Email")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Privacy Policy" })).toBeTruthy();
+  });
+
   it("marks the Google button with the Google icon", () => {
     render(<SiteLoginScreen googleAction="/accounts/google" routes={routes} />);
     const google = screen.getByRole("button", { name: "Continue with Google" });

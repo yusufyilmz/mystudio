@@ -1,9 +1,12 @@
+"use client";
+
 import "../chat-motion.css";
 
 import type { ComponentProps, ReactNode } from "react";
 
 import { cva, type VariantProps } from "class-variance-authority";
 
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 
 const typingVariants = cva("inline-flex items-center rounded-lg", {
@@ -53,6 +56,7 @@ export function ChatTyping({
   size = "md",
   ...props
 }: ChatTypingProps) {
+  const uiText = useUiText("chatTyping");
   if (!isVisible || users?.length === 0) return null;
   if (users) {
     return (
@@ -71,8 +75,10 @@ export function ChatTyping({
         <span className="min-w-0 truncate">
           {label ??
             (users.length === 1
-              ? `${users[0]} is typing...`
-              : `${users.length} people are typing...`)}
+              ? uiText("nameTyping", "{name} is typing...", { name: users[0] ?? "" })
+              : uiText("countPeopleAreTyping", "{count} people are typing...", {
+                  count: users.length,
+                }))}
         </span>
       </span>
     );

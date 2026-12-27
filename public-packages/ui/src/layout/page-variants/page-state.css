@@ -1,0 +1,26 @@
+/* Only a route fallback owns the free space. A nested panel or dialog leaves the page alone. */
+[data-page-frame]:has(
+  > main > [data-page-state="page"],
+  > main > [data-page-motion] > [data-page-state="page"],
+  > main > [data-page-motion] > [data-parallax] > [data-page-state="page"]
+) {
+  /* Embedded frames use the height supplied by the preview. */
+  [data-page-embed] > & {
+    min-height: 100%;
+  }
+
+  /* Replace the ordinary main's viewport minimum. Let long messages grow the frame. */
+  & > main,
+  &
+    > main
+    > [data-page-motion]:has(
+      > [data-page-state="page"],
+      > [data-parallax] > [data-page-state="page"]
+    ),
+  & > main > [data-page-motion] > [data-parallax]:has(> [data-page-state="page"]) {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    min-height: auto;
+  }
+}

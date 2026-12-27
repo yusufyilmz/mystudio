@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "../../actions/button";
 import { SelectField, SelectGroup, SelectItem, SelectLabel } from "../../forms/select";
+import { useUiText } from "../../layout/locale";
 import { EditorSidebar, MobileEditorSidebar } from "./EditorSidebar";
 import type { EditorWorkspaceProps } from "./types";
 
@@ -24,6 +25,8 @@ export function EditorWorkspace({
   preview,
   children,
 }: EditorWorkspaceProps) {
+  const uiText = useUiText("editorWorkspace");
+
   const [localView, setLocalView] = useState<"edit" | "preview">("preview");
   const toolbar = useRef<HTMLDivElement>(null);
   const viewButton = useRef<HTMLButtonElement>(null);
@@ -101,7 +104,7 @@ export function EditorWorkspace({
               {group?.label} / {active}
             </p>
             <SelectField
-              aria-label="Editor section"
+              aria-label={uiText("editorSection", "Editor section")}
               className="editor-section-picker hidden flex-1 max-md:flex"
               disabled={disabled}
               onValueChange={navigate}
@@ -126,13 +129,13 @@ export function EditorWorkspace({
                 type="button"
                 variant="outline"
               >
-                {editing ? "Back to preview" : "Edit"}
+                {editing ? uiText("backPreview", "Back to preview") : uiText("edit", "Edit")}
               </Button>
             )}
           </div>
           {notice}
           <aside
-            aria-label="Draft preview"
+            aria-label={uiText("draftPreview", "Draft preview")}
             className="editor-preview-pane [min-width:0] [padding:24px] [background:var(--secondary)] [&_.draft-preview]:[padding:0] [margin:0] [background:transparent] [border:0] [&_.draft-preview_iframe]:[height:65dvh] max-[767px]:[padding:20px_16px]"
             hidden={editing}
           >
@@ -141,7 +144,9 @@ export function EditorWorkspace({
           {editing && (
             <section aria-labelledby={headingId}>
               <header className="editor-section-header px-md pt-md sm:px-lg [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-tight">
-                <h2 id={headingId}>Edit {active}</h2>
+                <h2 id={headingId}>
+                  {uiText("edit", "Edit")} {active}
+                </h2>
               </header>
               <div className="editor-content-pane min-w-0 p-md sm:px-lg [&_.editor-card]:min-w-0 [&_.editor-card]:rounded-xl [&_.editor-collection-item]:min-w-0 [&_.cv-preferences>h2]:col-span-full [&_.cv-preferences>p]:col-span-full [&_.cv-preferences>p]:max-w-prose">
                 {children}
@@ -157,7 +162,7 @@ export function EditorWorkspace({
                     type="button"
                     variant="outline"
                   >
-                    Done editing
+                    {uiText("doneEditing", "Done editing")}
                   </Button>
                 )}
                 {actions}

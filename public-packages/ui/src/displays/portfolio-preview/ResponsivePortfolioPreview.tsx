@@ -5,14 +5,10 @@ import { createPortal } from "react-dom";
 
 import { SegmentedControl } from "../../actions/segmented-control";
 import { Toggle } from "../../actions/toggle";
+import { useUiText } from "../../layout/locale";
 import { preparePreviewFrame } from "./frame";
 import { previewDocument, previewSizeLabels, previewSizes, previewWidthStyle } from "./styles";
 import type { ResponsivePortfolioPreviewProps } from "./types";
-
-const sizeOptions = previewSizeLabels.map((value) => ({
-  label: `${value} · ${previewSizes[value]}px`,
-  value,
-}));
 
 export function ResponsivePortfolioPreview({
   children,
@@ -22,6 +18,12 @@ export function ResponsivePortfolioPreview({
   initiallyOpen = false,
   openRequest,
 }: ResponsivePortfolioPreviewProps) {
+  const uiText = useUiText("responsivePortfolioPreview");
+  const sizeOptions = previewSizeLabels.map((value) => ({
+    label: `${uiText(value.toLowerCase(), value)} · ${previewSizes[value]}px`,
+    value,
+  }));
+
   const [open, setOpen] = useState(initiallyOpen);
 
   const [selectedSize, setSize] = useState<keyof typeof previewSizes | null>(null);
@@ -73,16 +75,22 @@ export function ResponsivePortfolioPreview({
       }}
       open={open}
     >
-      <summary>Preview your draft</summary>
+      <summary>{uiText("previewDraft", "Preview your draft")}</summary>
       <p>
         {arrange?.active
-          ? "Drag section handles in the preview to change your draft. Save your changes before reviewing publication."
-          : "Private layout preview of unsaved changes. External links, downloads and theme controls are disabled. This does not save or publish."}
+          ? uiText(
+              "arrangeDescription",
+              "Drag section handles in the preview to change your draft. Save your changes before reviewing publication.",
+            )
+          : uiText(
+              "previewDescription",
+              "Private layout preview of unsaved changes. External links, downloads and theme controls are disabled. This does not save or publish.",
+            )}
       </p>
       {open && (
         <>
           <SegmentedControl
-            aria-label="Preview sizes"
+            aria-label={uiText("previewSizes", "Preview sizes")}
             className="my-3 [&_button]:min-h-10"
             onValueChange={(next) => {
               const selected = previewSizeLabels.find((value) => value === next);
@@ -101,7 +109,7 @@ export function ResponsivePortfolioPreview({
                 pressed={arrange.active}
                 variant="outline"
               >
-                Arrange sections
+                {uiText("arrangeSections", "Arrange sections")}
               </Toggle>
               {arrange.active && arrange.saveAction}
             </div>
@@ -116,7 +124,7 @@ export function ResponsivePortfolioPreview({
               sandbox="allow-same-origin"
               srcDoc={previewDocument}
               style={{ ...previewWidthStyle(width), zoom: scale }}
-              title="Private draft preview"
+              title={uiText("privateDraftPreview", "Private draft preview")}
             />
           </div>
           {target &&

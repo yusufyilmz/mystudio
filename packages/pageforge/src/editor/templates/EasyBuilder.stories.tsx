@@ -7,7 +7,7 @@ const meta = {
   component: EasyBuilderStudy,
   id: "studio-pageforge-easy-builder",
   parameters: { layout: "fullscreen", pageCanvas: true },
-  title: "PageForge/Studies/Easy builder",
+  title: "PageForge/Templates/Easy Builder",
 } satisfies Meta<typeof EasyBuilderStudy>;
 export default meta;
 type Story = StoryObj<typeof meta>;

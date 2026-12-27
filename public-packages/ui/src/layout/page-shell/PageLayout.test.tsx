@@ -3,17 +3,19 @@
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 
+import type { ForegroundOptions } from "../../effects/foreground";
 import { ToastProvider } from "../../feedback/toast/ToastProvider";
 import { useToast } from "../../feedback/toast/toast-context";
 import { interfaceThemePresets } from "../../theme/variables";
+import type { BackgroundOptions } from "../background";
+import { PageState } from "../page-variants/PageState";
 import { PageLayout, type PageLayoutProps } from "./PageLayout";
+import type { PageMainProps } from "./PageMain";
+import type { PageShellProps } from "./PageShell";
 
-/**
- * The layout shows notifications, so it always sits inside their provider. `embed` keeps `html`
- * and `body` out of the test's container.
- */
+/** `embed` keeps `html` and `body` out of the test's container. */
 const mount = ({ children = "Page", ...props }: Partial<PageLayoutProps> = {}) =>
   render(
     <PageLayout embed {...props}>
@@ -67,6 +69,20 @@ describe("PageLayout", () => {
     );
   });
 
+  it("keeps a single skip target and heading around a route fallback", () => {
+    mount({
+      children: <PageState variant="loading" />,
+      scrollVariant: ["reveal", "parallax"],
+    });
+    const main = screen.getByRole("main");
+    expect(screen.getByRole("link").getAttribute("href")).toBe(`#${main.id}`);
+    const state = screen.getByRole("region", { name: "Loading" });
+    expect(
+      main.querySelector(":scope > [data-page-motion] > [data-parallax] > [data-page-state=page]"),
+    ).toBe(state);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Loading");
+  });
+
   it("says the skip link in the page's language", () => {
     mount({ lang: "tr", skipLabel: "İçeriğe geç" });
 
@@ -112,10 +128,15 @@ describe("PageLayout", () => {
     expect(screen.getByRole("complementary").textContent).toBe("Companion");
   });
 
-  it("draws each effect from its own prop", () => {
+  it("draws foreground controls and effects alongside the background and navigator", () => {
     const { container } = mount({
       background: { gradient: "primary" },
-      celebration: { burst: 0 },
+      foreground: {
+        celebration: { burst: 0 },
+        pointerCircle: true,
+        scrollProgress: true,
+        scrollToTop: true,
+      },
       navigator: {
         items: [
           { id: "work", title: "Work" },
@@ -123,8 +144,6 @@ describe("PageLayout", () => {
         ],
         label: "On this page",
       },
-      pointer: { circle: true },
-      scroll: { progress: true, toTop: true },
     });
 
     for (const [name, selector] of Object.entries(effects))
@@ -132,18 +151,48 @@ describe("PageLayout", () => {
     expect(screen.getByRole("navigation", { name: "On this page" })).toBeTruthy();
   });
 
-  it("paints the surface on the backdrop, with or without a background", () => {
-    const { container } = mount({ surface: { material: "glass" } });
+  it("groups floating effects and controls under foreground", () => {
+    expectTypeOf<PageLayoutProps["foreground"]>().toEqualTypeOf<ForegroundOptions | undefined>();
+    expectTypeOf<Extract<keyof PageLayoutProps, keyof ForegroundOptions>>().toBeNever();
+  });
 
-    expect(container.querySelector(effects.background)?.getAttribute("data-material")).toBe(
-      "glass",
-    );
+  it("accepts only background options for fixed page artwork", () => {
+    expectTypeOf<PageLayoutProps["background"]>().toEqualTypeOf<BackgroundOptions | undefined>();
+    expectTypeOf<PageShellProps["background"]>().toEqualTypeOf<BackgroundOptions | undefined>();
+    expectTypeOf<PageMainProps["background"]>().toEqualTypeOf<BackgroundOptions | undefined>();
+    expectTypeOf<Extract<keyof PageLayoutProps, "surface" | "pointer">>().toBeNever();
+  });
+
+  it("paints the preset and finish on a single isolated backdrop", () => {
+    const { container } = mount({
+      background: { composition: "studio-glass", surface: "frosted" },
+    });
+    const [layer, ...others] = container.querySelectorAll(effects.background);
+    expect(others).toHaveLength(0);
+    expect(layer?.getAttribute("data-material")).toBe("frosted");
+    expect(layer?.getAttribute("data-effect")).toBe("mesh");
+    expect(layer?.parentElement?.classList.contains("isolate")).toBe(true);
   });
 
   it("offers the next section when the sections are named", () => {
-    mount({ scroll: { next: { sectionIds: ["work", "contact"] } } });
+    const { container } = mount({
+      foreground: { scrollButton: ["work", "contact"], scrollToTop: true },
+    });
+    expect(container.querySelector(effects.toTop)).toBeNull();
 
     expect(screen.getByRole("button", { name: "Scroll to next section" })).toBeTruthy();
+  });
+
+  it("animates page sections independently and leaves the header alone", () => {
+    const { container } = mount({
+      children: [<section key="a">One</section>, <section key="b">Two</section>],
+      header: <header>Home</header>,
+      scrollVariant: ["staggered", "sweep"],
+    });
+    const second = screen.getByText("Two").parentElement;
+    expect(second?.dataset.reveal).toBe("sweep");
+    expect(second?.style.getPropertyValue("--stagger-index")).toBe("1");
+    expect(container.querySelector("header")?.closest("[data-reveal]")).toBeNull();
   });
 
   it("renders the whole document, with its theme values and scripts", () => {
@@ -165,6 +214,25 @@ describe("PageLayout", () => {
       '<body class="bg-background text-foreground"><script>restore()</script>',
     );
     expect(html).toContain('"name":"\\u003c/script>"');
+  });
+
+  it("defaults the document language to English and draws the frame once", () => {
+    const html = renderToStaticMarkup(
+      <ToastProvider>
+        <PageLayout
+          background={{ surface: "glass" }}
+          foreground={{ pointerCircle: true }}
+          mode="dark"
+        >
+          Page
+        </PageLayout>
+      </ToastProvider>,
+    );
+    expect(html).toContain('lang="en"');
+    expect(html).toContain('class="dark"');
+    expect(html.match(/data-page-background=/g)).toHaveLength(1);
+    expect(html.match(/data-slot="mouse-circle"/g)).toHaveLength(1);
+    expect(html.match(/<main /g)).toHaveLength(1);
   });
 
   it("follows the host's colour mode when embedded without one", () => {

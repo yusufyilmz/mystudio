@@ -19,4 +19,5 @@ For portfolios and sites that customers create. Their pages come from saved docu
 - Use theme tokens, never MyStudio brand colors.
 - Preview and published pages must use the same renderer.
 - Older saved documents must still open. Follow the [persistence rules](../../../../docs/conventions.md#domain-changes-and-persistence).
+- Render `PageState` with `variant="unavailable"` and `layout="standalone"` inside the spotlight `Background`. Use the same generic message and lock for private and missing sites. Pass the localized home and owner sign-in links together as a fragment in `actions` so they sit side by side and wrap on narrow screens. On custom domains both links point to the platform origin.
 - Check a published page, a private page and a missing page.

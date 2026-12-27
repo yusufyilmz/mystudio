@@ -21,7 +21,7 @@ Use this guide for package ownership, request boundaries and data flow. For a ne
 | [`public-packages/devtools`](../public-packages/devtools/README.md) | Reusable commands, generators, deployment tools and [TypeScript, Biome, tsdown and check presets](../public-packages/devtools/README.md#shared-presets). The [Studio tools](../public-packages/devtools/README.md#studio-tools) stay out of the npm build. [Design snapshots](../.config/ui-effects-figma-snapshot.json) live with Studio’s check settings. |
 | [`public-packages/ui`](../public-packages/ui/README.md) | Reusable controls, layouts, theme tokens and foundation CSS. Import through the [`@mystudio/ui` subpaths](../public-packages/ui/package.json). |
 | [`public-packages/devtools/testing`](../public-packages/devtools/testing/README.md) | Reusable test data, test setup and mocks |
-| `apps/devstudio/supabase` | Studio configuration, schema and access policies |
+| `supabase` | Shared configuration, schema and access policies |
 
 See [placement examples](conventions.md#examples) for imports and [enforced boundaries](#enforced-workspace-boundaries) for dependency rules.
 

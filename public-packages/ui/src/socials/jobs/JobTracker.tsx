@@ -51,7 +51,7 @@ export function JobTracker({ text, groups, busy, statuses, onStatusChange }: Pro
                   {rows.map(({ id: jobId, listing }) => (
                     <li className="min-w-0" key={jobId}>
                       <Card
-                        accent={key === "interview" ? "left" : "off"}
+                        borderAccent={key === "interview" ? "left" : undefined}
                         className="grid min-w-0 gap-xs p-md wrap-anywhere"
                         layout="plain"
                         type={surface}

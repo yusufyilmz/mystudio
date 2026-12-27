@@ -87,7 +87,7 @@ const EmptyBoardState: FC<EmptyBoardStateProps> = ({ showActions, onAddList }) =
       </Typography>
     </Flex>
     {showActions && (
-      <Button onClick={onAddList} type="button" variant="default">
+      <Button onClick={onAddList} type="button" variant="primary">
         Create your first list
       </Button>
     )}

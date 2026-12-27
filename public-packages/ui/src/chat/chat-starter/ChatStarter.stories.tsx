@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 
-import { effectCompositionNames } from "../../effects/surface";
+import { effectNames } from "../../effects/presets";
 import { ChatStarter } from "./ChatStarter";
 
 const meta = {
@@ -13,7 +13,7 @@ const meta = {
     title: "Refine my summary",
   },
   argTypes: {
-    composition: { control: "select", options: ["none", ...effectCompositionNames] },
+    composition: { control: "select", options: ["none", ...effectNames] },
     icon: { control: "inline-radio", options: ["pen", "lines", "layout"] },
     layout: { control: "inline-radio", options: ["stacked", "row"] },
   },

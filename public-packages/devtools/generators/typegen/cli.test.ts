@@ -4,6 +4,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -59,6 +60,21 @@ describe("database type generation", () => {
     expect(args).toContain("--local");
     expect(args).toContain("clients/frontend");
     expect(args).not.toContain("--linked");
+  });
+
+  it("can generate from a shared project instead of the host app", () => {
+    writeFileSync(
+      join(root, "repo-cli.json"),
+      JSON.stringify({
+        hostManifest: "clients/frontend/package.json",
+        supabase: { typesFile: "database/schema.ts", workdir: "." },
+      }),
+    );
+    const result = run("printf 'export type Database = {}'");
+    expect(result.status, result.stderr).toBe(0);
+    expect(readFileSync(join(root, "args.txt"), "utf8").trim()).toBe(
+      `gen types --local --lang typescript --schema public --workdir ${realpathSync(root)}`,
+    );
   });
 
   it.each([

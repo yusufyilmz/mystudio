@@ -19,11 +19,12 @@ The entry point is [cli/index.ts](cli/index.ts). [cli/register.ts](cli/register.
 | `pr` | Prepares, verifies, commits and pushes changes for a pull request. | [Pull requests](#pull-requests) |
 | `figma` | Compares releases, manages Code Connect and syncs UI models. | [Figma commands](#figma-commands) |
 | `ci` | Turns Playwright results into Markdown summaries and HTML screenshot reports. | [CI reports](#ci-reports) |
-| `skills` | Creates, validates and links repository skills. | [Skills and checks](#skills-and-checks) |
+| `agents`, `ai-report` | Inspect instructions and local usage. | [Local AI dashboard](#local-ai-dashboard) |
+| `skills` | Browse, toggle, create, validate and link repository skills. | [Skills and checks](#skills-and-checks) |
 | `storybook` | Derives story titles from paths and applies project naming rules. | [Storybook titles](#storybook-titles) |
 | `lookup` | Searches repository files and returns matching records in one JSON response. | [Repository lookup](#token-bounded-repository-lookup) |
 | `clean` | Removes generated artifacts. | [Maintenance scripts](#maintenance-scripts) |
-| `publish`, `setup`, `verify:changeset` | MyStudio-only commands. They are registered only in this checkout. | [MyStudio tools](#studio-tools) |
+| `fix:tailwind`, `publish`, `setup`, `verify:changeset` | MyStudio-only commands. They are registered only in this checkout. | [MyStudio tools](#studio-tools) |
 
 The layout by folder:
 
@@ -49,6 +50,35 @@ The [catalog](CATALOG.md) lists the generated command inventory. The [package ma
 
 The other directories are generated locally. `dist/` contains compiled JavaScript, type declarations and copied templates. `node_modules/` contains installed dependencies, and `.turbo/` holds local task files and logs.
 
+## Local AI dashboard
+
+Run a command from the folder you want to inspect. Each command opens the corresponding view in your browser. Use the sidebar to switch views. Use Ctrl+C in the terminal to stop the server. Keep the printed URL private because it contains the local access token.
+
+```sh
+pnpm exec devtools skills
+pnpm exec devtools agents --cwd apps/devstudio
+pnpm exec devtools ai-report --days 7
+pnpm exec devtools skills --cli --filter enabled --search react
+pnpm exec devtools agents --cli --filter disabled
+pnpm exec devtools ai-report --cli --days 30
+```
+
+Use `--web` for the default browser view, `--no-open` to print the local URL without launching a browser, or `--cli` to stay in the terminal. The existing `skills install`, `skills symlink`, `skills validate` and `skills scaffold` commands still work.
+
+### Scope and switches
+
+Skills come from local `.agents/skills`, `.claude/skills`, `.codex/skills` and `.cursor/skills` directories along the Git root to working directory path and in your home directory. Linked copies share one entry. Different installations with the same name stay separate. Managed system skills are read only. The inventory shows files on disk and cannot see remote plugins, runtime permissions or every provider setting.
+
+Agents shows the default Codex instruction order from the user directory through the Git root to the working directory. Without a Git root it checks just the user and working directories. A nonempty `AGENTS.override.md` shadows `AGENTS.md` in the same directory. Check the notes on each card. Enabled means the file has its normal name. Custom fallback names and context byte limits can change what a session actually reads.
+
+Use a switch or run `pnpm exec devtools skills --disable ID` with the ID from the terminal list. Restore with `--enable ID`. The same options work for `agents`. Disabling appends `.devtools-disabled` to the filename and restoring removes the suffix. These changes affect every linked client. User files affect all projects. Tracked files will appear changed in Git and generators may recreate them. Restore before committing or regenerating. When both filenames exist the tool refuses to overwrite either. Start a new AI session after changes.
+
+### Reading usage
+
+The report reads local Claude Code project logs and Codex session logs for the last 1, 7 or 30 days. It respects `CLAUDE_CONFIG_DIR` and `CODEX_HOME`. It includes recorded working directories at or below the selected folder. It only returns usage metadata to the browser. Refresh to rescan. Empty or incomplete results can mean logs are missing, have a different format or were recorded in another folder.
+
+The last turn token count approximates context. The percentage appears only when the log includes a context limit. Last seen refers to recorded activity. The cost estimate uses standard [Claude](https://platform.claude.com/docs/en/about-claude/pricing) and [OpenAI](https://developers.openai.com/api/docs/pricing) API token rates for recognized models. Unpriced records count toward usage only. Subscription charges, quotas, special tiers, tool fees and live context contents are unavailable.
+
 ## Shared presets
 
 Install `@mystudio/devtools` as a development dependency. In this workspace use `workspace:*`. Choose the preset matching the consumer. The source folder `compile/typescript/` is exposed as `@mystudio/devtools/typescript/*`.
@@ -64,7 +94,7 @@ The CLI uses [bundled check defaults](.config/) in both the workspace and the in
 
 ## Studio tools
 
-[MyStudio](mystudio/) contains the tools that depend on this checkout. [mystudio-commands.ts](cli/mystudio-commands.ts) adds `devtools setup`, `devtools verify:changeset` and `devtools publish` only in this checkout. The package build excludes the whole directory. [Project settings](../../repo-cli.json) select the Studio presets and catalog renderer.
+[MyStudio](mystudio/) contains the tools that depend on this checkout. [mystudio-commands.ts](cli/mystudio-commands.ts) adds `devtools fix:tailwind`, `devtools setup`, `devtools verify:changeset` and `devtools publish` only in this checkout. The package build excludes the whole directory. [Project settings](../../repo-cli.json) select the Studio presets and catalog renderer.
 
 - [Dependency rules](../../.config/.dependency-cruiser.cjs), [Knip settings](../../.config/knip.json), [duplicate settings](../../.config/jscpd.json) and [depcheck exceptions](../../.config/.depcheckrc) apply to this workspace. The UI effects [baseline](../../.config/ui-effects-component-baseline.json), [Figma snapshot](../../.config/ui-effects-figma-snapshot.json) and [allowlist](../../.config/ui-effects-allowlist.json) belong to Studio.
 - [Workspace setup](mystudio/setup/cli.ts) runs through `pnpm run setup`. Use `--skip-install` to skip dependencies, `--skip-supabase` to skip local database startup and migrations, or `--with-e2e` to install Chromium. `pnpm dev:setup` only initializes the app's local defaults and preserves existing files. Add `--supabase` to use a running local stack.
@@ -72,6 +102,8 @@ The CLI uses [bundled check defaults](.config/) in both the workspace and the in
 - [Deployment selection](mystudio/ci/changes.ts) applies this repository's rules to the [portable command](ci/changes.ts), the [Vercel build filter](mystudio/ci/ignore-build.sh) and the [Studio stylesheet test](mystudio/checks/studio-styles.test.ts).
 
 ### Check a local npm release
+
+Run `pnpm fix:tailwind --dry-run` to list files with [canonical Tailwind class replacements](mystudio/fix-tailwind.ts). Omit `--dry-run` to write the changes. Limit the scan with files or directories, for example `pnpm fix:tailwind public-packages/ui/src/overlays`. The command reads the UI foundation stylesheet and assumes 16px per rem. It scans JS, JSX, TS and TSX in workspace source folders, including untracked files unless ignored. It handles static class attributes, `*ClassName` props, `cn`, `clsx`, `twMerge` and `cva`. It skips interpolated templates, escaped strings, tests, declarations and Figma mappings. It leaves dependencies and configuration alone.
 
 Run `pnpm verify:changeset` to [check each changed public package](mystudio/ci/verify-changeset.ts) against the changesets in the branch and working tree. It reports missing packages and invalid notes. Use `--since <ref>` to change the comparison from `origin/main`. Run `pnpm changeset:status` for version previews and `pnpm test:publish` for the separate archive checks.
 
@@ -320,7 +352,7 @@ For a single app, the default host is the root `package.json` and `uiSource` def
 }
 ```
 
-- `generate types` needs local Supabase, Biome and `supabase.typesFile`. It validates and formats the result before writing the file.
+- `generate types` needs local Supabase, Biome and `supabase.typesFile`. Set `supabase.workdir` to the project-relative folder containing `supabase/` for both setup and type generation. It defaults to the host app. Use `"."` for a shared root database. The generator validates and formats the result before writing the file.
 - `figma sync-ui-models` copies the listed TypeScript sources and rewrites configured imports. Preview with `--dry-run`. `generate catalog --ui` selects `uiPackage`.
 - `generate catalog --ui` updates the package's catalog when `uiPackage` is in the workspace. When it comes from npm, the command writes its component list to `UI-CATALOG.md` at the project root. In an existing file, put `<!-- BEGIN:component-catalog -->` and `<!-- END:component-catalog -->` around the list first. Text outside the markers is kept. Check it with `check catalogs --ui`.
 - `check ui-effects` reads `component-baseline.json`, `figma-snapshot.json` and `allowlist.json` from the `ui-effects/` folder under `checkConfigDirectory` (default `.config`), or from that directory itself with a `ui-effects-` prefix. For `--figma-script --design-library`, set the first ID in `figma.pages` to the client's design library page.
@@ -424,7 +456,7 @@ Both commands report a missing results file so CI can still produce a summary af
 
 ## Storybook titles
 
-Run `pnpm storybook:tools rewrite-titles --dry-run` to preview changes. The command derives titles from file paths and updates only the top-level story title or MDX metadata. It skips generated output and leaves nested props alone.
+Run `pnpm storybook:tools rewrite-titles --dry-run` to preview changes. Omit `--dry-run` to apply the changes. The command derives titles from file paths and adds missing titles to exported CSF metadata objects. It updates existing static titles and MDX metadata, and reports unsupported dynamic titles separately. Keep an explicit `id` when a story URL must survive a title change. It skips generated output and leaves nested props alone.
 
 Storybook supports `workspaceDirs`, path `prefixes` (longest match first), exact `titles` and filenames to `exclude`.
 

@@ -94,11 +94,10 @@ export function SectionFields({ section, edit, choose, clear }: SectionFieldsPro
                   {node.layout} · {node.children.length} items
                 </span>
                 <Button
-                  aria-label="Remove layout group"
                   onClick={() => edit({ id: node.id, type: "remove" })}
-                  presentation="icon"
-                  size="sm"
-                  variant="ghost"
+                  size="icon-sm"
+                  tooltip="Remove layout group"
+                  variant="neutral"
                 >
                   <Trash2 />
                 </Button>

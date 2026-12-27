@@ -22,7 +22,7 @@ function ThemeExample() {
 const meta = {
   component: ThemeSettingsToggle,
   render: () => <ThemeExample />,
-  title: "UI/Navigation/Theme Toggle",
+  title: "UI/Theme/Controls/Theme Settings Toggle",
 } satisfies Meta<typeof ThemeSettingsToggle>;
 
 export default meta;

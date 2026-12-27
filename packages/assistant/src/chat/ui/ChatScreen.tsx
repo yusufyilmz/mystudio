@@ -17,6 +17,7 @@ import { chatWindowCopy } from "./copy";
 
 export type ChatScreenProps = {
   accountMenu?: ReactNode;
+  panel?: boolean;
   /** Language of the window copy and starters. Defaults to English. */
   locale?: Locale;
   message: string;
@@ -53,6 +54,7 @@ function chatActivity({
 
 export function ChatScreen({
   accountMenu,
+  panel,
   locale = "en",
   message,
   onMessageChange,
@@ -74,7 +76,7 @@ export function ChatScreen({
   visitor,
 }: ChatScreenProps) {
   const started = messages.length > 0;
-  const workspaceHref = visitor?.href ?? editorHref ?? "/";
+
   const copy = chatWindowCopy(locale, Boolean(visitor));
   const { chatWindow, chatSectionInput, companion: help } = getMessages(locale).chat;
   const badge = visitor || publicGuide === "guest" ? copy.badge : chatWindow.privateBadge;
@@ -107,39 +109,25 @@ export function ChatScreen({
     if (node) node.scrollTo?.({ behavior: "instant", top: node.scrollHeight });
   }, [messages]);
   return (
-    <div className="h-dvh p-2 text-foreground sm:p-4" id="admin-content">
+    <div
+      {...(panel
+        ? { className: "h-full min-h-0 text-foreground" }
+        : { className: "h-dvh p-2 text-foreground sm:p-4", id: "admin-content" })}
+    >
       <section
         aria-label={visitor ? "Portfolio assistant conversation" : "Studio assistant conversation"}
         className="mx-auto flex h-full max-w-6xl flex-col gap-3 sm:gap-6"
       >
-        <Header
-          actions={
-            <>
-              <Button href={workspaceHref} size="sm" variant="ghost">
-                {visitor ? <ArrowLeft aria-hidden="true" /> : <SquarePen aria-hidden="true" />}
-                <span className="max-sm:sr-only">
-                  {publicGuide === "guest" ? help.back : copy.workspaceLink}
-                </span>
-              </Button>
-              {actions}
-              <Button disabled={busy} onClick={onReset} size="sm" type="button" variant="ghost">
-                <Plus aria-hidden="true" />
-                <span className="max-sm:sr-only">{copy.newChat}</span>
-              </Button>
-            </>
-          }
-          leading={
-            <>
-              <Brand href="/" kind="mark" />
-              <span className="hidden text-sm font-semibold md:inline">{copy.label}</span>
-            </>
-          }
-          settings={
-            <>
-              <ThemeSettingsToggle companionLabels={help} />
-              {accountMenu}
-            </>
-          }
+        <ChatHeader
+          accountMenu={accountMenu}
+          actions={actions}
+          busy={busy}
+          editorHref={editorHref}
+          locale={locale}
+          onReset={onReset}
+          panel={panel}
+          publicGuide={publicGuide}
+          visitor={visitor}
         />
         <div className="flex min-h-0 flex-1 items-center justify-center">
           <ChatWindow
@@ -171,6 +159,7 @@ export function ChatScreen({
             eyebrow={copy.eyebrow}
             fit={started}
             footer={guidance ?? notice}
+            headingLevel={panel ? 2 : 1}
             note={guidance ? undefined : copy.note}
             started={started}
             starters={starters}
@@ -188,7 +177,7 @@ export function ChatScreen({
             title={copy.title}
             titleAccent={format(copy.titleAccent, { name: visitor?.name ?? "" })}
           >
-            <h1 className="sr-only">{copy.label}</h1>
+            {!panel && <h1 className="sr-only">{copy.label}</h1>}
             <Conversation
               busy={busy}
               label={copy.label}
@@ -200,5 +189,70 @@ export function ChatScreen({
         </div>
       </section>
     </div>
+  );
+}
+function ChatHeader({
+  panel,
+  actions,
+  busy,
+  onReset,
+  visitor,
+  editorHref,
+  locale = "en",
+  publicGuide,
+  accountMenu,
+}: Pick<
+  ChatScreenProps,
+  | "panel"
+  | "actions"
+  | "busy"
+  | "onReset"
+  | "visitor"
+  | "editorHref"
+  | "locale"
+  | "publicGuide"
+  | "accountMenu"
+>) {
+  const workspaceHref = visitor?.href ?? editorHref ?? "/";
+  const copy = chatWindowCopy(locale, Boolean(visitor));
+  const help = getMessages(locale).chat.companion;
+  return panel ? (
+    <div className="flex flex-wrap items-center justify-end gap-xs">
+      {actions}
+      <Button disabled={busy} onClick={onReset} size="sm" type="button" variant="ghost">
+        <Plus aria-hidden="true" />
+        {copy.newChat}
+      </Button>
+    </div>
+  ) : (
+    <Header
+      actions={
+        <>
+          <Button href={workspaceHref} size="sm" variant="ghost">
+            {visitor ? <ArrowLeft aria-hidden="true" /> : <SquarePen aria-hidden="true" />}
+            <span className="max-sm:sr-only">
+              {publicGuide === "guest" ? help.back : copy.workspaceLink}
+            </span>
+          </Button>
+          {actions}
+          <Button disabled={busy} onClick={onReset} size="sm" type="button" variant="ghost">
+            <Plus aria-hidden="true" />
+            <span className="max-sm:sr-only">{copy.newChat}</span>
+          </Button>
+        </>
+      }
+      leading={
+        <>
+          <Brand href="/" kind="mark" />
+          <span className="hidden text-sm font-semibold md:inline">{copy.label}</span>
+        </>
+      }
+      settings={
+        <>
+          <ThemeSettingsToggle companionLabels={help} />
+          {accountMenu}
+        </>
+      }
+    />
   );
 }

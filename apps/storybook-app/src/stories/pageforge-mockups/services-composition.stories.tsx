@@ -92,7 +92,7 @@ function ServicesPreview({ composition }: { composition: PageForgeSectionComposi
   return (
     <Section
       aria-labelledby={header?.title ? headingId : undefined}
-      background={<SectionBackground className="h-full" surface="muted" />}
+      background={<SectionBackground className="h-full" fill="muted" />}
       cover={image && cover ? <Media imageUrl={image} title={cover.alt} /> : undefined}
       header={
         header?.title ? (

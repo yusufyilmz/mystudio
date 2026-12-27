@@ -15,6 +15,12 @@
 :root,
 [data-animation]:not([data-animation="none"]) {
   --motion-decor: 1;
+  /* Loading feedback stays active while the button blocks clicks. */
+  --motion-loading: 1;
+}
+
+[data-animation="none"] {
+  --motion-loading: 0;
 }
 
 [data-animation="none"],
@@ -219,6 +225,16 @@
   }
 }
 
+[data-border-effect="shimmer"] {
+  @apply motion-border-shimmer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-border-effect="shimmer"]::before {
+    animation: none;
+  }
+}
+
 /* Give the outer border a brighter sweep than the inset Card shimmer. */
 [data-effect-border="shimmer"] {
   @apply motion-border-shimmer;
@@ -395,6 +411,20 @@
   animation: motion-card-float calc(2s * var(--motion-decor, 1)) var(--ease-in-out) infinite;
 }
 
+@utility motion-tool-wave {
+  animation: motion-tool-wave calc(800ms * var(--motion-decor, 1)) ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes motion-tool-wave {
+  50% {
+    transform: translateY(-4px) scale(1.1);
+  }
+}
+
 @utility motion-card-pulse {
   animation: motion-card-pulse calc(2s * var(--motion-decor, 1)) var(--ease-in-out) infinite;
 }
@@ -408,6 +438,24 @@
 @keyframes motion-card-pulse {
   75% {
     opacity: 0.55;
+  }
+}
+
+@utility motion-button-progress {
+  animation: motion-button-progress calc(850ms * var(--motion-loading, 1)) ease-in-out infinite
+    alternate;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes motion-button-progress {
+  from {
+    translate: -75% 0;
+  }
+  to {
+    translate: 75% 0;
   }
 }
 

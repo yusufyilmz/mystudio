@@ -3,6 +3,7 @@
 import { type ReactNode, useId } from "react";
 
 import { Card } from "../../cards/card";
+import { useUiText } from "../../layout/locale";
 import { Typography } from "../../typography/typography";
 import { ChoiceTiles } from "../ChoiceTiles";
 import type { PortfolioTypePickerProps } from "./types";
@@ -15,6 +16,8 @@ export function LayoutEditor<Id extends string>({
 }: Pick<PortfolioTypePickerProps<Id>, "options" | "value" | "onChange"> & {
   children?: ReactNode;
 }) {
+  const uiText = useUiText("layoutEditor");
+
   const layoutOptions = options.map((type) => ({
     description: `${type.description} ${type.audience}`,
     id: type.id,
@@ -42,11 +45,13 @@ export function LayoutEditor<Id extends string>({
       <section className="grid min-w-0 gap-lg p-md sm:p-lg">
         <div className="grid min-w-0 gap-s">
           <Typography as="h2" id={titleId} variant="h6">
-            Choose your portfolio layout
+            {uiText("choosePortfolioLayout", "Choose your portfolio layout")}
           </Typography>
           <Typography as="p" className="text-muted-foreground" id={descriptionId} variant="inherit">
-            The same information, presented your way. You can change this later without losing your
-            content.
+            {uiText(
+              "layoutDescription",
+              "The same information, presented your way. You can change this later without losing your content.",
+            )}
           </Typography>
           <ChoiceTiles
             className="sm:grid-cols-2"
@@ -62,7 +67,10 @@ export function LayoutEditor<Id extends string>({
         </div>
         {children}
         <Typography as="p" className="text-muted-foreground" variant="inherit">
-          Your CV layout is chosen separately in the PDF section.
+          {uiText(
+            "cvLayoutChosenSeparately",
+            "Your CV layout is chosen separately in the PDF section.",
+          )}
         </Typography>
       </section>
     </Card>

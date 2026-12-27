@@ -1,11 +1,20 @@
 import { LoginScreen } from "@/features/platform/login/LoginScreen";
+import { getLoginOptions, type LoginSearchParams } from "@/lib/auth/get-login-options";
+import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
 
 import { signInWithGoogle } from "./actions";
+
 export const metadata = { robots: { follow: false, index: false } };
+
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; next?: string }>;
+  searchParams: Promise<LoginSearchParams>;
 }) {
-  return <LoginScreen params={await searchParams} signInWithGoogle={signInWithGoogle} />;
+  return (
+    <LoginScreen
+      {...getLoginOptions(await searchParams, signInWithGoogle)}
+      locale={await getInterfaceLocale("/login")}
+    />
+  );
 }

@@ -6,6 +6,7 @@ import { Pause, Play } from "lucide-react";
 
 import { Button } from "../../actions/button";
 import { TypedPhrases } from "../../effects/text";
+import { useUiText } from "../../layout/locale";
 import { useMotionPreference } from "../../motion/useMotionPreference";
 import { cn } from "../../styles/cn";
 import { gradientAccentClass } from "../../typography/heading-styles";
@@ -40,10 +41,15 @@ export function HeroHeading({
   className,
   headingLevel: Heading = "h2",
   id,
-  phraseLabels = defaultLabels,
+  phraseLabels: phraseLabelsProp,
   phrases = [],
   title,
 }: HeroHeadingProps) {
+  const uiText = useUiText("heroHeading");
+  const phraseLabels = phraseLabelsProp ?? {
+    pause: uiText("pause", defaultLabels.pause),
+    play: uiText("play", defaultLabels.play),
+  };
   const [paused, setPaused] = useState(false);
   const { decorative } = useMotionPreference();
   // One phrase or reduced motion leaves nothing to pause.
@@ -65,10 +71,10 @@ export function HeroHeading({
           {actions}
           {moving && (
             <Button
-              aria-label={paused ? phraseLabels.play : phraseLabels.pause}
               onClick={() => setPaused((value) => !value)}
-              presentation="icon"
-              variant="ghost"
+              size="icon-lg"
+              tooltip={paused ? phraseLabels.play : phraseLabels.pause}
+              variant="neutral"
             >
               <Icon aria-hidden="true" />
             </Button>

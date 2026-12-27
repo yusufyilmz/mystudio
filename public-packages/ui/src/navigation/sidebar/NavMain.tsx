@@ -5,12 +5,8 @@ import { useContext, useState } from "react";
 
 import { Collapsible as CollapsiblePrimitive } from "radix-ui";
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "../../overlays/dropdown-menu";
+import { FloatingPanel } from "../../overlays/floating-panel";
+import { MenuItem } from "../../overlays/menu-item";
 import { cn } from "../../styles/cn";
 import { SidebarCollapsedContext } from "./collapsed-context";
 import { SidebarNavRow } from "./SidebarNavRow";
@@ -44,44 +40,56 @@ function NavMainGroup({ item, linkAs }: { item: NavMainItem; linkAs?: ElementTyp
   if (collapsed) {
     // The rail has no room for sub-links, so they open in a menu. A parent destination leads it.
     const links = item.href || item.onSelect ? [item, ...subItems] : subItems;
-    const Link: ElementType = linkAs ?? "a";
     return (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+      <FloatingPanel
+        label={item.title}
+        mode="menu"
+        side="right"
+        trigger={
           <SidebarNavRow
             active={item.active || subItems.some((sub) => sub.active)}
             icon={item.icon}
             label={item.title}
           />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent label={item.title} side="right">
-          {links.map((link) =>
-            link.href ? (
-              <DropdownMenuItem asChild key={link.title} onSelect={link.onSelect}>
-                <Link aria-current={link.active ? "page" : undefined} href={link.href}>
-                  {link.title}
-                </Link>
-              </DropdownMenuItem>
-            ) : (
-              <DropdownMenuItem key={link.title} onSelect={link.onSelect}>
-                {link.title}
-              </DropdownMenuItem>
-            ),
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+        }
+      >
+        {links.map((link) =>
+          link.href ? (
+            <MenuItem
+              aria-current={link.active ? "page" : undefined}
+              href={link.href}
+              key={link.title}
+              linkAs={linkAs}
+              onSelect={link.onSelect}
+            >
+              {link.title}
+            </MenuItem>
+          ) : (
+            <MenuItem key={link.title} onSelect={link.onSelect}>
+              {link.title}
+            </MenuItem>
+          ),
+        )}
+      </FloatingPanel>
     );
   }
 
   return (
-    <CollapsiblePrimitive.Root className="flex flex-col gap-0.5" onOpenChange={setOpen} open={open}>
+    <CollapsiblePrimitive.Root className="flex flex-col gap-xs" onOpenChange={setOpen} open={open}>
       <CollapsiblePrimitive.Trigger asChild>
-        <SidebarNavRow active={item.active} icon={item.icon} label={item.title} showChevron />
+        <SidebarNavRow
+          active={item.active}
+          className="aria-expanded:bg-muted"
+          icon={item.icon}
+          label={item.title}
+          showChevron
+        />
       </CollapsiblePrimitive.Trigger>
       <CollapsiblePrimitive.Content className="ml-(--spacing-md) flex flex-col gap-0.5 border-l border-border pl-(--spacing-s)">
         {subItems.map((sub) => (
           <SidebarNavRow
             active={sub.active}
+            className="h-7.5 text-sm"
             href={sub.href}
             key={sub.title}
             label={sub.title}
@@ -101,7 +109,7 @@ export function NavMain({ label, items, linkAs, className, ...props }: NavMainPr
   return (
     <section
       aria-label={label}
-      className={cn("flex flex-col gap-xs", className)}
+      className={cn("flex flex-col", collapsed ? "gap-s" : "gap-xs", className)}
       data-slot="nav-main"
       {...props}
     >

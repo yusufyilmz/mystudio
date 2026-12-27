@@ -18,7 +18,10 @@ export type PageHeaderMenuGroup = {
   links: readonly PageHeaderLink[];
 };
 
-export type PageHeaderProps = Pick<HeaderProps, "actions" | "context" | "search" | "settings"> & {
+export type PageHeaderProps = Pick<
+  HeaderProps,
+  "actions" | "context" | "navigationPosition" | "onSearch" | "searchLabels" | "settings"
+> & {
   /** The app's logo or name, usually a link to its home. */
   brand: ReactNode;
   /** Destinations in the bar on wide screens. */

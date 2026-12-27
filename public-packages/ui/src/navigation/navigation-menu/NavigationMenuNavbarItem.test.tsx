@@ -10,12 +10,14 @@ describe("NavigationMenuNavbarItem", () => {
 
   it("renders a trigger button with its chevron and active mark", () => {
     render(
-      <NavigationMenu aria-label="Main">
+      <NavigationMenu aria-label="Main" withBackground>
         <NavigationMenuNavbarItem active label="Overview" showChevron value="overview" />
       </NavigationMenu>,
     );
 
     const trigger = screen.getByRole("button", { name: "Overview" });
+    expect(screen.getByRole("list").classList).toContain("navigation-menu-background");
+    expect(trigger.classList).toContain("navigation-menu-item");
     expect(trigger.getAttribute("data-active")).toBe("true");
     expect(trigger.querySelector("svg")).not.toBeNull();
   });

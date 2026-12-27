@@ -1,4 +1,4 @@
-import { Badge } from "../../feedback/badge";
+import { Tag } from "../../feedback/tag";
 import { ItemMedia } from "../content/ItemMedia";
 import { SectionItemContent } from "../content/SectionItemContent";
 import type { PostOptions } from "./blog-post-types";
@@ -33,7 +33,9 @@ export function PostMetadata({ item }: Pick<PostOptions, "item">) {
 
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-s text-sm text-muted-foreground">
-      {item.value && <Badge className="max-w-full whitespace-normal">{item.value}</Badge>}
+      {item.value && (
+        <Tag className="h-auto min-h-5.5 whitespace-normal" label={item.value} variant="brand" />
+      )}
       {item.period && <span>{item.period}</span>}
     </div>
   );

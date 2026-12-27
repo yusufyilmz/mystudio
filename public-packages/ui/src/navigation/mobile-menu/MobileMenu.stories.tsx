@@ -6,8 +6,8 @@ import { expect, screen, waitFor } from "storybook/test";
 
 import { VariantGallery } from "../../__mocks__/VariantGallery";
 import { Button } from "../../actions/button";
+import { Menubar } from "../../overlays/menubar";
 import { ThemeScopeProvider } from "../../theme/providers/theme-scope";
-import { MenuItems } from "../navigation-menu";
 import { MobileMenu, type MobileMenuProps } from "./MobileMenu";
 
 const items = [
@@ -47,13 +47,28 @@ export const StartAligned: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button"));
     await waitFor(async () =>
-      expect(screen.getByRole("dialog")).toHaveAttribute("data-align", "start"),
+      expect(screen.getByRole("dialog")).toHaveAttribute("data-direction", "left"),
     );
     await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.getByRole("button", { name: "Open menu" })).toHaveFocus());
   },
 };
 
 export const Closed: Story = {};
+
+export const SelectLink: Story = {
+  globals: { viewport: { value: "phone" } },
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: "Open menu" });
+    await userEvent.click(trigger);
+    const projects = await screen.findByRole("link", { name: "Projects" });
+    // Keep the fixture link from navigating the test iframe.
+    projects.addEventListener("click", (event) => event.preventDefault(), { once: true });
+    await userEvent.click(projects);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
 
 export const Open: Story = { args: { open: true } };
 
@@ -92,12 +107,7 @@ function MobileMenuExample(args: MobileMenuProps) {
   const [open, setOpen] = useState(args.open);
   return (
     <MobileMenu {...args} onOpenChange={setOpen} open={open}>
-      <MenuItems
-        aria-label="Portfolio sections"
-        className="[&_a]:justify-center"
-        items={items}
-        layout="vertical"
-      />
+      <Menubar aria-label="Portfolio sections" items={items} layout="vertical" />
     </MobileMenu>
   );
 }

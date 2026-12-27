@@ -1,4 +1,5 @@
 "use client";
+
 import { useId } from "react";
 
 import { Button } from "../../actions/button";
@@ -6,6 +7,7 @@ import { Card } from "../../cards/card";
 import { Label } from "../../forms/label";
 import { TextField } from "../../forms/text-field";
 import { Textarea } from "../../forms/textarea";
+import { useUiText } from "../../layout/locale";
 import { Typography } from "../../typography/typography";
 import { SortableList } from "../sortable-list";
 import type { FooterLink, PortfolioFooterEditorProps } from "./types";
@@ -18,6 +20,8 @@ export function PortfolioFooterEditor({
   onAddLink,
   maxLinks,
 }: PortfolioFooterEditorProps) {
+  const uiText = useUiText("portfolioFooterEditor");
+
   const descriptionId = useId();
   const byId = new Map(links.map((link) => [link.id, link]));
   function updateLink(id: string, change: Partial<Pick<FooterLink, "href" | "label">>) {
@@ -29,15 +33,17 @@ export function PortfolioFooterEditor({
       <section className="grid min-w-0 gap-md p-md sm:p-lg">
         <div className="grid gap-xs">
           <Typography as="h2" variant="h6">
-            Portfolio footer
+            {uiText("portfolioFooter", "Portfolio footer")}
           </Typography>
           <Typography as="p" className="text-muted-foreground" variant="inherit">
-            Edit the text and links at the bottom of your portfolio. Save to preview your changes,
-            then publish them when you’re ready.
+            {uiText(
+              "description",
+              "Edit the text and links at the bottom of your portfolio. Save to preview your changes, then publish them when you’re ready.",
+            )}
           </Typography>
         </div>
         <div className="grid min-w-0 gap-xs">
-          <Label htmlFor={descriptionId}>Footer text</Label>
+          <Label htmlFor={descriptionId}>{uiText("footerText", "Footer text")}</Label>
           <Textarea
             id={descriptionId}
             maxLength={300}
@@ -49,7 +55,7 @@ export function PortfolioFooterEditor({
         </div>
         <div className="flex flex-wrap items-center justify-between gap-xs">
           <Typography as="h3" className="font-semibold" variant="inherit">
-            Links
+            {uiText("links", "Links")}
           </Typography>
           <Button
             disabled={links.length >= maxLinks}
@@ -57,17 +63,20 @@ export function PortfolioFooterEditor({
             type="button"
             variant="outline"
           >
-            + Add link
+            {uiText("addLink", "+ Add link")}
           </Button>
         </div>
         {links.length === 0 ? (
           <Typography as="p" className="text-muted-foreground" variant="inherit">
-            Nothing here yet. Add your first item above.
+            {uiText("nothingHereYetAdd", "Nothing here yet. Add your first item above.")}
           </Typography>
         ) : (
           <SortableList
-            items={links.map(({ id, label }) => ({ id, label: label || "New item" }))}
-            label="Footer links"
+            items={links.map(({ id, label }) => ({
+              id,
+              label: label || uiText("newItem", "New item"),
+            }))}
+            label={uiText("footerLinks", "Footer links")}
             onChange={(ids) => updateLinks(ids.flatMap((id) => byId.get(id) ?? []))}
             renderContent={(id) => {
               const link = byId.get(id);
@@ -75,14 +84,14 @@ export function PortfolioFooterEditor({
               return (
                 <div className="grid min-w-0 gap-sm p-sm">
                   <TextField
-                    label="Link label"
+                    label={uiText("linkLabel", "Link label")}
                     maxLength={80}
                     onChange={(event) => updateLink(id, { label: event.currentTarget.value })}
                     required
                     value={link.label}
                   />
                   <TextField
-                    label="Link URL"
+                    label={uiText("linkUrl", "Link URL")}
                     onChange={(event) => updateLink(id, { href: event.currentTarget.value })}
                     pattern="https?://.+"
                     placeholder="https://example.com"
@@ -95,7 +104,13 @@ export function PortfolioFooterEditor({
                     onClick={() => {
                       if (
                         window.confirm(
-                          `Remove ${link.label || "this item"}? Changes take effect when you save.`,
+                          uiText(
+                            "removeTitleChangesTake",
+                            "Remove {title}? Changes take effect when you save.",
+                            {
+                              title: link.label || uiText("item", "this item"),
+                            },
+                          ),
                         )
                       ) {
                         updateLinks(links.filter((item) => item.id !== id));
@@ -105,7 +120,7 @@ export function PortfolioFooterEditor({
                     type="button"
                     variant="destructive"
                   >
-                    Remove
+                    {uiText("remove", "Remove")}
                   </Button>
                 </div>
               );

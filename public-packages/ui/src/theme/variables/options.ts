@@ -1,4 +1,5 @@
 // Every saved appearance setting and its allowed values. Single effect overrides are in effects.ts.
+import { backgroundOptions } from "./background-settings";
 import { effectIntensities, effectOptions } from "./effects";
 
 const colors = [
@@ -87,6 +88,7 @@ const motionOptions = {
   transition: ["none", "base", "smooth", "bouncy"],
 } as const;
 
+/** Settings offered by the appearance panel and the page editor. */
 export const appearanceOptions = {
   ...colorOptions,
   ...fontOptions,
@@ -98,21 +100,24 @@ export const appearanceOptions = {
   ...effectOptions,
 } as const;
 
-export type AppearanceKey = keyof typeof appearanceOptions;
-export type AppearanceValue<K extends AppearanceKey> = (typeof appearanceOptions)[K][number];
+/** The providers also support named background layers outside the appearance panel. */
+export const themePreferenceOptions = { ...appearanceOptions, ...backgroundOptions } as const;
+
+export type AppearanceKey = keyof typeof themePreferenceOptions;
+export type AppearanceValue<K extends AppearanceKey> = (typeof themePreferenceOptions)[K][number];
 export type AppearanceValues = { [K in AppearanceKey]?: AppearanceValue<K> };
 export type AppearanceMode = AppearanceValue<"mode">;
 /** Choices as stored or typed, not checked yet. `cleanThemePreferences` checks them. */
 export type SavedAppearance = Partial<Record<AppearanceKey, string>>;
 
 export function isAppearanceKey(key: string): key is AppearanceKey {
-  return Object.hasOwn(appearanceOptions, key);
+  return Object.hasOwn(themePreferenceOptions, key);
 }
 
 export function isAppearanceValue<K extends AppearanceKey>(
   key: K,
   value: unknown,
 ): value is AppearanceValue<K> {
-  const options: readonly string[] = appearanceOptions[key];
+  const options: readonly string[] = themePreferenceOptions[key];
   return typeof value === "string" && options.includes(value);
 }

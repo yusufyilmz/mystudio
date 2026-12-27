@@ -71,7 +71,7 @@ function UploadForm({ assetsUrl, result }: Pick<Props, "assetsUrl" | "result">) 
       return;
     }
     // Reload the authoritative list, even after a second upload at the same URL.
-    window.history.replaceState(window.history.state, "", "?media=uploaded#images");
+    window.history.replaceState(window.history.state, "", "?media=uploaded");
     window.location.reload();
   }
   function changed() {

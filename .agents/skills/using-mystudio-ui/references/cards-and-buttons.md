@@ -16,13 +16,12 @@ Read this to pick a card or button and its variants. Defaults are in **bold**. T
 | Body text behind one button | `CardTextReveal` | `/card-text-reveal` |
 | A title with a row of tool icons | `CardTools` | `/card-tools` |
 | A template, page or app to pick | `CatalogItemCard` | `/catalog-card` |
-| An image with copy on top, and a second image on hover | `HoverOverlayCard` | `/hover-overlay-card` |
 | A card that is one section of a page | `SectionCard` | `/section-card` |
 | A titled panel with an accent line on top | `Paper` | `/paper` |
 
 ## Card props
 
-`Card` renders an `<article>`. `title` renders an `h3`; for another level leave `title` out and write the heading as a child.
+`Card` renders an `<article>` with an optional `h3` title. For another heading level, leave `title` out and supply the heading as a child. `CardOptions` includes [BackgroundOptions](sections-and-layout.md#where-to-pass-background-options). Pass those options directly to the card. It draws its own layers and does not inherit page artwork.
 
 | Prop | Values | Use |
 | --- | --- | --- |
@@ -32,17 +31,16 @@ Read this to pick a card or button and its variants. Defaults are in **bold**. T
 | `showDescription`, `showBody` | boolean | Set `false` to hide that part |
 | `interaction` | **static**, lift | `lift` adds hover and focus styling. Use it only when the card can be activated |
 | `appearance` | **default**, header, muted, subtle, none | Replaces the color and border that `type` set |
-| `accent` | **off**, top, right, bottom, left | A colored bar on one edge. Change it with `accentGradient` and `accentSize` (pixels, 4) |
-| `pattern` | **off**, dots, grid | A faint texture |
-| `backdrop` | **none**, accent | A tinted wash from the top corner |
-| `shimmer` | boolean | A thin arc that circles the border. A `borderEffect` turns it off |
-| `spotlight` | **none**, accent, primary | A tint that follows a mouse |
-| `hoverEffect` | **none**, glow, tilt, glow-and-tilt | Runs on hover and keyboard focus |
-| `motion` | **none**, entrance, fade-in, float, pulse | Animation on mount. Delay it with `motionDelay` in milliseconds |
-| `composition` | **none**, editorial, studio-glass, premium-beam, ambient-spotlight, iridescent-accent | A ready mix of the four props below |
-| `effect`, `lighting`, `material`, `borderEffect` | See the types | One layer each. Each overrides `composition` |
-| `asChild` | boolean | Gives the surface to your own element, such as a link. Draws no title or layers |
-| `allowOverflow` | boolean | Lets a popover pass the edge of a decorated card |
+| `borderAccent` | top, right, bottom, left or an object | Use `{ position: "top", size: 4, gradient: "var(--primary)" }` to customize one edge |
+| `pattern` | noise, dots, grid, diagonal, stripes, waves | Omit for no texture. Use `dots`, `grid` or `lines` for adjustable spacing |
+| `gradient` | Named or custom gradient | Use `accent-glow` for a tinted wash from the top corner |
+| `borderEffect` | **none**, gradient, beam, reflective, shine, shimmer | `shimmer` draws an arc around the edge |
+| `hoverEffect` | **none**, glow, tilt, glow-and-tilt, spotlight | `spotlight` follows the pointer. Use hover feedback on actionable cards |
+| `motion` | **none**, entrance, fade-in, float, pulse | Moves the whole card or background. Use `{ type: "entrance", delay: 200 }` for a delay in milliseconds. Use `animation` for artwork alone |
+| `composition` | **none**, editorial, studio-glass, premium-beam, ambient-spotlight, iridescent-accent | Sets `effect`, `lighting`, `surface` and `borderEffect` together. Override any one independently |
+| `asChild` | boolean | Applies styles and decorative layers to one child. Write the title and description inside that child |
+| `foreground` | `{ pointerCircle?: boolean, celebration?: { burst: number, count?: number } }` | Keeps the ring and confetti inside the card, including an `asChild` link. Scroll controls belong on a background or page frame. |
+| `allowOverflow` | boolean | Lets a popover pass the edge of a decorated card. Foreground effects remain clipped. |
 | `fullWidth` | boolean | Fills the container |
 
 | `type`     | Looks like                        | Use for                          |
@@ -55,6 +53,8 @@ Read this to pick a card or button and its variants. Defaults are in **bold**. T
 | `glass`    | Blurred and translucent           | Over an image or background only |
 | `gradient` | Primary to accent tint            | One promoted card                |
 
+If the actions are buttons inside a card, keep the card static. For two cards side by side, use a grid and set each composition directly.
+
 ```tsx
 import { Button } from "@mystudio/ui/button";
 import { Card } from "@mystudio/ui/card";
@@ -63,12 +63,12 @@ import { CollectionGrid } from "@mystudio/ui/collection-grid";
 export function Plans() {
   return (
     <CollectionGrid columns={2}>
-      <Card description="For one site." title="Starter">
+      <Card composition="studio-glass" description="For one site." title="Starter">
         <Button href="/start" variant="outline">
           Start free
         </Button>
       </Card>
-      <Card accent="top" description="For a whole studio." title="Studio" type="elevated">
+      <Card composition="premium-beam" description="For a whole studio." title="Studio">
         <Button href="/studio">Choose Studio</Button>
       </Card>
     </CollectionGrid>
@@ -76,7 +76,9 @@ export function Plans() {
 }
 ```
 
-To make a whole card a link, give the surface to the link:
+For confetti, set `foreground={{ celebration: { burst } }}` and increment `burst` after a successful action. Start at zero and show the result in text, including when motion is reduced. Foreground effects leave the card’s interaction unchanged.
+
+When the whole card opens one destination, use a single link with a visible focus state. `interaction="lift"` adds feedback. The link supplies keyboard access and navigation. Keep other buttons and links outside it.
 
 ```tsx
 import { Card } from "@mystudio/ui/card";
@@ -84,7 +86,7 @@ import { Link } from "@mystudio/ui/link";
 
 export function GuideCard() {
   return (
-    <Card asChild interaction="lift">
+    <Card asChild borderEffect="shimmer" foreground={{ pointerCircle: true }} interaction="lift">
       <Link href="/guides/publish">Publish your first site</Link>
     </Card>
   );
@@ -95,7 +97,7 @@ export function GuideCard() {
 
 | Component | Main props |
 | --- | --- |
-| `CardContent` | `layout` **stacked**, split, overlay; `size` sm, **md**, lg, xl; `tone` **semantic**, media; `treatment`; `overlay` **none**, light, medium, heavy, gradient; `media`, `title`, `description`, `author`, `metadata`, `href` |
+| `CardContent` | `layout` **stacked**, split, overlay; `embedded`; `size` sm, **md**, lg, xl; `tone` **semantic**, media; `treatment`; `overlay` **none**, light, medium, heavy, gradient; `media`, `hoverMedia`, `zoomMedia`, `title`, `description`, `author`, `metadata`, `href` |
 | `CardProject` | `title`, `headingLevel` 2 or **3**, `media` **none**, single, carousel; `images`, `caseStudyHref`, `projectHref`, `team` with `showTeam`, `avatars` |
 | `CollectionCard` | `title`, `media`, `content`, `metadata`, `status`, `actions`, `elevated`, `flush` |
 | `CardGroup` | `group` **metrics**, focus (both take cards as children) or expandable (takes `items`); `defaultOpenId`, `reveal` |
@@ -103,8 +105,11 @@ export function GuideCard() {
 | `RevealCard` | `heading`, `subtitle`, `brief`, `details`, `media`; `mode` **standard**, rich, quiet; `expanded` with `onExpandedChange`, or `defaultExpanded`; `hints`, `shimmer` (on) |
 | `CardTextReveal` | `title`, `children`, `defaultOpen` |
 | `CardTools` | `title`, `description`, `tools` as `{ icon, label, href? }` |
-| `CatalogItemCard` | `kind` app, content, page, template; `state` **default**, selected, unavailable; `title`, `summary`, `preview`, `primaryAction`, `secondaryAction` |
-| `HoverOverlayCard` | `image`, `hoverImage`, `title`, `description`, `href` |
+| `CatalogItemCard` | `kind` app, content, page, template; `state` **default**, selected, unavailable; `title`, `summary`, `media`, `hoverMedia`, `zoomMedia`, `primaryAction`, `secondaryAction` |
+
+Use `<CardContent embedded>` inside a Card that provides spacing and a surface. `CatalogItemCard` uses that option and shares `media`, `hoverMedia` and `zoomMedia` with CardContent. An alternate image takes precedence over zoom. A selected card uses a reflective edge. The primary action uses glass and shows its label by default. Preview uses an eye icon. Pass an action `icon` for an icon-only control and supply its `label` for the tooltip and accessible name.
+
+Give `CardContent` a `media` image and optional `hoverMedia` to swap on pointer hover or keyboard focus. Use `href` to make the entire card a link. Keep essential information visible without hovering.
 
 `CardContent` shows a scrim only with `layout="overlay"`. When copy sits on an image, set `overlay` and `tone="media"`, or the text can be unreadable. `RevealCard` shows `media` only in `rich` mode.
 
@@ -112,25 +117,30 @@ export function GuideCard() {
 
 `Button` from `/button` renders a native button with `type="button"`, so a submit button needs `type="submit"`. With `href` it renders a link.
 
+Actions and links share `ButtonOptions`. Import it, `ButtonSize` and `ButtonVariant` from `@mystudio/ui/button` when typing a wrapper. Square buttons and links require `tooltip` or `aria-label`. An explicit `aria-label` takes precedence.
+
 | Prop | Values | Use |
 | --- | --- | --- |
-| `variant` | **primary**, default, secondary, subtle, outline, ghost, text, link, destructive, unstyled | See the table below |
-| `size` | xs 24px, sm 28px, **md** 32px, lg 36px, xl 40px, landing 48px or more, icon, icon-xs, icon-sm, icon-lg | Use `landing` only on marketing pages |
+| `variant` | **primary**, secondary, subtle, outline, ghost, neutral, text, link, destructive, unstyled | See the table below |
+| `size` | xs 24px, sm 28px, **md** 32px, lg 36px, xl 40px, landing 48px or more | Use `landing` only on marketing pages |
+| `size` for icons | icon-xs 24px, icon-sm 28px, icon-md 32px, icon-lg 36px, icon-xl 40px | Square controls with a label for screen readers |
 | `startIcon`, `endIcon` | node | Icons beside the label |
-| `loading`, `loadingLabel` | boolean, text | Shows a spinner, keeps the width and blocks clicks. Translate `loadingLabel` |
-| `appearance` | **classic**, aurora, glass, luminous, signature | A decorated finish. Works with primary, default, secondary, subtle and outline |
-| `motion` | **none**, lift, glow, sweep | Hover and focus motion |
-| `effect` | **none**, shimmer, spotlight | Native buttons only, not links |
+| `tooltip` | string | Short hint on hover or keyboard focus for enabled buttons and links. Also supplies the accessible name for icon sizes. |
+| `loading`, `loadingLabel` | boolean, text | Native actions only. Shows a spinner and blocks clicks. Translate `loadingLabel` |
+| `appearance` | **classic**, aurora, glass, luminous, signature | A finish for styled buttons and links |
+| `hoverEffect` | **none**, lift, glow, sweep | Hover and focus feedback |
+| `effect` | **none**, shimmer, spotlight | A single shimmer across the face or a pointer spotlight |
+| `borderEffect` | **none**, gradient, beam, reflective, shine, shimmer | Decorate the edge independently of the face |
 | `linkAs` | component | Your router's link. `href` can then be a URL object |
-| `presentation="icon"` | — | An icon alone. Requires `aria-label`. Takes `variant` default, outline or ghost and `size` xs, sm, default or lg. No `appearance`, `effect` or `motion` |
 
 | `variant`              | Use for                                           |
 | ---------------------- | ------------------------------------------------- |
 | `primary`              | The one main action of a view                     |
 | `secondary`, `outline` | Actions beside it                                 |
 | `subtle`, `ghost`      | Toolbars and repeated row actions                 |
+| `neutral`              | Borderless controls that inherit the text color   |
 | `text`, `link`         | Low-emphasis actions in copy                      |
-| `destructive`          | Delete and similar. Confirm it with `AlertDialog` |
+| `destructive`          | Confirm deletion with `<Dialog variant="alert">`. |
 | `unstyled`             | Your own look on the button's behavior            |
 
 ```tsx
@@ -147,7 +157,7 @@ export function EditorActions({ saving }: { saving: boolean }) {
       <Button href="/preview" variant="outline">
         Preview
       </Button>
-      <Button aria-label="Delete page" presentation="icon" variant="ghost">
+      <Button size="icon-md" tooltip="Delete page" variant="neutral">
         <Trash2 aria-hidden="true" />
       </Button>
     </ActionGroup>

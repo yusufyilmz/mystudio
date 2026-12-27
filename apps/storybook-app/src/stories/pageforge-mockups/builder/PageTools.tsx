@@ -210,22 +210,20 @@ function Order({
   return (
     <>
       <Button
-        aria-label={`Move ${label} up`}
         disabled={index === 0}
         onClick={() => onMove(-1)}
-        presentation="icon"
-        size="sm"
-        variant="ghost"
+        size="icon-sm"
+        tooltip={`Move ${label} up`}
+        variant="neutral"
       >
         <ArrowUp />
       </Button>
       <Button
-        aria-label={`Move ${label} down`}
         disabled={index === length - 1}
         onClick={() => onMove(1)}
-        presentation="icon"
-        size="sm"
-        variant="ghost"
+        size="icon-sm"
+        tooltip={`Move ${label} down`}
+        variant="neutral"
       >
         <ArrowDown />
       </Button>
@@ -354,11 +352,10 @@ export function OutlinePanel({
                         : "Right column"}
                   </Button>
                   <Button
-                    aria-label={`Add to ${slotName(page, group, slot)}`}
                     onClick={() => insertAt(slot.id)}
-                    presentation="icon"
-                    size="sm"
-                    variant="ghost"
+                    size="icon-sm"
+                    tooltip={`Add to ${slotName(page, group, slot)}`}
+                    variant="neutral"
                   >
                     <Plus />
                   </Button>

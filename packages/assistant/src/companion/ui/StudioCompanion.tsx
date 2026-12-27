@@ -1,8 +1,8 @@
 "use client";
-import { useMemo, useSyncExternalStore } from "react";
+import { type ElementType, useMemo, useSyncExternalStore } from "react";
 
 import { getMessages, type Locale } from "@internal/config/i18n";
-import { useLocale } from "@internal/config/i18n/react";
+import { useAppLocale } from "@internal/config/i18n/react";
 
 import { accountPreferenceSession } from "../account-preference-session";
 import { companionStorage } from "../companion-storage";
@@ -19,6 +19,7 @@ export function StudioCompanion({
   defaultSide = "right",
   locale,
   origin,
+  linkAs,
   editor,
 }: {
   signedIn?: boolean;
@@ -29,9 +30,10 @@ export function StudioCompanion({
   defaultSide?: "left" | "right";
   locale?: Locale;
   origin?: string;
+  linkAs?: ElementType;
   editor?: { guide?: AgentGuide; notice?: AgentNotice; className?: string };
 }) {
-  const contextLocale = useLocale();
+  const contextLocale = useAppLocale();
   const language = locale ?? contextLocale;
   const copy = getMessages(language).chat.companion;
   const scope = useSyncExternalStore(
@@ -116,6 +118,7 @@ export function StudioCompanion({
               : "/?chat=preview"
       }
       label={onLoginPage ? copy.examples : copy.open}
+      linkAs={signedIn && !editor ? linkAs : undefined}
       notice={editor?.notice}
       scope={signedIn ? scope : "guest"}
       zoomControls

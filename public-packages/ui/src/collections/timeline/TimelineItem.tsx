@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { ScrollMotion, type ScrollVariant } from "../../effects/scroll/ScrollMotion";
 import { cn } from "../../styles/cn";
 
 export type TimelineItemProps = {
@@ -7,6 +8,10 @@ export type TimelineItemProps = {
   className?: string;
   /** Marks the event that is happening now. It gets the primary marker. */
   current?: boolean;
+  /** Override the motion inherited from Timeline for this event. */
+  scrollVariant?: ScrollVariant;
+  /** Position in the sequence, supplied by Timeline. */
+  index?: number;
 };
 
 export type TimelineHeaderProps = {
@@ -20,7 +25,14 @@ export type TimelineBodyProps = {
 };
 
 /** One event on a Timeline, with a marker and a connector to the next event. */
-export function TimelineItem({ children, className, current = false }: TimelineItemProps) {
+export function TimelineItem({
+  children,
+  className,
+  current = false,
+  scrollVariant,
+  index = 0,
+}: TimelineItemProps) {
+  const body = <div className="flex min-w-0 flex-col gap-s">{children}</div>;
   return (
     <li
       aria-current={current ? "step" : undefined}
@@ -43,7 +55,13 @@ export function TimelineItem({ children, className, current = false }: TimelineI
           className={cn("size-1.5 rounded-full", current ? "bg-primary" : "bg-muted-foreground")}
         />
       </span>
-      <div className="flex min-w-0 flex-col gap-s">{children}</div>
+      {scrollVariant ? (
+        <ScrollMotion index={index} variant={scrollVariant}>
+          {body}
+        </ScrollMotion>
+      ) : (
+        body
+      )}
     </li>
   );
 }

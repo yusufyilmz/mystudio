@@ -2,8 +2,8 @@
 
 import { useId } from "react";
 
-import type { EffectComposition } from "../../effects/surface";
-import { effectCompositionNames } from "../../effects/surface";
+import { type Effect, effectNames } from "../../effects/presets";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 import { ChatStarter, type ChatStarterIcon } from "../chat-starter";
@@ -12,7 +12,7 @@ export type ChatStarterOption = {
   title: string;
   detail: string;
   icon: ChatStarterIcon;
-  composition?: EffectComposition;
+  composition?: Effect;
   /** The text placed in the composer when this starter is chosen. */
   prompt: string;
 };
@@ -48,6 +48,7 @@ export function ChatStarters({
   disabled = false,
   className,
 }: ChatStartersProps) {
+  const uiText = useUiText("chatStarters");
   const headingId = useId();
   if (starters.length === 0) return null;
 
@@ -65,7 +66,7 @@ export function ChatStarters({
           id={headingId}
           variant="inherit"
         >
-          {label ?? defaultLabel[context]}
+          {label ?? uiText(context, defaultLabel[context])}
         </Typography>
         <span aria-hidden="true" className="h-px flex-1 bg-border" />
       </div>
@@ -78,9 +79,7 @@ export function ChatStarters({
       >
         {starters.map((starter, index) => (
           <ChatStarter
-            composition={
-              starter.composition ?? effectCompositionNames[index % effectCompositionNames.length]
-            }
+            composition={starter.composition ?? effectNames[index % effectNames.length]}
             detail={starter.detail}
             disabled={disabled}
             icon={starter.icon}

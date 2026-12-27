@@ -3,8 +3,8 @@
 import "./appearance-options.css";
 
 import { Button } from "../../../actions/button";
-import { useAppearanceText } from "../../providers/labels/appearance-config-context";
 import { type AppearanceMode, appearanceOptions } from "../../variables";
+import { useAppearanceText } from "../appearance-text";
 
 /** Light, dark or follow the device. */
 export function ModeField({

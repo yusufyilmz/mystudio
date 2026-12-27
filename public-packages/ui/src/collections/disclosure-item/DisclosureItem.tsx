@@ -102,7 +102,7 @@ export function DisclosureItem({
           id={`${id}-trigger`}
           onClick={toggle}
           type="button"
-          unstyled
+          variant="unstyled"
         >
           {styles.number && number ? <span className={styles.number}>{number}</span> : null}
           <span className="min-w-0 flex-1 wrap-anywhere">{title}</span>

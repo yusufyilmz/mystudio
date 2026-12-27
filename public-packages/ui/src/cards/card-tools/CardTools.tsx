@@ -1,5 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 
+import { Braces, Database, Layers, Terminal, Workflow } from "lucide-react";
+
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 
@@ -15,15 +17,21 @@ export type CardTool = {
 };
 
 export type CardToolsProps = Omit<ComponentProps<"article">, "title"> & {
-  /** Figma `state`. `hover` holds the lift for previews, like the pointer does. */
+  /** Figma `state`. `hover` previews the wave without a pointer. */
   state?: CardToolsState;
   /** Figma `Title`. */
   title: ReactNode;
   /** Figma `Description`. */
   description?: ReactNode;
-  /** The tools to show as a row of icons. */
-  tools: CardTool[];
+  /** Omit to show the five decorative icons. Pass an empty array for no icons. */
+  tools?: CardTool[];
 };
+
+const defaultIcons = [Terminal, Braces, Layers, Workflow, Database];
+
+function waveStyle(index: number) {
+  return { animationDelay: `${index * 100}ms` };
+}
 
 const tileClass =
   "flex size-9 items-center justify-center rounded-md border border-border/75 bg-card text-foreground";
@@ -40,45 +48,67 @@ export function CardTools({
   tools,
   ...props
 }: CardToolsProps) {
-  const iconClass = cn(
-    "flex motion-safe:transition-transform motion-duration-fast [--tool-lift:calc(-1*var(--spacing)*var(--motion-scale,1))]",
-    "motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-y-(--tool-lift) motion-safe:group-focus-within:translate-y-(--tool-lift)",
-    state === "hover" && "motion-safe:translate-y-(--tool-lift)",
-  );
+  const waveClass =
+    state === "hover"
+      ? "motion-tool-wave"
+      : "[@media(pointer:fine)]:group-hover/tools:motion-tool-wave";
 
   return (
     <article
       className={cn(
-        "group flex min-w-0 flex-col gap-s rounded-md border border-border/75 bg-card p-md text-card-foreground shadow-md",
+        "group/tools flex min-w-0 flex-col gap-s rounded-md border border-border/75 bg-card p-md text-card-foreground shadow-md",
         className,
       )}
       data-slot="card-tools"
       data-state={state}
       {...props}
     >
-      <ul className="flex flex-wrap items-center gap-s p-s">
-        {tools.map((tool) => (
-          <li key={tool.label}>
-            {tool.href ? (
-              <a
-                className={cn(tileClass, "focus-visible:outline-2 focus-visible:outline-ring")}
-                href={tool.href}
-              >
-                <span aria-hidden className={iconClass}>
-                  {tool.icon}
+      {tools === undefined ? (
+        <div
+          aria-hidden="true"
+          className="flex flex-wrap justify-center gap-xs rounded-lg border border-border/60 bg-muted/60 px-sm py-md"
+        >
+          {defaultIcons.map((Icon, index) => (
+            <span
+              className={cn(tileClass, waveClass, "text-primary")}
+              key={Icon.displayName}
+              style={waveStyle(index)}
+            >
+              <Icon size={18} />
+            </span>
+          ))}
+        </div>
+      ) : (
+        <ul className="flex flex-wrap items-center gap-s p-s">
+          {tools.map((tool, index) => (
+            <li className={waveClass} key={tool.label} style={waveStyle(index)}>
+              {tool.href ? (
+                <a
+                  className={cn(
+                    tileClass,
+                    "group/link focus-visible:outline-2 focus-visible:outline-ring",
+                  )}
+                  href={tool.href}
+                >
+                  <span
+                    aria-hidden
+                    className="flex motion-safe:transition-transform motion-duration-fast [--tool-lift:calc(-1*var(--spacing)*var(--motion-scale,1))] motion-safe:group-focus-visible/link:translate-y-(--tool-lift)"
+                  >
+                    {tool.icon}
+                  </span>
+                  <span className="sr-only">{tool.label}</span>
+                </a>
+              ) : (
+                <span aria-label={tool.label} className={tileClass} role="img">
+                  <span aria-hidden className="flex">
+                    {tool.icon}
+                  </span>
                 </span>
-                <span className="sr-only">{tool.label}</span>
-              </a>
-            ) : (
-              <span aria-label={tool.label} className={tileClass} role="img">
-                <span aria-hidden className={iconClass}>
-                  {tool.icon}
-                </span>
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
       <header className="flex min-w-0 flex-col gap-s">
         <Typography as="h3" className="text-base font-semibold leading-5" variant="inherit">
           {title}

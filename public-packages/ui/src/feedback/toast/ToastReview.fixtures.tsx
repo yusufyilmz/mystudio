@@ -3,13 +3,12 @@ import { useRef, useState } from "react";
 import { FolderOpen } from "lucide-react";
 
 import { Button } from "../../actions/button";
+import { ViewState } from "../../layout/page-variants/ViewState";
 import { MotionPresence } from "../../motion";
 import { ThemeScopeProvider } from "../../theme/providers/theme-scope";
 import { Typography } from "../../typography/typography";
 import { Badge } from "../badge";
 import { Banner } from "../banner";
-import { Chip } from "../chip";
-import { EmptyState } from "../empty-state";
 import { Progress } from "../progress";
 import { ProgressValueChange } from "../progress/Progress.fixtures";
 import { Skeleton } from "../skeleton";
@@ -88,16 +87,17 @@ const messages = [
   { message: "Could not save your draft. Your changes are still here.", severity: "danger" },
 ] as const;
 
-function ChipPair({ focused }: { focused?: boolean }) {
+function SelectableTagPair({ focused }: { focused?: boolean }) {
   const [selected, setSelected] = useState({ primary: true, secondary: false });
   return (
     <div className="flex flex-wrap items-center gap-s">
       {Object.entries(selected).map(([id, active]) => (
-        <Chip
+        <Tag
           focused={focused}
           key={id}
           label="Design"
           onClick={() => setSelected((previous) => ({ ...previous, [id]: !active }))}
+          presentation="chip"
           selected={active}
         />
       ))}
@@ -145,8 +145,8 @@ export function SelectionAndDismissal() {
           <Typography as="p" className="text-sm" variant="inherit">
             Selection
           </Typography>
-          <ChipPair />
-          <ChipPair focused />
+          <SelectableTagPair />
+          <SelectableTagPair focused />
           <Typography as="p" className="text-sm" variant="inherit">
             Toast dismissal
           </Typography>
@@ -191,9 +191,19 @@ function LoadingPanel({ reduceMotion = false }: { reduceMotion?: boolean }) {
         <Banner tone="info">Your workspace is private.</Banner>
       </div>
       <div className="flex flex-wrap gap-s">
-        <Chip label="Design" onClick={() => setDesign(!design)} selected={design} />
-        <Chip label="Research" onClick={() => setResearch(!research)} selected={research} />
-        <Tag label="Published" variant="success" />
+        <Tag
+          label="Design"
+          onClick={() => setDesign(!design)}
+          presentation="chip"
+          selected={design}
+        />
+        <Tag
+          label="Research"
+          onClick={() => setResearch(!research)}
+          presentation="chip"
+          selected={research}
+        />
+        <Badge>Published</Badge>
         {tag && <Tag label="Portfolio" onRemove={() => setTag(false)} shiny variant="brand" />}
       </div>
       <div className="grid gap-s">
@@ -221,12 +231,13 @@ function LoadingPanel({ reduceMotion = false }: { reduceMotion?: boolean }) {
         <StatusIndicator label="Online" />
         <StatusIndicator label="Live connection" mode="semantic" pulse />
       </div>
-      <EmptyState
+      <ViewState
         actions={<Button size="sm">Add project</Button>}
-        className="items-center text-center"
         description="Add a project to start your portfolio."
         icon={<FolderOpen />}
+        layout="stack"
         title="No projects yet"
+        type="ghost"
       />
     </ThemeScopeProvider>
   );

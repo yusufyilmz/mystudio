@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button as LibraryButton } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { heroSurfaceStyles } from "./styles";
 import type { HeroSurfaceOptions } from "./types";
@@ -26,10 +27,11 @@ function mediaUrl(value: string | undefined, local: boolean) {
 export function HeroSurface({
   media,
   children,
-  labels = defaultLabels,
+  labels,
   variant,
   autoPlay = true,
 }: HeroSurfaceOptions) {
+  const uiText = useUiText("heroSurface");
   const cinematic = variant === "cinematic";
   const src = mediaUrl(media?.url, cinematic);
   const position = media?.position ?? "center";
@@ -55,7 +57,12 @@ export function HeroSurface({
           cinematic={cinematic}
           key={`${media.kind}:${src}`}
           kind={media.kind}
-          labels={labels}
+          labels={
+            labels ?? {
+              pause: uiText("pause", defaultLabels.pause),
+              play: uiText("play", defaultLabels.play),
+            }
+          }
           position={position}
           src={src}
         />

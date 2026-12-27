@@ -43,6 +43,51 @@ describe("Button appearance and motion", () => {
     expect(button.style.getPropertyValue("--spot-y")).toBe("4px");
   });
 
+  it("shares pointer tracking, hover and border effects with links", () => {
+    const { rerender } = render(
+      <Button borderEffect="reflective" effect="spotlight" hoverEffect="glow" href="#details">
+        Details
+      </Button>,
+    );
+    const link = screen.getByRole("link");
+    expect(link.dataset.borderEffect).toBe("reflective");
+    expect(link.dataset.hoverEffect).toBe("glow");
+    expect(link.querySelector("[data-slot=button-spotlight]")).toBeTruthy();
+    fireEvent.pointerMove(link, { clientX: 18, clientY: 7 });
+    expect(link.style.getPropertyValue("--spot-x")).toBe("18px");
+    rerender(
+      <Button borderEffect="beam" effect="shimmer" href="#details">
+        Details
+      </Button>,
+    );
+    expect(link.classList.contains("motion-shimmer")).toBe(true);
+    expect(link.dataset.effectAllowContinuous).toBe("1");
+  });
+
+  it("keeps the border still while disabled, loading or unstyled", () => {
+    const { rerender } = render(<Button borderEffect="shimmer">Save</Button>);
+    const button = screen.getByRole("button");
+    expect(button.dataset.borderEffect).toBe("shimmer");
+    rerender(
+      <Button borderEffect="shimmer" disabled>
+        Save
+      </Button>,
+    );
+    expect(button.dataset.borderEffect).toBeUndefined();
+    rerender(
+      <Button borderEffect="beam" loading>
+        Save
+      </Button>,
+    );
+    expect(button.dataset.borderEffect).toBeUndefined();
+    rerender(
+      <Button borderEffect="gradient" variant="unstyled">
+        Save
+      </Button>,
+    );
+    expect(button.dataset.borderEffect).toBeUndefined();
+  });
+
   it("uses a shimmering gradient only on the Luminous outline, keeping the base surface", () => {
     render(
       <Button appearance="luminous" variant="secondary">
@@ -68,13 +113,13 @@ describe("Button appearance and motion", () => {
     expect(glass?.classList.contains("backdrop-blur-md")).toBe(true);
   });
 
-  it("replaces the start icon with a spinner while loading and keeps the label", () => {
+  it("reserves the start icon and label space behind the loading bar", () => {
     render(
       <Button loading loadingLabel="Working…" startIcon={<span>icon</span>}>
         Continue
       </Button>,
     );
-    expect(screen.queryByText("icon")).toBeNull();
+    expect(screen.getByText("icon").closest(".invisible")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Working…" })).toBeTruthy();
     expect(screen.getByRole("status")).toBeTruthy();
   });
@@ -84,7 +129,6 @@ describe("Button appearance and motion", () => {
     (size) => {
       const variants = [
         "primary",
-        "default",
         "secondary",
         "outline",
         "ghost",
@@ -169,24 +213,26 @@ describe("Button appearance and motion", () => {
     expect(link).not.toContain("text-primary");
   });
 
-  it("applies the motion preset only to enabled buttons", () => {
-    const { rerender } = render(<Button motion="lift">Go</Button>);
+  it("applies the hover effect only to enabled buttons", () => {
+    const { rerender } = render(<Button hoverEffect="lift">Go</Button>);
     const button = screen.getByRole("button");
-    expect(button.getAttribute("data-motion")).toBe("lift");
+    expect(button.getAttribute("data-hover-effect")).toBe("lift");
     expect(button.classList.contains("motion-lift")).toBe(true);
 
-    rerender(<Button motion="glow">Go</Button>);
-    expect(screen.getByRole("button").getAttribute("data-motion")).toBe("glow");
+    rerender(<Button hoverEffect="glow">Go</Button>);
+    expect(button.getAttribute("data-hover-effect")).toBe("glow");
+    expect(button.classList.contains("button-hover-glow")).toBe(true);
 
     rerender(
-      <Button disabled motion="sweep">
+      <Button disabled hoverEffect="glow">
         Go
       </Button>,
     );
-    expect(screen.getByRole("button").getAttribute("data-motion")).toBe("none");
+    expect(button.getAttribute("data-hover-effect")).toBe("none");
+    expect(button.classList.contains("button-hover-glow")).toBe(false);
   });
 
-  it("keeps the loading spinner inside an unstyled button", () => {
+  it("keeps the loading bar inside an unstyled button", () => {
     render(
       <Button loading variant="unstyled">
         Raw

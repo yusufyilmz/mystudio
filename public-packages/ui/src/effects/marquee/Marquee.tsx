@@ -8,8 +8,9 @@ import { Pause, Play } from "lucide-react";
 
 import { Button } from "../../actions/button";
 import { Background } from "../../layout/background";
-import { surfaceText } from "../../layout/background/styles";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
+import { textClass as surfaceText } from "../background/appearance";
 import type { MarqueeProps } from "./types";
 
 const presets = {
@@ -35,12 +36,20 @@ export function Marquee({
   gradient,
   label,
   material,
-  pauseLabel = `Pause ${label}`,
-  playLabel = `Play ${label}`,
+  pauseLabel: pauseLabelProp,
+  playLabel: playLabelProp,
   shadow,
   surface,
   ...props
 }: MarqueeProps) {
+  const uiText = useUiText("marquee");
+  const pauseLabel =
+    pauseLabelProp === undefined
+      ? uiText("pauseLabel", "Pause {label}", { label })
+      : pauseLabelProp;
+  const playLabel =
+    playLabelProp === undefined ? uiText("playLabel", "Play {label}", { label }) : playLabelProp;
+
   const [paused, setPaused] = useState(false);
   const Icon = paused ? Play : Pause;
   const loop = duration && Number.isFinite(duration) && duration > 0 ? duration : undefined;
@@ -82,7 +91,14 @@ export function Marquee({
     >
       {decorated && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <Background {...appearance} className="size-full" radius="none" />
+          <Background
+            className="size-full"
+            fill={appearance.surface}
+            gradient={appearance.gradient}
+            radius="none"
+            shadow={appearance.shadow}
+            surface={appearance.material}
+          />
         </div>
       )}
       <div className="@container min-w-0 flex-1 overflow-clip py-2" data-slot="marquee-viewport">
@@ -100,12 +116,12 @@ export function Marquee({
         </div>
       </div>
       <Button
-        aria-label={paused ? playLabel : pauseLabel}
         className="rounded-full"
         onClick={() => setPaused(!paused)}
-        presentation="icon"
+        size="icon-lg"
+        tooltip={paused ? playLabel : pauseLabel}
         type="button"
-        variant="ghost"
+        variant="neutral"
       >
         <Icon aria-hidden />
       </Button>

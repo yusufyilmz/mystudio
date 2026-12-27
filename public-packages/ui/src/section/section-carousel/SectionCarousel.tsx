@@ -11,6 +11,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "../../collections/carousel";
+import { useUiText } from "../../layout/locale";
 import { SectionItemCard } from "../section-item-card";
 import { sectionElementsStyles } from "../styles";
 import type { SectionCarouselOptions } from "../types";
@@ -18,10 +19,15 @@ import type { SectionCarouselOptions } from "../types";
 export function SectionCarousel({
   items,
   label,
-  previousLabel = "Previous items",
-  nextLabel = "Next items",
+  previousLabel: previousLabelProp,
+  nextLabel: nextLabelProp,
   sectionId,
 }: SectionCarouselOptions) {
+  const uiText = useUiText("sectionCarousel");
+  const previousLabel =
+    previousLabelProp === undefined ? uiText("previousLabel", "Previous items") : previousLabelProp;
+  const nextLabel = nextLabelProp === undefined ? uiText("nextLabel", "Next items") : nextLabelProp;
+
   const trackId = useId();
   if (!items.length) return null;
 

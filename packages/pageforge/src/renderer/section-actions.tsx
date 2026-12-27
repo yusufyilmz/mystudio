@@ -85,7 +85,7 @@ function button(item: Action, host: Host) {
     className: "h-auto min-h-11 max-w-full shrink whitespace-normal wrap-anywhere",
     "data-studio-button": item.kind === "studio-button" || undefined,
     size: item.size,
-    variant: item.style ?? (item.kind === "studio-button" ? "primary" : "default"),
+    variant: item.style,
   };
   if (item.disabled)
     return (

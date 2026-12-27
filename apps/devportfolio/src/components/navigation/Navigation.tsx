@@ -2,19 +2,15 @@
 
 import { useState } from "react";
 
-import { Check, Moon, Palette, ScrollText, Sun } from "lucide-react";
+import { Moon, Palette, ScrollText, Sun } from "lucide-react";
 
 import { getMessages, type Locale } from "@internal/config/i18n";
 import { Brand } from "@mystudio/ui/brand";
 import { Button } from "@mystudio/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@mystudio/ui/dropdown-menu";
+import { FloatingPanel, FloatingPanelRadioGroup } from "@mystudio/ui/floating-panel";
 import { Header } from "@mystudio/ui/header";
 import { LanguageSelector } from "@mystudio/ui/language-selector";
+import { MenuItem } from "@mystudio/ui/menu-item";
 
 import { themeStore } from "@/stores/theme/theme-store";
 
@@ -69,36 +65,37 @@ export function Navigation({ locale }: { locale: Locale }) {
               presentation="compact"
               value={locale}
             />
-            <DropdownMenu
+            <FloatingPanel
+              align="end"
+              aria-label={themeLabel}
+              mode="menu"
               onOpenChange={(open) => {
                 if (open) {
                   const { theme, mode } = document.documentElement.dataset;
                   setSelected(`${theme}-${mode}`);
                 }
               }}
-            >
-              <DropdownMenuTrigger asChild>
-                <Button aria-label={themeLabel} presentation="icon" variant="ghost">
+              trigger={
+                <Button size="icon-lg" tooltip={themeLabel} variant="neutral">
                   <Palette aria-hidden="true" />
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" aria-label={themeLabel}>
+              }
+            >
+              <FloatingPanelRadioGroup value={selected}>
                 {themes.map((option) => (
-                  <DropdownMenuItem
-                    aria-checked={selected === `${option.theme}-${option.mode}`}
+                  <MenuItem
                     icon={<option.icon aria-hidden="true" />}
+                    indicator="trailing-check"
                     key={option.en}
+                    kind="radio"
                     onSelect={() => selectTheme(option)}
-                    role="menuitemradio"
+                    value={`${option.theme}-${option.mode}`}
                   >
                     {option[locale]}
-                    {selected === `${option.theme}-${option.mode}` && (
-                      <Check aria-hidden="true" className="ms-auto" />
-                    )}
-                  </DropdownMenuItem>
+                  </MenuItem>
                 ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+              </FloatingPanelRadioGroup>
+            </FloatingPanel>
           </>
         }
       />

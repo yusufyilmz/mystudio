@@ -54,6 +54,7 @@ describe("Reusable card collections", () => {
     second.current = true;
     const visitor = view();
     expect(visitor.querySelectorAll('[aria-current="step"]')).toHaveLength(1);
+    expect(visitor.querySelector('[aria-current="step"] [data-reveal="rise"]')).toBeTruthy();
     expect(visitor.querySelector('[aria-current="step"]')?.textContent).toContain(second.title);
     expect(view("desktop").querySelector('[aria-current="step"]')?.textContent).toContain(
       first.title,
@@ -114,6 +115,7 @@ describe("Reusable card collections", () => {
       if (first?.kind !== "card") throw new Error("Missing step");
       first.visibility = { phone: false };
       const editor = view("desktop");
+      expect(editor.querySelector("ol > li [data-reveal]")).toBeNull();
       expect(editor.querySelector("ol > li [data-block]")?.getAttribute("data-block")).toBe(
         first.id,
       );
@@ -122,6 +124,9 @@ describe("Reusable card collections", () => {
         expect(editor.querySelector("li")?.textContent).toContain(first.description);
       expect(view("phone").querySelectorAll("ol > li")).toHaveLength(group.children.length - 1);
       const visitor = view();
+      expect(visitor.querySelectorAll('ol > li [data-reveal="rise"]')).toHaveLength(
+        group.children.length,
+      );
       expect(visitor.querySelector("ol > li")?.classList.contains("max-md:hidden")).toBe(true);
       expect(visitor.textContent).not.toContain(`Edit ${first.id}`);
     },

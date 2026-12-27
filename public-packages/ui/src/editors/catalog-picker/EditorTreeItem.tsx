@@ -1,8 +1,11 @@
+"use client";
+
 import type { ReactNode } from "react";
 
 import { EyeOff, Layers, Lock } from "lucide-react";
 
 import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 
 export type EditorTreeItemProps = {
@@ -34,6 +37,8 @@ export function EditorTreeItem({
   action,
   className,
 }: EditorTreeItemProps) {
+  const uiText = useUiText("editorTreeItem");
+
   const identity = (
     <>
       <span
@@ -74,7 +79,7 @@ export function EditorTreeItem({
           )}
           onClick={onSelect}
           type="button"
-          unstyled
+          variant="unstyled"
         >
           {identity}
         </Button>
@@ -89,23 +94,22 @@ export function EditorTreeItem({
       {hidden && (
         <>
           <EyeOff aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-          <span className="sr-only">Hidden</span>
+          <span className="sr-only">{uiText("hidden", "Hidden")}</span>
         </>
       )}
       {locked && (
         <>
           <Lock aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-          <span className="sr-only">Locked</span>
+          <span className="sr-only">{uiText("locked", "Locked")}</span>
         </>
       )}
       {action && (
         <Button
-          aria-label={action.label}
           disabled={action.disabled}
           onClick={action.onClick}
-          presentation="icon"
-          size="sm"
-          variant="ghost"
+          size="icon-sm"
+          tooltip={action.label}
+          variant="neutral"
         >
           {action.icon}
         </Button>

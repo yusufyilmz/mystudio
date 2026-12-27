@@ -2,6 +2,7 @@
 
 import { Label } from "../../forms/label";
 import { RadioGroup, RadioGroupItem } from "../../forms/radio-group";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { portfolioTypePickerStyles } from "./styles";
 import type { PortfolioTypePickerProps } from "./types";
@@ -9,10 +10,21 @@ export function PortfolioTypePicker<Id extends string>({
   options,
   value,
   onChange,
-  legend = "Choose your portfolio layout",
-  description = "The same information, presented your way. You can change this later without losing your content.",
+  legend: legendProp,
+  description: descriptionProp,
   className,
 }: PortfolioTypePickerProps<Id>) {
+  const uiText = useUiText("portfolioTypePicker");
+  const legend =
+    legendProp === undefined ? uiText("legend", "Choose your portfolio layout") : legendProp;
+  const description =
+    descriptionProp === undefined
+      ? uiText(
+          "layoutDescription",
+          "The same information, presented your way. You can change this later without losing your content.",
+        )
+      : descriptionProp;
+
   return (
     <fieldset className={cn(portfolioTypePickerStyles.fieldset, className)}>
       <legend>{legend}</legend>

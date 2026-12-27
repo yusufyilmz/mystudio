@@ -1,3 +1,5 @@
+"use client";
+
 import type { ReactNode } from "react";
 
 import { ArrowDown, Plus } from "lucide-react";
@@ -5,6 +7,7 @@ import { ArrowDown, Plus } from "lucide-react";
 import { Button } from "../../actions/button";
 import { Badge } from "../../feedback/badge";
 import { Tag, type TagProps } from "../../feedback/tag";
+import { useUiText } from "../../layout/locale";
 import { Separator } from "../../layout/separator";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
@@ -49,6 +52,8 @@ export function BoardColumn({
   onCreateCard,
   onCancelCreate,
 }: BoardColumnProps) {
+  const uiText = useUiText("boardColumn");
+
   const compact = layout === "compact";
   const creating = state === "creating" || state === "creating-empty";
   const showCards = state === "filled" || state === "creating";
@@ -86,12 +91,12 @@ export function BoardColumn({
       {showCards && children != null ? <div className="flex flex-col gap-s">{children}</div> : null}
       {state === "empty" ? (
         <Typography as="p" color="muted" variant="small" weight="medium">
-          No cards yet. Move one here or add a card.
+          {uiText("noCardsYetMove", "No cards yet. Move one here or add a card.")}
         </Typography>
       ) : null}
       {state === "loading" ? (
         <Typography as="p" color="muted" role="status" variant="small" weight="medium">
-          Loading cards…
+          {uiText("loadingCards", "Loading cards…")}
         </Typography>
       ) : null}
       {creating && <BoardComposer onCancelCreate={onCancelCreate} onCreateCard={onCreateCard} />}
@@ -108,15 +113,15 @@ export function BoardColumn({
           weight="medium"
         >
           <ArrowDown aria-hidden className="size-4" />
-          Drop card here
+          {uiText("dropCardHere", "Drop card here")}
         </Typography>
       )}
       {(state === "filled" || state === "empty") && onAddCard && (
         <Button
-          aria-label="Add card"
           className="self-start"
           onClick={onAddCard}
           size="icon-sm"
+          tooltip={uiText("addCard", "Add card")}
           type="button"
           variant="ghost"
         >

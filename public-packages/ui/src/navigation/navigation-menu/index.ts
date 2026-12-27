@@ -1,4 +1,3 @@
-export { MenuItems, type MenuItemsItem, type MenuItemsProps } from "./MenuItems";
 export { NavigationMenu, type NavigationMenuProps } from "./NavigationMenu";
 export {
   NavigationMenuDestination,

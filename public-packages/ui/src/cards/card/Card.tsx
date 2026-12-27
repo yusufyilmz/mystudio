@@ -1,251 +1,230 @@
 "use client";
 
-import type { CSSProperties, PointerEvent } from "react";
+import type { PointerEvent } from "react";
 
 import { Slot } from "radix-ui";
 
-import { EffectLayer } from "../../effects/background";
-import { LightingLayer, resolveSurface, surfaceAttributes } from "../../effects/surface";
+import {
+  BackgroundLayers,
+  HoverSpotlight,
+  hoverEffectVariants,
+  moveSpotlight,
+  resolveBackgroundProps,
+} from "../../effects/background";
+import { backgroundInk, textClass } from "../../effects/background/appearance";
+import { LocalForeground } from "../../effects/foreground";
+import type { ResolvedEffect } from "../../effects/presets";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
+import { CardSkeleton } from "./CardSkeleton";
 import {
-  cardAccentVariants,
   cardAppearanceVariants,
-  cardBackdropVariants,
-  cardHoverEffectVariants,
   cardInteractionVariants,
-  cardMotionVariants,
   cardPatternVariants,
-  cardSpotlightVariants,
   cardVariants,
 } from "./styles";
-import type { CardProps } from "./types";
+import type { CardProps, CardSlotProps } from "./types";
 
-/** The spotlight reads its centre from these variables, so moving it never re-renders. */
-function moveSpotlight(event: PointerEvent<HTMLElement>) {
-  if (event.pointerType === "touch") return;
-  const bounds = event.currentTarget.getBoundingClientRect();
-  event.currentTarget.style.setProperty("--spot-x", `${event.clientX - bounds.left}px`);
-  event.currentTarget.style.setProperty("--spot-y", `${event.clientY - bounds.top}px`);
-}
-
-function accentStyle(
-  position: NonNullable<CardProps["accent"]>,
-  gradient: string | undefined,
-  size: number | undefined,
-): CSSProperties | undefined {
-  if (!gradient && !size) return undefined;
-  const side = position === "left" || position === "right" ? "width" : "height";
-  return {
-    ...(gradient ? { background: gradient } : null),
-    ...(size ? { [side]: size } : null),
-  };
-}
-
-type CardLayersProps = Pick<CardProps, "accentGradient" | "accentSize"> &
-  Required<Pick<CardProps, "accent" | "backdrop" | "pattern" | "spotlight">> &
-  Pick<ReturnType<typeof resolveSurface>, "effect" | "lighting">;
+type CardLayersProps = Pick<ResolvedEffect, "background"> & { spotlight: boolean };
 
 /** Decoration only, painted behind the content and hidden from assistive tech. */
-function CardLayers({
-  accent,
-  accentGradient,
-  accentSize,
-  backdrop,
-  effect,
-  lighting,
-  pattern,
-  spotlight,
-}: CardLayersProps) {
+function CardLayers({ background, spotlight }: CardLayersProps) {
+  const pattern = background.pattern;
+  const cardPattern = pattern === "dots" || pattern === "grid";
   return (
     <>
-      {effect !== "none" ? <EffectLayer effect={effect} /> : null}
-      {backdrop !== "none" ? (
+      <BackgroundLayers
+        {...background}
+        lightingSlot="card-lighting"
+        pattern={cardPattern ? undefined : pattern}
+      />
+      {spotlight && <HoverSpotlight />}
+      {cardPattern ? (
         <span
           aria-hidden
-          className={cardBackdropVariants({ backdrop })}
-          data-slot="card-backdrop"
-        />
-      ) : null}
-      <LightingLayer data-slot="card-lighting" lighting={lighting} />
-      {spotlight !== "none" ? (
-        <span
-          aria-hidden
-          className={cardSpotlightVariants({ spotlight })}
-          data-slot="card-spotlight"
-        />
-      ) : null}
-      {pattern !== "off" ? (
-        <span aria-hidden className={cardPatternVariants({ pattern })} data-slot="card-pattern" />
-      ) : null}
-      {accent !== "off" ? (
-        <span
-          aria-hidden
-          className={cardAccentVariants({ accent })}
-          data-slot="card-accent"
-          style={accentStyle(accent, accentGradient, accentSize)}
+          className={cardPatternVariants({ pattern })}
+          data-layer="pattern"
+          data-slot="card-pattern"
         />
       ) : null}
     </>
   );
 }
 
-function hasDecoration(layers: CardLayersProps) {
-  const { accent, backdrop, effect, lighting, pattern, spotlight } = layers;
+function hasDecoration({ background, spotlight }: CardLayersProps) {
+  const { effect, lighting, surface, fill, gradient, ...layers } = background;
   return (
-    accent !== "off" ||
-    backdrop !== "none" ||
+    spotlight ||
     effect !== "none" ||
     (lighting !== "none" && lighting !== "edge") ||
-    pattern !== "off" ||
-    spotlight !== "none"
+    (surface === "none" && fill !== undefined) ||
+    (typeof gradient === "object" ? gradient.display !== false : gradient !== undefined) ||
+    Object.values(layers).some(Boolean)
   );
 }
 
-function cardSurface(
-  surface: ReturnType<typeof resolveSurface>,
-  layers: CardLayersProps,
-  { interaction, shimmer, type }: Pick<CardProps, "interaction" | "shimmer" | "type">,
-) {
-  const effects = surfaceAttributes(surface);
-  const decorated = hasDecoration(layers);
+function cardFill({ fill, surface }: ResolvedEffect["background"]) {
+  if (!fill) return;
+  // A transparent fill must clear the colour or gradient set by the card type.
+  return [textClass[fill], surface === "none" && "bg-none bg-transparent"];
+}
+
+// Keep identifying attributes without forwarding triggers, focus targets or injected HTML.
+function loadingProps(props: CardProps, heading: CardProps["loadingHeading"]) {
   return {
-    attributes: {
-      ...effects,
-      "data-hover": interaction === "lift" ? "lift" : undefined,
-      "data-material": effects["data-material"] ?? (type === "glass" ? "glass" : undefined),
-    },
-    // The shine sweep travels past the edge.
-    clipped: decorated || surface.borderEffect === "shine",
-    decorated,
-    // The shimmer draws on the same ::before as the border effects.
-    shimmering: shimmer && surface.borderEffect === "none",
+    ...Object.fromEntries(
+      Object.entries(props).filter(([key]) => key.startsWith("data-") || key.startsWith("aria-")),
+    ),
+    "aria-busy": heading ? undefined : true,
+    "data-loading": true,
+    dir: props.dir,
+    id: props.id,
+    lang: props.lang,
+    ref: props.ref,
   };
 }
 
-/** Compose a surface with stack, plain or custom content. */
+function CardHeading({
+  title,
+  description,
+  showDescription,
+}: Pick<CardProps, "title" | "description" | "showDescription">) {
+  const visibleDescription = showDescription && description;
+  if (!title && !visibleDescription) return null;
+  return (
+    <header className="flex min-w-0 flex-col gap-xs">
+      {title ? (
+        <Typography as="h3" className="text-base font-semibold leading-5" variant="inherit">
+          {title}
+        </Typography>
+      ) : null}
+      {visibleDescription ? (
+        <Typography as="p" className="text-sm leading-5 text-muted-foreground" variant="inherit">
+          {visibleDescription}
+        </Typography>
+      ) : null}
+    </header>
+  );
+}
+
+function CardSlots({
+  layout,
+  title,
+  description,
+  showDescription,
+  showBody,
+  children,
+}: CardSlotProps) {
+  return (
+    <>
+      <CardHeading description={description} showDescription={showDescription} title={title} />
+      {showBody &&
+        (layout === "custom"
+          ? children
+          : children != null && <div className="text-sm leading-5">{children}</div>)}
+    </>
+  );
+}
+
+/** A card with optional background layers, a header and stack, plain or custom content. */
 export function Card({
-  accent = "off",
-  accentGradient,
-  accentSize,
   allowOverflow = false,
   appearance = "default",
   asChild = false,
-  backdrop = "none",
-  borderEffect,
   children,
   className,
   description,
-  effect,
+  foreground,
   fullWidth = false,
-  hoverEffect = "none",
-  interaction = "static",
+  interaction: requestedInteraction = "static",
   layout = "stack",
-  lighting,
-  material,
-  motion = "none",
-  motionDelay,
+  loading = false,
+  loadingHeading,
+  loadingLabel,
   onPointerMove,
-  pattern = "off",
-  composition,
   showBody = true,
-  shimmer = false,
   showDescription = true,
-  spotlight = "none",
   style,
   title,
   type = "default",
-  ...props
+  ...options
 }: CardProps) {
-  const visibleDescription = showDescription && description ? description : null;
-  const surface = resolveSurface({ borderEffect, composition, effect, lighting, material });
-  const layers = {
-    accent,
-    accentGradient,
-    accentSize,
-    backdrop,
-    effect: surface.effect,
-    lighting: surface.lighting,
-    pattern,
-    spotlight,
-  };
-  const { attributes, clipped, decorated, shimmering } = cardSurface(surface, layers, {
-    interaction,
-    shimmer,
-    type,
-  });
-  const slotted = asChild && !decorated;
+  const interaction = loading ? "static" : requestedInteraction;
+  const { attributes, background, border, hoverEffect, motion, props } = resolveBackgroundProps(
+    loading ? { ...options, hoverEffect: "none" } : options,
+    type === "glass" ? { surface: "glass" } : undefined,
+  );
+  const spotlight = hoverEffect === "spotlight";
+  const layers = { background, spotlight };
+  const decorated = hasDecoration(layers);
+  const decoration = decorated ? <CardLayers {...layers} /> : null;
+  const foregroundLayer = foreground ? <LocalForeground {...foreground} /> : null;
+  const clipped = decorated || border === "shine";
   const shell = {
     ...attributes,
-    "data-hover-effect": hoverEffect,
+    "data-hover": interaction === "lift" ? "lift" : undefined,
     "data-interaction": interaction,
-    "data-motion": motion,
-    ...props,
+    ...(loading ? loadingProps(props, loadingHeading) : props),
     className: cn(
       cardVariants({ layout, type }),
       cardInteractionVariants({ interaction }),
-      spotlight !== "none" && "group/card",
       cardAppearanceVariants({ appearance }),
-      cardHoverEffectVariants({ hoverEffect }),
-      cardMotionVariants({ motion }),
-      decorated && "isolate",
-      shimmering && "motion-border-shimmer",
+      hoverEffectVariants({ hoverEffect }),
+      motion.className,
+      cardFill(background),
+      decorated && ["isolate", backgroundInk],
       clipped && !allowOverflow && "overflow-hidden",
       fullWidth && "w-full",
       className,
     ),
-    onPointerMove: (event: PointerEvent<HTMLElement>) => {
-      onPointerMove?.(event);
-      if (spotlight !== "none") moveSpotlight(event);
-    },
-    style: motionDelay
-      ? { animationDelay: `calc(${motionDelay}ms * var(--motion-scale, 1))`, ...style }
-      : style,
+    onPointerMove: loading
+      ? undefined
+      : (event: PointerEvent<HTMLElement>) => {
+          onPointerMove?.(event);
+          if (spotlight) moveSpotlight(event);
+        },
+    style: motion.style ? { ...motion.style, ...style } : style,
   };
-  // Decoration layers and the header are siblings of the content, so a slotted card has neither.
-  if (slotted) {
+  const slotted = asChild && !loading;
+  const Content = loading ? CardSkeleton : CardSlots;
+  if (slotted && !decoration && !foregroundLayer) {
     return (
       <Slot.Root data-slot="card" data-type={type} {...shell}>
         {children}
       </Slot.Root>
     );
   }
+  if (slotted) {
+    return (
+      <Slot.Root data-slot="card" data-type={type} {...shell}>
+        {decoration}
+        <Slot.Slottable>{children}</Slot.Slottable>
+        {foregroundLayer}
+      </Slot.Root>
+    );
+  }
   return (
     <article
-      data-accent={accent}
       data-appearance={appearance}
-      data-backdrop={backdrop}
       data-layout={layout}
-      data-pattern={pattern}
-      data-shimmer={shimmering || undefined}
       data-slot="card"
-      data-spotlight={spotlight}
       data-type={type}
       {...shell}
     >
-      <CardLayers {...layers} />
-      {title || visibleDescription ? (
-        <header className="flex min-w-0 flex-col gap-xs">
-          {title ? (
-            <Typography as="h3" className="text-base font-semibold leading-5" variant="inherit">
-              {title}
-            </Typography>
-          ) : null}
-          {visibleDescription ? (
-            <Typography
-              as="p"
-              className="text-sm leading-5 text-muted-foreground"
-              variant="inherit"
-            >
-              {visibleDescription}
-            </Typography>
-          ) : null}
-        </header>
-      ) : null}
-      {showBody &&
-        (layout === "custom"
-          ? children
-          : children != null && <div className="text-sm leading-5">{children}</div>)}
+      {decoration}
+      <Content
+        asChild={asChild}
+        description={description}
+        layout={layout}
+        loadingHeading={loadingHeading}
+        loadingLabel={loadingLabel}
+        showBody={showBody}
+        showDescription={showDescription}
+        title={title}
+      >
+        {children}
+      </Content>
+      {!loading && foregroundLayer}
     </article>
   );
 }

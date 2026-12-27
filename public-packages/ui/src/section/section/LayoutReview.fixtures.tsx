@@ -20,7 +20,6 @@ import {
   CollapsibleTrigger,
 } from "../../collections/disclosure-item";
 import { List, ListItem } from "../../collections/list";
-import { ScrollButton } from "../../effects/scroll";
 import { AspectRatio } from "../../layout/aspect-ratio";
 import { Background } from "../../layout/background";
 import { Footer } from "../../layout/footer";
@@ -38,6 +37,7 @@ import { useMotionPreference } from "../../motion/useMotionPreference";
 import { Brand } from "../../navigation/brand";
 import { LanguageSelector } from "../../navigation/language-selector";
 import { QuickLinkItem, QuickLinks } from "../../navigation/quick-links";
+import { ScrollButton } from "../../navigation/scroll-controls/ScrollButton";
 import { type ThemeMode, ThemeModeSwitch } from "../../theme/controls";
 import { ThemeScopeProvider } from "../../theme/providers/theme-scope";
 import { Typography } from "../../typography/typography";
@@ -272,10 +272,10 @@ function PagePreview({ initialAppearance }: { initialAppearance: PreviewAppearan
                 Sign in <ArrowUpRight aria-hidden="true" />
               </Button>
               <Button
-                aria-label="Toggle preview appearance"
                 className="hidden @min-[20rem]:inline-flex"
                 onClick={() => changeTheme(appearance === "light" ? "dark" : "light")}
                 size="icon-sm"
+                tooltip="Toggle preview appearance"
               >
                 <Palette aria-hidden="true" />
               </Button>
@@ -285,7 +285,7 @@ function PagePreview({ initialAppearance }: { initialAppearance: PreviewAppearan
           leading={
             <>
               {phone && (
-                <Button aria-label="Menu" size="icon-sm" variant="ghost">
+                <Button size="icon-sm" tooltip="Menu" variant="ghost">
                   <Menu aria-hidden="true" />
                 </Button>
               )}
@@ -470,17 +470,13 @@ export function LayoutSurfacePatterns() {
                 Manage your pages and preferences.
               </Typography>
             </Paper>
-            <Background
-              className="grid place-items-center p-md text-sm"
-              radius="none"
-              surface="muted"
-            >
+            <Background className="grid place-items-center p-md text-sm" fill="muted" radius="none">
               Muted surface
             </Background>
             <Background
               className="grid place-items-center p-md text-sm"
+              fill="primary"
               radius="none"
-              surface="primary"
             >
               Primary surface
             </Background>

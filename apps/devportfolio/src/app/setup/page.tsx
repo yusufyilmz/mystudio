@@ -1,5 +1,5 @@
-import { saveProfileAction } from "@/app/[username]/edit/actions";
-import { Setup } from "@/components/setup/Setup";
+import { saveProfileAction } from "@/actions/editor/actions";
+import { Setup } from "@/features/platform/setup/Setup";
 import { ownerDraft } from "@/lib/editor/owner-draft";
 import { getLocale } from "@/utils/locale";
 import { selectedLayout } from "@/utils/origins";

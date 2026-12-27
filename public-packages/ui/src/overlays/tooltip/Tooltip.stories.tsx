@@ -16,7 +16,7 @@ const meta = {
       context.name === "Default" ? (
         <Tooltip defaultOpen>
           <TooltipTrigger asChild>
-            <Button aria-label="Save for later" size="icon" variant="outline">
+            <Button aria-label="Save for later" size="icon-md" variant="outline">
               <span aria-hidden>S</span>
             </Button>
           </TooltipTrigger>
@@ -42,7 +42,7 @@ export const Sides: Story = {
       {(["top", "right", "bottom", "left"] as const).map((side) => (
         <Tooltip defaultOpen key={side}>
           <TooltipTrigger asChild>
-            <Button aria-label={`Tooltip ${side}`} size="icon" variant="outline">
+            <Button aria-label={`Tooltip ${side}`} size="icon-md" variant="outline">
               <span aria-hidden>{side.charAt(0).toUpperCase()}</span>
             </Button>
           </TooltipTrigger>
@@ -62,7 +62,7 @@ export const Interaction: Story = {
   render: () => (
     <Tooltip delayDuration={0}>
       <TooltipTrigger asChild>
-        <Button aria-label="Save for later" size="icon" variant="outline">
+        <Button aria-label="Save for later" size="icon-md" variant="outline">
           <span aria-hidden>S</span>
         </Button>
       </TooltipTrigger>

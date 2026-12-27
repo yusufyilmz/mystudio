@@ -10,43 +10,41 @@ import {
   type CompanionLayoutStorage,
 } from "../../chat/agent-companion/layout-storage";
 import { ToastProvider } from "../../feedback/toast/ToastProvider";
-import { AppearanceConfigProvider } from "../../theme/providers/labels/AppearanceConfigProvider";
-import type { AppearanceLabels } from "../../theme/providers/labels/appearance-config-context";
 import {
   ThemeProvider,
   type ThemeProviderProps,
 } from "../../theme/providers/theme-provider/ThemeProvider";
+import { LocaleProvider, type LocaleProviderProps } from "../locale";
 
-export type PageProvidersProps = ThemeProviderProps & {
-  /** Translated words for the appearance controls. English when omitted. */
-  appearanceLabels?: AppearanceLabels;
-  /** Where the companion keeps its position and size. They are not kept when omitted. */
-  companionLayout?: CompanionLayoutStorage;
-  /** Default size and stroke of every icon. An icon's own props still win. */
-  icons?: Omit<ComponentProps<typeof LucideProvider>, "children">;
-};
+export type PageProvidersProps = ThemeProviderProps &
+  LocaleProviderProps & {
+    /** Storage for companion position and size. Omit to keep the host's storage. */
+    companionLayout?: CompanionLayoutStorage;
+    /** Default size and stroke of every icon. An icon's own props still win. */
+    icons?: Omit<ComponentProps<typeof LucideProvider>, "children">;
+  };
 
-/**
- * What every page needs around its content: the theme, icon defaults, the appearance words, the
- * companion's saved place and notifications, which `PageLayout` shows. Wrap it in the app's own providers,
- * such as its locale.
- */
+/** Provides the page theme, interface language, translations and notifications. */
 export function PageProviders({
-  appearanceLabels,
   children,
   companionLayout,
   icons,
+  locale,
+  messages,
   ...theme
 }: PageProvidersProps) {
-  const providers = (
-    <ThemeProvider {...theme}>
-      <CompanionLayoutContext.Provider value={companionLayout ?? null}>
-        <AppearanceConfigProvider labels={appearanceLabels}>
-          <ToastProvider>{children}</ToastProvider>
-        </AppearanceConfigProvider>
+  let content = <ToastProvider>{children}</ToastProvider>;
+  if (companionLayout) {
+    content = (
+      <CompanionLayoutContext.Provider value={companionLayout}>
+        {content}
       </CompanionLayoutContext.Provider>
-    </ThemeProvider>
+    );
+  }
+  const page = <ThemeProvider {...theme}>{content}</ThemeProvider>;
+  return (
+    <LocaleProvider locale={locale} messages={messages}>
+      {icons ? <LucideProvider {...icons}>{page}</LucideProvider> : page}
+    </LocaleProvider>
   );
-  // Without `icons`, a provider the host already has keeps its defaults.
-  return icons ? <LucideProvider {...icons}>{providers}</LucideProvider> : providers;
 }

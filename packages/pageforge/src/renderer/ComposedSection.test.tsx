@@ -52,6 +52,34 @@ describe("ComposedSection", () => {
     },
   );
 
+  it.each([
+    { parallax: false, reveal: true },
+    { parallax: true, reveal: false },
+    { parallax: true, reveal: true },
+    { parallax: false, reveal: false },
+  ])("renders saved background motion %o", ({ reveal, parallax }) => {
+    const section = show({ background: { effect: "aurora", parallax, reveal }, header });
+    const surface = section.querySelector('[data-slot="background"]');
+    expect(surface).toBeTruthy();
+    expect(surface?.getAttribute("data-reveal")).toBe(reveal ? "rise" : null);
+    expect(Boolean(surface?.querySelector("[data-parallax]"))).toBe(parallax);
+  });
+
+  it("renders the saved fill, finish and custom gradient on the background", () => {
+    const section = show({
+      background: {
+        customGradient: { angle: 45, type: "linear" },
+        material: "glass",
+        surface: "muted",
+      },
+      header,
+    });
+    const backdrop = section.querySelector('[data-slot="background"]');
+    expect(backdrop?.getAttribute("data-fill")).toBe("muted");
+    expect(backdrop?.getAttribute("data-material")).toBe("glass");
+    expect(backdrop?.querySelector('[data-layer="custom-gradient"]')).not.toBeNull();
+  });
+
   it("keeps the theme's own text on a quiet surface", () => {
     const scope = show({ background: { surface: "muted" }, header }).parentElement!;
     expect(scope.style.getPropertyValue("--foreground")).not.toContain("muted");

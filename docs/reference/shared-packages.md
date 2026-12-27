@@ -67,7 +67,7 @@ Use the [UI package guide](../../public-packages/ui/README.md) for installation,
 - the default mode, theme and pointer effects, and `resetMode`, to `ThemeProvider`;
 - the same key and version to `themeBootstrapScript` from `@mystudio/ui/theme/document`;
 - account values and a `save` callback to `useThemeAccount` or `store.connectAccount`. `save` gets the changed keys and the full settings, and must reject when the save fails;
-- translated text and hidden settings to `AppearanceConfigProvider` from `@mystudio/ui/appearance`.
+- `locale={locale}` and `messages={getMessages(locale)}` to `PageProviders` from `@mystudio/ui/page-shell`. It includes `LocaleProvider`. Shared controls read `messages.appearance` and use English for missing labels. Pass `hidden` directly to `AppearanceOptions` to omit settings from the panel and search.
 
 `ui` makes no network calls and has no workspace dependencies.
 

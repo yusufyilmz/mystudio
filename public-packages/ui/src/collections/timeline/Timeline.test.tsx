@@ -30,6 +30,33 @@ describe("Timeline", () => {
     expect(items[1]?.textContent).toContain("2024");
   });
 
+  it("staggers only the event bodies and supports combined motion or no motion", () => {
+    const events = [
+      <TimelineItem key="a">One</TimelineItem>,
+      <TimelineItem key="b">Two</TimelineItem>,
+    ];
+    const { container, rerender } = render(<Timeline>{events}</Timeline>);
+    const bodies = container.querySelectorAll<HTMLElement>('ol > li [data-reveal="rise"]');
+    expect(bodies).toHaveLength(2);
+    expect(bodies[1]?.style.getPropertyValue("--stagger-index")).toBe("1");
+    expect(container.querySelector("li > span")?.closest("[data-reveal]")).toBeNull();
+    rerender(<Timeline scrollVariant={["sweep", "parallax"]}>{events}</Timeline>);
+    expect(container.querySelectorAll('[data-reveal="sweep"] [data-parallax]')).toHaveLength(2);
+    rerender(<Timeline scrollVariant={false}>{events}</Timeline>);
+    expect(container.querySelector("[data-reveal],[data-parallax],[hidden]")).toBeNull();
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  it("preserves custom list items without inserting wrappers", () => {
+    const { container } = render(
+      <Timeline>
+        <li>Custom</li>
+      </Timeline>,
+    );
+    expect(container.querySelector("ol > li")).toBe(screen.getByText("Custom"));
+    expect(container.querySelector("[data-reveal]")).toBeNull();
+  });
+
   it("hides the marker from assistive technology", () => {
     const { container } = render(
       <Timeline>

@@ -6,6 +6,7 @@ import { ArrowUpRight, MapPin } from "lucide-react";
 
 import { Button, buttonVariants } from "../../actions/button";
 import { Spinner } from "../../feedback/spinner";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 
@@ -69,6 +70,8 @@ function MapPreview({
   className,
   ...props
 }: LocationMapProps) {
+  const uiText = useUiText("locationMap");
+
   const [status, setStatus] = useState<MapStatus>("idle");
   const embedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${Math.max(-180, longitude - 0.01)},${Math.max(-90, latitude - 0.01)},${Math.min(180, longitude + 0.01)},${Math.min(90, latitude + 0.01)}&layer=mapnik&marker=${latitude},${longitude}`;
   const viewUrl = `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=16/${latitude}/${longitude}`;
@@ -76,12 +79,12 @@ function MapPreview({
   return (
     <LocationMapSurface
       className={className}
-      loadingLabel={loadingLabel ?? "Loading map…"}
-      loadLabel={loadLabel ?? "Load location map"}
+      loadingLabel={loadingLabel ?? uiText("loadingMap", "Loading map…")}
+      loadLabel={loadLabel ?? uiText("loadLocationMap", "Load location map")}
       onLoadMap={() => setStatus("loading")}
       status={status}
       title={title}
-      viewLabel={viewLabel ?? "View location on OpenStreetMap"}
+      viewLabel={viewLabel ?? uiText("viewLocationOpenstreetmap", "View location on OpenStreetMap")}
       viewUrl={viewUrl}
       {...props}
     >

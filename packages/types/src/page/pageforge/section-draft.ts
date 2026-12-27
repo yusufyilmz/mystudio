@@ -48,18 +48,20 @@ const button = link.extend({
   kind: z.enum(["button", "studio-button"]),
   size: z.enum(["sm", "md", "lg", "xl"]).optional(),
   style: z
-    .enum([
-      "primary",
-      "subtle",
-      "default",
-      "outline",
-      "secondary",
-      "ghost",
-      "text",
-      "link",
-      "destructive",
-      "unstyled",
-    ])
+    .preprocess(
+      (style) => (style === "default" ? "primary" : style),
+      z.enum([
+        "primary",
+        "subtle",
+        "outline",
+        "secondary",
+        "ghost",
+        "text",
+        "link",
+        "destructive",
+        "unstyled",
+      ]),
+    )
     .optional(),
 });
 const action = z.discriminatedUnion("kind", [
@@ -264,6 +266,7 @@ export const pageForgeGroupSettingsSchema = z.strictObject({
   layout: z.enum(pageForgeSectionGroupLayouts),
   leftPercent: z.number().int().min(25).max(75).optional(),
   smallScreens: z.enum(["stack", "keep"]).optional(),
+  stepsDirection: z.enum(["horizontal", "vertical"]).optional(),
 });
 const group = z.strictObject({
   ...block,

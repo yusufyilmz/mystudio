@@ -20,8 +20,10 @@ function leaves(tree: unknown, prefix = ""): Map<string, string> {
 }
 
 describe("message catalogs", () => {
-  const english = leaves(en);
-  const turkish = leaves(tr);
+  const { ui: englishUi, ...englishApp } = en;
+  const { ui: turkishUi, ...turkishApp } = tr;
+  const english = leaves(englishApp);
+  const turkish = leaves(turkishApp);
 
   it("has the same message keys in English and Turkish", () => {
     expect([...turkish.keys()].sort()).toEqual([...english.keys()].sort());
@@ -33,8 +35,14 @@ describe("message catalogs", () => {
     }
   });
 
+  it("groups shared UI messages by component and keeps the pagination placeholders", () => {
+    expect(englishUi).toEqual({});
+    expect(turkishUi.pagination?.next).toBe("Sonraki");
+    expect(placeholderNames(turkishUi.pagination?.summary ?? "")).toEqual(["count", "current"]);
+  });
+
   it("formats translated messages without leaving placeholders", () => {
-    for (const [key, text] of turkish) {
+    for (const [key, text] of leaves({ ...turkishApp, ui: turkishUi })) {
       const values = Object.fromEntries(placeholderNames(text).map((name) => [name, "x"]));
       expect(format(text, values), key).not.toMatch(/\{\w+\}/);
     }

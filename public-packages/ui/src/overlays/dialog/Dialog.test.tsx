@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   Dialog,
+  DialogCancel,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -11,8 +12,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "./Dialog";
-
-afterEach(cleanup);
 
 function Example({ onSave = () => {} }: { onSave?: () => void }) {
   return (
@@ -37,6 +36,8 @@ function Example({ onSave = () => {} }: { onSave?: () => void }) {
 }
 
 describe("Dialog", () => {
+  afterEach(cleanup);
+
   it("supports a custom step header and respects an Escape guard", () => {
     render(
       <Dialog defaultOpen>
@@ -127,5 +128,97 @@ describe("Dialog", () => {
       </Dialog>,
     );
     expect(screen.getByText("Hidden text").className).toContain("sr-only");
+  });
+});
+
+function DeleteExample({ onDelete }: { onDelete?: () => void }) {
+  return (
+    <Dialog variant="alert">
+      <DialogTrigger>Delete</DialogTrigger>
+      <DialogContent
+        actions={
+          <>
+            <DialogClose onClick={onDelete}>Delete</DialogClose>
+            <DialogCancel>Cancel</DialogCancel>
+          </>
+        }
+        description="This draft will be permanently deleted."
+        title="Delete draft?"
+      />
+    </Dialog>
+  );
+}
+
+describe("Dialog with variant=alert", () => {
+  afterEach(cleanup);
+
+  it("opens as an alertdialog named by its title and described by its description", () => {
+    render(<DeleteExample />);
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    const dialog = screen.getByRole("alertdialog", { name: "Delete draft?" });
+    const describedBy = dialog.getAttribute("aria-describedby") ?? "";
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+    expect(document.getElementById(describedBy)?.textContent).toBe(
+      "This draft will be permanently deleted.",
+    );
+  });
+
+  it("focuses Cancel even when Delete comes first", () => {
+    render(<DeleteExample />);
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+  });
+
+  it("closes on Escape and returns focus to the trigger", async () => {
+    render(<DeleteExample />);
+    const trigger = screen.getByRole("button", { name: "Delete" });
+    trigger.focus();
+    fireEvent.click(trigger);
+    fireEvent.keyDown(screen.getByRole("alertdialog"), { key: "Escape" });
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+  });
+
+  it("does not close on a click outside the dialog", () => {
+    render(<DeleteExample />);
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    fireEvent.pointerDown(document.body);
+    fireEvent.click(document.body);
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
+  });
+
+  it("runs the action and closes when the action button is pressed", () => {
+    const onDelete = vi.fn();
+    render(<DeleteExample onDelete={onDelete} />);
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("closes from Cancel without running the action", () => {
+    const onDelete = vi.fn();
+    render(<DeleteExample onDelete={onDelete} />);
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onDelete).not.toHaveBeenCalled();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("renders the media icon only when asked", () => {
+    const { container, unmount } = render(
+      <Dialog defaultOpen variant="alert">
+        <DialogContent description="Body" showMedia title="Heads up" />
+      </Dialog>,
+    );
+    expect(container.ownerDocument.querySelector("[data-slot='dialog-media']")).not.toBeNull();
+    unmount();
+    render(
+      <Dialog defaultOpen variant="alert">
+        <DialogContent description="Body" title="Heads up" />
+      </Dialog>,
+    );
+    expect(document.querySelector("[data-slot='dialog-media']")).toBeNull();
   });
 });

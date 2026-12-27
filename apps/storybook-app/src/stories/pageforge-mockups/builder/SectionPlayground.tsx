@@ -236,21 +236,20 @@ function CellActions(props: InspectorProps & { outlined?: boolean }) {
               drag.move(cell.id);
               window.scrollTo({ top: 0 });
             }}
-            presentation="icon"
-            title="Move or swap section"
-            variant="ghost"
+            size="icon-lg"
+            tooltip="Move or swap section"
+            variant="neutral"
           >
             <Move aria-hidden="true" />
           </Button>
         )}
         {!outlined && (
           <Button
-            aria-label="Delete cell"
             disabled={slot.siblings.length === 1}
             onClick={remove}
-            presentation="icon"
-            title="Delete cell"
-            variant="ghost"
+            size="icon-lg"
+            tooltip="Delete cell"
+            variant="neutral"
           >
             <Trash2 aria-hidden="true" />
           </Button>
@@ -469,32 +468,29 @@ function EditorTop({
         {editing && (
           <>
             <Button
-              aria-label="Undo"
               disabled={!canUndo}
               onClick={() => step("undo")}
-              presentation="icon"
-              title="Undo"
-              variant="ghost"
+              size="icon-lg"
+              tooltip="Undo"
+              variant="neutral"
             >
               <Undo2 />
             </Button>
             <Button
-              aria-label="Redo"
               disabled={!canRedo}
               onClick={() => step("redo")}
-              presentation="icon"
-              title="Redo"
-              variant="ghost"
+              size="icon-lg"
+              tooltip="Redo"
+              variant="neutral"
             >
               <Redo2 />
             </Button>
             <Button
-              aria-label="Reset layout"
               className={styles.reset}
               onClick={reset}
-              presentation="icon"
-              title="Reset layout"
-              variant="ghost"
+              size="icon-lg"
+              tooltip="Reset layout"
+              variant="neutral"
             >
               <RotateCcw />
             </Button>

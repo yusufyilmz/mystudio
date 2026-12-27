@@ -15,8 +15,7 @@ import {
 import { CardTextReveal } from "../../cards/card-text-reveal";
 import { CardTools } from "../../cards/card-tools";
 import { RevealCard } from "../../cards/reveal-card";
-import type { BackgroundColorToken } from "../../layout/background/types";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "../../overlays/hover-card";
+import { FloatingPanel } from "../../overlays/floating-panel";
 
 type Presentation =
   | ({ kind: "content"; descriptionRole?: "author" | "metadata" } & Pick<
@@ -31,11 +30,10 @@ type Presentation =
 
 type Surface = Pick<
   CardProps,
-  | "accent"
-  | "accentSize"
+  | "borderAccent"
   | "allowOverflow"
   | "appearance"
-  | "backdrop"
+  | "gradient"
   | "borderEffect"
   | "composition"
   | "effect"
@@ -44,18 +42,15 @@ type Surface = Pick<
   | "interaction"
   | "layout"
   | "lighting"
-  | "material"
   | "motion"
-  | "motionDelay"
   | "pattern"
-  | "shimmer"
   | "showBody"
   | "showDescription"
-  | "spotlight"
   | "type"
 > & {
+  /** Saved PageForge cards store the surface finish as material. */
+  material?: CardProps["surface"];
   presentation?: Presentation;
-  accentGradient?: { from?: BackgroundColorToken; to?: BackgroundColorToken };
   fontStyle?: "normal" | "italic";
 };
 type Props = {
@@ -63,7 +58,7 @@ type Props = {
   children: ReactNode;
   description?: string;
   fallbackTitle: string;
-  featured?: boolean;
+  featured?: boolean | "shimmer";
   headingLevel?: 2 | 3;
   media?: ReactNode;
   surface?: Surface;
@@ -79,8 +74,12 @@ function CardPreview({
 }: Pick<Props, "title" | "description"> & { width?: "default" | "wide" }) {
   const [open, setOpen] = useState(false);
   return (
-    <HoverCard onOpenChange={setOpen} open={open}>
-      <HoverCardTrigger asChild>
+    <FloatingPanel
+      className="max-w-[calc(100vw-2rem)] wrap-anywhere"
+      mode="hover"
+      onOpenChange={setOpen}
+      open={open}
+      trigger={
         <Button
           aria-expanded={open}
           className="h-auto whitespace-normal text-left"
@@ -91,29 +90,26 @@ function CardPreview({
         >
           {title}
         </Button>
-      </HoverCardTrigger>
-      <HoverCardContent className="max-w-[calc(100vw-2rem)] wrap-anywhere" width={width}>
-        <strong>{title}</strong>
-        {description && <p>{description}</p>}
-      </HoverCardContent>
-    </HoverCard>
+      }
+      width={width}
+    >
+      <strong>{title}</strong>
+      {description && <p>{description}</p>}
+    </FloatingPanel>
   );
 }
 
-function cardProps(surface: Surface | undefined, featured: boolean | undefined) {
-  const { presentation: _presentation, accentGradient, fontStyle, ...appearance } = surface ?? {};
+function cardProps(surface: Surface | undefined, featured: Props["featured"]) {
+  const { presentation: _presentation, fontStyle, material, ...appearance } = surface ?? {};
   return {
     ...appearance,
-    accentGradient: accentGradient
-      ? `linear-gradient(90deg, var(--${accentGradient.from ?? "primary"}), var(--${accentGradient.to ?? "accent"}))`
-      : undefined,
     className:
-      featured && appearance.shimmer
+      featured === "shimmer"
         ? "isolate motion-shimmer after:-z-1 after:[animation-duration:calc(1.2s*var(--motion-decor,1))] after:[animation-delay:var(--transition-medium)] motion-reduce:after:animate-none"
         : undefined,
-    "data-featured-offer": featured || undefined,
-    shimmer: !featured && appearance.shimmer,
+    "data-featured-offer": featured ? true : undefined,
     style: { fontStyle },
+    surface: material,
   };
 }
 

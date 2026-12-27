@@ -53,7 +53,7 @@ export function AddPageLayouts({
                 className="h-full gap-md p-md text-left [&>div:last-child]:mt-auto"
                 kind="template"
                 kindLabel={starter.category ?? "Basics"}
-                preview={
+                media={
                   <StarterPreview
                     pageKey={page.key}
                     site={{ labels: {}, settings: { ...site, navigation: [] } }}

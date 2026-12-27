@@ -117,6 +117,23 @@ export const SaveError: Story = {
   },
 };
 
-export const EmptyQueue: Story = { args: { reviews: [] } };
+export const EmptyQueue: Story = {
+  args: { reviews: [] },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("heading", { level: 3, name: "You’re all caught up" }),
+    ).toBeVisible();
+    await expect(canvas.queryByRole("alert")).toBeNull();
+  },
+};
 
-export const QueueUnavailable: Story = { args: { reviews: null } };
+export const QueueUnavailable: Story = {
+  args: { reviews: null },
+  play: async ({ canvas }) => {
+    const alert = canvas.getByRole("alert");
+    await expect(alert).toHaveTextContent("Couldn’t load reviews");
+    const retry = canvas.getByRole("button", { name: "Refresh queue" });
+    await expect(retry).toBeEnabled();
+    await expect(alert).not.toContainElement(retry);
+  },
+};

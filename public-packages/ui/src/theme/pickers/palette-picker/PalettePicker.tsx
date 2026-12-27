@@ -10,7 +10,7 @@ import { Button } from "../../../actions/button";
 import { Input } from "../../../forms/input";
 import { Label } from "../../../forms/label";
 import { cn } from "../../../styles/cn";
-import { useAppearanceText } from "../../providers/labels/appearance-config-context";
+import { useAppearanceText } from "../../appearance/appearance-text";
 import { type AppearanceValue, interfaceThemePresets } from "../../variables";
 
 type PaletteOption<Value extends string> = {

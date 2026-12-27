@@ -32,14 +32,13 @@ export function CanvasActions({ add, rows, columns, hide, remove, page }: Props)
         if (!(axis === "rows" ? rows : columns)) return null;
         return (
           <Button
-            aria-label={label}
             className={styles.edgeAdd}
             data-edge={edge}
             key={edge}
             onClick={() => add(edge)}
-            presentation="icon"
-            size="sm"
-            title={label}
+            size="icon-sm"
+            tooltip={label}
+            variant="neutral"
           >
             <Plus aria-hidden="true" />
           </Button>
@@ -51,22 +50,19 @@ export function CanvasActions({ add, rows, columns, hide, remove, page }: Props)
             <Button
               aria-label="Hide selected item"
               onClick={hide}
-              presentation="icon"
-              size="sm"
-              title="Hide in preview"
-              variant="ghost"
+              size="icon-sm"
+              tooltip="Hide in preview"
+              variant="neutral"
             >
               <EyeOff aria-hidden="true" />
             </Button>
           )}
           {remove && (
             <Button
-              aria-label="Delete selected item"
               onClick={remove}
-              presentation="icon"
-              size="sm"
-              title="Delete selected item"
-              variant="ghost"
+              size="icon-sm"
+              tooltip="Delete selected item"
+              variant="neutral"
             >
               <Trash2 aria-hidden="true" />
             </Button>

@@ -1,5 +1,81 @@
 # @mystudio/devtools
 
+## 2.7.0
+
+### Minor Changes
+
+- 7bbbfcd: Browse local skills and agent instructions, toggle files and inspect Claude Code and Codex usage from the browser or terminal.
+- 7bbbfcd: Set `supabase.workdir` in repo-cli.json to share one database directory across apps. Setup still writes the host app’s local environment file. Existing projects default to the host directory.
+
+### Patch Changes
+
+- 7bbbfcd: Update the UI and page skills with examples of shared `BackgroundOptions`, static and linked cards, named provider defaults and fixed page artwork. Explain delayed motion and how to swap images with CardContent. Describe catalog media and icon actions. Show shared Button options for links, hover and border effects, and accessible icon sizes. Document how `PageShell` and `PageFrame` share layout responsibilities and how to group floating controls in `foreground` on page frames and local backgrounds. Cover the two foreground effects available on Card. Explain which scroll props stay on the frame and how to preserve supplied JSON-LD.
+- 7bbbfcd: Replace `AlertDialog` from `@mystudio/ui/alert-dialog` with `<Dialog variant="alert">` from `@mystudio/ui/dialog`. Use `DialogTrigger`, `DialogContent` and `DialogContentProps`. Omit the old `size="default"` or use `size="md"`. Small alerts still use `size="sm"`.
+  
+  Pass buttons in the `actions` prop of `DialogContent`. Use `DialogCancel` for Cancel and `DialogClose` for confirmation. Cancel gets initial focus and outside clicks leave the alert open.
+  
+  The shared UI guide now documents the alert variant.
+- ec92947: Update the shared UI skill to recommend the shared glass finish on Button and Card and the `unstyled` flag for custom Button layouts. Document Aurora as a fill effect and Luminous as a shared border effect. Replace Reflective and Shimmer borders with Gradient and Beam in the examples.
+- ec92947: Use `Toolbar` from `@mystudio/ui/toolbar` for all three variants. Replace `EditorToolbar` with `<Toolbar variant="editor" ... />` and `PreviewToolbar` with `<Toolbar variant="preview" ... />`. Keep the other props. Existing custom toolbars default to `variant="default"`.
+  
+  The separate editor and preview toolbar imports have been removed. Import preview types and save statuses from `@mystudio/ui/toolbar`. Use `ToolbarEditorProps`, `ToolbarEditorSize` and `ToolbarPreviewProps` for variant types. Both variants use `data-slot="toolbar"` with `data-variant` set to the variant name.
+  
+  The default variant accepts `label` and `icon` on the left and `actions` for named icon buttons on the right. Supply `tabs` and `tabsLabel` for a second row. Set `separator` to show a line between the rows. The editor variant supports the same separator above its pages.
+  
+  The shared UI guide now documents the three variants and their controls.
+- 8edd85a: Accept Next.js intercepting route folders, such as `(.)sign-in`, in the conventions check.
+- 7bbbfcd: Replace `Chip` from `@mystudio/ui/chip` with `Tag` from `@mystudio/ui/tag` and set `presentation="chip"`. The same selection, focus and removal props apply. Replace `ChipProps` with `Omit<TagProps, "presentation">` for props that callers supply.
+  
+  Badge and Tag share regular-weight text and compact sizing. Tag buttons no longer cast an inner shadow. A filter shows one focus outline, and tags with two actions keep separate keyboard focus for selection and removal.
+  
+  The shared UI guide now recommends this Tag presentation for selectable filters.
+- 7bbbfcd: Document how pages inherit companion storage and use the shared locale provider for translated controls.
+- ec92947: PageHeader now takes one optional `navigation` object. Move `links` to `navigation.items`, `navigationLabel` to `navigation.label`, `navigationPosition` to `navigation.position`, and the trailing link to `navigation.action` with `href`, `label` and optional `linkAs`. Move the shared `linkAs` to each destination that needs the router. Move `menuGroups`, `menuLabel` and `closeLabel` to `navigation.mobile.groups`, `navigation.mobile.label` and `navigation.mobile.closeLabel`. Omit `navigation` for a brand-only header.
+  
+  Each item can be a direct link or a named group with links and an optional custom `panel`. PageHeader uses the links for the phone drawer and the current page. NavigationMenuItem also accepts `href` and `linkAs` for direct links.
+  
+  Replace `account` with `signedIn`, `signIn` and `profileMenu`. A signed-in header shows a circular photo from `profileMenu.imageSrc` or initials. Pass `theme` for header appearance controls. Pass `language` to PageHeader and PageFooter. Use `appearance` for a footer shortcut to theme settings. The highlighted action now joins the navigation as an underlined link with a trailing icon.
+  
+  Header links use medium weight and the current link uses semibold. Compact language selectors accept `variant="ghost"`, used in the header and footer. Hover or activate the current theme to expand a vertical list with system, dark and light modes and the palette. Theme quick actions show hints beside the buttons and close after selection, Escape or an outside click. System follows the device immediately and marks the current sun or moon with a monitor badge. LibraryPicker accepts a controlled catalog filter for searches submitted from the header.
+- ec92947: Replace `SegmentedControl` from `@mystudio/ui/segmented-control` with `ToggleGroup` from `@mystudio/ui/toggle-group`. Pass `type="required"` and keep your options and value props. Change `presentation="toggle-group"` to `presentation="buttons"` for pressed buttons. The default segmented presentation keeps arrow selection and form submission.
+  
+  Use `ToggleGroupOption` for option types and `Extract<ToggleGroupProps, { type: "required" }>` for required groups. The root, item and indicator slots are now `toggle-group`, `toggle-group-item` and `toggle-group-indicator`. The UI skill now explains required selection.
+- 7bbbfcd: Update the shared page and UI guides to describe ScrollMotion variants, flat page scroll props and collection defaults.
+- ec92947: Replace `SectionHeadingVariant` with `SectionHeadingSize` and `variant` with `size` on SectionHeading. Use `sm` for compact headings, `md` (default) for standard and theme-accent headings, and `lg` for display, library and landing headings. Pass `accent` and `stat` directly. Use `layout="split"` on SectionHeading for a side-by-side description.
+  
+  Replace `SectionHeader` and its import with `SectionHeading` from `@mystudio/ui/section-heading`. Move the former `layout` value to `actionLayout` (stacked, inline or compact). For types, use `SectionHeadingProps` and `SectionHeadingProps["actionLayout"]`.
+  
+  Rename `headingVariant` to `headingSize` on PageState and ViewState. Update selectors to use `data-heading-size`. The shared UI guide covers the new sizes.
+  
+  Use `<SectionHeading sticky />` to keep a heading beside scrolling content from 48rem up. SectionSplitLayout uses this behavior for `stickyHeader`.
+- 7bbbfcd: Replace `ErrorPage`, `NotFoundPage`, `NotFound` and `PublicPageUnavailable` with `PageState` from `@mystudio/ui/page-state`. Use `load-error`, `not-found` or `unavailable`. Full-page errors include Back and Home. Configure destinations, handlers and labels through `defaultActions`, set it to `false` to hide the controls, or pass custom `actions`. Translate the defaults in `messages.ui.pageState`. Use `layout="standalone"` for a full viewport.
+  
+  Use `ViewState` from `@mystudio/ui/view-state` for custom messages. Both components accept static Card options, `level` for heading rank and `headingSize` for the SectionHeading size. Local messages use compact text by default. Replace the `placeholder` prop with `loading` for custom messages. The `loading` preset and `ViewState loading` share Card’s skeleton and keep the heading visible while actions are hidden.
+  
+  Replace `EmptyState` from the removed `@mystudio/ui/empty-state` entry with `<ViewState layout="stack" type="ghost" title={labels.empty} />`. Pass strings for `title` and `description`. Pass an optional `icon` above the message and `actions` below it.
+- 7bbbfcd: Replace DropdownMenu, ContextMenu, HoverCard and Popover with FloatingPanel and unify menu rows under MenuItem. Update the UI usage guide.
+  
+  Import `FloatingPanel` from `@mystudio/ui/floating-panel`. Replace the old root, trigger and content with one panel. Pass the trigger element as `trigger`, put the body inside the panel and move the root and content props onto it. All four modes now share positioning, motion and scoped theme handling.
+  
+  - Replace `@mystudio/ui/dropdown-menu` with `mode="menu"`.
+  - Replace `@mystudio/ui/context-menu` with `mode="context"` for a right-click target.
+  - Replace `@mystudio/ui/hover-card` with `mode="hover"`. The trigger must accept focus for keyboard previews.
+  - Replace `@mystudio/ui/popover` with `mode="popover"`. Use `FloatingPanelClose` for a close button.
+  
+  Use `MenuItem` from `@mystudio/ui/menu-item` for both menu modes and Menubar. Replace the old item components with a plain `MenuItem` for actions or set `kind="checkbox"`, `kind="radio"` or `kind="submenu"` for choices and submenu triggers. Pass shortcuts as `shortcut` and destructive styling as `state="destructive"`. Use the `FloatingPanel` prefix for labels, separators, groups and submenu containers in panels. Keep the `Menubar` prefix for those parts in a menu bar.
+  
+  ```tsx
+  <FloatingPanel mode="menu" trigger={<button type="button">Actions</button>}>
+    <MenuItem onSelect={archive}>Archive</MenuItem>
+  </FloatingPanel>;
+  ```
+- 7bbbfcd: Generate missing Storybook titles from the story path and report unsupported metadata separately in previews.
+- ec92947: PageHeading now uses one responsive homepage style. Remove `role` and `PageHeadingRole`. For app pages and smaller headings, use SectionHeading with an `id` and the appropriate `level`. For a header without a title, omit `heading`. PageBanner uses PageHeading in both layouts. Remove `headerProps.role` and pass any PageHeading options through `headerProps`. Supply `heading.accent` for a gradient second line or `phrases` for rotating text with localized pause and play controls. HeroBlock now uses PageHeading for all layouts. The shared UI guide documents the new default.
+- 7bbbfcd: Explain that PageProviders already displays notifications in the shared app layout guide.
+- ec92947: Use `Input` from `@mystudio/ui/input` for all text fields. Replace `TextField` with `Input` and keep its label, helper text, error and class props. Replace `Textarea` with `<Input textarea />`. Pass `rows` to fix the visible line count or omit it to grow with the content. Multiline fields use the Input styles and the `input` slot. Use `className` for a custom minimum height or resize handle.
+  
+  Use `InputProps` for both modes, `InputFieldProps` for a single line and `InputTextareaProps` for multiline fields. The two former package paths are removed. The shared UI guide now points to Input.
+
 ## 2.6.0
 
 ### Minor Changes

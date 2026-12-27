@@ -1,5 +1,11 @@
 # @mystudio/devtools
 
+## 2.7.1
+
+### Patch Changes
+
+- 7f20fa6: Refactor
+
 ## 2.7.0
 
 ### Minor Changes

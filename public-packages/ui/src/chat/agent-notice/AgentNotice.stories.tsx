@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
 
 import { AgentNotice } from "./AgentNotice";
 
@@ -35,10 +35,23 @@ export const Default: Story = {
 };
 
 export const Variants: Story = {
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Review draft" }));
+    await expect(args.onAction).toHaveBeenCalledOnce();
+    await userEvent.click(canvas.getByRole("button", { name: "Dismiss draft notice" }));
+    await expect(args.onDismiss).toHaveBeenCalledOnce();
+  },
   render: (args) => (
     <div className="flex w-[280px] flex-col gap-4">
       <AgentNotice {...args} />
-      <AgentNotice {...args} title="Your draft is ready" type="notification" />
+      <AgentNotice
+        {...args}
+        actionLabel="Review draft"
+        dismissLabel="Dismiss draft notice"
+        message="Review your updated portfolio before publishing it."
+        title="Your draft is ready"
+        type="notification"
+      />
     </div>
   ),
 };

@@ -7,6 +7,28 @@ import { ToggleGroup, ToggleGroupItem } from "./index";
 describe("ToggleGroup", () => {
   afterEach(cleanup);
 
+  it("keeps a required choice selected and submits it by name", () => {
+    const change = vi.fn();
+    render(
+      <form aria-label="Settings">
+        <ToggleGroup
+          aria-label="View"
+          name="view"
+          onValueChange={change}
+          options={[
+            { label: "List", value: "list" },
+            { label: "Board", value: "board" },
+          ]}
+          type="required"
+        />
+      </form>,
+    );
+    fireEvent.click(screen.getByRole("radio", { name: "List" }));
+    expect(change).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("radio", { name: "Board" }));
+    expect(new FormData(screen.getByRole<HTMLFormElement>("form")).get("view")).toBe("board");
+  });
+
   it("supports one selection and clearing it", () => {
     const change = vi.fn();
     render(

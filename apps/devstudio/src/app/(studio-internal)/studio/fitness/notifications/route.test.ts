@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DELETE, GET, POST } from "./route";
 
 const user = vi.hoisted(() => vi.fn());
-vi.mock("@mystudio/services/auth/server", () => ({ createClient: async () => ({}) }));
-vi.mock("@mystudio/services/auth", () => ({
+vi.mock(import("@mystudio/services/auth/server"), () => ({ createClient: async () => ({}) }));
+vi.mock(import("@mystudio/services/auth"), () => ({
   requireConfirmedUser: user,
   sameOrigin: (request: Request) => request.headers.get("origin") === "https://studio.example",
 }));
-vi.mock("@/env", () => ({
+vi.mock(import("@/env"), () => ({
   env: {
     SUPABASE_DB_URL: "postgres://fixture.invalid",
     WEB_PUSH_PRIVATE_KEY: "private-fixture",

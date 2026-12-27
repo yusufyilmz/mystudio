@@ -16,6 +16,7 @@ const meta = {
     save: fn(async () => {}),
   },
   component: EntryForm,
+  title: "PageForge/Site Builder/Entry Form",
 } satisfies Meta<typeof EntryForm>;
 export default meta;
 type Story = StoryObj<typeof meta>;

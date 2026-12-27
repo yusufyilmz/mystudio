@@ -12,12 +12,12 @@ const doubles = vi.hoisted(() => ({
   save: vi.fn(),
   user: vi.fn(),
 }));
-vi.mock("@mystudio/services/auth", () => ({
+vi.mock(import("@mystudio/services/auth"), () => ({
   requireConfirmedUser: doubles.user,
   sameOrigin: doubles.origin,
 }));
-vi.mock("@mystudio/services/auth/server", () => ({ createClient: async () => ({}) }));
-vi.mock("@internal/lib/services/fitness", async (importOriginal) => ({
+vi.mock(import("@mystudio/services/auth/server"), () => ({ createClient: async () => ({}) }));
+vi.mock(import("@internal/lib/services/fitness"), async (importOriginal) => ({
   ...(await importOriginal<typeof import("@internal/lib/services/fitness")>()),
   createFitnessWorkspaceService: doubles.open,
 }));

@@ -7,6 +7,7 @@ import { Button } from "../../actions/button";
 import { Badge } from "../../feedback/badge";
 import { Input } from "../../forms/input";
 import { useUiText } from "../../layout/locale";
+import { Separator } from "../../layout/separator";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 import { FocusOnMount } from "./FocusOnMount";
@@ -104,26 +105,38 @@ function Entry({
         entry.unread ? "bg-secondary/40" : "bg-card",
       )}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        {entry.unread && <Badge variant="secondary">{labels.unread}</Badge>}
-        {entry.badges?.map((badge) => (
-          <Badge key={badge} variant="outline">
-            {badge}
-          </Badge>
-        ))}
-        <time className="text-sm text-muted-foreground" dateTime={entry.dateTime}>
-          {entry.time}
-        </time>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <NextLink
+          className={cn(
+            "min-w-0 rounded-sm underline-offset-4 wrap-anywhere hover:underline",
+            entry.unread && "font-semibold",
+          )}
+          href={entry.href}
+        >
+          {entry.title}
+        </NextLink>
+        <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
+          {entry.unread && (
+            <Badge>
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+              {labels.unread}
+            </Badge>
+          )}
+          {entry.badges?.map((badge) => (
+            <Badge
+              className="border-warning/40 bg-warning/10 text-warning-text"
+              key={badge}
+              variant="outline"
+            >
+              {badge}
+            </Badge>
+          ))}
+          <time className="text-sm text-muted-foreground" dateTime={entry.dateTime}>
+            {entry.time}
+          </time>
+        </div>
       </div>
-      <NextLink
-        className={cn(
-          "rounded-sm underline-offset-4 wrap-anywhere hover:underline",
-          entry.unread && "font-semibold",
-        )}
-        href={entry.href}
-      >
-        {entry.title}
-      </NextLink>
+      <Separator />
       {entry.details && (
         <div className="grid gap-1 text-sm text-muted-foreground">{entry.details}</div>
       )}

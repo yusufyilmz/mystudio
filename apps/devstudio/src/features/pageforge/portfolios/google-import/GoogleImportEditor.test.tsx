@@ -30,7 +30,7 @@ function withActions(ui: React.ReactElement) {
   return <PortfolioActionsProvider actions={actions}>{ui}</PortfolioActionsProvider>;
 }
 
-vi.mock("@mystudio/services/auth/providers", async (importOriginal) => {
+vi.mock(import("@mystudio/services/auth/providers"), async (importOriginal) => {
   const actual = await importOriginal<typeof import("@mystudio/services/auth/providers")>();
   return {
     ...actual,

@@ -51,6 +51,12 @@ function html(card: object, background?: object) {
 }
 
 describe("Saved card and background presentation", () => {
+  it("renders current borders after saving and reopening old surface choices", () => {
+    const markup = html({ borderEffect: "shimmer" }, { borderEffect: "reflective" });
+    expect(markup).toContain('data-border-effect="beam"');
+    expect(markup).toContain('data-border-effect="gradient"');
+  });
+
   it("combines a saved motion and delay without changing the saved format", () => {
     const markup = html({ motion: "entrance", motionDelay: 240 });
     expect(markup).toContain('data-motion="entrance"');
@@ -86,19 +92,19 @@ describe("Saved card and background presentation", () => {
     (spotlight) => {
       const markup = html({ shimmer: true, spotlight });
       expect(markup).toContain('data-hover-effect="spotlight"');
-      expect(markup).toContain('data-border-effect="shimmer"');
+      expect(markup).toContain('data-border-effect="beam"');
     },
   );
 
   it("keeps explicit choices ahead of saved switches", () => {
     const markup = html({
-      borderEffect: "beam",
+      borderEffect: "luminous",
       hoverEffect: "glow",
       shimmer: true,
       spotlight: "accent",
     });
     expect(markup).toContain('data-hover-effect="glow"');
-    expect(markup).toContain('data-border-effect="beam"');
+    expect(markup).toContain('data-border-effect="luminous"');
   });
 
   it("renders a saved off pattern the same as an omitted pattern", () => {

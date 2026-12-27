@@ -45,7 +45,7 @@ export function PageOptionsButton({ id, title }: { id: string; title: string }) 
       onClick={() => show?.(id)}
       size="icon-lg"
       tooltip="Page options"
-      variant="neutral"
+      variant="ghost"
     >
       <SlidersHorizontal />
     </Button>

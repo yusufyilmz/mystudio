@@ -3,7 +3,10 @@ import { expect } from "storybook/test";
 
 import { HomeChatLauncher } from "./HomeChatLauncher";
 
-const meta = { component: HomeChatLauncher } satisfies Meta<typeof HomeChatLauncher>;
+const meta = {
+  component: HomeChatLauncher,
+  title: "Assistant/Chat/UI/Home Chat Launcher",
+} satisfies Meta<typeof HomeChatLauncher>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Starter: Story = {

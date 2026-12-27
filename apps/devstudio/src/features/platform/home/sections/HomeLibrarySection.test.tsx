@@ -39,7 +39,7 @@ describe("HomeLibrarySection", () => {
     expect(panels[1]?.dataset).toMatchObject({
       borderEffect: "gradient",
       effect: "mesh",
-      material: "glass",
+      material: "iridescent",
     });
     for (const panel of panels) {
       expect(gallery.compareDocumentPosition(panel)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);

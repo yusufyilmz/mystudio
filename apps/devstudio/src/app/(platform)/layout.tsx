@@ -1,31 +1,28 @@
-import { ProfileMenu } from "@/components/account-menu";
-import { PlatformFrame } from "@/components/layout/PlatformFrame";
-import { RouteOverlay } from "@/components/layout/RouteOverlay";
-import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
-import { isPageForgeEnabled } from "@/lib/pageforge/access/builder-access";
-import { newSitePath } from "@/lib/pageforge/routes";
-import { getHomeAction } from "@/lib/platform/home/get-home-links";
+"use client";
 
-export default async function PlatformLayout({
+import { type ReactNode, useRef } from "react";
+
+import {
+  type LibrarySearch,
+  LibrarySearchContext,
+} from "@/components/layout/library-search-context";
+import { RouteOverlay } from "@/components/layout/RouteOverlay";
+
+export default function PlatformRoute({
   children,
   auth,
 }: {
-  children: React.ReactNode;
-  auth: React.ReactNode;
+  children: ReactNode;
+  auth: ReactNode;
 }) {
-  const [action, locale] = await Promise.all([getHomeAction(), getInterfaceLocale()]);
+  const searchLibrary = useRef<LibrarySearch>(null);
   return (
     // Keep the sticky header and floating assistant beneath dialogs portaled to the body.
     <div className="isolate">
-      <PlatformFrame
-        accountMenu={action.signedIn ? <ProfileMenu action={action} /> : null}
-        action={action}
-        createHref={isPageForgeEnabled() ? newSitePath : undefined}
-        locale={locale}
-      >
+      <LibrarySearchContext.Provider value={searchLibrary}>
         {children}
-        <RouteOverlay path="/login">{auth}</RouteOverlay>
-      </PlatformFrame>
+      </LibrarySearchContext.Provider>
+      <RouteOverlay path="/login">{auth}</RouteOverlay>
     </div>
   );
 }

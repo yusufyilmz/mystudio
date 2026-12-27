@@ -79,7 +79,7 @@ export function TeamSwitcher({
             )}
             data-slot="team-switcher"
             type="button"
-            variant="unstyled"
+            unstyled
           >
             <span aria-hidden="true" className={logoTile}>
               {logo}

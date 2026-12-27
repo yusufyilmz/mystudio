@@ -72,9 +72,7 @@ export function ScrollToTop({
       ref={ref}
     >
       <Button
-        {...(arrow
-          ? { "aria-label": name, size: "icon-xl" as const, variant: "neutral" as const }
-          : { "aria-label": label, variant: "ghost" as const })}
+        {...(arrow ? { "aria-label": name, size: "icon-xl" as const } : { "aria-label": label })}
         aria-hidden={!visible}
         className={cn(
           scrollControl,
@@ -87,6 +85,7 @@ export function ScrollToTop({
         data-slot="scroll-to-top"
         onClick={() => scrollToStart(box, transitions)}
         tabIndex={visible ? 0 : -1}
+        variant="ghost"
       >
         {arrow ? <ArrowUp aria-hidden="true" /> : children}
       </Button>

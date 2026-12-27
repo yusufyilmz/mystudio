@@ -8,7 +8,7 @@ const meta = {
   args: {
     actions: [
       { id: "choose", label: "Choose plan", onClick: fn() },
-      { id: "manage", label: "Manage subscription", onClick: fn(), variant: "subtle" },
+      { id: "manage", label: "Manage subscription", onClick: fn(), variant: "outline" },
     ],
   },
   component: BillingActions,

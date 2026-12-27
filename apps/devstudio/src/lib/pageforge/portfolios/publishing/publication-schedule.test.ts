@@ -7,14 +7,14 @@ const mocks = vi.hoisted(() => ({
   rpc: vi.fn(),
   workspace: vi.fn(),
 }));
-vi.mock("@/lib/auth/get-auth", () => ({
+vi.mock(import("@/lib/auth/get-auth"), () => ({
   requireWorkspace: mocks.workspace,
   sameOrigin: () => true,
 }));
-vi.mock("@internal/lib/services/managed-portfolios", () => ({
+vi.mock(import("@internal/lib/services/managed-portfolios"), () => ({
   managedPortfolioWorkspace: mocks.managed,
 }));
-vi.mock("@/env", () => ({ env: process.env }));
+vi.mock(import("@/env"), () => ({ env: process.env }));
 
 import { mockProfileWorkspace } from "@/lib/auth/workspace-fixture";
 

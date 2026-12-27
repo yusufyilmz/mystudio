@@ -6,7 +6,7 @@ import { bindProfileWorkspace } from "../profile/workspace-client";
 import { createJobStorageClient } from "./storage";
 import { createJobWorkspaceService } from "./workspace";
 
-vi.mock("./storage");
+vi.mock(import("./storage"));
 
 describe("Job push registration status", () => {
   it("only looks for the endpoint on the signed-in account", async () => {

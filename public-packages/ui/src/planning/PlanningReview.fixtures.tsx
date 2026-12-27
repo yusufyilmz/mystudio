@@ -269,7 +269,7 @@ export function FitnessStatus() {
               className="my-px self-start"
               endIcon={<ChevronRight aria-hidden />}
               size="md"
-              variant="subtle"
+              variant="outline"
             >
               View lunch
             </Button>

@@ -5,7 +5,7 @@ import { createStripe } from "@mystudio/services/billing/stripe";
 import { stripeSettings } from "@/lib/billing/settings";
 
 const mocks = vi.hoisted(() => ({ gateway: vi.fn(), sync: vi.fn() }));
-vi.mock("@mystudio/services/billing/stripe", async (importOriginal) => {
+vi.mock(import("@mystudio/services/billing/stripe"), async (importOriginal) => {
   const actual = await importOriginal<typeof import("@mystudio/services/billing/stripe")>();
   return {
     ...actual,
@@ -81,4 +81,4 @@ describe("Webhook", () => {
 });
 
 // Keep per-test configuration mutable; production schemas are validated separately.
-vi.mock("@/env", () => ({ env: process.env }));
+vi.mock(import("@/env"), () => ({ env: process.env }));

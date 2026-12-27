@@ -8,6 +8,8 @@ import { HeroBlock } from "./HeroBlock";
 
 const visual = <Media imageUrl="/examples/atlas-interface.svg" title="Atlas interface" />;
 
+const exampleTitle = "Design for public life";
+
 const meta = {
   args: {
     actions: <Button href="#work">Explore work</Button>,
@@ -15,7 +17,7 @@ const meta = {
     eyebrow: "Product designer",
     headingId: "hero-title",
     notes: "Available from March",
-    title: "Design for public life",
+    title: exampleTitle,
   },
   component: HeroBlock,
   parameters: { layout: "padded" },
@@ -112,4 +114,10 @@ export const Orbit: Story = {
 export const OrbitTypedHeadline: Story = {
   args: { ...Orbit.args, phrases, title: "Design for" },
   parameters: { layout: "fullscreen" },
+  play: async ({ canvas }) => {
+    const title = canvas.getByRole("heading", { level: 1 });
+    await expect(title).toHaveAttribute("id", "hero-title");
+    await expect(title.closest("header")).toHaveAttribute("data-page-heading", "landing");
+    await expect(title).toHaveStyle({ fontWeight: "550" });
+  },
 };

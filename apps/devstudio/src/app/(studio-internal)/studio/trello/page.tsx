@@ -45,7 +45,7 @@ async function ConnectedBoards({
         <>
           Check the connection and the Trello token’s permissions.
           <span className="mt-xs block">
-            <Button href="/studio/trello" variant="subtle">
+            <Button href="/studio/trello" variant="outline">
               Try again
             </Button>
           </span>

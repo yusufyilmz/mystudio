@@ -23,11 +23,15 @@ export type FeatureCard = {
   link?: { href: string; label: ReactNode };
 };
 
-export type FeatureBlockProps = Omit<ComponentProps<"section">, "title"> & {
+type StandaloneFeatureProps = Omit<ComponentProps<"section">, "title" | "children"> & {
   title: ReactNode;
   headingId: string;
   eyebrow?: ReactNode;
   accent?: ReactNode;
   description?: ReactNode;
-  cards: readonly FeatureCard[];
 };
+
+/** Pass only cards inside a section, or supply a heading for a standalone block. */
+export type FeatureBlockProps = {
+  cards: readonly FeatureCard[];
+} & ({ headingId?: never } | StandaloneFeatureProps);

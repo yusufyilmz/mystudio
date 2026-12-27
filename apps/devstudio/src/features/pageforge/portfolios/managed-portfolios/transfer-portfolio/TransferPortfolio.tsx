@@ -5,7 +5,7 @@ import { type FormEvent, useState } from "react";
 import { Alert } from "@mystudio/ui/alert";
 import { Button } from "@mystudio/ui/button";
 import { Card } from "@mystudio/ui/card";
-import { TextField } from "@mystudio/ui/text-field";
+import { Input } from "@mystudio/ui/input";
 import { Typography } from "@mystudio/ui/typography";
 
 import type { TransferPortfolioProps } from "@/types/managed-portfolios/transfer-portfolio/types";
@@ -53,7 +53,7 @@ export function TransferPortfolio({
           before transferring.
         </Typography>
         <form className="grid min-w-0 justify-items-start gap-md" onSubmit={transfer}>
-          <TextField
+          <Input
             autoComplete="email"
             disabled={busy}
             label="Owner account email"
@@ -62,7 +62,7 @@ export function TransferPortfolio({
             type="email"
             value={email}
           />
-          <Button disabled={busy} type="submit" variant="subtle">
+          <Button disabled={busy} type="submit" variant="outline">
             {busy ? "Transferring…" : "Transfer portfolio"}
           </Button>
         </form>

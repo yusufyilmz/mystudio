@@ -14,6 +14,18 @@ const groups = [
 describe("ProfileMenu", () => {
   afterEach(cleanup);
 
+  it("falls back to initials when the account photo fails", () => {
+    const src = "https://cdn.example.test/photo.png";
+    render(<ProfileMenu {...identity} groups={groups} imageSrc={src} />);
+    const trigger = screen.getByRole("button", { name: "Profile menu, AL" });
+    const image = trigger.querySelector("img");
+    if (!image) throw new Error("Missing photo");
+    expect(image.src).toBe(src);
+    fireEvent.error(image);
+    expect(trigger.querySelector("img")).toBeNull();
+    expect(trigger.textContent).toContain("AL");
+  });
+
   it("opens a compact dropdown by default and skips empty groups", async () => {
     render(<ProfileMenu {...identity} aria-label="Account" groups={groups} />);
     const trigger = screen.getByRole("button", { name: "Account, AL" });

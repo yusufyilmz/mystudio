@@ -14,15 +14,17 @@ export function resolveEffect({ effect = "none", background, border }: EffectPro
       surface: background?.surface ?? base?.surface ?? "none",
     },
     border: border ?? preset.border ?? "none",
+    borderTone: effect === "iridescent-accent" && border === undefined ? "neutral" : undefined,
   } as const;
 }
 
 export type ResolvedEffect = ReturnType<typeof resolveEffect>;
 
-export function effectAttributes({ background, border }: ResolvedEffect) {
+export function effectAttributes({ background, border, borderTone }: ResolvedEffect) {
   const { lighting, surface } = background;
   return {
     ...borderAttributes(border),
+    "data-border-tone": borderTone,
     "data-lighting": lighting === "edge" ? "edge" : undefined,
     "data-material": surface === "none" ? undefined : surface,
   };

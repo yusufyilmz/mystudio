@@ -3,7 +3,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Brand } from "./Brand";
 import { Wordmark } from "./Wordmark";
 
-const meta = { args: { href: "#home" }, component: Brand } satisfies Meta<typeof Brand>;
+const meta = {
+  args: { href: "#home" },
+  component: Brand,
+  title: "UI/Navigation/Brand",
+} satisfies Meta<typeof Brand>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Platform: Story = {};

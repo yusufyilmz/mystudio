@@ -5,7 +5,7 @@ import { useId, useState } from "react";
 import { useMessages } from "@internal/config/i18n/react";
 import { type PageForgeSectionNode as Node, pageForgeSectionBlocks } from "@internal/types/page";
 import { Button } from "@mystudio/ui/button";
-import { TextField } from "@mystudio/ui/text-field";
+import { Input } from "@mystudio/ui/input";
 
 import { SwitchField } from "./ContentControls";
 
@@ -55,7 +55,7 @@ export function CountdownFields({ node, refresh }: { node: TextNode; refresh: ()
   return (
     <fieldset className="grid min-w-0 gap-xs">
       <legend>{labels.countdown}</legend>
-      <TextField
+      <Input
         aria-invalid={error("target")}
         label={labels.target}
         onChange={(event) => {
@@ -66,7 +66,7 @@ export function CountdownFields({ node, refresh }: { node: TextNode; refresh: ()
         type="datetime-local"
         value={config.target.slice(0, -1)}
       />
-      <TextField
+      <Input
         aria-invalid={error("timeZone")}
         label={labels.timeZone}
         list={`${field}-zones`}
@@ -84,7 +84,7 @@ export function CountdownFields({ node, refresh }: { node: TextNode; refresh: ()
           <option key={zone} value={zone} />
         ))}
       </datalist>
-      <TextField
+      <Input
         aria-invalid={error("completion")}
         label={labels.completion}
         maxLength={120}

@@ -31,4 +31,11 @@ export const PausedHeadline: Story = {
     await expect(canvas.getByRole("button", { name: "Play headline" })).toBeVisible();
   },
 };
-export const Turkish: Story = { args: { locale: "tr" } };
+export const Turkish: Story = {
+  args: { locale: "tr" },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Başlığı duraklat" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Başlığı oynat" }));
+    await expect(canvas.getByRole("button", { name: "Başlığı duraklat" })).toBeVisible();
+  },
+};

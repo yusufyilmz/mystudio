@@ -12,9 +12,9 @@ import { pageForgeSectionBlocks, pageForgeSectionLimits } from "@internal/types/
 import { Button } from "@mystudio/ui/button";
 import { EditorTreeItem } from "@mystudio/ui/catalog-picker";
 import { LayoutGrid } from "@mystudio/ui/icons";
+import { Input } from "@mystudio/ui/input";
 import { SelectField, SelectItem } from "@mystudio/ui/select";
 import { Switch } from "@mystudio/ui/switch";
-import { TextField } from "@mystudio/ui/text-field";
 
 import { canNest, locate } from "../../document/sections/block-layout";
 import { VisualPicker } from "../shared/DesignFields";
@@ -174,12 +174,12 @@ export function NewBlocks({
         <summary>{t.addVideo}</summary>
         <div className="grid gap-sm">
           <p>{t.videoHelp}</p>
-          <TextField
+          <Input
             label={t.videoTitle}
             onChange={(event) => setName(event.currentTarget.value)}
             value={name}
           />
-          <TextField
+          <Input
             label={t.video}
             onChange={(event) => setVideo(event.currentTarget.value)}
             value={video}

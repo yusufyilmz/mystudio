@@ -50,6 +50,7 @@ const live: PageForgeReview = {
 const meta = {
   args: { change: fn(async () => {}), review: draft, siteId: "olive" },
   component: ReleaseReviewView,
+  title: "PageForge/Publishing/Release Review View",
 } satisfies Meta<typeof ReleaseReviewView>;
 export default meta;
 type Story = StoryObj<typeof meta>;

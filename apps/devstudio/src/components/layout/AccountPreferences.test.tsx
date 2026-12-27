@@ -17,7 +17,7 @@ const saved = {
   preferences: { "layout:studio": { x: 1, y: 0 }, mode: "dark", "theme:font": "serif" },
 };
 
-vi.mock("@/actions/account/account-preferences-action", () => ({
+vi.mock(import("@/actions/account/account-preferences-action"), () => ({
   readAccountPreferencesAction: vi.fn(async () => saved),
 }));
 

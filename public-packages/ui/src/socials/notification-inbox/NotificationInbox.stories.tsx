@@ -44,10 +44,21 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   play: async ({ canvas }) => {
+    await expect(canvas.getByText("Unread")).toBeVisible();
+    await expect(canvas.getByText("Important")).toBeVisible();
+    await expect(canvas.getByText("21 Dec 2026, 00:30")).toBeVisible();
     await expect(
       canvas.getByRole("button", { name: /Mark as read\s*: You were outbid/ }),
     ).toBeEnabled();
   },
+};
+
+export const Narrow: Story = {
+  render: (args) => (
+    <div className="max-w-sm">
+      <NotificationInbox {...args} />
+    </div>
+  ),
 };
 
 export const Empty: Story = { args: { groups: [], unreadCount: 0 } };

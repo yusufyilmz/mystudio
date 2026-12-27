@@ -12,8 +12,8 @@ import type {
 } from "@internal/types/page";
 import { Button } from "@mystudio/ui/button";
 import { ChevronRight, FileText, Trash2 } from "@mystudio/ui/icons";
+import { Input } from "@mystudio/ui/input";
 import { MoveButtons } from "@mystudio/ui/sortable-list";
-import { TextField } from "@mystudio/ui/text-field";
 
 import { sectionName } from "../../document/pages/editor";
 import { type BlockTarget, insertBlock, locate } from "../../document/sections/block-layout";
@@ -263,7 +263,7 @@ function ContentFields({
         </Button>
       ) : (
         <div className="grid gap-sm" data-section-regions="">
-          <TextField
+          <Input
             label="Heading"
             onChange={(event) => {
               doc.header = { ...doc.header, title: event.currentTarget.value || undefined };
@@ -271,7 +271,7 @@ function ContentFields({
             }}
             value={doc.header?.title ?? ""}
           />
-          <TextField
+          <Input
             label="Introduction"
             onChange={(event) => {
               doc.header = { ...doc.header, description: event.currentTarget.value };
@@ -348,7 +348,7 @@ function ContentFields({
       {proposal}
       {!block && (
         <>
-          <TextField
+          <Input
             label="Footer"
             onChange={(event) => {
               doc.footer = { ...doc.footer, supportingText: event.currentTarget.value };
@@ -362,7 +362,7 @@ function ContentFields({
     </>
   ) : (
     <>
-      <TextField
+      <Input
         label="Heading"
         onChange={(event) => {
           if (doc.kind === "hero") doc.heading = event.currentTarget.value;
@@ -372,7 +372,7 @@ function ContentFields({
         value={doc.heading ?? ""}
       />
       {doc.kind === "cta" ? (
-        <TextField
+        <Input
           label="Button label"
           onChange={(event) => {
             doc.label = event.currentTarget.value;
@@ -381,7 +381,7 @@ function ContentFields({
           value={doc.label}
         />
       ) : (
-        <TextField
+        <Input
           label="Body"
           onChange={(event) => {
             doc.body = event.currentTarget.value;

@@ -15,7 +15,9 @@ export function LibraryPicker(props: LibraryPickerProps) {
   const { className, initialSelection, items, resultsLabel } = props;
   const editor = props.mode === "editor";
   const [selected, setSelected] = useState(initialSelection ?? items[0]?.id);
-  const [query, setQuery] = useState("");
+  const [localQuery, setLocalQuery] = useState("");
+  const filter = editor ? undefined : props.filter;
+  const query = filter?.query ?? localQuery;
   const panelId = useId();
   const panelRef = useRef<HTMLElement>(null);
   const active = items.find((item) => item.id === selected) ?? items[0];
@@ -68,7 +70,7 @@ export function LibraryPicker(props: LibraryPickerProps) {
           emptyMessage={props.emptyMessage}
           filterLabel={props.filterLabel}
           footer={props.footer && <div className="library-picker-footer">{props.footer}</div>}
-          onQueryChange={setQuery}
+          onQueryChange={filter?.onQueryChange ?? setLocalQuery}
           preview={
             active && (
               <div className="library-picker-preview-content" key={active.id}>

@@ -71,6 +71,18 @@ export const Websites: Story = {
 
 export const Studio: Story = {
   play: async ({ canvas, userEvent }) => {
+    const heading = canvas.getByRole("heading", { level: 2 });
+    const section = canvas.getByRole("region", { name: heading.textContent ?? "" });
+    await expect(section).toHaveAttribute("id", "features");
+    await expect(section).toHaveAttribute("aria-labelledby", "features-title");
+    await expect(section).toHaveAttribute("data-layout", "landing");
+    await expect(section.querySelector("section")).toBeNull();
+    const rule = section.querySelector(".section-content > hr");
+    await expect(rule).toBeVisible();
+    await expect(rule?.getBoundingClientRect().top).toBeGreaterThan(
+      heading.getBoundingClientRect().bottom,
+    );
+    await expect(section.scrollWidth).toBeLessThanOrEqual(section.clientWidth);
     const [toggle] = canvas.getAllByRole("button", { name: /details for/ });
     if (!toggle) throw new Error("Missing feature disclosure");
     await userEvent.click(toggle);
@@ -86,7 +98,7 @@ export const ThemeAndLibrary: Story = {
     const cards = canvasElement.querySelectorAll('#section-library [data-slot="card"]');
     await expect(cards[0]).toHaveAttribute("data-material", "frosted");
     await expect(cards[0]).toHaveAttribute("data-border-effect", "beam");
-    await expect(cards[1]).toHaveAttribute("data-material", "glass");
+    await expect(cards[1]).toHaveAttribute("data-material", "iridescent");
     await userEvent.click(canvas.getByRole("radio", { name: "magenta" }));
     await expect(canvasElement.querySelectorAll('[data-preview-accent="magenta"]')).toHaveLength(2);
   },

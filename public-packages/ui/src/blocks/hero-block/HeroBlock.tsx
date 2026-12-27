@@ -3,8 +3,8 @@ import "./hero-block.css";
 import type { ReactNode } from "react";
 
 import { cn } from "../../styles/cn";
+import { PageHeading } from "../../typography/page-heading";
 import { HeroSurface } from "../hero-surface";
-import { HeroHeading } from "./HeroHeading";
 import { OrbitHero } from "./OrbitHero";
 import type { HeroBlockProps } from "./types";
 
@@ -173,21 +173,17 @@ function HeroCopy({
           {eyebrow}
         </p>
       )}
-      <HeroHeading
-        // Over media the typed line keeps the title's color, so it stays readable.
-        accentClassName={cinematic || imageCover ? "" : undefined}
+      <PageHeading
         actions={actions}
-        actionsClassName={cn("flex flex-wrap items-center gap-s", cinematic && "justify-center")}
-        className={
-          cinematic
-            ? "m-0 max-w-[18rem] wrap-anywhere text-4xl font-semibold leading-[1.1] tracking-tight @min-[48rem]:max-w-[25ch] @min-[48rem]:text-6xl @min-[48rem]:leading-[1.06] @min-[64rem]:text-[5.5rem] @min-[64rem]:leading-none"
-            : "m-0 max-w-[20ch] text-balance wrap-anywhere text-3xl font-semibold leading-[1.08] tracking-tight sm:text-4xl lg:text-5xl"
-        }
-        headingLevel={headingLevel}
-        id={headingId}
+        className={cn(
+          "hero-block-heading text-inherit",
+          (cinematic || imageCover) &&
+            "[&>:is(h1,h2)>span]:bg-none [&>:is(h1,h2)>span]:text-inherit",
+        )}
+        heading={{ level: headingLevel === "h1" ? 1 : 2, title }}
         phraseLabels={phraseLabels}
         phrases={phrases}
-        title={title}
+        titleId={headingId}
       >
         {description && (
           <p
@@ -200,7 +196,7 @@ function HeroCopy({
             {description}
           </p>
         )}
-      </HeroHeading>
+      </PageHeading>
       {notes && (
         <div
           className={cn(

@@ -10,8 +10,8 @@ import { Card } from "@mystudio/ui/card";
 import { DraftRecovery } from "@mystudio/ui/draft-recovery";
 import { Input } from "@mystudio/ui/input";
 import { Label } from "@mystudio/ui/label";
-import { PageHeading } from "@mystudio/ui/page-heading";
 import { PageMain } from "@mystudio/ui/page-shell";
+import { SectionHeading } from "@mystudio/ui/section-heading";
 
 import { type DraftProps, useDraft } from "@/hooks/editor/useDraft";
 import { readImport } from "@/lib/setup/setup-draft";
@@ -244,26 +244,24 @@ export function Setup(props: DraftProps & { layout?: string }) {
   }
 
   const intro = {
-    heading: {
-      description: tr
-        ? "İlk taslağınızı kaydedin. Yayınlamadan önce web sitenizi ve CV’nizi ayrı ayrı inceleyebilirsiniz."
-        : "Save a private draft, then review your website and CV separately before publishing.",
-      level: 1,
-      title: tr ? "Portfolyonuzu oluşturun" : "Create your portfolio",
-    },
-    role: "app-page",
+    description: tr
+      ? "İlk taslağınızı kaydedin. Yayınlamadan önce web sitenizi ve CV’nizi ayrı ayrı inceleyebilirsiniz."
+      : "Save a private draft, then review your website and CV separately before publishing.",
+    id: "portfolio-setup-title",
+    level: 1,
+    title: tr ? "Portfolyonuzu oluşturun" : "Create your portfolio",
   } as const;
   return (
     <PageMain className="min-h-svh content-center">
       <header className="flex flex-wrap items-center justify-between gap-sm">
         <strong>MyDevPortfolio</strong>
         <form action="/logout" method="post" onSubmit={signOut}>
-          <Button type="submit" variant="subtle">
+          <Button type="submit" variant="outline">
             {tr ? "Çıkış yap" : "Sign out"}
           </Button>
         </form>
       </header>
-      <PageHeading {...intro} />
+      <SectionHeading {...intro} />
       {(recovery.candidate || recovery.stale || recovery.status === "failed") && (
         <DraftRecovery disabled={busy} recovery={recovery} />
       )}

@@ -62,7 +62,7 @@ function TileField({ preference, selectedValue, onValueChange }: FieldProps) {
               else if (isAppearanceValue(preference, value)) onValueChange(preference, value);
             }}
             type="button"
-            variant="unstyled"
+            unstyled
           >
             <span
               aria-hidden="true"

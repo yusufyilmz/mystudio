@@ -7,7 +7,7 @@ import { shallow } from "zustand/shallow";
 import { Button } from "@mystudio/ui/button";
 import { cn } from "@mystudio/ui/cn";
 import { Flex } from "@mystudio/ui/flex";
-import { TextField } from "@mystudio/ui/text-field";
+import { Input } from "@mystudio/ui/input";
 import { Typography } from "@mystudio/ui/typography";
 
 import { trelloActions, trelloSelectors, useTrelloStore } from "../../stores/trello-store";
@@ -29,15 +29,13 @@ const BoardIcon: FC<BoardIconProps> = ({ board, isSelected = false, onClick, com
   if (compact) {
     return (
       <Button
-        className={cn(
-          "size-10",
-          isSelected ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground",
-        )}
+        aria-current={isSelected || undefined}
+        className="text-muted-foreground aria-current:ring-1 aria-current:ring-primary"
         onClick={() => onClick?.(board)}
-        size="icon-lg"
+        size="icon-xl"
         tooltip={board.name}
         type="button"
-        variant="neutral"
+        variant="ghost"
       >
         📋
       </Button>
@@ -200,12 +198,11 @@ export const TrelloBoardSidebar: FC<TrelloBoardSidebarProps> = ({
       >
         <Flex align="center" className="px-2 py-4" direction="column" gap="sm">
           <Button
-            className="bg-[#0079bf] size-10 text-white hover:bg-[#0079bf]/90"
             onClick={onToggleCollapse}
-            size="icon-lg"
+            size="icon-xl"
             tooltip="Expand sidebar"
             type="button"
-            variant="neutral"
+            variant="ghost"
           >
             ▶
           </Button>
@@ -226,7 +223,7 @@ export const TrelloBoardSidebar: FC<TrelloBoardSidebarProps> = ({
             size="icon-lg"
             tooltip="Create new board"
             type="button"
-            variant="neutral"
+            variant="ghost"
           >
             +
           </Button>
@@ -253,7 +250,7 @@ export const TrelloBoardSidebar: FC<TrelloBoardSidebarProps> = ({
             size="icon-lg"
             tooltip="Collapse sidebar"
             type="button"
-            variant="neutral"
+            variant="ghost"
           >
             ◀
           </Button>
@@ -289,7 +286,7 @@ export const TrelloBoardSidebar: FC<TrelloBoardSidebarProps> = ({
         <div className="border-border rounded-lg border p-3">
           {isCreatingBoard ? (
             <Flex direction="column" gap="sm">
-              <TextField
+              <Input
                 autoFocus
                 onChange={(event) => setNewBoardName(event.target.value)}
                 onKeyDown={(event) => {

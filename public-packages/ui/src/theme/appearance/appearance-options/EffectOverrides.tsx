@@ -179,7 +179,7 @@ export function EffectOverrides({
                             if (event.pointerType === "mouse") playSpring(event.currentTarget);
                           }}
                           type="button"
-                          variant="unstyled"
+                          unstyled
                         >
                           <EffectPreview effect={key} value={value} />
                           <span className="appearance-label">{valueName(key, value)}</span>

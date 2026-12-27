@@ -1,21 +1,104 @@
-import type { ReactNode } from "react";
+"use client";
 
-import { ChatTyping } from "../chat-typing";
+import "../chat-motion.css";
 
-export type ChatTypingIndicatorProps = {
-  /** Display names of the people who are typing. An empty list renders nothing. */
-  users: readonly string[];
-  /** Replaces the generated sentence, such as a translated or shorter label. */
-  label?: ReactNode;
-  /** Set to false to hide the indicator without unmounting its parent. */
-  isVisible?: boolean;
-  className?: string;
-};
+import type { ComponentProps, ReactNode } from "react";
+
+import { cva, type VariantProps } from "class-variance-authority";
+
+import { useUiText } from "../../layout/locale";
+import { cn } from "../../styles/cn";
+
+const typingVariants = cva("inline-flex items-center rounded-lg", {
+  defaultVariants: { size: "md" },
+  variants: {
+    size: {
+      lg: "gap-1.5",
+      md: "gap-1",
+      sm: "gap-0.5",
+    },
+  },
+});
+
+const dotVariants = cva("rounded-full bg-muted-foreground", {
+  defaultVariants: { size: "md" },
+  variants: {
+    size: {
+      lg: "size-2",
+      md: "size-1.5",
+      sm: "size-1",
+    },
+  },
+});
+
+/* Keep the opacity ramp constant as each dot rises. */
+const dotTone = ["opacity-100", "opacity-70", "opacity-50"] as const;
+
+export type ChatTypingIndicatorProps = Omit<ComponentProps<"span">, "children"> &
+  VariantProps<typeof typingVariants> & {
+    /** Draws the dots on a muted bubble. Leave it off when the dots sit beside a label. */
+    bubble?: boolean;
+    /** Provide names to announce a status. An empty list hides it. */
+    users?: readonly string[];
+    label?: ReactNode;
+    isVisible?: boolean;
+  };
 
 /**
- * Says who is typing next to animated dots. It is a polite status region, so the text is
- * announced once when it appears without interrupting the current reading.
+ * Three staggered dots that show someone is composing a reply. Pass users to announce who is typing.
  */
-export function ChatTypingIndicator(props: ChatTypingIndicatorProps) {
-  return <ChatTyping {...props} />;
+export function ChatTypingIndicator({
+  users,
+  label,
+  isVisible = true,
+  bubble = users !== undefined,
+  className,
+  size = "md",
+  ...props
+}: ChatTypingIndicatorProps) {
+  const uiText = useUiText("chatTyping");
+  if (!isVisible || users?.length === 0) return null;
+  if (users) {
+    return (
+      <span
+        className={cn(
+          "inline-flex min-h-9 max-w-full items-center gap-2 rounded-lg text-sm leading-5 text-muted-foreground",
+          bubble && "bg-muted px-4 py-2 shadow-sm",
+          className,
+        )}
+        data-slot="chat-typing-indicator"
+        data-users={users.length === 1 ? "single" : "multiple"}
+        role="status"
+        {...props}
+      >
+        <ChatTypingIndicator size={size} />
+        <span className="min-w-0 truncate">
+          {label ??
+            (users.length === 1
+              ? uiText("nameTyping", "{name} is typing...", { name: users[0] ?? "" })
+              : uiText("countPeopleAreTyping", "{count} people are typing...", {
+                  count: users.length,
+                }))}
+        </span>
+      </span>
+    );
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(typingVariants({ size }), bubble && "bg-muted px-4 py-3 shadow-sm", className)}
+      data-bubble={bubble || undefined}
+      data-size={size}
+      data-slot="chat-typing"
+      {...props}
+    >
+      {dotTone.map((tone, index) => (
+        <span
+          className={cn(dotVariants({ size }), tone)}
+          key={tone}
+          style={{ animationDelay: `${index * 150}ms` }}
+        />
+      ))}
+    </span>
+  );
 }

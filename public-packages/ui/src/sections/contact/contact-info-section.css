@@ -13,7 +13,7 @@
   text-align: end;
 }
 
-.contact-details-section [data-heading-variant] {
+.contact-details-section [data-heading-size] {
   font-size: clamp(2rem, 6cqi, 3rem);
 }
 
@@ -157,7 +157,7 @@
   gap: var(--spacing-s);
 }
 
-.contact-visit-section[data-section-layout="contact-location-hours"] [data-heading-variant] {
+.contact-visit-section[data-section-layout="contact-location-hours"] [data-heading-size] {
   font-size: 1.6875rem;
   line-height: 1.15;
 }
@@ -216,7 +216,7 @@
     [data-section-layout="contact-visit-booking"],
     [data-section-layout="contact-visit-details"]
   )
-  [data-heading-variant] {
+  [data-heading-size] {
   font-size: 1.6875rem;
   line-height: 1.15;
 }
@@ -255,7 +255,7 @@
     padding: var(--spacing-3xl);
   }
 
-  .contact-visit-section[data-section-layout="contact-location-hours"] [data-heading-variant] {
+  .contact-visit-section[data-section-layout="contact-location-hours"] [data-heading-size] {
     font-size: 1.92rem;
   }
 
@@ -273,7 +273,7 @@
       [data-section-layout="contact-visit-booking"],
       [data-section-layout="contact-visit-details"]
     )
-    [data-heading-variant] {
+    [data-heading-size] {
     font-size: 2.625rem;
   }
 

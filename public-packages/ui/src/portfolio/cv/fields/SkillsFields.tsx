@@ -83,7 +83,7 @@ export function SkillsFields({
           <h2>{uiText("skills", "Skills")}</h2>
         </div>
         <Button
-          className={buttonVariants({ variant: "subtle" })}
+          className={buttonVariants({ variant: "outline" })}
           onClick={onAdd}
           type="button"
           variant="outline"

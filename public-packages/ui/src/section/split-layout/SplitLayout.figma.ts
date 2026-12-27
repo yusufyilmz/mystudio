@@ -1,6 +1,6 @@
 // url=https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O?node-id=2542-1390
 // source=public-packages/ui/src/section/split-layout/SplitLayout.tsx
-// component=SplitLayout
+// component=SectionSplitLayout
 
 import figma from "figma";
 
@@ -13,8 +13,8 @@ const layout = instance.getEnum("Layout", {
 });
 
 export default {
-  example: figma.code`<SplitLayout${renderProp("layout", layout)} aside={<>{/* SectionHeader */}</>}>{/* Content */}</SplitLayout>`,
+  example: figma.code`<SectionSplitLayout${renderProp("layout", layout)} items={items} label="Selected work" />`,
   id: "mystudio-v2-split-layout",
-  imports: ['import { SplitLayout } from "@mystudio/ui/split-layout";'],
+  imports: ['import { SectionSplitLayout } from "@mystudio/ui/split-layout";'],
   metadata: { nestable: true },
 };

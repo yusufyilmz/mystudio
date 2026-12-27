@@ -43,6 +43,7 @@ const meta = {
       <PageBanner
         description="Review your plan and usage."
         eyebrow="Account and billing"
+        sticky
         title="Subscription settings"
       />
     ),

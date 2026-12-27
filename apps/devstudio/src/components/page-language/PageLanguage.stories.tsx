@@ -5,6 +5,7 @@ import { PageLanguage } from "./PageLanguage";
 const meta = {
   args: { locale: "en", saveLocaleAction: async () => ({ saved: true }) },
   component: PageLanguage,
+  title: "App/Page Language",
 } satisfies Meta<typeof PageLanguage>;
 export default meta;
 type Story = StoryObj<typeof PageLanguage>;

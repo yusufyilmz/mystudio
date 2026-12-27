@@ -3,7 +3,7 @@ import "./testimonials-layout.css";
 import { Card } from "../../cards/card";
 import { Avatar } from "../../feedback/avatar";
 import { Section } from "../../section/section";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { getNameInitials } from "../../utils/initials";
 import { safeLink as isWebLink } from "../../utils/safe-link";
 import { SectionItemContent } from "../content/SectionItemContent";

@@ -8,15 +8,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppLayout } from "./AppLayout";
 
 const pathname = vi.hoisted(() => vi.fn<() => string>());
-vi.mock("next/navigation", () => ({ usePathname: pathname }));
-vi.mock("@mystudio/ui/page-shell", () => ({
+vi.mock(import("next/navigation"), () => ({ usePathname: pathname }));
+vi.mock(import("@mystudio/ui/page-shell"), () => ({
   PageShell: ({ bodyClassName, children }: { bodyClassName?: string; children: ReactNode }) => (
     <div className={bodyClassName} data-testid="document-shell">
       {children}
     </div>
   ),
 }));
-vi.mock("@/providers/page/PageProviders", () => ({
+vi.mock(import("@/providers/page/PageProviders"), () => ({
   PageProviders: ({
     children,
     defaultMode,

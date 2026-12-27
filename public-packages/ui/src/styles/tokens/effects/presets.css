@@ -167,6 +167,7 @@
 
 :is(
   [data-border-effect="beam"],
+  [data-border-effect="luminous"],
   [data-text-effect="gradient"],
   [data-text-effect="glint"],
   [data-marquee]

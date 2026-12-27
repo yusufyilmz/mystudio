@@ -20,9 +20,12 @@ export const System: Story = {
     const system = canvas.getByRole("button", { name: "System" });
     const dark = canvas.getByRole("button", { name: "Dark" });
     await expect(getComputedStyle(system).width).toBe("36px");
+    await expect(getComputedStyle(system).borderWidth).toBe("0px");
+    await expect(getComputedStyle(dark).borderWidth).toBe("0px");
     await expect(getComputedStyle(system, "::after").width).toBe("14px");
     await userEvent.tab();
     await expect(system).toHaveFocus();
+    await expect(getComputedStyle(system).outlineStyle).toBe("solid");
     await userEvent.keyboard("{ArrowRight}");
     await expect(dark).toHaveFocus();
     await expect(system).toHaveAttribute("aria-pressed", "true");

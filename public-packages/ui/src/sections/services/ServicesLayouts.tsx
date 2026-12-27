@@ -2,7 +2,7 @@ import "./services-layouts.css";
 
 import { Card } from "../../cards/card";
 import { Section } from "../../section/section";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { SectionItemContent } from "../content/SectionItemContent";
 import type { SectionProps } from "../types";
 
@@ -73,8 +73,8 @@ export function ServicesIndex({ section, language }: SectionProps) {
           description={section.options?.description}
           id={headingId}
           level={2}
+          size="lg"
           title={section.title}
-          variant="display-sm"
         />
         {section.items.length > 0 && (
           // biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when list-style is none.

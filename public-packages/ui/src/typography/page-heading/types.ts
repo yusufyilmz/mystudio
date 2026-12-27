@@ -2,28 +2,21 @@ import type { ReactNode } from "react";
 
 import type { HeadingTextEffect } from "../heading-styles";
 
-export type PageHeadingRole =
-  | "off"
-  | "compact"
-  | "standard"
-  | "cinematic"
-  | "landing"
-  | "standard-accent"
-  | "app-page"
-  | "centered-page";
-
-export type PageHeadingContent = {
-  title: string;
+export type PageHeadingContent<Copy extends ReactNode = string> = {
+  title: Copy;
   level?: 1 | 2 | 3;
-  eyebrow?: string;
-  description?: string;
+  eyebrow?: Copy;
+  description?: Copy;
   /** Second line of the title, painted in the accent. */
   accent?: ReactNode;
 };
 
 export type PageHeadingProps = {
-  role?: PageHeadingRole;
-  heading?: PageHeadingContent;
+  /** A typed second line in place of the static accent. */
+  phrases?: readonly string[];
+  /** Accessible labels for pausing and resuming the second line. */
+  phraseLabels?: { play: string; pause: string };
+  heading?: PageHeadingContent<ReactNode>;
   /** Connect a surrounding region to the heading. */
   titleId?: string;
   breadcrumb?: ReactNode;

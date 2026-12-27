@@ -75,7 +75,7 @@ function TemplateCard({
             <div className="flex flex-wrap items-center gap-s pt-xs">
               {canStart && <Button href={start.href}>{start.label}</Button>}
               {canPreview && (
-                <Button endIcon={<ArrowRight />} href={item.url} variant="text">
+                <Button endIcon={<ArrowRight />} href={item.url} variant="ghost">
                   {action?.previewLabel ?? (
                     <UiText english="Preview" group="showcaseTemplateGallery" message="preview" />
                   )}

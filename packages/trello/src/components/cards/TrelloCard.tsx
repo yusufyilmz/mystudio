@@ -200,7 +200,7 @@ export const TrelloCard: FC<TrelloCardProps> = ({
                   padding: "2px",
                 }}
                 tooltip="Delete card"
-                variant="neutral"
+                variant="ghost"
               >
                 🗑️
               </Button>

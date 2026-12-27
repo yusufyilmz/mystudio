@@ -160,7 +160,7 @@ function SearchInput({
           onClick={onClear}
           size="icon-xs"
           tooltip={clearLabel}
-          variant="neutral"
+          variant="ghost"
         >
           <X />
         </Button>

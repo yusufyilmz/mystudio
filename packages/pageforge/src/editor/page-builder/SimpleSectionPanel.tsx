@@ -2,8 +2,8 @@ import { useMessages } from "@internal/config/i18n/react";
 import type { PageForgePageDraft, PageForgeSectionTheme } from "@internal/types/page";
 import { Button } from "@mystudio/ui/button";
 import { SlidersHorizontal } from "@mystudio/ui/icons";
+import { Input } from "@mystudio/ui/input";
 import { Switch } from "@mystudio/ui/switch";
-import { TextField } from "@mystudio/ui/text-field";
 
 import { sectionName } from "../../document/pages/editor";
 import { layoutChoices } from "../../document/sections/layout-choices";
@@ -85,7 +85,7 @@ export function SimpleSectionPanel(props: SimpleSectionPanelProps) {
       <h2>{sectionName(section)}</h2>
       {composed && (
         <>
-          <TextField
+          <Input
             label={t.heading}
             onChange={(event) => {
               composed.header = {
@@ -105,7 +105,7 @@ export function SimpleSectionPanel(props: SimpleSectionPanelProps) {
               section={{ document: composed, id: section.id }}
             />
           )}
-          <TextField
+          <Input
             label={t.intro}
             onChange={(event) => {
               composed.header = { ...composed.header, description: event.currentTarget.value };
@@ -126,7 +126,7 @@ export function SimpleSectionPanel(props: SimpleSectionPanelProps) {
             />
           )}
           {button && (
-            <TextField
+            <Input
               label={t.button}
               onChange={(event) => {
                 button.label = event.currentTarget.value;

@@ -50,6 +50,7 @@ const meta = {
       url: "https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=555-22087",
     },
   },
+  title: "PageForge/Site Builder/Collections View",
 } satisfies Meta<typeof CollectionsView>;
 export default meta;
 type Story = StoryObj<typeof meta>;

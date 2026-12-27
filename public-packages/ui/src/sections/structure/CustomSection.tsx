@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { Card } from "../../cards/card";
 import { Separator } from "../../layout/separator";
 import { Section } from "../../section/section";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { CollectionFrame } from "../CollectionFrame";
 import { ItemMedia } from "../content/ItemMedia";
 import { SectionItemContent } from "../content/SectionItemContent";
@@ -49,12 +49,12 @@ function NotebookSection({ language, section }: SectionProps) {
         )}
       >
         <SectionHeading
-          className="[&_[data-heading-variant]]:font-serif [&_[data-heading-variant]]:font-normal @min-[40rem]:[&_[data-heading-variant]]:text-[3.25rem]"
+          className="[&_[data-heading-size]]:font-serif [&_[data-heading-size]]:font-normal @min-[40rem]:[&_[data-heading-size]]:text-[3.25rem]"
           description={section.options?.description}
           id={headingId}
           level={2}
+          size="lg"
           title={section.title}
-          variant="display-sm"
         />
         <div className={cn("grid min-w-0 gap-md", specimenBoard && "@min-[34rem]:grid-cols-2")}>
           {section.items.map((item) => (

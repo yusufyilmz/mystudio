@@ -3,7 +3,7 @@ import "./contact-info-section.css";
 import { Button } from "../../actions/button";
 import { LocationMap } from "../../displays/location-map";
 import { SectionFrame } from "../../section/section-frame";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { safeLink as isWebLink } from "../../utils/safe-link";
 import { PreviewEmbed } from "../content/PreviewEmbed";
 import type { SectionProps } from "../types";

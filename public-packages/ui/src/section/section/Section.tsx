@@ -12,10 +12,12 @@ export interface SectionProps extends HTMLAttributes<HTMLElement> {
   cover?: ReactNode;
   /** Usually a SectionFooter. Rendered after the content. */
   footer?: ReactNode;
-  /** Usually a SectionHeader. Rendered before the content. */
+  /** Usually a SectionHeading. Rendered before the content. */
   header?: ReactNode;
   /** Page width and spacing preset. Use `custom` when the template supplies both. */
   layout?: SectionLayout;
+  /** Pin this section within its parent. Set --section-sticky-top to clear a fixed header. */
+  sticky?: boolean;
 }
 
 const layoutClasses = {
@@ -41,16 +43,20 @@ export function Section({
   footer,
   header,
   layout = "contained",
+  sticky = false,
   ...props
 }: SectionProps) {
   return (
     <section
       {...props}
       className={
-        layout === "custom" && !background
+        layout === "custom" && !background && !sticky
           ? className
           : cn(
-              "relative isolate",
+              "isolate",
+              sticky
+                ? "sticky top-(--section-sticky-top,var(--page-banner-top,0px)) z-10 shrink-0 self-start bg-background"
+                : "relative",
               layout !== "custom" && "flex min-w-0 flex-col",
               layoutClasses[layout],
               className,

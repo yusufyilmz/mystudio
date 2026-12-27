@@ -7,12 +7,12 @@ const mocks = vi.hoisted(() => ({
   setCookie: vi.fn(),
   upsert: vi.fn(),
 }));
-vi.mock("@mystudio/services/auth", () => ({ requireConfirmedUser: mocks.confirmed }));
-vi.mock("@mystudio/services/auth/server", () => ({
+vi.mock(import("@mystudio/services/auth"), () => ({ requireConfirmedUser: mocks.confirmed }));
+vi.mock(import("@mystudio/services/auth/server"), () => ({
   createClient: async () => ({ from: mocks.from }),
 }));
-vi.mock("next/cache", () => ({ refresh: mocks.refresh }));
-vi.mock("next/headers", () => ({ cookies: async () => ({ set: mocks.setCookie }) }));
+vi.mock(import("next/cache"), () => ({ refresh: mocks.refresh }));
+vi.mock(import("next/headers"), () => ({ cookies: async () => ({ set: mocks.setCookie }) }));
 
 import { saveAccountLocaleAction, saveStudioLocaleAction } from "./save-account-locale";
 

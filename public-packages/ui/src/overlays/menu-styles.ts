@@ -72,4 +72,4 @@ export const navigationMenuBackground =
 
 /** Flat links and Radix triggers share the same control, including its selected state. */
 export const navigationMenuItem =
-  "navigation-menu-item flex min-h-10 min-w-0 items-center justify-center gap-s rounded-lg border border-transparent px-s py-xs text-center text-sm leading-normal font-medium text-muted-foreground transition-colors motion-duration-fast hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground data-active:text-foreground focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring";
+  "navigation-menu-item flex h-auto min-h-10 min-w-0 shrink items-center justify-center gap-s rounded-lg px-s py-xs text-center text-sm leading-normal font-medium whitespace-normal text-muted-foreground aria-[current=page]:text-foreground data-[active=true]:text-foreground focus-visible:-outline-offset-2";

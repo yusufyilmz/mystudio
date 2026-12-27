@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 
 import { StoryGallery } from "../../../__mocks__/StoryGallery";
-import { SegmentedControl } from "../../../actions/segmented-control";
+import { ToggleGroup } from "../../../actions/toggle-group";
 import { Background } from "../../../layout/background";
 import { Eyebrow } from "../../../typography/eyebrow";
 import { Body2, Heading3 } from "../../../typography/typography";
@@ -184,7 +184,7 @@ function ShadowComparison() {
   const [strength, setStrength] = useState("soft");
   return (
     <div className="grid max-w-5xl gap-md">
-      <SegmentedControl
+      <ToggleGroup
         aria-label="Shadow strength"
         className="justify-self-center"
         onValueChange={setStrength}
@@ -192,6 +192,7 @@ function ShadowComparison() {
           label: value.charAt(0).toUpperCase() + value.slice(1),
           value,
         }))}
+        type="required"
         value={strength}
       />
       <div className="grid md:grid-cols-2" data-shadow={strength}>

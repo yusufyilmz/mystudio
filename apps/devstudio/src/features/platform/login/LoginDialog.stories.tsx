@@ -20,6 +20,7 @@ const meta = {
   },
   component: LoginDialog,
   parameters: { layout: "fullscreen", pageCanvas: true },
+  title: "App/Platform/Login/Login Dialog",
 } satisfies Meta<typeof LoginDialog>;
 
 export default meta;

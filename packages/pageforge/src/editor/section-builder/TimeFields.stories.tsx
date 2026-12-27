@@ -43,6 +43,7 @@ const meta = {
       />
     );
   },
+  title: "PageForge/Section Builder/Time Fields",
 } satisfies Meta<typeof SectionBuilder>;
 export default meta;
 type Story = StoryObj<typeof meta>;

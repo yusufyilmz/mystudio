@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
 
 import { VariantGallery } from "../../__mocks__/VariantGallery";
+import { PageBanner } from "../../blocks/page-banner";
 import { CvContentPreview } from "../../portfolio/cv/CvContentPreview";
 import { DraftPreviewPane } from "./DraftPreviewPane";
 import { EditorSidebar, MobileEditorSidebar } from "./EditorSidebar";
@@ -48,6 +49,30 @@ const meta = {
 } satisfies Meta<typeof EditorWorkspace>;
 
 export default meta;
+
+export const StickyHeading: StoryObj<typeof meta> = {
+  args: {
+    active: "Profile",
+    children: <p>Editor fields</p>,
+    groups,
+    heading: <PageBanner eyebrow="Editor" sticky title="Edit portfolio" />,
+    onNavigate: fn(),
+    preview: <div className="min-h-screen">Website preview</div>,
+    scrollContent: true,
+    username: "alex",
+  },
+  parameters: { layout: "fullscreen" },
+  play: async ({ canvas, canvasElement }) => {
+    const title = canvas.getByRole("heading", { name: "Edit portfolio" });
+    const panel = canvasElement.querySelector(".editor-workspace-main");
+    if (!panel) throw new Error("Missing editor panel");
+    const top = title.getBoundingClientRect().top;
+    panel.scrollTop = 100;
+    await expect(panel.scrollTop).toBeGreaterThan(0);
+    await expect(title.getBoundingClientRect().top).toBe(top);
+    panel.scrollTop = 0;
+  },
+};
 
 export const AllVariants: StoryObj = {
   render: () => (

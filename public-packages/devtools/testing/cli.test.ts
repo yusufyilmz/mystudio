@@ -26,12 +26,12 @@ describe("devtools testing", () => {
   it("previews string mocks and rewrites them only with --write", ({ onTestFinished }) => {
     const f = project();
     onTestFinished(f.cleanup);
-    const file = f.write("src/view.test.ts", 'vi.mock("./view", () => ({}));\n');
+    const file = f.write("src/view.test.ts", 'vi.mock(import("./view"), () => ({}));\n');
 
     const preview = testing(f.root, "transform-mocks", ".");
     expect(preview.status, preview.stderr).toBe(0);
     expect(preview.stdout).toContain("Would update src/view.test.ts");
-    expect(readFileSync(file, "utf8")).toBe('vi.mock("./view", () => ({}));\n');
+    expect(readFileSync(file, "utf8")).toBe('vi.mock(import("./view"), () => ({}));\n');
 
     const written = testing(f.root, "transform-mocks", ".", "--write");
     expect(written.status, written.stderr).toBe(0);
@@ -42,7 +42,7 @@ describe("devtools testing", () => {
     const f = project();
     onTestFinished(f.cleanup);
     f.write("pnpm-workspace.yaml", "packages: [apps/*]\n");
-    const mock = 'vi.mock("./view", () => ({}));\n';
+    const mock = 'vi.mock(import("./view"), () => ({}));\n';
     f.write("apps/one/src/own.test.ts", mock);
     f.write("apps/two/src/other.test.ts", mock);
     f.write("apps/one/.claude/worktrees/copy/copied.test.ts", mock);

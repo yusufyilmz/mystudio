@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "../../actions/button";
-import { TextField } from "../../forms/text-field";
+import { Input } from "../../forms/input";
 import { useUiText } from "../../layout/locale";
 import { ProposalComparison } from "../portfolio-controls/ProposalComparison";
 import { publicationStyles } from "./styles";
@@ -90,7 +90,7 @@ export function PublicationControls({
             <ProposalComparison after={comparison.cv.after} before={comparison.cv.before} />
           </details>
           {requiresPassword && (
-            <TextField
+            <Input
               autoComplete="new-password"
               helperText="Use 12–128 characters. Leave blank to keep the current password if one is set. Republishing ends previous visitor sessions."
               label={uiText("publicationPassword", "Publication password")}

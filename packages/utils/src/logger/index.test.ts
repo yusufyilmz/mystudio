@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 
 const { pino } = vi.hoisted(() => ({ pino: vi.fn() }));
 
-vi.mock("pino", () => ({ default: pino }));
-vi.mock("@internal/config/env", () => ({
+vi.mock(import("pino"), () => ({ default: pino }));
+vi.mock(import("@internal/config/env"), () => ({
   env: { APPLICATION_NAME: "test", NODE_ENV: "development" },
 }));
 

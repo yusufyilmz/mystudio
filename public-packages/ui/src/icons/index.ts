@@ -1,6 +1,7 @@
 export * from "lucide-react";
 
 export * from "./Artwork";
+export * from "./AssistantGlyph";
 export * from "./Brand";
 export * from "./BrandMark";
 export * from "./DecorativeIcon";

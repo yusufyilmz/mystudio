@@ -22,6 +22,7 @@ const meta = {
   beforeEach: () => window.sessionStorage.removeItem("pageforge.start.story"),
   component: MakeItYours,
   parameters: { layout: "fullscreen" },
+  title: "PageForge/Templates/Make It Yours",
 } satisfies Meta<typeof MakeItYours>;
 
 export default meta;

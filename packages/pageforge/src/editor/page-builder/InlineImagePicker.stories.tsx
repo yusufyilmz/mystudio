@@ -18,6 +18,7 @@ const meta = {
     current: "journal",
   },
   component: InlineImagePicker,
+  title: "PageForge/Page Builder/Inline Image Picker",
 } satisfies Meta<typeof InlineImagePicker>;
 export default meta;
 type Story = StoryObj<typeof meta>;

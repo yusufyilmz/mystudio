@@ -46,6 +46,7 @@ const meta = {
       />
     );
   },
+  title: "PageForge/Page Builder/Simple Photo Text",
 } satisfies Meta<typeof SimplePhotoText>;
 
 export default meta;

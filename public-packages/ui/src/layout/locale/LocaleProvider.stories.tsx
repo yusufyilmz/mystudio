@@ -42,7 +42,7 @@ const meta = {
     </LocaleProvider>
   ),
   tags: ["autodocs"],
-  title: "UI/Layout/Locale Provider",
+  title: "UI/Layout/Locale/Locale Provider",
 } satisfies Meta<typeof LocaleProvider>;
 
 export default meta;

@@ -18,6 +18,21 @@ async function expectFrame(page: Page, context: "public" | "studio" | null) {
   else await expect(header, page.url()).toHaveCount(0);
 }
 
+test("header search filters the lazy section library and closes in Turkish", async ({ page }) => {
+  await page.goto("/tr");
+  const header = page.getByRole("banner").first();
+  const search = header.getByRole("button", { name: "Bölüm örneklerini filtrele" });
+  await search.click();
+  const field = header.getByRole("searchbox");
+  await field.fill("timeline");
+  await field.press("Enter");
+  const library = page.locator("#section-library");
+  await expect(library.getByRole("searchbox")).toHaveValue("timeline");
+  await expect(library.getByRole("searchbox")).toBeInViewport();
+  await expect(library.getByRole("button", { name: /Timeline Show the journey/ })).toBeVisible();
+  await expect(search).toHaveAttribute("aria-expanded", "false");
+});
+
 test("the header follows the URL across client navigation", async ({ page }) => {
   await page.goto("/");
   await expectFrame(page, "public");

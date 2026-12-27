@@ -16,8 +16,8 @@ import type { PageForgeSectionDraft } from "@internal/types/page";
 import { Button } from "@mystudio/ui/button";
 import { Columns2, Eye, EyeOff, Monitor, Rows2, Smartphone, Trash2 } from "@mystudio/ui/icons";
 import { SectionBackground } from "@mystudio/ui/section-background";
-import { SegmentedControl } from "@mystudio/ui/segmented-control";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mystudio/ui/tabs";
+import { ToggleGroup } from "@mystudio/ui/toggle-group";
 
 import { previewTheme, readAppearance, setSectionAppearance } from "./appearance";
 import { Choices } from "./Choices";
@@ -88,7 +88,7 @@ export function Outline({
                 onClick={() => update(toggleVisibility(sheet, cell.id))}
                 size="icon-sm"
                 tooltip={off ? "Show" : "Hide"}
-                variant="neutral"
+                variant="ghost"
               >
                 {off ? <EyeOff /> : <Eye />}
               </Button>
@@ -97,7 +97,7 @@ export function Outline({
                 onClick={() => update(removeCell(sheet, cell.id))}
                 size="icon-sm"
                 tooltip={`Delete ${path}`}
-                variant="neutral"
+                variant="ghost"
               >
                 <Trash2 />
               </Button>
@@ -129,7 +129,7 @@ export function DeviceBar({
 }) {
   return (
     <div className={styles.bar}>
-      <SegmentedControl
+      <ToggleGroup
         aria-label="Canvas size"
         onValueChange={(v) => setPhone(v === "phone")}
         options={[
@@ -150,6 +150,7 @@ export function DeviceBar({
             value: "phone",
           },
         ]}
+        type="required"
         value={phone ? "phone" : "desktop"}
       />
       <span className="text-xs text-muted-foreground" role="status">

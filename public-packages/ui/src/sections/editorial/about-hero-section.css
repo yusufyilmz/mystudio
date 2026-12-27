@@ -27,7 +27,7 @@
   text-align: end;
 }
 
-.about-hero-split-copy [data-heading-variant] {
+.about-hero-split-copy [data-heading-size] {
   font-size: clamp(2.5rem, 5.2cqi, 4.75rem);
   line-height: 1.08;
 }

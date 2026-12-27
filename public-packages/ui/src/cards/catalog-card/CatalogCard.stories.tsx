@@ -92,9 +92,10 @@ export const Template: Story = {
     const use = canvas.getByRole("link", { name: "Use template" });
     const previewLink = canvas.getByRole("link", { name: "View preview" });
     await expect(use).toHaveFocus();
-    await expect(use).toHaveAttribute("data-appearance", "glass");
+    await expect(use).toHaveAttribute("data-variant", "outline");
     await userEvent.tab();
     await expect(previewLink).toHaveFocus();
+    await expect(previewLink).toHaveAttribute("data-variant", "ghost");
     await expect(previewLink.offsetHeight).toBe(use.offsetHeight);
   },
 };
@@ -137,7 +138,7 @@ export const Selected: Story = {
     if (!content) throw new Error("Missing embedded content");
     await expect(getComputedStyle(content).display).toBe("contents");
     await expect(content.querySelector("[data-slot=card-content-media]")).toBeVisible();
-    await expect(surface).toHaveAttribute("data-border-effect", "reflective");
+    await expect(surface).toHaveAttribute("data-border-effect", "gradient");
     await expect(getComputedStyle(surface, "::before").paddingTop).toBe("1px");
     await expect(getComputedStyle(surface, "::before").backgroundImage).toContain(
       "linear-gradient",

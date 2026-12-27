@@ -9,7 +9,7 @@ import { Label } from "../../forms/label";
 import { SelectField, SelectItem } from "../../forms/select";
 import { Switch } from "../../forms/switch";
 import { Section } from "../../section/section";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { type Submission, useSubmission } from "./useSubmission";
 
 export type ScheduleReminder = {

@@ -6,8 +6,8 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { freeChatAllowance } from "./free-chat";
 
 const evaluate = vi.hoisted(() => vi.fn());
-vi.mock("@internal/config/env", () => ({ env: {} }));
-vi.mock("@upstash/redis", () => ({
+vi.mock(import("@internal/config/env"), () => ({ env: {} }));
+vi.mock(import("@upstash/redis"), () => ({
   Redis: class {
     eval = evaluate;
   },

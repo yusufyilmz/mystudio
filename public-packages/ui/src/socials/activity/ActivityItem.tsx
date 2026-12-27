@@ -120,7 +120,7 @@ export function ActivityItem({
         data-state={state}
         onClick={onClick}
         type="button"
-        variant="unstyled"
+        unstyled
       >
         {content}
       </Button>

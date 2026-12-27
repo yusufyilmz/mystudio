@@ -81,7 +81,7 @@ Keep the following options inside `background`, for example `background={{ compo
 | `composition` | A ready mix: `editorial`, `studio-glass`, `premium-beam`, `ambient-spotlight`, `iridescent-accent` |
 | `lighting` | `ambient`, `directional`, `accent`, `edge` |
 | `surface` | The finish names above, such as `glass` or `frosted`. |
-| `borderEffect` | `gradient`, `beam`, `reflective`, `shine`, `shimmer`. Most visible on a card or panel. |
+| `borderEffect` | `gradient`, `beam`, `shine`, `luminous`. Most visible on a card or panel. |
 | `hoverEffect` | `glow`, `tilt`, `glow-and-tilt`, `spotlight`. A spotlight follows the pointer, while `effect="spotlight"` draws fixed artwork. |
 | `effect` | The same names as above |
 

@@ -159,7 +159,7 @@ export function ActivityPanel({
       className="relative overflow-visible"
       ref={triggerRef}
       tooltip={triggerLabel}
-      variant="neutral"
+      variant="ghost"
     >
       {icon}
       {unread > 0 ? <UnreadMark count={unread} variant={unreadBadge} /> : null}
@@ -285,7 +285,7 @@ function ActivityPanelHeader({
         <div className="flex items-center gap-xs">
           {seeAllHref ? (
             <Button
-              className="text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="text-muted-foreground transition-colors"
               href={seeAllHref}
               linkAs={NextLink}
               onClick={(event) => {
@@ -294,17 +294,17 @@ function ActivityPanelHeader({
               }}
               size="icon-sm"
               tooltip={copy.seeAll}
-              variant="neutral"
+              variant="ghost"
             >
               <ExternalLink className="size-4" />
             </Button>
           ) : onSeeAll ? (
-            <Button onClick={onSeeAll} size="icon-sm" tooltip={copy.seeAll} variant="neutral">
+            <Button onClick={onSeeAll} size="icon-sm" tooltip={copy.seeAll} variant="ghost">
               <ExternalLink />
             </Button>
           ) : null}
           {onSettings ? (
-            <Button onClick={onSettings} size="icon-sm" tooltip={copy.settings} variant="neutral">
+            <Button onClick={onSettings} size="icon-sm" tooltip={copy.settings} variant="ghost">
               <Settings />
             </Button>
           ) : null}

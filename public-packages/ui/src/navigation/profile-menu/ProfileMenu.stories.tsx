@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Bookmark, Briefcase, CreditCard, Folders, LogOut, Pencil } from "lucide-react";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 
 import { VariantGallery } from "../../__mocks__/VariantGallery";
 import { MenuItem } from "../../overlays/menu-item";
@@ -56,6 +56,17 @@ export const Dropdown: ProfileMenuStory = {
   args: { ...dropdownArgs, signOut: { label: "Sign out", onSelect: fn() } },
   play: async ({ args, canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Profile menu, AR" });
+    const avatar = trigger.querySelector('[data-slot="avatar"]');
+    if (!avatar) throw new Error("Missing profile avatar");
+    await expect(avatar).toHaveAttribute("data-appearance", "fallback");
+    await expect(getComputedStyle(trigger).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    await expect(getComputedStyle(avatar).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+    for (const element of [trigger, avatar]) {
+      const style = getComputedStyle(element);
+      await expect(Number.parseFloat(style.borderRadius)).toBeGreaterThanOrEqual(16);
+      await expect(style.borderWidth).toBe("0px");
+      await expect(style.boxShadow).not.toMatch(/[1-9]\d*px/);
+    }
     await userEvent.click(trigger);
     const portal = within(document.body);
     await expect(await portal.findByRole("menuitem", { name: "Saved jobs" })).toHaveAttribute(
@@ -65,6 +76,23 @@ export const Dropdown: ProfileMenuStory = {
     await userEvent.click(portal.getByRole("menuitem", { name: "Sign out" }));
     await expect(args.signOut?.onSelect).toHaveBeenCalledTimes(1);
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+export const WithPhoto: ProfileMenuStory = {
+  ...profileMenuStory,
+  args: {
+    ...dropdownArgs,
+    imageSrc: new URL("../../assets/artwork/social-links/social-review-avatar.png", import.meta.url)
+      .href,
+  },
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("button", { name: "Profile menu, AR" });
+    await waitFor(() => expect(trigger.querySelector("img")?.naturalWidth).toBeGreaterThan(0));
+    await expect(trigger.querySelector('[data-slot="avatar"]')).toHaveStyle({
+      height: "32px",
+      width: "32px",
+    });
   },
 };
 

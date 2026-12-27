@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const evalMock = vi.hoisted(() => vi.fn());
 
-vi.mock("@upstash/redis", () => ({
+vi.mock(import("@upstash/redis"), () => ({
   Redis: class {
     eval = evalMock;
   },

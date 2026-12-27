@@ -1,12 +1,8 @@
 "use client";
 
-import { useId } from "react";
-
 import { Button } from "../../actions/button";
 import { Card } from "../../cards/card";
-import { Label } from "../../forms/label";
-import { TextField } from "../../forms/text-field";
-import { Textarea } from "../../forms/textarea";
+import { Input } from "../../forms/input";
 import { useUiText } from "../../layout/locale";
 import { Typography } from "../../typography/typography";
 import { SortableList } from "../sortable-list";
@@ -22,7 +18,6 @@ export function PortfolioFooterEditor({
 }: PortfolioFooterEditorProps) {
   const uiText = useUiText("portfolioFooterEditor");
 
-  const descriptionId = useId();
   const byId = new Map(links.map((link) => [link.id, link]));
   function updateLink(id: string, change: Partial<Pick<FooterLink, "href" | "label">>) {
     updateLinks(links.map((link) => (link.id === id ? { ...link, ...change } : link)));
@@ -42,17 +37,15 @@ export function PortfolioFooterEditor({
             )}
           </Typography>
         </div>
-        <div className="grid min-w-0 gap-xs">
-          <Label htmlFor={descriptionId}>{uiText("footerText", "Footer text")}</Label>
-          <Textarea
-            id={descriptionId}
-            maxLength={300}
-            onChange={(event) => onDescriptionChange(event.currentTarget.value)}
-            placeholder={placeholder}
-            rows={3}
-            value={description}
-          />
-        </div>
+        <Input
+          label={uiText("footerText", "Footer text")}
+          maxLength={300}
+          onChange={(event) => onDescriptionChange(event.currentTarget.value)}
+          placeholder={placeholder}
+          rows={3}
+          textarea
+          value={description}
+        />
         <div className="flex flex-wrap items-center justify-between gap-xs">
           <Typography as="h3" className="font-semibold" variant="inherit">
             {uiText("links", "Links")}
@@ -83,14 +76,14 @@ export function PortfolioFooterEditor({
               if (!link) return null;
               return (
                 <div className="grid min-w-0 gap-sm p-sm">
-                  <TextField
+                  <Input
                     label={uiText("linkLabel", "Link label")}
                     maxLength={80}
                     onChange={(event) => updateLink(id, { label: event.currentTarget.value })}
                     required
                     value={link.label}
                   />
-                  <TextField
+                  <Input
                     label={uiText("linkUrl", "Link URL")}
                     onChange={(event) => updateLink(id, { href: event.currentTarget.value })}
                     pattern="https?://.+"

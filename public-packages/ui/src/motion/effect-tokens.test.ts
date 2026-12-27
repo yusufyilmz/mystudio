@@ -127,7 +127,6 @@ describe("shared effect tokens", async () => {
       ["none", "subtle", "balanced", "expressive"].map((level) => blocks.get(level)?.get(name));
     expect(pick("--effect-beam-duration")).toEqual(["4s", "6s", "4s", "3s"]);
     expect(pick("--effect-beam-track-opacity")).toEqual(["0%", "10%", "18%", "24%"]);
-    expect(pick("--effect-reflective-opacity")).toEqual(["0%", "55%", "100%", "100%"]);
     expect(pick("--effect-shine-easing")).toEqual(new Array(4).fill("var(--ease-out-expo)"));
     expect(balanced.get("--effect-shine-color")).toBe("var(--primary-foreground)");
   });

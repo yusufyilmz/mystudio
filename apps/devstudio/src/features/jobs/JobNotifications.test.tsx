@@ -6,7 +6,7 @@ import { NotificationClient } from "@mystudio/services/notifications/client";
 
 import { JobNotifications } from "./JobNotifications";
 
-vi.mock("@mystudio/services/notifications", () => ({
+vi.mock(import("@mystudio/services/notifications"), () => ({
   notificationCapabilities: () => ({
     installed: false,
     notifications: true,

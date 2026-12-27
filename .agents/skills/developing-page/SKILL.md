@@ -33,7 +33,7 @@ Find a page component's import and story in the catalog of the `using-mystudio-u
 | Document and page frame | `PageProviders` around `PageLayout`, or a root `PageShell` with one `PageFrame` per route | `PageShell` owns the document. `PageFrame` owns the skip link, `main` and effects |
 | Header and footer | `header` and `footer` props | Root layout or route layout when they differ by URL |
 | Width and spacing | `StudioPage` or `PageMain` | Regular page content |
-| `h1`, description, back link, actions | `StudioPage` props or `PageHeading` | Regular page content |
+| `h1`, description, back link, actions | `StudioPage` props or `SectionHeading` | Regular page content |
 | Background | `background` takes `BackgroundOptions` | `StudioPage` or `PageMain` for one page, `PageLayout`, `PageShell` or `PageFrame` for a shared backdrop |
 | Floating controls and effects | `foreground` takes `ForegroundOptions` for scroll controls, the mouse circle and confetti | `PageLayout` or `PageFrame` for the whole page, `Background` or `SectionBackground` for a panel |
 | Section rail and content motion | `navigator` and `scrollVariant` | Direct props on `PageLayout` or `PageFrame` |

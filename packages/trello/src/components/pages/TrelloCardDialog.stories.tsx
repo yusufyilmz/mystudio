@@ -44,6 +44,7 @@ const meta = {
     reload: async () => ({ comments: [] }),
   },
   component: TrelloCardDialog,
+  title: "Trello/Pages/Trello Card Dialog",
 } satisfies Meta<typeof TrelloCardDialog>;
 export default meta;
 export const Default: StoryObj<typeof meta> = {};

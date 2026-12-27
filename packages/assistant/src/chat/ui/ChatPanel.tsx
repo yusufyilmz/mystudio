@@ -60,7 +60,7 @@ export function ChatPanel({
         <h2 className="text-lg font-semibold" id={titleId}>
           {title}
         </h2>
-        <Button onClick={onClose} size="icon-lg" tooltip={closeLabel} variant="neutral">
+        <Button onClick={onClose} size="icon-lg" tooltip={closeLabel} variant="ghost">
           <X aria-hidden="true" />
         </Button>
       </header>

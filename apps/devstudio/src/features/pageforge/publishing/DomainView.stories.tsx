@@ -30,6 +30,7 @@ const meta = {
       url: "https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=555-19603",
     },
   },
+  title: "PageForge/Publishing/Domain View",
 } satisfies Meta<typeof DomainView>;
 export default meta;
 type Story = StoryObj<typeof meta>;

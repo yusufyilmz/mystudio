@@ -1,10 +1,10 @@
 export { NavigationMenu, type NavigationMenuProps } from "./NavigationMenu";
 export {
-  NavigationMenuDestination,
-  type NavigationMenuDestinationProps,
-} from "./NavigationMenuDestination";
+  NavigationMenuItem,
+  type NavigationMenuItemProps,
+} from "./NavigationMenuItem";
 export {
-  NavigationMenuNavbarItem,
-  type NavigationMenuNavbarItemProps,
-} from "./NavigationMenuNavbarItem";
+  NavigationMenuLink,
+  type NavigationMenuLinkProps,
+} from "./NavigationMenuLink";
 export { NavigationMenuPanel } from "./NavigationMenuPanel";

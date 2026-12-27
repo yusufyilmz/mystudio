@@ -193,8 +193,6 @@ export const homeEn = {
     navQuestions: "Questions",
     signIn: "Sign in",
     switchLanguage: "Switch language",
-    switchToDark: "Switch to dark theme",
-    switchToLight: "Switch to light theme",
   },
   homeHeroSection: {
     createPage: "Create a page",

@@ -7,11 +7,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { HoverPrefetchLink, PreloadLink, RouterLink } from "./index";
 
-vi.mock("next/link", () => ({
-  default: ({ prefetch, ...props }: ComponentProps<"a"> & { prefetch?: boolean }) => (
-    <a {...props} data-prefetch={String(prefetch)} />
-  ),
-}));
+vi.mock(
+  import("next/link"),
+  () =>
+    ({
+      default: ({ prefetch, ...props }: ComponentProps<"a"> & { prefetch?: boolean }) => (
+        <a {...props} data-prefetch={String(prefetch)} />
+      ),
+    }) as any,
+);
 
 describe("Studio links", () => {
   afterEach(cleanup);

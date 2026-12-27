@@ -18,10 +18,9 @@ import {
 } from "@mystudio/ui/icons";
 import { Input } from "@mystudio/ui/input";
 import { PreviewFrame } from "@mystudio/ui/preview-frame";
-import { PreviewToolbar } from "@mystudio/ui/preview-toolbar";
 import { Sidebar } from "@mystudio/ui/sidebar";
 import { ThemeScopeProvider } from "@mystudio/ui/theme/providers";
-import { Toolbar } from "@mystudio/ui/toolbar";
+import { Toolbar, ToolbarItem } from "@mystudio/ui/toolbar";
 
 import { Choices } from "./Choices";
 import { FloatingTools, ToolPanel, toolGroups, usePanels } from "./FloatingTools";
@@ -158,7 +157,7 @@ function Top({
               onClick={() => study.travel("undo")}
               size="icon-sm"
               tooltip="Undo"
-              variant="neutral"
+              variant="ghost"
             >
               <Undo2 />
             </Button>
@@ -167,7 +166,7 @@ function Top({
               onClick={() => study.travel("redo")}
               size="icon-sm"
               tooltip="Redo"
-              variant="neutral"
+              variant="ghost"
             >
               <Redo2 />
             </Button>
@@ -230,16 +229,10 @@ function PagePanel({ panel, sidebars, side, ...tools }: PagePanelProps) {
         sidebars && (
           <Toolbar aria-label={controls.label} className={css.panelTabs}>
             {controls.actions.map(({ id, label, Icon }) => (
-              <Button
-                aria-pressed={selected === id}
-                key={id}
-                onClick={() => panel.show(id)}
-                size="sm"
-                variant="ghost"
-              >
+              <ToolbarItem aria-pressed={selected === id} key={id} onClick={() => panel.show(id)}>
                 <Icon aria-hidden="true" />
                 {id === "settings" ? "Settings" : label}
-              </Button>
+              </ToolbarItem>
             ))}
           </Toolbar>
         )
@@ -385,7 +378,7 @@ export function PageBuilderStudy({
         <Top sidebars={sidebars} study={study} toggleSidebars={wide ? toggleSidebars : undefined} />
         {sidebars && <PagePanel {...editor} side="left" />}
         <PreviewFrame address={previewPath(study)} className={css.frame} device={device}>
-          <PreviewToolbar
+          <Toolbar
             appearance={study.appearance}
             className={css.views}
             device={device}
@@ -395,6 +388,7 @@ export function PageBuilderStudy({
               panel.reset();
               study.setPhone(next === "phone");
             }}
+            variant="preview"
           />
           <PageCanvas {...props} />
         </PreviewFrame>

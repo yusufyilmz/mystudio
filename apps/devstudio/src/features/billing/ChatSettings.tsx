@@ -22,7 +22,7 @@ export function ChatSettings({ assign, readProfile, readSummary }: BillingAccoun
         Assign Pro to your portfolio to use the private editing assistant. Visitor chat is a
         separate opt-in and uses only published portfolio information.
       </p>
-      <Button disabled={loading} onClick={refresh} type="button" variant="subtle">
+      <Button disabled={loading} onClick={refresh} type="button" variant="outline">
         Refresh status
       </Button>
       {loading && <p role="status">Loading plan and usage…</p>}
@@ -73,7 +73,7 @@ function AssignmentControls({
       id: "assign",
       label: assigned ? "Remove Pro assignment" : "Use Pro for my portfolio",
       onClick: () => configure(assigned ? null : profile.id, false),
-      variant: "subtle",
+      variant: "outline",
     },
   ];
   if (profile.id !== "main")
@@ -82,7 +82,7 @@ function AssignmentControls({
       id: "chat",
       label: enabled ? "Disable portfolio AI chat" : "Enable portfolio AI chat",
       onClick: () => configure(billing.plan === "pro" ? profile.id : null, !enabled),
-      variant: "subtle",
+      variant: "outline",
     });
   return <BillingActions actions={actions} busy={busy} error={error} />;
 }

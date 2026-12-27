@@ -11,14 +11,18 @@ const redis = vi.hoisted(() => ({
   set: vi.fn(),
 }));
 
-vi.mock("@upstash/redis", () => ({
-  Redis: class {
-    constructor(options: unknown) {
-      redis.connect(options);
-      Object.assign(this, redis);
-    }
-  },
-}));
+vi.mock(
+  import("@upstash/redis"),
+  () =>
+    ({
+      Redis: class {
+        constructor(options: unknown) {
+          redis.connect(options);
+          Object.assign(this, redis);
+        }
+      },
+    }) as any,
+);
 
 const credentials = { token: "fictional-token", url: "https://redis.example.test" };
 function createCache(): CacheClient {

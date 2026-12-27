@@ -72,7 +72,7 @@ function useThemeFields(
             size="icon-sm"
             tooltip={reset}
             type="button"
-            variant="neutral"
+            variant="ghost"
           >
             <RotateCcw aria-hidden="true" />
           </Button>

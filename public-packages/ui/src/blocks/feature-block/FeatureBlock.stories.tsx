@@ -75,8 +75,11 @@ export const Default: Story = {
   play: async ({ canvas, userEvent }) => {
     const [toggle] = canvas.getAllByRole("button", { name: /details for/ });
     if (!toggle) throw new Error("Missing feature disclosure");
+    const card = toggle.closest('[data-slot="reveal-card"]');
+    await expect(card).not.toHaveAttribute("data-border-effect");
     await userEvent.click(toggle);
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(card).not.toHaveAttribute("data-border-effect");
   },
 };
 
@@ -84,7 +87,7 @@ export const Variants: Story = {
   render: (args) => (
     <div className="grid gap-xl">
       <FeatureBlock {...args} />
-      <FeatureBlock {...args} cards={args.cards.slice(0, 1)} headingId="one-card" />
+      <FeatureBlock cards={args.cards.slice(0, 1)} />
     </div>
   ),
 };

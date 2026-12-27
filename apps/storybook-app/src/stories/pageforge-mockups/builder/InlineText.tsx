@@ -190,7 +190,7 @@ function TextMenu({
             size="icon-sm"
             tooltip="Cancel"
             type="button"
-            variant="neutral"
+            variant="ghost"
           >
             <X />
           </Button>
@@ -200,7 +200,7 @@ function TextMenu({
             size="icon-sm"
             tooltip="Apply"
             type="submit"
-            variant="neutral"
+            variant="ghost"
           >
             <Check />
           </Button>

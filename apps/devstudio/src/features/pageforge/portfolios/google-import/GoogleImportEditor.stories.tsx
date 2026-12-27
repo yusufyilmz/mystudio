@@ -8,6 +8,7 @@ import { GoogleImportEditor } from "./GoogleImportEditor";
 const meta = {
   args: { managed: true, onChange: fn(), profile },
   component: GoogleImportEditor,
+  title: "PageForge/Portfolios/Google Import/Google Import Editor",
 } satisfies Meta<typeof GoogleImportEditor>;
 
 export default meta;

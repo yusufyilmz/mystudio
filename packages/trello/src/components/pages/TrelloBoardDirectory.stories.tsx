@@ -7,6 +7,7 @@ const meta = {
   args: { boards: [], createHref: "/studio/trello/new" },
   component: TrelloBoardDirectory,
   id: "trello-src-components-pages-trelloboarddirectory",
+  title: "Trello/Pages/Trello Board Directory",
 } satisfies Meta<typeof TrelloBoardDirectory>;
 export default meta;
 type Story = StoryObj<typeof meta>;

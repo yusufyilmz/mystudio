@@ -95,7 +95,7 @@ export function SchedulingActivityRow({
           onClick={onOpen}
           size="icon-lg"
           tooltip={uiText("openDetailsTitle", "Open details: {title}", { title })}
-          variant="neutral"
+          variant="ghost"
         >
           <ChevronRight />
         </Button>

@@ -79,7 +79,7 @@ export function EditorTreeItem({
           )}
           onClick={onSelect}
           type="button"
-          variant="unstyled"
+          unstyled
         >
           {identity}
         </Button>
@@ -109,7 +109,7 @@ export function EditorTreeItem({
           onClick={action.onClick}
           size="icon-sm"
           tooltip={action.label}
-          variant="neutral"
+          variant="ghost"
         >
           {action.icon}
         </Button>

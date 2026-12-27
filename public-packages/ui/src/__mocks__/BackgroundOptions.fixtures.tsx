@@ -24,6 +24,7 @@ import {
 import { borderEffects } from "../effects/border";
 import { effectNames } from "../effects/presets";
 import { Background } from "../layout/background";
+import { cn } from "../styles/cn";
 import { VariantGallery } from "./VariantGallery";
 
 const select = (values: readonly string[]) => ({
@@ -31,10 +32,16 @@ const select = (values: readonly string[]) => ({
   options: [undefined, ...values],
 });
 
+export const customBorderAccent = {
+  gradient: "linear-gradient(90deg, var(--accent), var(--primary))",
+  position: "bottom",
+  size: 8,
+} as const;
+
 export const backgroundControls = {
   animation: select(backgroundAnimations),
   blur: select(backgroundBlurs),
-  borderAccent: select(borderAccentPositions),
+  borderAccent: select(["none", ...borderAccentPositions]),
   borderEffect: select(borderEffects),
   composition: select(["none", ...effectNames]),
   dots: select(backgroundDots),
@@ -73,15 +80,12 @@ export function backgroundGalleries(draw: (props: BackgroundOptions, label: stri
     borderAccent: (
       <VariantGallery
         variants={[
+          sample("None", { borderAccent: "none" }),
           ...borderAccentPositions.map((borderAccent) => sample(borderAccent, { borderAccent })),
           sample("Thin", { borderAccent: { position: "top", size: 2 } }),
           sample("Custom gradient", {
-            borderAccent: {
-              gradient: "linear-gradient(90deg, var(--accent), var(--primary))",
-              position: "bottom",
-              size: 8,
-            },
-            borderEffect: "reflective",
+            borderAccent: customBorderAccent,
+            borderEffect: "gradient",
           }),
         ]}
       />
@@ -189,29 +193,42 @@ export function backgroundGalleries(draw: (props: BackgroundOptions, label: stri
   } satisfies Record<keyof BackgroundOptions, ReactNode>;
 }
 
-export function AllPropGalleries({
+export function AllPropGalleries<T extends Record<string, ReactNode>>({
   component,
   groups,
+  variants,
 }: {
-  component: string;
-  groups: Record<string, ReactNode>;
+  component: "Button" | "Card" | "Background";
+  groups: T;
+  variants?: readonly (keyof T & string)[];
 }) {
-  // Lead with surface choices. Motion samples look alike in a still capture.
-  const first = ["type", "appearance", "composition", "fill", "gradient"];
-  const props = new Set([...first.filter((prop) => prop in groups), ...Object.keys(groups)]);
+  const first = ["type", "appearance", "effect", "gradient", "fill"];
+  const props = variants ?? [
+    ...new Set([...first.filter((prop) => prop in groups), ...Object.keys(groups)]),
+  ];
   return (
-    <div className="grid min-w-0 grid-flow-row-dense gap-lg xl:grid-cols-2 **:data-variant-gallery:w-full **:data-variant-gallery:grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] **:data-variant-gallery:gap-md">
+    <div
+      className={cn(
+        "grid min-w-0 gap-lg **:data-variant-gallery:w-full **:data-variant-gallery:gap-md",
+        component === "Button" &&
+          "grid-flow-row-dense xl:grid-cols-2 **:data-variant-gallery:grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))]",
+        component === "Background" &&
+          "**:data-variant-gallery:grid-cols-1 sm:**:data-variant-gallery:grid-cols-2 xl:**:data-variant-gallery:grid-cols-3 [&_[data-story-variant]:has([data-preview-title])>div:first-child]:hidden",
+      )}
+    >
       <header className="col-span-full flex items-baseline justify-between border-b pb-md">
         <h1 className="text-2xl font-semibold">{component}</h1>
-        <span className="text-sm text-muted-foreground">{props.size} props</span>
+        <span className="text-sm text-muted-foreground">
+          {props.length} {variants ? "groups" : "props"}
+        </span>
       </header>
-      {Array.from(props, (prop) => (
+      {props.map((prop) => (
         <section
           aria-label={prop}
-          className="grid min-w-0 content-start gap-sm xl:has-[[data-story-variant]:nth-child(3)]:col-span-2"
+          className="grid min-w-0 content-start gap-sm xl:has-[[data-story-variant]:nth-child(3)]:col-span-full"
           key={prop}
         >
-          <h2 className="font-mono text-lg font-semibold">{prop}</h2>
+          <h2 className="text-lg font-semibold">{prop}</h2>
           {groups[prop]}
         </section>
       ))}

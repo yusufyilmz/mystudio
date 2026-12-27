@@ -16,6 +16,12 @@ const card = {
 describe("FeatureBlock", () => {
   afterEach(cleanup);
 
+  it("renders just the cards when the parent owns the heading", () => {
+    render(<FeatureBlock cards={[card]} />);
+    expect(screen.getByText("01 / PageForge").closest("section")).toBeNull();
+    expect(screen.queryByRole("heading", { level: 2 })).toBeNull();
+  });
+
   it("names the region and numbers each card", () => {
     render(<FeatureBlock cards={[card]} headingId="features" title="One studio" />);
     expect(screen.getByRole("region", { name: "One studio" })).toBeTruthy();

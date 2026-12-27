@@ -10,7 +10,6 @@ import { Card } from "@mystudio/ui/card";
 import { Input } from "@mystudio/ui/input";
 import { Label } from "@mystudio/ui/label";
 import { FitnessAgendaSection, MealSection, WorkoutSection } from "@mystudio/ui/sections/fitness";
-import { Textarea } from "@mystudio/ui/textarea";
 
 type Save = (change: FitnessChange) => Promise<boolean>;
 type Props = {
@@ -94,7 +93,7 @@ function AddActivity({ save, pending }: { save: Save; pending: boolean }) {
           ) : (
             <Label className="grid min-w-0 gap-xs sm:col-span-2" unstyled>
               {text.items}
-              <Textarea name="items" rows={3} />
+              <Input name="items" rows={3} textarea />
             </Label>
           )}
           {invalid && (

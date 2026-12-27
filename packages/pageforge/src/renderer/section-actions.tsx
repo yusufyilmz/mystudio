@@ -174,10 +174,10 @@ export function heading(header: Body["header"], id: string, host: Host) {
       id={id}
       layout={header.layout}
       level={header.level ?? 2}
+      size={header.size}
       stat={header.stat}
       textEffect={header.textEffect}
       title={header.title}
-      variant={header.variant}
     />
   );
 }

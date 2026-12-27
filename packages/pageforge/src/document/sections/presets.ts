@@ -64,7 +64,7 @@ function events(id: Allocate): Recipe {
           id: id(),
           kind: "studio-button",
           label: "See the menu",
-          style: "text",
+          style: "ghost",
         },
       ],
       supportingText: "Tell us what you are planning.",

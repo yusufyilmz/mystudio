@@ -45,7 +45,7 @@ export {
   hoverEffects,
   type LayerTuning,
 } from "../../theme/variables/background";
-export { BackgroundLayers } from "./BackgroundLayers";
+export { BackgroundLayers, BorderAccentLayer } from "./BackgroundLayers";
 export { EffectLayer, ImageLayer } from "./EffectLayers";
 export { FoldEffect } from "./FoldEffect";
 export { HaloEffect } from "./HaloEffect";

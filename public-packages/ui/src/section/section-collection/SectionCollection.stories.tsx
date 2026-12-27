@@ -9,6 +9,7 @@ const meta = {
   component: SectionCollection,
   parameters: { layout: "padded" },
   tags: ["autodocs"],
+  title: "UI/Section/Section Collection",
 } satisfies Meta<typeof SectionCollection>;
 export default meta;
 type Story = StoryObj<typeof meta>;

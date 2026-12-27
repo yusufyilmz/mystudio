@@ -19,6 +19,7 @@ const meta = {
       </div>
     ),
   ],
+  title: "UI/Sections/Preview/Page Row",
 } satisfies Meta<typeof PageRow>;
 
 export default meta;

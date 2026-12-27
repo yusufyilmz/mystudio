@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-import { SegmentedControl } from "../../actions/segmented-control";
 import { Toggle } from "../../actions/toggle";
+import { ToggleGroup } from "../../actions/toggle-group";
 import { useUiText } from "../../layout/locale";
 import { preparePreviewFrame } from "./frame";
 import { previewDocument, previewSizeLabels, previewSizes, previewWidthStyle } from "./styles";
@@ -89,7 +89,7 @@ export function ResponsivePortfolioPreview({
       </p>
       {open && (
         <>
-          <SegmentedControl
+          <ToggleGroup
             aria-label={uiText("previewSizes", "Preview sizes")}
             className="my-3 [&_button]:min-h-10"
             onValueChange={(next) => {
@@ -97,7 +97,8 @@ export function ResponsivePortfolioPreview({
               if (selected) setSize(selected);
             }}
             options={sizeOptions}
-            presentation="toggle-group"
+            presentation="buttons"
+            type="required"
             value={size}
           />
           {arrange && (

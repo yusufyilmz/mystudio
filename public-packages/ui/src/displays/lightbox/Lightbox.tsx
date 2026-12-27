@@ -45,7 +45,11 @@ function pad(value: number) {
   return String(value).padStart(2, "0");
 }
 
-const controlClass = "size-12 rounded-full bg-card text-foreground";
+const controlClass = cn(
+  "size-12 rounded-full text-foreground",
+  // Keep the glyph readable when the controls sit directly over a photo.
+  "[&_svg]:filter-[drop-shadow(0_0_1px_var(--muted))_drop-shadow(0_0_1px_var(--muted))]",
+);
 
 function LightboxNav({ index, ids, onMove }: { index: number; ids: string[]; onMove: Move }) {
   const uiText = useUiText("lightbox");
@@ -64,9 +68,8 @@ function LightboxNav({ index, ids, onMove }: { index: number; ids: string[]; onM
         disabled={index === 0}
         onClick={() => onMove(-1)}
         size="icon-xl"
-        variant="neutral"
       >
-        <ArrowLeft aria-hidden className="size-5" />
+        <ArrowLeft aria-hidden className="size-6" />
       </Button>
       <LightboxProgress ids={ids} index={index} />
       <Button
@@ -78,9 +81,8 @@ function LightboxNav({ index, ids, onMove }: { index: number; ids: string[]; onM
         disabled={index === ids.length - 1}
         onClick={() => onMove(1)}
         size="icon-xl"
-        variant="neutral"
       >
-        <ArrowRight aria-hidden className="size-5" />
+        <ArrowRight aria-hidden className="size-6" />
       </Button>
     </nav>
   );
@@ -235,9 +237,8 @@ function LightboxPanel({
                 "absolute top-(--spacing-sm) right-(--spacing-sm) sm:top-(--spacing-md) sm:right-(--spacing-md)",
                 controlClass,
               )}
-              size="icon-lg"
-              startIcon={<X aria-hidden className="size-5" />}
-              variant="neutral"
+              size="icon-xl"
+              startIcon={<X aria-hidden className="size-6" />}
             />
           </DialogPrimitive.Close>
         </div>

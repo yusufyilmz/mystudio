@@ -48,8 +48,8 @@ export function HomeLibrarySection({
           eyebrow={copy.eyebrow}
           id="library-title"
           level={2}
+          size="lg"
           title={copy.title1}
-          variant="landing"
         />
         <div className="border-l border-[color-mix(in_srgb,var(--primary)_40%,transparent)] pl-[32px] max-[701px]:pl-[20px]">
           <strong className="flex items-baseline gap-[16px] text-[length:clamp(64px,7vw,96px)] leading-none font-medium tracking-[-0.07em] text-primary">
@@ -77,7 +77,7 @@ export function HomeLibrarySection({
             <p className="text-xs leading-relaxed text-muted-foreground">{cvImport.note}</p>
           </div>
         </Card>
-        <Card className={cardClass} composition="studio-glass" layout="custom">
+        <Card className={cardClass} composition="iridescent-accent" layout="custom">
           <span className={eyebrowClass}>{templates.eyebrow}</span>
           <h3 className={titleClass}>{templates.title}</h3>
           <p className="leading-relaxed">{templates.description}</p>

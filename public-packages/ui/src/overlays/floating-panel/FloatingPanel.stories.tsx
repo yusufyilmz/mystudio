@@ -37,7 +37,7 @@ const menuArgs = {
   label: "Document",
   mode: "menu",
   trigger: (
-    <Button size="icon-lg" tooltip="Document actions" variant="neutral">
+    <Button size="icon-lg" tooltip="Document actions" variant="ghost">
       <span aria-hidden>…</span>
     </Button>
   ),

@@ -170,7 +170,7 @@ export function CalendarTimeline({
                 key={iso}
                 onClick={() => onSelectDate(iso)}
                 type="button"
-                variant="unstyled"
+                unstyled
               >
                 <SchedulingDayHeading date={date} state={state} weekday={weekday} />
               </Button>

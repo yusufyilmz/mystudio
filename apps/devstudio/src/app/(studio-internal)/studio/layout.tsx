@@ -5,8 +5,8 @@ import { StudioChatDraftProvider } from "@internal/assistant/studio/ui";
 
 import { StudioRouteFooter } from "@/components/footer/StudioRouteFooter";
 import { StudioRouteHeader } from "@/components/header/StudioRouteHeader";
+import { RouteFrame } from "@/components/layout/RouteFrame";
 import { RouteOverlay } from "@/components/layout/RouteOverlay";
-import { StudioFrame } from "@/components/layout/StudioFrame";
 import { studioFieldClass } from "@/components/styles/studio-field";
 import { StudioRouteCompanion } from "@/features/assistant/StudioRouteCompanion";
 import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 /** What Studio screens add inside the page: form styles and the assistant. */
-export default async function AdminLayout({
+export default async function StudioRoute({
   children,
   chat,
 }: {
@@ -32,10 +32,11 @@ export default async function AdminLayout({
   const locale = await getInterfaceLocale(path);
   return (
     <StudioChatDraftProvider>
-      <StudioFrame
+      <RouteFrame
         footer={!path.endsWith("/edit") && <StudioRouteFooter path={path} />}
         header={<StudioRouteHeader path={path} />}
         locale={locale}
+        studio="workspace"
       >
         {/* EditorSidebar sticks just below the header. */}
         <div
@@ -46,7 +47,7 @@ export default async function AdminLayout({
           {children}
           {action.signedIn && !path.endsWith("/edit") && <StudioRouteCompanion locale={locale} />}
         </div>
-      </StudioFrame>
+      </RouteFrame>
       <RouteOverlay path="/studio/chat">{chat}</RouteOverlay>
     </StudioChatDraftProvider>
   );

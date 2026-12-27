@@ -206,10 +206,10 @@ components:
     height: 32px
     padding: 0 10px
   icon-button:
-    # A 36px neutral icon button inherits the surrounding text color.
+    # A 36px ghost icon button inherits the surrounding text color.
     backgroundColor: "transparent"
     textColor: "inherit"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.lg}"
     size: 36px
   badge:
     backgroundColor: "{colors.primary}"
@@ -385,7 +385,7 @@ Use [platform primitives](public-packages/ui/src/styles/tokens/color/platform.cs
 
 #### Surface shadows
 
-Use `shadow-sm` as the minimum resting shadow for cards, dialogs, menu surfaces, navigation buttons, palette tiles and other interactive controls. Buttons with `variant="neutral"` and links inside navigation dropdowns have no resting shadow. A thin inset line separates stacked destinations. Preserve larger elevations and focus rings. The shared [surface styles](public-packages/ui/src/styles/foundation/surfaces.css) follow the active shadow strength, including the user’s None setting.
+Use `shadow-sm` as the minimum resting shadow for cards, dialogs, menu surfaces, navigation buttons, palette tiles and other interactive controls. Ghost and link buttons and links inside navigation dropdowns have no resting shadow. A thin inset line separates stacked destinations. Preserve larger elevations and focus rings. The shared [surface styles](public-packages/ui/src/styles/foundation/surfaces.css) follow the active shadow strength, including the user’s None setting.
 
 #### Color pickers
 
@@ -581,13 +581,15 @@ Component and body type is Geist, loaded by the app root layout as `--font-geist
 
 The type scale is multiplied by `--text-scale` (default 1): 12, 14, 15, 16, 18, 19, 20, 24, and 30px. The 11px eyebrow and 36px display sizes are fixed and are not multiplied. Section body copy uses `text-body` (`--text-body`, 15px); item titles use `text-item` (`--text-item`, 19px). Both follow the existing Small/Base/Large scale.
 
-`SectionHeading` separates semantic `level` (1/2/3) from visual `variant`. The default `standard` uses `text-section`, capped at 42px (`clamp(27px, 3vw, 42px)`). Approved editorial display headings are opt-in: `display-sm` caps at 52px, `display` at 60px, and `display-lg` at 64px. These viewport clamps do not multiply by the body text scale. Preserve intermediate approved Figma display sizes as art direction; they are not standard section headings or a claim that every composition ships in React. Published portfolio hero titles have their own `clamp(54px, 7vw, 110px)`, weight 600, and tracking `-0.07em` (other portfolio types use smaller clamps; see [PortfolioLayout](packages/pageforge/src/editor/portfolio/PortfolioLayout.tsx)).
+`SectionHeading` separates semantic `level` (1/2/3) from visual `size`. Use `sm` (18–24px) for compact headings, `md` (27–42px, the default) for sections and `lg` (32–52px) for prominent titles. Use [`<SectionHeading sticky />`](http://localhost:6006/?path=/story/ui-typography-section-heading--sticky) to pin the heading and actions beside longer content from 48rem up. In [SectionWithHeading](http://localhost:6006/?path=/story/ui-section-section-with-heading--sticky), pass `headingProps={{ title, sticky: true }}` to keep the heading above the scrolling content. Set `--section-sticky-top` to override the page banner offset. Published portfolio hero titles have their own `clamp(54px, 7vw, 110px)`, weight 600, and tracking `-0.07em` (other portfolio types use smaller clamps; see [PortfolioLayout](packages/pageforge/src/editor/portfolio/PortfolioLayout.tsx)).
 
-In `@mystudio/ui`, `layout="responsive"` picks the Figma mobile, desktop or wide size from the width of the heading's own column. The `theme-accent` second line, and the PageHeading `cinematic` and `standard-accent` accent lines, fade from the text colour into the theme colour; `landing` uses a solid mix of the two.
+Use `layout="responsive"` to scale the title to its column. With `layout="split"`, the description sits beside the title when space allows. The optional `accent` line fades from the text colour into the primary colour, as it does on `PageHeading`. Add a `stat` at any size. Place `actions` below the heading by default, beside it when space allows with `actionLayout="inline"`, or in a full-width column with `actionLayout="compact"`.
 
-Marketing pages use `Section layout="landing"` (1200px by default, set `--landing-width` to change it; 5rem bottom padding, replaceable through `className`), `SectionHeading variant="landing"` (`clamp(34px, 4vw, 51px)`, 36px on phones) and `Button size="landing"` (48px minimum height). These have no Figma masters yet.
+[PageHeading](http://localhost:6006/?path=/story/ui-typography-page-heading--default) uses the homepage style with a small mono eyebrow, responsive title at weight 550 and an optional gradient second line. Use `heading.accent` for static copy or `phrases` for a typed line with pause and resume controls. The first phrase stays visible with reduced motion. Use `SectionHeading` for smaller titles, including `level={1}` on app pages.
 
-The shared Figma masters are [SectionHeading](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=117-332) and [Button](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=118-1103). Button labels use Geist with linked `Code/Button/Medium` or `Code/Button/SemiBold` styles and `font/sans` + `text/sm` bindings. Portfolio display font overrides remain separate.
+Marketing pages use `Section layout="landing"` (1200px by default, set `--landing-width` to change it; 5rem bottom padding, replaceable through `className`), `SectionHeading size="lg"` and `Button size="landing"` (48px minimum height). These have no Figma masters yet.
+
+The shared Figma masters are [SectionHeading](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=117-332) and [Button](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=118-1103). Figma button labels use Geist with linked `Code/Button/Medium` or `Code/Button/SemiBold` styles and `font/sans` + `text/sm` bindings. Portfolio display font overrides remain separate.
 
 ## Layout
 
@@ -661,7 +663,7 @@ Put one shadow on the outer surface and keep nested frames flat.
 | Published card | `0 6px 26px rgb(0 0 0 / 0.05)` |
 | Site header | Floating glass: 65% card fill, `backdrop-blur-2xl`, hairline, soft shadow |
 | Dialog | Card fill, 145° primary-to-card gradient, hairline, `{rounded.2xl}`, `p-lg`, `shadow-lg` |
-| Field | Input uses card fill, `shadow-md` and `{rounded.2xl}`. [Standalone Textarea](#input-and-textarea) uses background fill. |
+| Field | Single-line and multiline Input use card fill, `shadow-md` and `{rounded.2xl}`. |
 | Focus | Buttons use a 2px outline. Fields use `ring-2 ring-ring` and `border-ring`. Both use the `ring` color. |
 | Published focus | 2px `{colors.primary-portfolio}` outline, 4px offset |
 | Disabled | Muted fill and text. Published pages fade to 48% |
@@ -672,7 +674,7 @@ Give the visible surface one elevation treatment. Leave ordinary layout wrappers
 
 | Surface | Resting elevation and exceptions |
 | --- | --- |
-| Fields and pickers | Input and its multiline variant use `md`. Standalone Textarea, select triggers, OTP digits and date dropdowns have the shared control minimum. Unstyled fields inside ChatInput leave elevation to the frame. |
+| Fields and pickers | Input and its multiline variant use `md`. Select triggers, OTP digits and date dropdowns have the shared control minimum. Unstyled fields inside ChatInput leave elevation to the frame. |
 | Search and filters | Check the field, filter frame and chips separately. Keep focus rings visible. |
 | Agent and assistant | AgentAvatar uses `md` while thinking or writing and `sm` otherwise. AgentCompanion’s notice owns `md`. Check the small AssistantFeedbackItem control in context. |
 | Editor | LookPicker uses `md`, PreviewFrame `lg` and AppearanceCustomizer `sm`. SortableList raises the dragged row from its `sm` panel to `lg` until drop or cancellation. Check slider and switch thumbs and resize handles separately. |
@@ -739,7 +741,7 @@ Check the [effect presets and recipes](public-packages/ui/src/styles/tokens/effe
 | Recipe attribute | Values |
 | --- | --- |
 | `data-material` | glass, frosted, translucent, metallic, iridescent, floating |
-| `data-border-effect` | gradient, beam, reflective, shine |
+| `data-border-effect` | gradient, beam, shine, luminous |
 | `data-effect-border` | shimmer, on a positioned surface. Set `--motion-border-outset` to its border width to align the shimmer with the outside edge. |
 | `data-elevation` | ambient, directional, inset, glow |
 | `data-lighting` | ambient, directional, accent, edge |
@@ -851,7 +853,6 @@ These come from the preset and have no saved setting.
 | `--effect-shine-strength`     | 0%                          | 36%    | 36%      | 36%        |
 | `--effect-shine-duration`     | 1.1s                        | 1.1s   | 1.1s     | 1.1s       |
 | `--effect-shine-easing`       | `var(--ease-out-expo)`      | same   | same     | same       |
-| `--effect-reflective-opacity` | 0%                          | 55%    | 100%     | 100%       |
 | `--effect-iridescent-angle`   | 120deg                      | 120deg | 120deg   | 120deg     |
 
 ## Shapes
@@ -862,8 +863,8 @@ Figma `radius/lg` and `radius/xl` map to `var(--radius-lg)` and `var(--radius-xl
 | --- | --- | --- |
 | `{rounded.xs}` | 2px | Smallest chrome |
 | `{rounded.sm}` | 4px | Tight chrome |
-| `{rounded.md}` | 6px | Standalone Textarea, `variant="neutral"`, compact `sm`/`xs` and `icon-sm`/`icon-xs` |
-| `{rounded.lg}` | 8px | Buttons in `md`, `lg`, `xl`, `icon-md`, `icon-lg` and `icon-xl` sizes unless neutral. Studio buttons use this token too. |
+| `{rounded.md}` | 6px | Compact `sm`/`xs` and `icon-sm`/`icon-xs` |
+| `{rounded.lg}` | 8px | Buttons in `md`, `lg`, `xl`, `icon-md`, `icon-lg` and `icon-xl` sizes. Studio buttons use this token too. |
 | `{rounded.xl}` | 12px | Cards |
 | `{rounded.2xl}` | 16px | Dialogs, portfolio fields, large shells |
 | `{rounded.full}` | 9999px | Badges, dialog close, theme toggle, status dot |
@@ -880,23 +881,29 @@ The recipes below are the pieces that define the look, in the same sense as Airb
 
 Use `@mystudio/ui/toggle` for one on/off button. Choose the icon or label presentation. A pressed toggle has a light brand tint and border. Use `ToggleGroup` and `ToggleGroupItem` from `@mystudio/ui/toggle-group` for single or multiple choices. A single group allows clearing the selected option.
 
-Use `@mystudio/ui/segmented-control` when one choice must remain selected. Arrow keys select the adjacent segment and the raised indicator follows it. In the toggle-group presentation, arrows move focus and Space or Enter selects the button.
+Use `ToggleGroup` with `type="required"` and `options` when one choice must remain selected. Arrow keys select the adjacent segment and the raised indicator follows it. With `presentation="buttons"`, arrows move focus and Space or Enter selects the button.
 
 #### Button
 
 `public-packages/ui/src/actions/button`
 
-Use `Button` from `@mystudio/ui/button`. The default is `variant="primary" size="md"`, a 32px primary action. Every variant shares the same heights, so buttons line up side by side. Choose `secondary`, `subtle`, `outline`, `ghost`, `text`, `destructive` or `link` for quieter actions. Buttons and links share `appearance`, `effect`, `hoverEffect` and `borderEffect`. They default to a classic finish with no effects. Use `variant="unstyled"` for custom styling.
+Use `Button` from `@mystudio/ui/button`. The [button styles](http://localhost:6006/?path=/story/ui-actions-button--variant) use medium-weight labels (500). The default is `variant="primary" size="md"`, a 32px action with a 14px label. Use `secondary` for a softer fill, `outline` for a bordered action, `ghost` for a quiet action and `destructive` for a destructive action. A `link` button shares the [Link component’s 2px gradient underline](#link). The line spans the content width. The label changes color on hover and the button keeps its keyboard focus outline.
+
+Square [icon buttons](#icon-button) default to `ghost`. Use `<Button unstyled>` for a custom layout. Primary buttons have Signature shading. Outline buttons use a tinted border and a frosted background. On hover, primary changes shade and gains a soft shadow, secondary picks up the primary color, and outline gains a tinted fill and stronger border. Buttons and links share `effect`, `hoverEffect` and `borderEffect`, which default to `none`. Use `effect="aurora"` for a multicolored fill. Combine it with `borderEffect="luminous"` for a glowing edge.
+
+Use [`Button variant="glass"`](http://localhost:6006/?path=/story/ui-actions-button--glass) and [`Card type="glass"`](http://localhost:6006/?path=/story/ui-cards-card--glass) over artwork. Both blur and saturate the backdrop and catch light along the rim. Chromium fits the lens to the element’s size and corner radius. The balanced theme uses 0.5 refraction, 1px blur and 1.6 saturation. Other browsers use the theme’s regular glass blur with the same saturation. Check text contrast over the actual image in both modes. Buttons and interactive cards strengthen their tint on hover and keyboard focus. Reduced transparency uses a solid surface.
+
+[Button borders](http://localhost:6006/?path=/story/ui-actions-button--border-effect) and [Background borders](http://localhost:6006/?path=/story/ui-layout-background--border-effect) share the same styles. Gradient is static. Beam travels around the edge. Shine sweeps once and replays on hover or focus. Luminous rotates two highlights around a glowing rim. Reduced motion keeps the edges still.
 
 Sizes are `xs` (24px), `sm` (28px), `md` (32px), `lg` (36px) and `xl` (40px). The square icon sizes are `icon-xs` (24px), `icon-sm` (28px), `icon-md` (32px), `icon-lg` (36px) and `icon-xl` (40px). See [button styles](public-packages/ui/src/actions/button/styles.ts) for hover, focus and disabled states.
 
 #### Link
 
-Use `Link` from `@mystudio/ui/link` for text destinations. Links inherit the surrounding type size. Default and muted links keep their underline in body copy. Plain links suit standalone navigation and underline on hover. All variants show a visible keyboard focus outline. Use `showExternalIcon` when an external destination needs a visual cue. See the [Link component source](public-packages/ui/src/navigation/link/Link.tsx).
+Use `Link` from `@mystudio/ui/link` for text destinations. Links inherit the surrounding type size. Default and muted links use the same 2px gradient as the top edge of Paper, fading from the primary color to transparent under each line of text. Plain links show the gradient on hover. All variants show a visible keyboard focus outline. Use `showExternalIcon` when an external destination needs a visual cue. See the [Link component source](public-packages/ui/src/navigation/link/Link.tsx).
 
 #### Icon button
 
-For icon-only buttons and links, `tooltip` supplies the accessible name and a short hint on hover or keyboard focus. Set `aria-label` if the name should differ or there is no tooltip. For a 36px close button, set `size="icon-lg"`, `variant="neutral"` and `aria-label="Close"`. The neutral variant inherits the surrounding text color and has no border, fill or shadow. Hover and disabled states change opacity. Keyboard focus shows an outline.
+For icon-only buttons and links, `tooltip` supplies the accessible name and a short hint on hover or keyboard focus. Set `aria-label` if the name should differ or there is no tooltip. For a 36px close button, set `size="icon-lg"` and `aria-label="Close"`. Ghost icons inherit the surrounding text color and have no resting border, fill or shadow. Hover adds a `primary-lighter` tint with 16% of the current primary color over the surface. Keyboard focus shows an outline.
 
 #### Icons & quick actions
 
@@ -950,6 +957,12 @@ Use [Tag](public-packages/ui/src/feedback/tag/Tag.tsx) for categories and skills
 
 Use [Card](public-packages/ui/src/cards/card/Card.tsx) from `@mystudio/ui/card`. Select a surface with `type`. The default `stack` layout uses `p-md` and `gap-md`. `SectionCard` uses the same surface with optional title and description slots.
 
+[PageBanner](http://localhost:6006/?path=/story/ui-blocks-page-banner--all-variants) defaults to a workspace heading at level 1. Use `variant="highlight"` for a next step at level 2 with a frosted surface, fold artwork, accent lighting and beam border. Optional `media` wraps below the copy on narrow cards. Both variants use PageHeading. In heading columns narrower than 18rem the title scales to 20% of the column width with a 1.75rem minimum. Pass Card options through `cardProps` and all PageHeading options, including `phrases` and `phraseLabels`, through `headerProps`. Use `cardProps={{ asChild: true }}` for a section labelled by the heading. Put details before the actions in `headerProps.children` and a footer in the banner’s children.
+
+Use [`<Section sticky>`](http://localhost:6006/?path=/story/ui-section-section--sticky) to pin a short section while its siblings scroll. Use [`<SectionSplitLayout stickyHeader>`](http://localhost:6006/?path=/story/ui-section-split-layout--sticky-header) to keep a left or right heading beside a scrolling list. Both use the nearest scroll container. For a page title, pass `heading={{ level: 1 }}` to SectionSplitLayout. Other section headings default to level 2. The split heading scrolls normally below 48rem or in the stacked layout. Set `--section-sticky-top` to override the page banner offset, which defaults to zero.
+
+Use [a sticky banner](http://localhost:6006/?path=/story/ui-blocks-page-banner--sticky) with `sticky` to keep a compact heading and actions in view. Place it beside the scrolling content in the same container. Set `--page-banner-top` on an ancestor to leave room for a pinned header. It defaults to zero. Tall banners scroll internally at half the viewport height unless the card allows overflow. For a fixed gap below the banner, use [EditorWorkspace with `scrollContent`](http://localhost:6006/?path=/story/ui-editors-shell-workspace--sticky-heading). Set `--studio-masthead-height` to the space above the workspace.
+
 Use [`<Card loading />`](http://localhost:6006/?path=/story/ui-cards-card--loading) while data loads. The internal `CardSkeleton` follows the visible text slots. Custom bodies and slotted links use a block. Reserve a minimum height on the card for tall media. The loading surface keeps its background, drops hover and click behavior and exposes a busy state. Customize the accessible message with `loadingLabel` or `messages.ui.card.loading`. For a visible message, pass `loadingHeading` with its own announcement. `ViewState loading` and `PageState variant="loading"` use this option to keep the heading outside the busy skeleton.
 
 [Card](http://localhost:6006/?path=/story/ui-cards-card--all-props) and [Background](http://localhost:6006/?path=/story/ui-layout-background--all-props) share `BackgroundOptions`. Omit `pattern` for a plain surface. Set `fill` for the base colour and `surface` for a finish such as glass. Card draws only the layers you choose on the card or through its composition. Use `animation` for the artwork and `motion` for the whole card.
@@ -958,7 +971,7 @@ Use [`<Card loading />`](http://localhost:6006/?path=/story/ui-cards-card--loadi
 | ---------- | ----------------------------------- | ----------- |
 | `default`  | Card fill and 75% border            | `shadow-md` |
 | `elevated` | Solid lead panel                    | `shadow-lg` |
-| `glass`    | Translucent fill and backdrop blur  | `shadow-lg` |
+| `glass`    | Blur, saturation and a lit rim      | `shadow-lg` |
 | `gradient` | Primary through card to accent      | `shadow-md` |
 | `subtle`   | Muted fill with a softer border     | `shadow-md` |
 | `ghost`    | Transparent fill and border         | None        |
@@ -968,13 +981,13 @@ Use [`<Card loading />`](http://localhost:6006/?path=/story/ui-cards-card--loadi
 
 #### Input and textarea
 
-`public-packages/ui/src/forms/input` and `public-packages/ui/src/forms/textarea`
+`public-packages/ui/src/forms/input`
 
 Use `<Input textarea rows={3} />` to show three lines and scroll when the text exceeds them. Omit `rows` to let the styled field grow with its content.
 
 [Input](public-packages/ui/src/forms/input/Input.tsx) is 36px tall by default, 44px with `density="comfortable"` and 59px with `size="lg"`. Its multiline variant uses the same minimum heights. Both use `border-input`, `bg-card`, `rounded-2xl` and `shadow-md`. Keyboard focus adds a ring. Errors use a destructive border and a tinted focus ring. Disabled fields use 60% opacity.
 
-[Textarea](public-packages/ui/src/forms/textarea/Textarea.tsx) starts at 64px with `rounded-md` and a muted foreground border. Its large size starts at 107px with card fill and larger corners. Check the [resting shadow](#which-components-need-a-shadow) with the foundation loaded.
+Use `label` for a visible name and `required` for the required marker. The `error` message replaces `helperText`, marks the control invalid and is announced as an alert. Both messages preserve any existing `aria-describedby` references. Use `containerClassName`, `labelClassName` or `helperClassName` to style the corresponding parts. Use `className` for the native control.
 
 Use Input’s `icon` and `iconPosition` props for a decorative 16px glyph at the logical start or end. Header, Appearance and CatalogPicker use [SearchBar](public-packages/ui/src/navigation/search-bar/SearchBar.tsx) for the search icon. Use the same SearchBar with `layout="wide"` or `layout="compact"` for category filters, reset and live result status.
 
@@ -1022,19 +1035,25 @@ Use [PageLayout](public-packages/ui/src/layout/page-shell/PageLayout.tsx) for a 
 
 Pass `onSearch(query)` to Header or [PageHeader](public-packages/ui/src/layout/header/PageHeader.tsx) to show a search icon before the actions. It opens and focuses the shared SearchBar. Enter submits the query. Escape closes the field and returns focus to the icon. Use `searchLabels` to translate the search and close labels. Put custom controls in `actions`.
 
-PageHeader uses [MobileMenu](public-packages/ui/src/navigation/mobile-menu/MobileMenu.tsx) below 768px. Its hamburger opens a full-height drawer from the left. From 768px up, the drawer closes and the links appear in the bar. Menu items have a 40px minimum height, with at least 44px for drawer links.
+PageHeader uses [MobileMenu](public-packages/ui/src/navigation/mobile-menu/MobileMenu.tsx) below 768px. Its hamburger opens a full-height drawer from the left by default. From 768px up, the drawer closes and a transparent [NavigationMenu](http://localhost:6006/?path=/story/ui-layout-header-page-header--with-dropdown) shows direct links and dropdowns. The current link or its dropdown gets the selection highlight. Horizontal menu items have a 36px minimum height, with at least 44px for drawer links.
 
-Pass `items` and `aria-label` to [Menubar](public-packages/ui/src/overlays/menubar/Menubar.tsx) for a named navigation list. Each [MenuItem](public-packages/ui/src/overlays/menu-item/MenuItem.tsx) renders a link or button and marks the active page with `aria-current="page"`. [NavigationMenu](public-packages/ui/src/navigation/navigation-menu/NavigationMenu.tsx) uses `<Menubar nav>` inside its own navigation landmark and marks the current dropdown trigger with `data-active="true"`. For command menus such as File and Edit, pass menu children directly to Menubar.
+Use `navigation.action` for an underlined link with an up-right arrow at the end of the menu. Language and appearance controls precede the account on the right. Hover or activate the current mode to expand a vertical list of alternative modes and the settings palette. Show [Sign in](http://localhost:6006/?path=/story/ui-layout-header-page-header--signed-out) for visitors and the [profile menu](http://localhost:6006/?path=/story/ui-layout-header-page-header--signed-in) for members.
 
-The 2px keyboard focus outline sits inside the item and covers its selected border. Header navigation uses 13px regular labels with medium weight for the current item. Standalone tabs use 14px medium labels. Use `withBackground` to add a tinted panel around the group. Header menus are transparent by default. `layout="tabs"` uses equal columns and defaults to showing the panel. Set `withBackground={false}` to keep the grid without the panel.
+Use [Toolbar](public-packages/ui/src/actions/toolbar/Toolbar.tsx) for a group of controls. Import `Toolbar` and `ToolbarItem` from `@mystudio/ui/toolbar`. The [default toolbar](http://localhost:6006/?path=/story/ui-actions-toolbar--default) places `label` and an optional `icon` on the left. Either can appear alone. Supply `actions` for icon buttons on the right. Each action label names the button and provides its tooltip. Pass `tabs` and `tabsLabel` for a [centered second row](http://localhost:6006/?path=/story/ui-actions-toolbar--with-tabs). Set `separator` to draw a line between rows. Custom children alone keep their existing wrap or stacked layout. Use `variant="editor"` for page navigation and save actions or `variant="preview"` for device, zoom and appearance choices. ToolbarItem uses MenuItem for navigation and selection. Mark the current page with `aria-current="page"`, choices with `aria-pressed` and drawer triggers with `aria-expanded`. Use Button for commands such as Save and Add page.
+
+Pass `items` and `aria-label` to [Menubar](public-packages/ui/src/overlays/menubar/Menubar.tsx) for a named navigation list. Each [MenuItem](public-packages/ui/src/overlays/menu-item/MenuItem.tsx) renders a link or button and marks the active page with `aria-current="page"`. [NavigationMenu](public-packages/ui/src/navigation/navigation-menu/NavigationMenu.tsx) uses `<Menubar nav>` inside its own navigation landmark and marks the current dropdown trigger with `data-active="true"`. Navigation bars use a 12px gap at default density, slightly wider lettering, the standard bottom accent on the selected item only and glow on hover. For command menus such as File and Edit, pass menu children directly to Menubar.
+
+[MenuItem effects](http://localhost:6006/?path=/story/ui-overlays-menu-item--effects) use Button’s `effect`, `hoverEffect` and `borderEffect`. With `nav`, the current, open, hovered or keyboard-focused item shows a 3px bottom gradient by default. Set `borderAccent="none"` to hide the stripe. For a persistent stripe, MenuItem, Card and [Background](http://localhost:6006/?path=/story/ui-layout-background--custom-border-accent) accept an edge name or an object such as `borderAccent={{ position: "bottom", size: 3, gradient: "linear-gradient(90deg, var(--accent), var(--primary))" }}`. An edge name alone uses a 4px stripe from primary to accent.
+
+The 2px keyboard focus outline sits inside the item and covers its selected border. Header navigation uses 14px medium labels and semibold for the current item. Long menus with search use 13px labels at tablet widths. Standalone tabs use 14px medium labels. Use `withBackground` to add a tinted panel around the group. Header menus are transparent by default. `layout="tabs"` uses equal columns and defaults to showing the panel. Set `withBackground={false}` to keep the grid without the panel.
 
 #### Profile menu
 
-[ProfileMenu](public-packages/ui/src/navigation/profile-menu/ProfileMenu.tsx) from `@mystudio/ui/profile-menu` opens a dropdown by default from a 40px avatar button. Keep the border and elevation on the menu surface. Rows have no individual borders. Pass [localized link groups and a sign-out action](public-packages/ui/README.md#account-menu). The app supplies permitted destinations and handles the session. Use `presentation="panel"` for an embedded menu with custom children and a footer.
+[ProfileMenu](public-packages/ui/src/navigation/profile-menu/ProfileMenu.tsx) from `@mystudio/ui/profile-menu` opens a dropdown by default from a 40px avatar button. Use a 32px circular photo at every PageHeader width, with initials in a tinted circle when the photo is unavailable. Keep the border and elevation on the menu surface. Rows have no individual borders. Pass [localized link groups and a sign-out action](public-packages/ui/README.md#account-menu). The app supplies permitted destinations and handles the session. Use `presentation="panel"` for an embedded menu with custom children and a footer.
 
 #### Footer
 
-[Footer](public-packages/ui/src/layout/footer/Footer.tsx) from `@mystudio/ui/footer` arranges brand, navigation, settings and copyright in desktop rows or mobile stacks. Keep the final row clear of floating actions.
+[Footer](public-packages/ui/src/layout/footer/Footer.tsx) from `@mystudio/ui/footer` arranges brand, navigation, settings and copyright in desktop rows or mobile stacks. Place the compact language selector beside theme mode and the appearance shortcut in the home and Studio footers. Keep the final row clear of floating actions.
 
 #### Published page chrome
 
@@ -1081,8 +1100,8 @@ Compose [ChatWindow](public-packages/ui/src/chat/chat-window/ChatWindow.tsx) wit
 #### Chat contracts
 
 - **Composer** shows three draft lines in inline and stacked layouts, with scrolling for longer messages. Enter sends, Shift+Enter adds a line and Stop returns focus to the draft. A starter fills the draft without submitting.
-- **Feature guide and starters** use the shared effect compositions on individual cards. The guide uses a labelled bell-off button to turn off automatic tips.
-- **Messages** use `@mystudio/ui/chat-bubble` or `@mystudio/ui/chat-message-bubble`. All bubbles use the active brand tint, with a stronger fill and border for sent messages. Set `arriving` only for new items. Keep keys stable during streaming. History stays still.
+- **Feature guide and starters** use the shared effect compositions on individual cards. Use `ChatStarterItem` for one suggestion and `ChatStarters` for a collection. Both come from `@mystudio/ui/chat-starters` and use `detail` for the supporting text. The guide uses a labelled bell-off button to turn off automatic tips.
+- **Messages** use `ChatBubble` from `@mystudio/ui/chat-bubble`. Add `sender` and `time` for the message header, `status` for received messages and `delivery` for sent messages. System lines stay plain. All bubbles use the active brand tint, with a stronger fill and border for sent messages. Set `arriving` only for new items. Keep keys stable during streaming. History stays still.
 - **Conversation details** use a small monospace note with a transparent background. An optional info button reveals the detail and closes it with Escape.
 - **Conversation layout** keeps 6px between the thread and composer. Scrollable threads use a short edge fade where there are more messages to reveal.
 - **Motion** uses a 200ms fade and 6px rise for new messages and notices. Respect reduced motion for entrances and the dots in `@mystudio/ui/chat-typing`.
@@ -1358,7 +1377,7 @@ Use the [UI appearance model](public-packages/ui/src/theme/variables/options.ts)
 
 ### Additional theme values
 
-Figma WEB bindings describe the connection to code. Verify the [14 shared recipe values](#shared-recipe-values) separately from editable preferences. Trace the relevant recipe through these variables.
+Figma WEB bindings describe the connection to code. Verify the [13 shared recipe values](#shared-recipe-values) separately from editable preferences. Trace the relevant recipe through these variables.
 
 | Source | Values to trace |
 | --- | --- |
@@ -1445,7 +1464,7 @@ Run `pnpm storybook` from the repository root. Open the [MyStudio library](https
 - [ ] **Elevation.** Apply the shared small shadow as the resting minimum on raised surfaces and controls. Include cards, buttons, tabs, navigation items, inputs, toggles, menus, tooltips, dialogs, sheets and picker tiles. Keep stronger shadows and visible focus rings. Respect the active shadow preference. Leave plain layout wrappers and text flat. Compare [shadow contrast](http://localhost:6006/?path=/story/ui-theme-theme-scope--shadow-contrast) with the [surface rules](public-packages/ui/src/styles/foundation/surfaces.css).
 - [ ] **Themes.** Compare [interface themes](http://localhost:6006/?path=/story/ui-theme-theme-scope--interface-themes) and [independent previews](http://localhost:6006/?path=/story/ui-theme-theme-scope--independent-previews). Check typography, radius, spacing, brand, companion color and shadow together. A nested preview can show its own theme while the surrounding controls retain theirs.
 - [ ] **[Toggle](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=240-4069) and ToggleGroup.** Match [toggle variants](http://localhost:6006/?path=/story/ui-actions-toggle--all-variants), [labeled controls](http://localhost:6006/?path=/story/ui-actions-toggle--label), [single](http://localhost:6006/?path=/story/ui-actions-toggle-group--single) and [multiple selection](http://localhost:6006/?path=/story/ui-actions-toggle-group--multiple). Show pressed, unpressed, focused and disabled states. The code uses Radix for interaction.
-- [ ] **[SegmentedControl](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=795-13575).** Compare [all variants](http://localhost:6006/?path=/story/ui-actions-segmented-control--all-variants) and [grouped buttons](http://localhost:6006/?path=/story/ui-actions-segmented-control--toggle-group-presentation). Keep selection distinct from keyboard focus. Show how disabled options are skipped.
+- [ ] **[ToggleGroup](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=795-13575).** Compare [all variants](http://localhost:6006/?path=/story/ui-actions-toggle-group--all-variants) and [grouped buttons](http://localhost:6006/?path=/story/ui-actions-toggle-group--required-buttons). Keep selection distinct from keyboard focus. Show how disabled options are skipped.
 - [ ] **Link.** Match [default, muted and plain variants](http://localhost:6006/?path=/story/ui-src-navigation-link--variants) and the [external arrow](http://localhost:6006/?path=/story/ui-src-navigation-link--external). Show hover and keyboard focus. Local routes use Next.js. External destinations, downloads and fragment links use native anchors.
 
 ### Page structure, header and footer
@@ -1459,7 +1478,7 @@ Use these names for Figma pages and compositions. Existing URLs stay the same.
 | Site Pages | User-authored experiences, including public, private, protected and unpublished sites. | [Portfolio footer](http://localhost:6006/?path=/story/ui-layout-footer--portfolio). Sites draw their own header and footer. |
 
 - [ ] **[Header](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=713-5616).** Keep the translucent rounded surface. Add a fine brand-colored lower edge with a bright center fading toward both ends and a broader glow below. Use the [header surface values](public-packages/ui/src/layout/header/surface.ts) to match the falloff. Check dark mode and a different brand.
-- [ ] **Platform header and footer.** Compose [PageHeader](http://localhost:6006/?path=/story/ui-layout-header-page-header--default) and [PageFooter](http://localhost:6006/?path=/story/ui-layout-footer-page-footer--default). Include brand, centered section links, language, theme mode, sign-in or My Studio action and optional account menu. Check the narrow menu and longer Turkish labels.
+- [ ] **Platform header and footer.** Compose [PageHeader](http://localhost:6006/?path=/story/ui-layout-header-page-header--default) and [PageFooter](http://localhost:6006/?path=/story/ui-layout-footer-page-footer--default). Include the brand, centered section links and sign-in link or profile menu in the header. Check language and theme settings in the footer. Check the narrow menu and longer Turkish labels.
 - [ ] **Studio header and footer.** Compose [PageHeader](http://localhost:6006/?path=/story/ui-layout-header-page-header--default) with workspace links, account tools, examples, help and theme mode. Include [PageFooter](http://localhost:6006/?path=/story/ui-layout-footer-page-footer--default) and an editor composition with the footer hidden.
 - [ ] **[Footer](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=713-5815).** Preserve the newer styling. Compare [all variants](http://localhost:6006/?path=/story/ui-layout-footer--all-variants), [saved portfolio](http://localhost:6006/?path=/story/ui-layout-footer--saved-portfolio) and [mobile](http://localhost:6006/?path=/story/ui-layout-footer--mobile). Cover owner or product identity, description, grouped links or custom navigation, Explore and contact links, optional action and platform invitation, credit or copyright, language and theme settings. Check missing optional content and stacked mobile rows.
 
@@ -1473,11 +1492,11 @@ Studio's [root AppLayout](apps/devstudio/src/components/layout/AppLayout.tsx) ha
 - [ ] **Theme → ColorPicker.** Use the shared [brand](http://localhost:6006/?path=/story/ui-theme-color-picker--brand) and [companion](http://localhost:6006/?path=/story/ui-theme-color-picker--companion) choices, including inherited Default. Compare [keyboard focus](http://localhost:6006/?path=/story/ui-theme-color-picker--keyboard) with selection. ColorPicker supplies theme-aware choices to PalettePicker.
 - [ ] **Theme → [ThemePicker](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1336-6590) and [AppearanceCustomizer](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1336-11567).** Group these with the other theme controls. Check [theme options](http://localhost:6006/?path=/story/ui-theme-theme-picker--theme-options), [independent scopes](http://localhost:6006/?path=/story/ui-theme-theme-customizer--independent-scopes) and [compact layout](http://localhost:6006/?path=/story/ui-theme-theme-customizer--compact). The code moved out of Editors.
 
-### EditorToolbar save states
+### Toolbar editor save states
 
-- [ ] Update the [toolbar master](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1336-24180) against [reviewed save states](http://localhost:6006/?path=/story/ui-editors-editor-toolbar--reviewed-save-states). Top left holds the document name and a small status icon. Top right holds Add page, Save and Preview in that order. Use plus, save and eye icons. Remove the earlier text pill and divider.
-- [ ] Center the [page buttons](http://localhost:6006/?path=/story/ui-editors-editor-toolbar--page-navigation) in a second row. Only the current page gets the tint and underline. Show switching pages, adding a page, [no page row](http://localhost:6006/?path=/story/ui-editors-editor-toolbar--without-pages) and a [long translated name](http://localhost:6006/?path=/story/ui-editors-editor-toolbar--narrow-translated-title).
-- [ ] Match the [save lifecycle](http://localhost:6006/?path=/story/ui-editors-editor-toolbar--save-lifecycle). Use one spinner beside the name. Keep full labels available on hover and in screen-reader announcements. Save also disables when no handler is supplied.
+- [ ] Update the [toolbar master](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1336-24180) against [reviewed save states](http://localhost:6006/?path=/story/ui-actions-toolbar--reviewed-save-states). Top left holds the document name and a small status icon. Top right holds Add page, Save and Preview in that order. Use plus, save and eye icons. Remove the earlier text pill and divider.
+- [ ] Center the [page buttons](http://localhost:6006/?path=/story/ui-actions-toolbar--page-navigation) in a second row. Use the shared MenuItem highlight for the current page. Show switching pages, adding a page, [no page row](http://localhost:6006/?path=/story/ui-actions-toolbar--without-pages) and a [long translated name](http://localhost:6006/?path=/story/ui-actions-toolbar--narrow-translated-title).
+- [ ] Match the [save lifecycle](http://localhost:6006/?path=/story/ui-actions-toolbar--save-lifecycle). Use one spinner beside the name. Keep full labels available on hover and in screen-reader announcements. Save also disables when no handler is supplied.
 
 | State             | Icon beside the name                     | Save action               |
 | ----------------- | ---------------------------------------- | ------------------------- |

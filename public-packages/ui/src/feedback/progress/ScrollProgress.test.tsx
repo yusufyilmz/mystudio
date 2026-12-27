@@ -40,6 +40,13 @@ describe("ScrollProgress", () => {
     expect(bar(box)?.style.getPropertyValue("--scroll-progress")).toBe("0");
   });
 
+  it("anchors the page bar inside the bottom edge", () => {
+    const { container } = render(<ScrollProgress position="bottom" />);
+    expect(wrapper(container)?.classList.contains("fixed")).toBe(true);
+    expect(wrapper(container)?.classList.contains("bottom-0")).toBe(true);
+    expect(wrapper(container)?.classList.contains("top-0")).toBe(false);
+  });
+
   it("is fixed to the top of the page when nothing around it scrolls", () => {
     const { container } = render(<ScrollProgress />);
     expect(wrapper(container)?.classList.contains("fixed")).toBe(true);

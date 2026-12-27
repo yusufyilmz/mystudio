@@ -1,43 +1,21 @@
 "use client";
 
-import type { PointerEventHandler } from "react";
-
-import { moveSpotlight } from "../../effects/background";
-import { type BorderEffect, borderAttributes } from "../../effects/border";
+import {
+  ControlLayers,
+  controlAttributes,
+  controlEffectClass,
+  pointerHandler,
+} from "../../effects/ControlLayers";
+import { GlassFilter } from "../../effects/glass";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../../overlays/tooltip";
 import { cn } from "../../styles/cn";
 import { ButtonElement } from "./ButtonElement";
-import { buttonVariants, hoverEffectClass } from "./styles";
-import type { ButtonAppearance, ButtonEffect, ButtonProps } from "./types";
+import { buttonVariants } from "./styles";
+import type { ButtonProps } from "./types";
 
 export type { ButtonProps } from "./types";
 
-function pointerHandler<T extends HTMLElement>(
-  effect: ButtonEffect,
-  onPointerMove?: PointerEventHandler<T>,
-): PointerEventHandler<T> | undefined {
-  if (effect !== "spotlight") return onPointerMove;
-  return (event) => {
-    onPointerMove?.(event);
-    moveSpotlight(event);
-  };
-}
-
-function buttonBorderAttributes(border: BorderEffect) {
-  return {
-    ...borderAttributes(border),
-    "data-effect-beam-width": border === "beam" ? "1px" : undefined,
-    "data-effect-border-width":
-      border === "gradient" || border === "reflective" ? "1px" : undefined,
-  };
-}
-
-function iconLabel(size: ButtonProps["size"], tooltip?: string) {
-  return size?.startsWith("icon-") ? tooltip : undefined;
-}
-
 function resolveButton({
-  appearance = "classic",
   borderEffect = "none",
   className,
   effect = "none",
@@ -45,39 +23,33 @@ function resolveButton({
   size = "md",
   tooltip,
   "aria-label": ariaLabel,
-  variant = "primary",
+  unstyled = false,
+  variant = size.startsWith("icon-") ? "ghost" : "primary",
   ...target
 }: ButtonProps) {
   const link = target.href !== undefined;
   const loading = !link && Boolean(target.loading);
-  const styled = variant !== "unstyled";
-  const active = styled && (link || (!target.disabled && !loading));
-  const finish = active ? appearance : "classic";
+  const active = !unstyled && (link || (!target.disabled && !loading));
   const decoration = active ? effect : "none";
   const hover = active ? hoverEffect : "none";
   const attributes = {
-    ...buttonBorderAttributes(active ? borderEffect : "none"),
-    "aria-label": ariaLabel ?? iconLabel(size, tooltip),
+    ...controlAttributes(decoration, hover, active ? borderEffect : "none", link),
+    "aria-label": ariaLabel ?? (size.startsWith("icon-") ? tooltip : undefined),
     className: cn(
-      styled && buttonVariants({ appearance: finish, size, variant }),
+      !unstyled && buttonVariants({ size, variant }),
       loading && "relative",
       active && "motion-press",
-      hoverEffectClass[hover],
-      decoration === "shimmer" && hover !== "sweep" && "motion-shimmer",
-      decoration === "spotlight" && "group/studio",
+      controlEffectClass(decoration, hover),
       className,
     ),
-    "data-appearance": link && finish === "classic" ? undefined : finish,
-    "data-effect": link && decoration === "none" ? undefined : decoration,
-    "data-hover-effect": link && hover === "none" ? undefined : hover,
     "data-size": size,
     "data-slot": "button",
-    "data-variant": variant,
+    "data-variant": unstyled ? undefined : variant,
   };
-  return { attributes, decoration, finish, hover, target };
+  return { attributes, decoration, hover, target, variant };
 }
 
-/** A native action or navigation link with shared sizing, appearance and effects. */
+/** A native action or navigation link with shared variants, sizes and effects. */
 export function Button(props: ButtonProps) {
   const { tooltip } = props;
   const control = renderControl(props);
@@ -91,7 +63,7 @@ export function Button(props: ButtonProps) {
 }
 
 function renderControl(props: ButtonProps) {
-  const { attributes, decoration, finish, hover, target } = resolveButton(props);
+  const { attributes, decoration, hover, target, variant } = resolveButton(props);
   const { startIcon, endIcon, children, ...element } = target;
   const label = (
     <>
@@ -102,12 +74,9 @@ function renderControl(props: ButtonProps) {
   );
   const content = (
     <>
-      <ButtonLayers appearance={finish} effect={decoration} />
-      {/* Sweep owns ::after, so a simultaneous shimmer needs its own layer. */}
-      {decoration === "shimmer" && hover === "sweep" && (
-        <span aria-hidden className="motion-shimmer pointer-events-none absolute! inset-0" />
-      )}
-      {finish === "classic" && decoration === "none" ? (
+      {attributes["data-variant"] === "glass" && <GlassFilter />}
+      <ControlLayers effect={decoration} hoverEffect={hover} primary={variant === "primary"} />
+      {decoration === "none" ? (
         label
       ) : (
         <span className="relative z-10 inline-flex items-center gap-[inherit]">{label}</span>
@@ -135,28 +104,5 @@ function renderControl(props: ButtonProps) {
     >
       {content}
     </ButtonElement>
-  );
-}
-
-function ButtonLayers({
-  appearance,
-  effect,
-}: {
-  appearance: ButtonAppearance;
-  effect: ButtonEffect;
-}) {
-  return (
-    <>
-      {appearance !== "classic" && (
-        <span aria-hidden="true" className={buttonVariants.appearanceLayer({ appearance })} />
-      )}
-      {effect === "spotlight" && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 [--studio-spotlight-opacity:8%] dark:[--studio-spotlight-opacity:40%] [background:radial-gradient(circle_3.25rem_at_var(--spot-x,50%)_var(--spot-y,50%),color-mix(in_srgb,var(--accent)_var(--studio-spotlight-opacity),transparent),transparent)] motion-safe:transition-opacity motion-safe:duration-[calc(150ms*var(--motion-scale,1))] group-focus-visible/studio:opacity-(--motion-decor) [@media(hover:hover)]:group-hover/studio:opacity-(--motion-decor) motion-reduce:hidden"
-          data-slot="button-spotlight"
-        />
-      )}
-    </>
   );
 }

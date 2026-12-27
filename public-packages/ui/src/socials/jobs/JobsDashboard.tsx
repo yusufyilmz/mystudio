@@ -7,7 +7,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "../../cards/card";
 import { Input } from "../../forms/input";
 import { Label } from "../../forms/label";
 import { SelectField, SelectItem } from "../../forms/select";
-import { Textarea } from "../../forms/textarea";
 import { useUiText } from "../../layout/locale";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../navigation/tabs";
 import { JobTracker } from "./JobTracker";
@@ -192,22 +191,30 @@ function DraftEditor({
     >
       <Label>
         {uiText("tailoredCvSummary", "Tailored CV summary")}
-        <Textarea defaultValue={draft.summary} maxLength={650} name="summary" required rows={4} />
+        <Input
+          defaultValue={draft.summary}
+          maxLength={650}
+          name="summary"
+          required
+          rows={4}
+          textarea
+        />
       </Label>
       <Label>
         {uiText("coverLetter", "Cover letter")}
-        <Textarea
+        <Input
           defaultValue={draft.coverLetter}
           maxLength={2800}
           name="letter"
           required
           rows={8}
+          textarea
         />
       </Label>
       {draft.answers.map(({ question, answer }, index) => (
         <Label key={question}>
           {question}
-          <Textarea defaultValue={answer} maxLength={500} name={`answer-${index}`} rows={3} />
+          <Input defaultValue={answer} maxLength={500} name={`answer-${index}`} rows={3} textarea />
         </Label>
       ))}
       <div className="flex flex-wrap items-center gap-2">

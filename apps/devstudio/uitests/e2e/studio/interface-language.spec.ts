@@ -29,7 +29,11 @@ test("Studio language changes keep the current route and survive reload and sign
   await page.goto("/studio/sites/new?source=language-check#draft");
   const url = page.url();
   await page.getByRole("textbox", { exact: true, name: "Page title" }).fill("Fictional page");
-  await page.getByRole("button", { name: "Switch interface language to Türkçe" }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: /Switch language/ })
+    .click();
+  await page.getByRole("menuitemradio", { name: /Türkçe/ }).click();
   await expect(page.getByRole("heading", { exact: true, name: "Sayfa oluştur" })).toBeVisible();
   await expect(page).toHaveURL(url);
   await expect(page.getByRole("textbox", { exact: true, name: "Sayfa başlığı" })).toHaveValue(
@@ -68,9 +72,13 @@ test("Studio language changes keep the current route and survive reload and sign
   await page
     .getByRole("textbox", { exact: true, name: "Heading" })
     .fill("Unsaved fictional heading");
-  await page.getByRole("button", { name: "Switch interface language to Türkçe" }).click();
+  await page
+    .getByRole("contentinfo")
+    .getByRole("button", { name: /Switch language/ })
+    .click();
+  await page.getByRole("menuitemradio", { name: /Türkçe/ }).click();
   await expect(
-    page.getByRole("button", { name: "Arayüz dilini English olarak değiştir" }),
+    page.getByRole("contentinfo").getByRole("button", { name: /Dili değiştir.*Türkçe/ }),
   ).toBeVisible();
   await expect(page).toHaveURL(editor);
   await expect(page.getByRole("textbox", { exact: true, name: "Heading" })).toHaveValue(

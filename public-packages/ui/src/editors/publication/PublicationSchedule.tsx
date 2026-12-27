@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "../../actions/button";
-import { TextField } from "../../forms/text-field";
+import { Input } from "../../forms/input";
 import { useUiText } from "../../layout/locale";
 import { publicationStyles } from "./styles";
 import type { PublicationScheduleViewProps } from "./types";
@@ -58,7 +58,7 @@ export function PublicationSchedule({
       ))}
       {reviewing ? (
         <div>
-          <TextField
+          <Input
             label={uiText("publishDateTimeTimezone", "Publish date and time ({timezone})", {
               timezone,
             })}

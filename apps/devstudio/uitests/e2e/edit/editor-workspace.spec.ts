@@ -175,10 +175,7 @@ test("editor panels fit the viewport and keep the profile menu available", async
   await settings.click();
   const settingsDialog = page.getByRole("dialog", { name: "Make yourself at home" });
   await expect(settingsDialog).toBeInViewport({ ratio: 1 });
-  // Check the text action at the bottom of the dialog, separate from the toolbar icon.
-  const reset = settingsDialog
-    .getByRole("button", { name: "Reset appearance" })
-    .filter({ hasText: "Reset appearance" });
+  const reset = settingsDialog.getByRole("button", { exact: true, name: "Reset appearance" });
   await expect(reset).toBeVisible();
   await reset.click({ trial: true });
   await page.keyboard.press("Escape");

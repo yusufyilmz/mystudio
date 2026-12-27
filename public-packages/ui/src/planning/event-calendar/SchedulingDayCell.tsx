@@ -89,7 +89,7 @@ export function SchedulingDayCell({
         onSelect?.(event);
       }}
       type="button"
-      variant="unstyled"
+      unstyled
       {...props}
     >
       <span

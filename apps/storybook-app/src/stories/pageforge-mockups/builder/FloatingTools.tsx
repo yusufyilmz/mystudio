@@ -20,7 +20,7 @@ import {
   Plus,
   SlidersHorizontal,
 } from "@mystudio/ui/icons";
-import { Toolbar } from "@mystudio/ui/toolbar";
+import { Toolbar, ToolbarItem } from "@mystudio/ui/toolbar";
 
 export const toolGroups = [
   {
@@ -158,18 +158,17 @@ export function FloatingTools({
           {actions.map(({ id, label, Icon }) => {
             const expanded = panel.open === id;
             return (
-              <Button
+              <ToolbarItem
                 aria-controls={panel.current === id ? panel.id : undefined}
                 aria-expanded={expanded}
                 className={styles.tool}
                 data-tool={id}
                 key={id}
                 onClick={() => (expanded ? panel.close() : panel.show(id))}
-                variant="ghost"
               >
                 <Icon aria-hidden="true" />
                 {id === "settings" && settingsLabel ? settingsLabel : label}
-              </Button>
+              </ToolbarItem>
             );
           })}
         </Toolbar>
@@ -216,7 +215,7 @@ export function ToolPanel({
         onClick={panel.close}
         size="icon-sm"
         tooltip="Minimize panel"
-        variant="neutral"
+        variant="ghost"
       >
         <Icon aria-hidden="true" />
       </Button>

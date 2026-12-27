@@ -132,7 +132,9 @@ const borderEffect = layer("Border effect")?.getEnum("Effect", {
   "Beam end": "beam",
   "Beam start": "beam",
   Gradient: "gradient",
-  Reflective: "reflective",
+  Luminous: "luminous",
+  Reflective: "gradient",
+  Shimmer: "beam",
   "Shine end": "shine",
   "Shine start": "shine",
 });

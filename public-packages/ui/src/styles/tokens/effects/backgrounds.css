@@ -292,10 +292,15 @@
     );
 }
 
+/* Short cards need both planes to fit vertically. The layer is sized by inset: 0. */
+[data-background-effect="folded-light"] {
+  container-type: size;
+}
+
 /* One lit plane with its seam, and a neutral plane folded the other way. */
 [data-background-effect="folded-light"]::before,
 [data-background-effect="folded-light"]::after {
-  --fold: clamp(1px, 0.1389cqw, 3px);
+  --fold: min(clamp(1px, 0.1389cqw, 3px), 0.25cqh);
   --fold-x: 56%;
   width: calc(var(--fold) * 1400);
   height: calc(var(--fold) * 1400);

@@ -11,10 +11,10 @@ const path = "/studio/fitness/notifications";
 const endpoint = "https://fcm.googleapis.com/private";
 const subscription = { endpoint, keys: { auth: "private", p256dh: "key" } };
 const push = vi.hoisted(() => ({ capabilities: vi.fn(), enable: vi.fn() }));
-vi.mock("@mystudio/services/notifications", () => ({
+vi.mock(import("@mystudio/services/notifications"), () => ({
   notificationCapabilities: push.capabilities,
 }));
-vi.mock("@mystudio/services/notifications/client", () => ({
+vi.mock(import("@mystudio/services/notifications/client"), () => ({
   NotificationClient: class {
     enablePush = push.enable;
   },

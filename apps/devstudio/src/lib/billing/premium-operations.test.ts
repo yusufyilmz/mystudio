@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ from: vi.fn() }));
-vi.mock("@mystudio/services/billing/server", () => ({
+vi.mock(import("@mystudio/services/billing/server"), () => ({
   billingServiceClient: () => ({ from: mocks.from }),
 }));
 

@@ -1,16 +1,16 @@
 import { ArrowUpRight } from "lucide-react";
 
 import { DecorativeIcon } from "../../icons/DecorativeIcon";
+import { linkUnderline } from "../../styles/accent-line";
 import { cn } from "../../styles/cn";
 import { externalDestination } from "./destination";
 import { RouterLink } from "./RouterLink";
 import type { LinkProps, LinkVariant } from "./types";
 
 const linkVariants = {
-  default: "text-primary underline decoration-current/55 hover:decoration-current",
-  muted:
-    "text-muted-foreground underline decoration-current/55 hover:text-foreground hover:decoration-current",
-  plain: "text-foreground no-underline hover:text-primary hover:underline",
+  default: "text-primary hover:text-foreground",
+  muted: "text-muted-foreground hover:text-foreground",
+  plain: "bg-size-[0%_2px] text-foreground hover:bg-size-[100%_2px] hover:text-primary",
 } satisfies Record<LinkVariant, string>;
 
 /** Match the surrounding text size and use Next.js navigation for local routes. */
@@ -34,7 +34,8 @@ export function Link({
   const linkProps = {
     ...props,
     className: cn(
-      "rounded-xs underline-offset-4 outline-none transition-colors motion-duration-fast motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+      linkUnderline,
+      "rounded-xs box-decoration-clone outline-none transition-colors motion-duration-fast motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring",
       linkVariants[variant],
       className,
     ),

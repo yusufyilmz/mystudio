@@ -15,6 +15,7 @@ const meta = {
     title: "Home",
   },
   component: SavedPreviewBar,
+  title: "PageForge/Page Builder/Saved Preview Bar",
 } satisfies Meta<typeof SavedPreviewBar>;
 export default meta;
 type Story = StoryObj<typeof meta>;

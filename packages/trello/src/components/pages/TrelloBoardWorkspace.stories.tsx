@@ -20,6 +20,7 @@ const meta = {
     lists: [],
   },
   component: TrelloBoardWorkspace,
+  title: "Trello/Pages/Trello Board Workspace",
 } satisfies Meta<typeof TrelloBoardWorkspace>;
 export default meta;
 type Story = StoryObj<typeof meta>;

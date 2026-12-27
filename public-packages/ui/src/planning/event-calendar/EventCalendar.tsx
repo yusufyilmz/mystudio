@@ -5,7 +5,7 @@ import { type ComponentProps, useRef } from "react";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 
 import { Button } from "../../actions/button";
-import { SegmentedControl } from "../../actions/segmented-control";
+import { ToggleGroup } from "../../actions/toggle-group";
 import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
@@ -110,7 +110,7 @@ function CalendarHeader({
             onClick={() => onNavigate?.("previous")}
             size="icon-lg"
             tooltip={uiText("previous", "Previous")}
-            variant="neutral"
+            variant="ghost"
           >
             <ChevronLeft />
           </Button>
@@ -119,7 +119,7 @@ function CalendarHeader({
             onClick={() => onNavigate?.("next")}
             size="icon-lg"
             tooltip={uiText("next", "Next")}
-            variant="neutral"
+            variant="ghost"
           >
             <ChevronRight />
           </Button>
@@ -127,10 +127,10 @@ function CalendarHeader({
             {uiText("today", "Today")}
           </Button>
         </div>
-        <SegmentedControl
+        <ToggleGroup
           aria-label={uiText("calendarView", "Calendar view")}
           className={cn(
-            compact && "flex [&>[data-slot=segmented-item]]:flex-1",
+            compact && "flex [&>[data-slot=toggle-group-item]]:flex-1",
             "max-w-full flex-wrap gap-xs p-1",
           )}
           onValueChange={(value) => onViewChange?.(value as EventCalendarView)}
@@ -138,6 +138,7 @@ function CalendarHeader({
             ...option,
             label: uiText(option.value, option.label),
           }))}
+          type="required"
           value={view}
         />
       </div>
@@ -162,7 +163,7 @@ function WeekStrip({
             key={iso}
             onClick={() => onSelectDate?.(iso)}
             type="button"
-            variant="unstyled"
+            unstyled
           >
             <SchedulingDayHeading
               className="h-16 justify-center"

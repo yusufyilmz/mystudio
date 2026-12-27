@@ -108,7 +108,14 @@ export const Navigation: Story = {
     await expect(current).toHaveFocus();
     await userEvent.tab();
     await expect(canvas.getByRole("link", { name: "Settings" })).toHaveFocus();
-    await expect(getComputedStyle(current).backgroundImage).toContain("linear-gradient");
+    await expect(current.querySelector('[data-layer="border-accent"]')).toBeVisible();
+    await expect(current).toHaveAttribute("data-border-accent", "bottom");
+    await expect(Number.parseFloat(getComputedStyle(current).letterSpacing)).toBeGreaterThan(0);
+    const other = canvas.getByRole("link", { name: "Overview" });
+    await userEvent.hover(other);
+    await expect(other).toHaveAttribute("data-hover-effect", "glow");
+    await expect(other.querySelector('[data-layer="border-accent"]')).toBeNull();
+    await expect(getComputedStyle(other).backgroundImage).toBe("none");
   },
   render: () => (
     <Menubar

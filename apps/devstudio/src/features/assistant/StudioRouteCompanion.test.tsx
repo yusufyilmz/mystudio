@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { StudioRouteCompanion } from "./StudioRouteCompanion";
 
 const pathname = vi.hoisted(() => vi.fn<() => string>());
-vi.mock("next/navigation", () => ({ usePathname: pathname }));
-vi.mock("@internal/assistant/companion/ui", () => ({
+vi.mock(import("next/navigation"), () => ({ usePathname: pathname }));
+vi.mock(import("@internal/assistant/companion/ui"), () => ({
   StudioCompanion: ({
     origin,
     paused,

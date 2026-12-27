@@ -16,7 +16,7 @@ import { ArrowLeftRight, MoveDiagonal } from "lucide-react";
 import { Button } from "../../actions/button";
 import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
-import { AgentAvatar, type AgentAvatarActivity, type AgentAvatarAgent } from "../agent-avatar";
+import { AgentAvatar, type AgentAvatarActivity, type AgentAvatarAgent } from "./AgentAvatar";
 import { compactLauncherSize, launcherZoomStep } from "./sizing";
 import { useCompanionDock } from "./useCompanionDock";
 
@@ -126,7 +126,7 @@ function Launcher({
       onPointerDown={(event: PointerEvent<HTMLElement>) => dock.start(event)}
       onPointerMove={dock.move}
       onPointerUp={dock.finish}
-      variant="unstyled"
+      unstyled
     >
       {avatar}
       {notice ? (
@@ -170,7 +170,7 @@ function Controls({
         onClick={() => dock.dock(opposite)}
         title={opposite === "right" ? copy.moveRight : copy.moveLeft}
         type="button"
-        variant="unstyled"
+        unstyled
       >
         <ArrowLeftRight aria-hidden="true" className="size-[15px]" />
       </Button>
@@ -183,7 +183,7 @@ function Controls({
             onClick={() => dock.resizeBy(delta)}
             title={delta > 0 ? copy.zoomIn : copy.zoomOut}
             type="button"
-            variant="unstyled"
+            unstyled
           >
             <span aria-hidden="true" className="text-lg">
               {delta > 0 ? "+" : "−"}
@@ -213,7 +213,7 @@ function Controls({
             "Drag up to enlarge or down to shrink. Use the Up and Down arrow keys to resize.",
           )}
           type="button"
-          variant="unstyled"
+          unstyled
         >
           <MoveDiagonal aria-hidden="true" className="size-[15px]" />
         </Button>

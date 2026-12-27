@@ -1,32 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import {
-  BookOpen,
-  Boxes,
-  Compass,
-  Heart,
-  Layers,
-  LayoutGrid,
-  LayoutTemplate,
-  Puzzle,
-  Rocket,
-  Settings,
-  ShoppingBag,
-  Tag,
-  TrendingUp,
-  Wand2,
-} from "lucide-react";
 import { NavigationMenu as NavigationMenuPrimitive } from "radix-ui";
 import { expect, waitFor, within } from "storybook/test";
 
+import { build, ExplorePanel, resources, slug } from "../../__mocks__/ExplorePanel";
 import { VariantGallery } from "../../__mocks__/VariantGallery";
-import { Button } from "../../actions/button";
-import { Card } from "../../cards/card";
-import { Background } from "../../layout/background";
-import { Menubar, type MenubarEntry, type MenubarProps } from "../../overlays/menubar";
-import { Eyebrow } from "../../typography/eyebrow";
+import { Menubar } from "../../overlays/menubar";
 import { NavigationMenu, type NavigationMenuProps } from "./NavigationMenu";
-import { NavigationMenuDestination } from "./NavigationMenuDestination";
-import { NavigationMenuNavbarItem } from "./NavigationMenuNavbarItem";
+import { NavigationMenuItem } from "./NavigationMenuItem";
+import { NavigationMenuLink } from "./NavigationMenuLink";
 import { NavigationMenuPanel } from "./NavigationMenuPanel";
 
 const navigationMenuStory = {
@@ -45,8 +26,8 @@ const meta = {
   component: NavigationMenu,
   subcomponents: {
     Menubar,
-    NavigationMenuDestination,
-    NavigationMenuNavbarItem,
+    NavigationMenuItem,
+    NavigationMenuLink,
     NavigationMenuPanel,
   },
   tags: ["autodocs"],
@@ -59,82 +40,14 @@ type NavigationMenuStory = StoryObj<
   typeof navigationMenuStory & { component: typeof NavigationMenu }
 >;
 
-const build = [
-  { description: "Start with a complete page.", icon: <LayoutTemplate />, title: "Templates" },
-  { description: "Add a section to any page.", icon: <Layers />, title: "Sections" },
-  { description: "Browse the shared UI library.", icon: <Boxes />, title: "Components" },
-  { description: "See how components fit together.", icon: <Puzzle />, title: "Patterns" },
-];
-
-const resources = [
-  { description: "Go from idea to your first page.", icon: <Rocket />, title: "Getting started" },
-  { description: "Guides and practical examples.", icon: <BookOpen />, title: "Documentation" },
-  { description: "Explore what others are making.", icon: <Compass />, title: "Showcase" },
-  { description: "The latest additions to the studio.", icon: <Wand2 />, title: "What’s new" },
-];
-
-const slug = (title: string) => `#${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
-
-function ExplorePanel() {
-  return (
-    <NavigationMenuPanel className="w-[60rem] lg:grid-cols-[20fr_17fr_17fr] lg:gap-x-(--spacing-lg) lg:[&>*]:px-0">
-      <div className="flex flex-col gap-s">
-        <Eyebrow className="px-sm pb-(--spacing-s) font-sans text-xs leading-normal tracking-widest text-muted-foreground">
-          Build
-        </Eyebrow>
-        {build.map((item) => (
-          <NavigationMenuDestination {...item} href={slug(item.title)} key={item.title} />
-        ))}
-      </div>
-      <div className="flex flex-col gap-s border-e-0">
-        <Eyebrow className="px-sm pb-(--spacing-s) font-sans text-xs leading-normal tracking-widest text-muted-foreground">
-          Resources
-        </Eyebrow>
-        {resources.map((item) => (
-          <NavigationMenuDestination
-            {...item}
-            href={slug(item.title)}
-            key={item.title}
-            presentation="quiet"
-          />
-        ))}
-      </div>
-      <div className="flex min-h-100">
-        <Card className="flex-1 overflow-hidden" layout="custom" type="subtle">
-          <Background
-            className="flex flex-1 flex-col gap-md p-sm sm:p-lg [&>[data-layer=effect]]:opacity-65"
-            effect="orbs"
-            fill="muted"
-          >
-            <Eyebrow className="font-sans text-xs leading-normal tracking-widest text-muted-foreground">
-              Start building
-            </Eyebrow>
-            <LayoutTemplate aria-hidden="true" className="size-8 text-primary" strokeWidth={1.5} />
-            <p className="text-2xl leading-tight font-semibold text-foreground">
-              Start with a template.
-            </p>
-            <p className="text-sm text-muted-foreground">
-              A starting point for your portfolio, store or workspace.
-            </p>
-            <div className="mt-auto flex flex-col gap-sm pt-md text-center">
-              <Button className="min-h-11 h-auto whitespace-normal">Browse templates</Button>
-              <p className="text-xs text-muted-foreground">Every detail is editable.</p>
-            </div>
-          </Background>
-        </Card>
-      </div>
-    </NavigationMenuPanel>
-  );
-}
-
 function ExampleNavigation(props: NavigationMenuProps) {
   return (
     <NavigationMenu {...props}>
-      <NavigationMenuNavbarItem label="Overview" value="overview" />
-      <NavigationMenuNavbarItem active label="Explore" showChevron value="explore">
+      <NavigationMenuItem href="#overview" label="Overview" value="overview" />
+      <NavigationMenuItem active label="Explore" showChevron value="explore">
         <ExplorePanel />
-      </NavigationMenuNavbarItem>
-      <NavigationMenuNavbarItem label="Docs" value="docs" />
+      </NavigationMenuItem>
+      <NavigationMenuItem href="#docs" label="Docs" value="docs" />
     </NavigationMenu>
   );
 }
@@ -152,7 +65,7 @@ export const WithBackground: NavigationMenuStory = {
     await expect(getComputedStyle(canvas.getByRole("list")).backgroundImage).toContain(
       "radial-gradient",
     );
-    await expect(getComputedStyle(trigger).backgroundImage).toContain("linear-gradient");
+    await expect(trigger).toHaveAttribute("data-border-accent", "bottom");
     trigger.focus();
     await userEvent.keyboard("{Enter}");
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
@@ -211,17 +124,17 @@ function MenuExample({ viewport }: { viewport: boolean }) {
         aria-label={viewport ? "Shared viewport menu" : "Inline menu"}
         viewport={viewport}
       >
-        <NavigationMenuNavbarItem label="Overview" value="overview" />
-        <NavigationMenuNavbarItem active label="Explore" showChevron value="explore">
+        <NavigationMenuItem label="Overview" value="overview" />
+        <NavigationMenuItem active label="Explore" showChevron value="explore">
           <NavigationMenuPanel>
             <div className="flex flex-col gap-xs">
               {build.slice(0, 2).map((item) => (
-                <NavigationMenuDestination {...item} href={slug(item.title)} key={item.title} />
+                <NavigationMenuLink {...item} href={slug(item.title)} key={item.title} />
               ))}
             </div>
           </NavigationMenuPanel>
-        </NavigationMenuNavbarItem>
-        <NavigationMenuNavbarItem label="Docs" value="docs" />
+        </NavigationMenuItem>
+        <NavigationMenuItem label="Docs" value="docs" />
       </NavigationMenu>
     </div>
   );
@@ -255,159 +168,6 @@ export const AllVariants: NavigationMenuStory = {
   ),
 };
 
-type NavigationBarProps = Extract<MenubarProps, { items: readonly MenubarEntry[] }>;
-
-const navigationBarStory = {
-  args: {
-    "aria-label": "Portfolio sections",
-    items: [
-      { active: true, href: "#about", label: "About" },
-      { href: "#experience", label: "Experience" },
-      { href: "#projects", label: "Projects" },
-      { href: "#skills", label: "Skills" },
-      { href: "#education", label: "Education" },
-      { href: "#testimonials", label: "Testimonials" },
-    ],
-    layout: "horizontal",
-  },
-  parameters: { layout: "padded" },
-  render: (args) => <Menubar {...args} />,
-} satisfies Meta<NavigationBarProps>;
-
-type NavigationBarStory = StoryObj<NavigationBarProps>;
-
-export const MenuItemsHorizontal: NavigationBarStory = {
-  ...navigationBarStory,
-};
-
-export const MenuItemsVertical: NavigationBarStory = {
-  ...navigationBarStory,
-  args: { ...navigationBarStory.args, layout: "vertical" },
-};
-
-const accountViews: MenubarEntry[] = [
-  { href: "#overview", icon: <LayoutGrid />, label: "Genel bakış", shortLabel: "Genel" },
-  { href: "#bids", icon: <TrendingUp />, label: "Tekliflerim", shortLabel: "Teklifler" },
-  {
-    active: true,
-    href: "#purchases",
-    icon: <ShoppingBag />,
-    label: "Alışverişlerim",
-    shortLabel: "Alışveriş",
-  },
-  { href: "#sales", icon: <Tag />, label: "Satışlarım", shortLabel: "Satışlar" },
-  { href: "#saved", icon: <Heart />, label: "Kaydettiklerim", shortLabel: "Kayıtlar" },
-  { href: "#settings", icon: <Settings />, label: "Ayarlar" },
-];
-
-const tabPositions = (tabs: HTMLElement[], edge: "left" | "top") =>
-  new Set(tabs.map((tab) => Math.round(tab.getBoundingClientRect()[edge]))).size;
-
-export const MenuItemsTabs: NavigationBarStory = {
-  ...navigationBarStory,
-  args: { "aria-label": "Account views", items: accountViews, layout: "tabs" },
-  play: async ({ canvas, userEvent }) => {
-    const tabs = canvas.getAllByRole("link");
-    // One row needs a 56rem container; narrower previews stack the tabs.
-    const oneRow = canvas.getByRole("navigation").clientWidth >= 896;
-    await expect(tabPositions(tabs, "top")).toBe(oneRow ? 1 : 2);
-    await expect(new Set(tabs.map((tab) => Math.round(tab.offsetWidth))).size).toBe(1);
-    await expect(canvas.getByRole("link", { name: /^Alışveriş/ })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    await userEvent.tab();
-    await expect(tabs[0]).toHaveFocus();
-  },
-};
-
-/** Narrow containers stack the icon over the short label, three to a row. */
-export const MenuItemsTabsNarrow: NavigationBarStory = {
-  ...MenuItemsTabs,
-  decorators: [
-    (Story) => (
-      <div className="w-[21.375rem]">
-        <Story />
-      </div>
-    ),
-  ],
-  play: async ({ canvas }) => {
-    const tabs = canvas.getAllByRole("link");
-    await expect(tabPositions(tabs, "top")).toBe(2);
-    await expect(tabPositions(tabs, "left")).toBe(3);
-    await expect(canvas.getByRole("link", { name: "Alışveriş" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    for (const tab of tabs) {
-      await expect(tab.offsetHeight).toBeGreaterThanOrEqual(44);
-      await expect(tab.scrollWidth).toBeLessThanOrEqual(tab.clientWidth);
-    }
-  },
-};
-
-export const MenuItemsAllVariants: NavigationBarStory = {
-  ...navigationBarStory,
-  parameters: { ...navigationBarStory.parameters, layout: "padded" },
-  play: async ({ canvas }) => {
-    const menus = canvas.getAllByRole("navigation");
-    const selected = getComputedStyle(canvas.getByRole("button", { name: "Explore" }));
-    await expect(selected.backgroundImage).toContain("linear-gradient");
-    for (const menu of menus) {
-      const list = within(menu).getByRole("list");
-      const background = getComputedStyle(list).backgroundImage;
-      if (menu.getAttribute("aria-label") === "Account views") {
-        await expect(background).toContain("radial-gradient");
-      } else {
-        await expect(background).toBe("none");
-      }
-      const current = within(menu).queryByRole("link", { current: "page" });
-      if (current) {
-        await expect(getComputedStyle(current).backgroundImage).toBe(selected.backgroundImage);
-        await expect(getComputedStyle(current).color).toBe(selected.color);
-      }
-    }
-  },
-  render: ({ items }) => (
-    <VariantGallery
-      variants={[
-        [
-          "Header links",
-          <Menubar aria-label="Horizontal portfolio sections" items={items} key="horizontal" />,
-        ],
-        [
-          "Header with dropdown",
-          <ExampleNavigation aria-label="Header with dropdown" key="dropdown" />,
-        ],
-        [
-          "Vertical",
-          <Menubar
-            aria-label="Vertical portfolio sections"
-            items={items}
-            key="vertical"
-            layout="vertical"
-          />,
-        ],
-        [
-          "Tabs with background",
-          <Menubar aria-label="Account views" items={accountViews} key="tabs" layout="tabs" />,
-        ],
-        [
-          "Tabs without background",
-          <Menubar
-            aria-label="Account views without background"
-            items={accountViews}
-            key="plain-tabs"
-            layout="tabs"
-            withBackground={false}
-          />,
-        ],
-      ]}
-      wide
-    />
-  ),
-};
-
 const navigationMenuDestinationStory = {
   args: {
     description: "Start with a complete page.",
@@ -417,17 +177,17 @@ const navigationMenuDestinationStory = {
   },
   render: (args) => (
     <NavigationMenu aria-label="Main" defaultValue="open" viewport={false}>
-      <NavigationMenuNavbarItem label="Explore" value="open">
+      <NavigationMenuItem label="Explore" value="open">
         <NavigationMenuPanel className="w-80">
-          <NavigationMenuDestination {...args} />
+          <NavigationMenuLink {...args} />
         </NavigationMenuPanel>
-      </NavigationMenuNavbarItem>
+      </NavigationMenuItem>
     </NavigationMenu>
   ),
-} satisfies Meta<typeof NavigationMenuDestination>;
+} satisfies Meta<typeof NavigationMenuLink>;
 
 type NavigationMenuDestinationStory = StoryObj<
-  typeof navigationMenuDestinationStory & { component: typeof NavigationMenuDestination }
+  typeof navigationMenuDestinationStory & { component: typeof NavigationMenuLink }
 >;
 
 export const NavigationMenuDestinationProminent: NavigationMenuDestinationStory = {
@@ -455,11 +215,8 @@ export const NavigationMenuDestinationAllVariants: NavigationMenuDestinationStor
     <NavigationMenuPrimitive.Root aria-label="Destination examples">
       <VariantGallery
         variants={[
-          [
-            "Prominent",
-            <NavigationMenuDestination key="prominent" {...args} presentation="prominent" />,
-          ],
-          ["Quiet", <NavigationMenuDestination key="quiet" {...args} presentation="quiet" />],
+          ["Prominent", <NavigationMenuLink key="prominent" {...args} presentation="prominent" />],
+          ["Quiet", <NavigationMenuLink key="quiet" {...args} presentation="quiet" />],
         ]}
         wide
       />
@@ -471,30 +228,30 @@ const navigationMenuNavbarItemStory = {
   args: { label: "Explore", showChevron: false, value: "explore" },
   render: (args) => (
     <NavigationMenu aria-label="Main">
-      <NavigationMenuNavbarItem {...args} />
+      <NavigationMenuItem {...args} />
     </NavigationMenu>
   ),
-} satisfies Meta<typeof NavigationMenuNavbarItem>;
+} satisfies Meta<typeof NavigationMenuItem>;
 
-type NavigationMenuNavbarItemStory = StoryObj<
-  typeof navigationMenuNavbarItemStory & { component: typeof NavigationMenuNavbarItem }
+type NavigationMenuItemStory = StoryObj<
+  typeof navigationMenuNavbarItemStory & { component: typeof NavigationMenuItem }
 >;
 
-export const NavigationMenuNavbarItemDefault: NavigationMenuNavbarItemStory = {
+export const NavigationMenuItemDefault: NavigationMenuItemStory = {
   ...navigationMenuNavbarItemStory,
 };
 
-export const NavigationMenuNavbarItemActive: NavigationMenuNavbarItemStory = {
+export const NavigationMenuItemActive: NavigationMenuItemStory = {
   ...navigationMenuNavbarItemStory,
   args: { ...navigationMenuNavbarItemStory.args, active: true },
 };
 
-export const NavigationMenuNavbarItemWithChevron: NavigationMenuNavbarItemStory = {
+export const NavigationMenuItemWithChevron: NavigationMenuItemStory = {
   ...navigationMenuNavbarItemStory,
   args: { ...navigationMenuNavbarItemStory.args, showChevron: true },
 };
 
-export const NavigationMenuNavbarItemAllVariants: NavigationMenuNavbarItemStory = {
+export const NavigationMenuItemAllVariants: NavigationMenuItemStory = {
   ...navigationMenuNavbarItemStory,
   parameters: { layout: "padded" },
   render: (args) => (
@@ -503,21 +260,21 @@ export const NavigationMenuNavbarItemAllVariants: NavigationMenuNavbarItemStory 
         [
           "Default",
           <NavigationMenu aria-label="Default navigation item" key="default">
-            <NavigationMenuNavbarItem {...args} value="default" />
+            <NavigationMenuItem {...args} value="default" />
           </NavigationMenu>,
         ],
         [
           "Active",
           <NavigationMenu aria-label="Active navigation item" key="active">
-            <NavigationMenuNavbarItem {...args} active value="active" />
+            <NavigationMenuItem {...args} active value="active" />
           </NavigationMenu>,
         ],
         [
           "With chevron",
           <NavigationMenu aria-label="Navigation item with chevron" key="with-chevron">
-            <NavigationMenuNavbarItem {...args} showChevron value="chevron">
+            <NavigationMenuItem label={args.label} showChevron value="chevron">
               <NavigationMenuPanel>Explore the UI library.</NavigationMenuPanel>
-            </NavigationMenuNavbarItem>
+            </NavigationMenuItem>
           </NavigationMenu>,
         ],
       ]}
@@ -537,7 +294,7 @@ type NavigationMenuPanelStory = StoryObj<
 const destinations = (
   <div className="flex flex-col gap-s">
     <p className="text-xs font-medium text-muted-foreground">Destinations</p>
-    <NavigationMenuDestination
+    <NavigationMenuLink
       description="Start with a complete page."
       href="#templates"
       title="Templates"
@@ -548,7 +305,7 @@ const destinations = (
 const navigationMenuPanelResources = (
   <div className="flex flex-col gap-s">
     <p className="text-xs font-medium text-muted-foreground">Resources</p>
-    <NavigationMenuDestination
+    <NavigationMenuLink
       description="Read the guides."
       href="#guides"
       presentation="quiet"

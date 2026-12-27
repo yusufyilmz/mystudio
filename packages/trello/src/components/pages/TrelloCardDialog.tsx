@@ -9,7 +9,6 @@ import { Dialog, DialogContent } from "@mystudio/ui/dialog";
 import { Input } from "@mystudio/ui/input";
 import { Label } from "@mystudio/ui/label";
 import { SelectField, SelectItem } from "@mystudio/ui/select";
-import { Textarea } from "@mystudio/ui/textarea";
 import { Typography } from "@mystudio/ui/typography";
 
 import type { BoardCommand, BoardCommandResult, BoardCommentsResult } from "../../board-workspace";
@@ -95,12 +94,14 @@ function CardComments({
           )}
           <form className="grid gap-2" onSubmit={post}>
             <Label htmlFor="trello-comment">New comment</Label>
-            <Textarea
+            <Input
+              className="min-h-16 resize-y"
               disabled={pending}
               id="trello-comment"
               maxLength={1000}
               onChange={(event) => setText(event.target.value)}
               rows={2}
+              textarea
               value={text}
             />
             <Button className="justify-self-start" disabled={pending || !text.trim()} type="submit">
@@ -178,13 +179,14 @@ export function TrelloCardDialog({
           />
 
           <Label htmlFor="trello-description">Description</Label>
-          <Textarea
+          <Input
             defaultValue={card.desc}
             disabled={pending}
             id="trello-description"
             maxLength={1000}
             name="description"
             rows={3}
+            textarea
           />
 
           <Button disabled={pending} type="submit">

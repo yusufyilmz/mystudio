@@ -3,8 +3,8 @@
 import { type ComponentProps, useId } from "react";
 
 import { useUiText } from "../../layout/locale";
-import { SectionHeading } from "../../section/section-heading";
 import { cn } from "../../styles/cn";
+import { SectionHeading } from "../../typography/section-heading";
 import { WeekDay } from "./WeekDay";
 
 export type WeekSelectorDay = {

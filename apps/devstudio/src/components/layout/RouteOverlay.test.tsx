@@ -5,7 +5,7 @@ import { expect, it, vi } from "vitest";
 import { RouteOverlay } from "./RouteOverlay";
 
 const pathname = vi.hoisted(() => vi.fn());
-vi.mock("next/navigation", () => ({ usePathname: pathname }));
+vi.mock(import("next/navigation"), () => ({ usePathname: pathname }));
 
 it.each([
   ["/login", "/tr"],

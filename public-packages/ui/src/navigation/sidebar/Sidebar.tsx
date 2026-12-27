@@ -93,7 +93,7 @@ export function Sidebar({
             onClick={toggle}
             title={toggleLabel}
             type="button"
-            variant="unstyled"
+            unstyled
           >
             <Chevron aria-hidden="true" className="size-4 rtl:rotate-180" />
           </Button>

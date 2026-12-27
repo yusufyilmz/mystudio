@@ -216,6 +216,7 @@ export const appearanceEn = {
   searchPlaceholder: "Search settings…",
   selected: "{count} selected",
   showCompanion: "Show companion",
+  systemTheme: "Follow system theme",
   themeSettings: "Theme settings",
 };
 

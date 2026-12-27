@@ -7,7 +7,6 @@ import { Mail } from "lucide-react";
 import { Button } from "../../actions/button";
 import { Input } from "../../forms/input";
 import { Label as LibraryLabel } from "../../forms/label";
-import { Textarea } from "../../forms/textarea";
 import { getPortfolioCopy } from "../../portfolio/languages";
 import { contactFormStyles } from "./form-styles";
 import type { ContactFormOptions } from "./form-types";
@@ -42,7 +41,7 @@ export function ContactForm({ email, language, preview = false }: ContactFormOpt
       </div>
       <div className={contactFormStyles.field}>
         <LibraryLabel htmlFor={`${id}-message`}>{text.formMessage}</LibraryLabel>
-        <Textarea
+        <Input
           className={contactFormStyles.message}
           disabled={preview}
           id={`${id}-message`}
@@ -50,6 +49,7 @@ export function ContactForm({ email, language, preview = false }: ContactFormOpt
           name="message"
           required
           rows={5}
+          textarea
         />
       </div>
       <div className={contactFormStyles.footer}>

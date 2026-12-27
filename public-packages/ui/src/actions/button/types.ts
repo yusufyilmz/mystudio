@@ -2,13 +2,13 @@ import type { UrlObject } from "node:url";
 import type { ComponentProps, ElementType, ReactNode } from "react";
 
 import type { BorderEffect } from "../../effects/border";
-import type { ButtonVariants, hoverEffectClass } from "./styles";
+import type { ControlEffect, ControlHoverEffect } from "../../effects/ControlLayers";
+import type { ButtonVariants } from "./styles";
 
-export type ButtonAppearance = NonNullable<ButtonVariants["appearance"]>;
 export type ButtonSize = NonNullable<ButtonVariants["size"]>;
 export type ButtonVariant = NonNullable<ButtonVariants["variant"]>;
-export type ButtonEffect = "none" | "shimmer" | "spotlight";
-export type ButtonHoverEffect = keyof typeof hoverEffectClass;
+export type ButtonEffect = ControlEffect;
+export type ButtonHoverEffect = ControlHoverEffect;
 
 type IconSize = Extract<ButtonSize, `icon-${string}`>;
 
@@ -20,9 +20,11 @@ type ButtonSizing =
 
 /** Shared by actions, anchors and router links. */
 export type ButtonOptions = ButtonSizing & {
+  /** Skip the default layout, colors and motion for a custom control. */
+  unstyled?: boolean;
+  /** Icon sizes default to ghost. Labeled sizes default to primary. */
   variant?: ButtonVariant;
-  appearance?: ButtonAppearance;
-  /** A one-shot shimmer or pointer spotlight. */
+  /** A tinted gradient, one-shot shimmer or pointer spotlight. */
   effect?: ButtonEffect;
   /** Feedback on hover or keyboard focus. */
   hoverEffect?: ButtonHoverEffect;

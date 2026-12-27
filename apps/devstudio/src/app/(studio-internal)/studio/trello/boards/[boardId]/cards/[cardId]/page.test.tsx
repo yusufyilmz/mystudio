@@ -3,11 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 import CardPage from "./page";
 
 const mocks = vi.hoisted(() => ({ comments: vi.fn(), getCard: vi.fn(), lists: vi.fn() }));
-vi.mock("@internal/lib/services/managed-portfolios", () => ({
+vi.mock(import("@internal/lib/services/managed-portfolios"), () => ({
   requirePortfolioAdmin: async () => ({}),
 }));
-vi.mock("@/lib/boards/get-config", () => ({ trelloConfig: () => ({}) }));
-vi.mock("@internal/trello/service", () => ({
+vi.mock(import("@/lib/boards/get-config"), () => ({ trelloConfig: () => ({}) }));
+vi.mock(import("@internal/trello/service"), () => ({
   TrelloService: class {
     boardService = { getBoards: async () => ({ data: [{ id: boardId }], success: true }) };
     getListsOnBoard = mocks.lists;

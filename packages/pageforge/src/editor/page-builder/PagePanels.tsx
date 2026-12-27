@@ -25,10 +25,10 @@ import {
   Trash2,
   Type,
 } from "@mystudio/ui/icons";
+import { Input } from "@mystudio/ui/input";
 import { Slider } from "@mystudio/ui/slider";
 import { MoveButtons } from "@mystudio/ui/sortable-list";
 import { Switch } from "@mystudio/ui/switch";
-import { TextField } from "@mystudio/ui/text-field";
 
 import { pageEditor as model, sectionName } from "../../document/pages/editor";
 import {
@@ -412,7 +412,7 @@ export function PagePanels({
                           }
                           size="icon-sm"
                           tooltip={`Add to row ${i + 1}, column ${j + 1}`}
-                          variant="neutral"
+                          variant="ghost"
                         >
                           <Plus />
                         </Button>
@@ -453,7 +453,7 @@ export function PagePanels({
                                 onClick={() => duplicate(p.id)}
                                 size="icon-sm"
                                 tooltip={t.copySection}
-                                variant="neutral"
+                                variant="ghost"
                               >
                                 <Copy />
                               </Button>
@@ -461,7 +461,7 @@ export function PagePanels({
                                 onClick={() => change((d) => removeSection(d, section.id))}
                                 size="icon-sm"
                                 tooltip="Delete section"
-                                variant="neutral"
+                                variant="ghost"
                               >
                                 <Trash2 />
                               </Button>
@@ -526,7 +526,7 @@ export function PagePanels({
         </fieldset>
       ) : panel === "page" ? (
         <>
-          <TextField
+          <Input
             label="Page title"
             labelClassName="font-normal"
             onChange={(event) =>

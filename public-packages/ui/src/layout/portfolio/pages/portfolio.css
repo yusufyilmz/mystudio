@@ -1,4 +1,9 @@
 /* Published portfolios and studio surfaces that use the RGB palette model. */
+.site-navigation ~ :is(.portfolio-main, .folio-main) {
+  /* Clear the portfolio bar and its top inset, with space below the bar. */
+  --section-sticky-top: calc(3.5rem + 0.75rem + var(--spacing-md));
+}
+
 :root[data-portfolio-theme]:not([data-portfolio-theme="studio"]) .folio :where(h1, h2),
 :root[data-portfolio-theme]:not([data-portfolio-theme="studio"]) .portfolio-hero :where(h1),
 :root[data-portfolio-theme]:not([data-portfolio-theme="studio"]) .section-heading :where(h2) {

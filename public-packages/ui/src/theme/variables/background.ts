@@ -218,6 +218,7 @@ export const hoverEffects = ["none", "glow", "tilt", "glow-and-tilt", "spotlight
 export const borderAccentPositions = ["top", "right", "bottom", "left"] as const;
 type BorderAccentPosition = (typeof borderAccentPositions)[number];
 export type BorderAccent =
+  | "none"
   | BorderAccentPosition
   | {
       position: BorderAccentPosition;

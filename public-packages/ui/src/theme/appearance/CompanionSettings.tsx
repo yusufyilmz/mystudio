@@ -40,9 +40,8 @@ export function CompanionSettings({ labels }: { labels?: CompanionSettingsLabels
         aria-label={`${copy.settings} −`}
         disabled={size <= minLauncherSize}
         onClick={() => change({ size: clampLauncherSize(size - launcherZoomStep) })}
-        size="sm"
+        size="icon-sm"
         type="button"
-        variant="ghost"
       >
         −
       </Button>
@@ -51,9 +50,8 @@ export function CompanionSettings({ labels }: { labels?: CompanionSettingsLabels
         aria-label={`${copy.settings} +`}
         disabled={size >= maxLauncherSize}
         onClick={() => change({ size: clampLauncherSize(size + launcherZoomStep) })}
-        size="sm"
+        size="icon-sm"
         type="button"
-        variant="ghost"
       >
         +
       </Button>

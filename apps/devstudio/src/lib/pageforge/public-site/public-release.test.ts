@@ -11,10 +11,12 @@ import {
 import { getPublicPageForgePresentation, getPublicRelease } from "./public-release";
 
 const { collection, read } = vi.hoisted(() => ({ collection: vi.fn(), read: vi.fn() }));
-vi.mock("@internal/lib/services/pageforge-releases", () => ({ readPageForgeRelease: read }));
-vi.mock("./public-collection", () => ({ getPublicCollection: collection }));
-vi.mock("../access/builder-access", () => ({ isPageForgeEnabled: () => true }));
-vi.mock("next/navigation", () => ({
+vi.mock(import("@internal/lib/services/pageforge-releases"), () => ({
+  readPageForgeRelease: read,
+}));
+vi.mock(import("./public-collection"), () => ({ getPublicCollection: collection }));
+vi.mock(import("../access/builder-access"), () => ({ isPageForgeEnabled: () => true }));
+vi.mock(import("next/navigation"), () => ({
   notFound: () => {
     throw new Error("NOT_FOUND");
   },

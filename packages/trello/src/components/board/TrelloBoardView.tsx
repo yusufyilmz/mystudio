@@ -73,7 +73,7 @@ const TrelloCardComponent: FC<TrelloCardComponentProps> = ({
                 }}
                 size="icon-sm"
                 tooltip="Edit card"
-                variant="neutral"
+                variant="ghost"
               >
                 ✏️
               </Button>
@@ -84,7 +84,7 @@ const TrelloCardComponent: FC<TrelloCardComponentProps> = ({
                 }}
                 size="icon-sm"
                 tooltip="Delete card"
-                variant="neutral"
+                variant="ghost"
               >
                 🗑️
               </Button>
@@ -386,7 +386,7 @@ export const TrelloBoardView: FC<TrelloBoardViewProps> = ({ trelloService, board
       {/* Board Header */}
       <Flex align="center" gap="none" justify="between">
         <Flex align="center" gap="md">
-          <Button onClick={onBack} size="icon-lg" tooltip="Go back" variant="neutral">
+          <Button onClick={onBack} size="icon-lg" tooltip="Go back" variant="ghost">
             ←
           </Button>
           <Typography as="h1" variant="h1">

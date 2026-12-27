@@ -2,8 +2,6 @@ import type React from "react";
 import type { JSX } from "react";
 
 import { Flex, type FlexProps } from "@mystudio/ui/flex";
-import { TextField } from "@mystudio/ui/text-field";
-import { Textarea } from "@mystudio/ui/textarea";
 
 type BaseTextProps = React.HTMLAttributes<HTMLElement> & {
   color?: string;
@@ -102,12 +100,6 @@ export const Grid = (props: FlexProps) => <Flex gap="md" wrap {...props} />;
 
 export type { FlexProps, FlexProps as GridProps, FlexProps as RowProps, StackProps };
 export { Flex };
-
-// Inputs
-export const Input = (props: React.ComponentProps<typeof TextField>) => <TextField {...props} />;
-export const TextArea = (
-  props: Omit<React.ComponentProps<typeof Textarea>, "rows"> & { rows?: number },
-) => <Textarea {...props} rows={props.rows ?? 3} />;
 
 // Modal (Dialog)
 // Simple Card primitives used by Trello

@@ -144,7 +144,7 @@ export function searchLayouts(assets: PageForgeAsset[]) {
     preset(
       "Search hero",
       "search-hero",
-      { title: "Find a place to call home.", variant: "display" },
+      { size: "lg", title: "Find a place to call home." },
       homes,
     ),
     preset("Searchable listings", "search-listings", { title: "Available homes" }, homes),

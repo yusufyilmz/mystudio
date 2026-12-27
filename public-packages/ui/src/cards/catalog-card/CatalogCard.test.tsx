@@ -41,7 +41,7 @@ describe("CatalogItemCard", () => {
     expect(screen.getByText("Inside").closest("[inert]")?.getAttribute("aria-hidden")).toBe("true");
     const link = screen.getByRole("link", { name: "Start" });
     expect(link.contains(screen.getByTestId("start"))).toBe(true);
-    expect(link.getAttribute("data-appearance")).toBe("glass");
+    expect(link.getAttribute("data-variant")).toBe("ghost");
   });
 
   it("marks the state on the root and labels selected and unavailable", () => {
@@ -51,7 +51,7 @@ describe("CatalogItemCard", () => {
     const root = container.querySelector("[data-slot='catalog-item-card']");
     expect(root?.getAttribute("data-state")).toBe("selected");
     expect(root?.classList.contains("shadow-md")).toBe(true);
-    expect(root?.getAttribute("data-border-effect")).toBe("reflective");
+    expect(root?.getAttribute("data-border-effect")).toBe("gradient");
     expect(screen.getByText("Selected")).toBeTruthy();
 
     rerender(<CatalogItemCard kind="app" state="unavailable" title="A" />);
@@ -127,9 +127,9 @@ describe("CatalogItemCard", () => {
     const edit = screen.getByRole("link", { name: "Edit" });
     expect(edit.getAttribute("href")).toBe("/edit");
     expect(edit.textContent).toBe("Edit");
-    expect(edit.getAttribute("data-appearance")).toBe("glass");
+    expect(edit.getAttribute("data-variant")).toBe("outline");
     const preview = screen.getByRole("button", { name: "Preview" });
-    expect(preview.getAttribute("data-variant")).toBe("outline");
+    expect(preview.getAttribute("data-variant")).toBe("ghost");
     expect(preview.textContent).toBe("");
     expect(preview.querySelector("svg")).toBeTruthy();
     fireEvent.click(preview);

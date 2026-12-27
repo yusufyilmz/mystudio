@@ -25,6 +25,7 @@ const meta = {
       url: "https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=463-6738",
     },
   },
+  title: "PageForge/Publishing/Page Audience",
 } satisfies Meta<typeof PageAudience>;
 export default meta;
 type Story = StoryObj<typeof meta>;

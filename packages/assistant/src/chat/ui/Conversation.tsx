@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { getMessages, type Locale } from "@internal/config/i18n";
 import { Button } from "@mystudio/ui/button";
 import { ChatBubble } from "@mystudio/ui/chat-bubble";
-import { ChatTyping } from "@mystudio/ui/chat-typing";
+import { ChatTypingIndicator } from "@mystudio/ui/chat-typing-indicator";
 
 export type ConversationMessage = {
   id: string | number;
@@ -69,7 +69,7 @@ export function Conversation({
           </ChatBubble>
         ))}
       </div>
-      {busy && <ChatTyping className="w-fit" label={copy.typing} users={[label]} />}
+      {busy && <ChatTypingIndicator className="w-fit" label={copy.typing} users={[label]} />}
       {review}
     </>
   );

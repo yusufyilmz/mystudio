@@ -20,7 +20,7 @@ export default async function CardPage({
     return (
       <Toast
         description={
-          <Button href={`/studio/trello/boards/${boardId}/cards/${cardId}`} variant="subtle">
+          <Button href={`/studio/trello/boards/${boardId}/cards/${cardId}`} variant="outline">
             Try again
           </Button>
         }

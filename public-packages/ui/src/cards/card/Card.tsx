@@ -13,6 +13,7 @@ import {
 } from "../../effects/background";
 import { backgroundInk, textClass } from "../../effects/background/appearance";
 import { LocalForeground } from "../../effects/foreground";
+import { GlassFilter } from "../../effects/glass";
 import type { ResolvedEffect } from "../../effects/presets";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
@@ -61,6 +62,19 @@ function hasDecoration({ background, spotlight }: CardLayersProps) {
     (typeof gradient === "object" ? gradient.display !== false : gradient !== undefined) ||
     Object.values(layers).some(Boolean)
   );
+}
+
+function resolveCardDecoration(type: CardProps["type"], layers: CardLayersProps) {
+  const decorated = hasDecoration(layers);
+  const glass = type === "glass" && layers.background.surface === "glass";
+  const decoration =
+    glass || decorated ? (
+      <>
+        {glass && <GlassFilter />}
+        {decorated && <CardLayers {...layers} />}
+      </>
+    ) : null;
+  return { decorated, decoration, glass };
 }
 
 function cardFill({ fill, surface }: ResolvedEffect["background"]) {
@@ -155,9 +169,7 @@ export function Card({
     type === "glass" ? { surface: "glass" } : undefined,
   );
   const spotlight = hoverEffect === "spotlight";
-  const layers = { background, spotlight };
-  const decorated = hasDecoration(layers);
-  const decoration = decorated ? <CardLayers {...layers} /> : null;
+  const { decorated, decoration, glass } = resolveCardDecoration(type, { background, spotlight });
   const foregroundLayer = foreground ? <LocalForeground {...foreground} /> : null;
   const clipped = decorated || border === "shine";
   const shell = {
@@ -167,6 +179,7 @@ export function Card({
     ...(loading ? loadingProps(props, loadingHeading) : props),
     className: cn(
       cardVariants({ layout, type }),
+      glass && "liquid-glass",
       cardInteractionVariants({ interaction }),
       cardAppearanceVariants({ appearance }),
       hoverEffectVariants({ hoverEffect }),

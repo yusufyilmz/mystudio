@@ -131,7 +131,7 @@ function SectionScrollButton({
           onClick={scroll}
           size="icon-sm"
           tooltip={up ? uiText("scrollTop", "Scroll to top") : label}
-          variant="neutral"
+          variant="ghost"
         >
           <Icon aria-hidden="true" />
         </Button>
@@ -159,7 +159,7 @@ export function ScrollButton(props: ScrollButtonProps) {
       onClick={onClick}
       size="icon-lg"
       tooltip={label}
-      variant="neutral"
+      variant="ghost"
     >
       <Icon aria-hidden="true" />
     </Button>

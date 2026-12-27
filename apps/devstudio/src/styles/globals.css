@@ -10,6 +10,15 @@
 @source "../../../../packages/assistant/src";
 @source "../../../../packages/trello/src";
 
+/* Leave a small gap below the sticky PageHeader, including its top inset. */
+[data-page-frame]:has(header[data-context="public"]) {
+  --page-banner-top: calc(3.5rem + var(--spacing-sm) + var(--spacing-s));
+}
+
+[data-page-frame]:has(header[data-context="studio"]) {
+  --page-banner-top: calc(4rem + var(--spacing-sm) + var(--spacing-s));
+}
+
 /* Studio screens sit on a faint tint of the primary colour, behind the header and footer too. */
 body:has([data-page="studio"]) {
   background:

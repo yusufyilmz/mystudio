@@ -13,14 +13,16 @@ const mock = vi.hoisted(() => ({
   sections: vi.fn(),
   workspace: vi.fn(),
 }));
-vi.mock("@/lib/auth/get-auth", () => ({ requireWorkspace: mock.workspace }));
-vi.mock("@/env", () => ({ env: { PAGEFORGE_BUILDER: "true", SUPABASE_SERVICE_ROLE_KEY: "test" } }));
-vi.mock("@/lib/billing/server", () => ({ readAccountBillingSummary: mock.billing }));
-vi.mock("@internal/lib/services/account-preferences", () => ({
+vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: mock.workspace }));
+vi.mock(import("@/env"), () => ({
+  env: { PAGEFORGE_BUILDER: "true", SUPABASE_SERVICE_ROLE_KEY: "test" },
+}));
+vi.mock(import("@/lib/billing/server"), () => ({ readAccountBillingSummary: mock.billing }));
+vi.mock(import("@internal/lib/services/account-preferences"), () => ({
   readAccountPreferenceRows: mock.account,
   writeAccountPreferences: mock.save,
 }));
-vi.mock("@internal/lib/services/pageforge-drafts", () => ({
+vi.mock(import("@internal/lib/services/pageforge-drafts"), () => ({
   getPageForgeDrafts: async () => ({
     listPages: async () => [{ id: "page", slug: "work", title: "Work" }],
     listSites: async () => [

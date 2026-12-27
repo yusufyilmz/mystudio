@@ -1,3 +1,5 @@
+import { type RefObject, useEffect } from "react";
+
 import { format, getMessages, type Locale } from "@internal/config/i18n";
 import {
   SectionCatalogPreview,
@@ -129,7 +131,20 @@ function libraryExamples(label: string, previewLabel: string) {
   ];
 }
 
-export default function LibraryPreviews({ locale }: { locale: Locale }) {
+export default function LibraryPreviews({
+  filter,
+  locale,
+  results,
+}: {
+  filter: { query: string; onQueryChange: (value: string) => void };
+  locale: Locale;
+  results: RefObject<HTMLDivElement | null>;
+}) {
+  // Deferred sections above the library can change height during the first jump.
+  useEffect(() => {
+    if (results.current === document.activeElement)
+      results.current?.scrollIntoView({ behavior: "instant", block: "start" });
+  }, [results]);
   const {
     homeLanding,
     homeLibrarySection: { picker },
@@ -139,6 +154,7 @@ export default function LibraryPreviews({ locale }: { locale: Locale }) {
       <LibraryPicker
         className="mt-[40px]"
         emptyMessage={picker.empty}
+        filter={filter}
         filterLabel={picker.filter}
         footer={picker.note}
         items={libraryExamples(homeLanding.variants, picker.previewLabel)}

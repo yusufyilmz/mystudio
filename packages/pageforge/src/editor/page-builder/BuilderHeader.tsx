@@ -50,7 +50,7 @@ export function BuilderHeader({
         onClick={() => step("undo")}
         size="icon-lg"
         tooltip="Undo"
-        variant="neutral"
+        variant="ghost"
       >
         <Undo2 />
       </Button>
@@ -59,7 +59,7 @@ export function BuilderHeader({
         onClick={() => step("redo")}
         size="icon-lg"
         tooltip="Redo"
-        variant="neutral"
+        variant="ghost"
       >
         <Redo2 />
       </Button>

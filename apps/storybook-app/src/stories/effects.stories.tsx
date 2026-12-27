@@ -14,6 +14,8 @@ import { expect, within } from "storybook/test";
 
 import { Background, type BackgroundEffect } from "@mystudio/ui/background";
 import {
+  type BorderEffect,
+  borderEffects,
   effectGroups,
   type EffectIntensity as Intensity,
   effectIntensities as intensities,
@@ -30,7 +32,6 @@ const materials = [
   "floating",
 ] as const;
 type MaterialName = (typeof materials)[number] | "none";
-type BorderEffectName = "none" | "gradient" | "beam" | "reflective" | "shine";
 
 const card = "relative isolate grid gap-xs rounded-xl border bg-card p-lg text-card-foreground";
 const label = "text-sm font-semibold";
@@ -166,12 +167,12 @@ function Materials() {
   );
 }
 
-const borders: { effect: BorderEffectName; detail: string }[] = [
-  { detail: "Two-colour ring.", effect: "gradient" },
-  { detail: "One light travels the edge.", effect: "beam" },
-  { detail: "Mirror-like edge.", effect: "reflective" },
-  { detail: "Sweeps once, then on hover.", effect: "shine" },
-];
+const borderDetails: Record<Exclude<BorderEffect, "none">, string> = {
+  beam: "One light travels the edge.",
+  gradient: "Two-colour ring.",
+  luminous: "A broad highlight rotates around a coloured rim.",
+  shine: "Sweeps once, then on hover or focus.",
+};
 
 function GradientsAndBorders() {
   return (
@@ -179,16 +180,18 @@ function GradientsAndBorders() {
       <Specimen detail="Angle, start, end and opacity." name="Gradient fill">
         <div aria-hidden="true" className="h-16 rounded-lg" data-fill="gradient" />
       </Specimen>
-      {borders.map(({ detail, effect }) => (
-        <div
-          className={`${card} min-h-28 content-end overflow-hidden`}
-          data-border-effect={effect}
-          key={effect}
-        >
-          <p className={`${label} capitalize`}>{effect} border</p>
-          <p className={note}>{detail}</p>
-        </div>
-      ))}
+      {borderEffects
+        .filter((effect) => effect !== "none")
+        .map((effect) => (
+          <div
+            className={`${card} min-h-28 content-end overflow-hidden`}
+            data-border-effect={effect}
+            key={effect}
+          >
+            <p className={`${label} capitalize`}>{effect} border</p>
+            <p className={note}>{borderDetails[effect]}</p>
+          </div>
+        ))}
     </div>
   );
 }
@@ -533,7 +536,7 @@ const presets: {
   effect: BackgroundEffect;
   lighting?: "ambient" | "directional" | "edge" | "accent";
   material: MaterialName;
-  border: BorderEffectName;
+  border: BorderEffect;
 }[] = [
   {
     border: "gradient",
@@ -563,7 +566,7 @@ const presets: {
     material: "none",
     name: "Ambient spotlight",
   },
-  { border: "reflective", effect: "mesh", material: "iridescent", name: "Iridescent accent" },
+  { border: "gradient", effect: "mesh", material: "iridescent", name: "Iridescent accent" },
 ];
 
 function Composition() {
@@ -616,7 +619,7 @@ const sections = [
   [
     "borders",
     "03 Gradients & borders",
-    "Gradient fill, gradient ring, beam, reflective and shine.",
+    "Gradient fill and the four shared border effects.",
     GradientsAndBorders,
   ],
   [

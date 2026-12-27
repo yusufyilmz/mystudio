@@ -8,8 +8,10 @@ import { CTABlock, type CTABlockProps } from "./CTABlock";
 
 const actions = (
   <>
-    <Button endIcon={<ArrowUpRight aria-hidden="true" />}>Send a project brief</Button>
-    <Button variant="subtle">See recent work</Button>
+    <Button>Send a project brief</Button>
+    <Button endIcon={<ArrowUpRight aria-hidden="true" />} variant="link">
+      See recent work
+    </Button>
   </>
 );
 
@@ -34,6 +36,14 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("region", { name: "Have a project in mind?" })).toBeVisible();
+    const primary = canvas
+      .getByRole("button", { name: "Send a project brief" })
+      .getBoundingClientRect();
+    const link = canvas.getByRole("button", { name: "See recent work" }).getBoundingClientRect();
+    await expect(link.height).toBe(primary.height);
+    if (link.left >= primary.right) {
+      await expect(link.top).toBe(primary.top);
+    }
   },
 };
 

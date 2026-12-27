@@ -16,6 +16,7 @@ const meta = {
     site: { id: "olive", title: "Olive Kitchen" },
   },
   component: SiteAssistant,
+  title: "PageForge/Assistant/Site Assistant",
 } satisfies Meta<typeof SiteAssistant>;
 export default meta;
 type Story = StoryObj<typeof meta>;

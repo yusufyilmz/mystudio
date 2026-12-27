@@ -97,7 +97,7 @@ export function SectionFields({ section, edit, choose, clear }: SectionFieldsPro
                   onClick={() => edit({ id: node.id, type: "remove" })}
                   size="icon-sm"
                   tooltip="Remove layout group"
-                  variant="neutral"
+                  variant="ghost"
                 >
                   <Trash2 />
                 </Button>

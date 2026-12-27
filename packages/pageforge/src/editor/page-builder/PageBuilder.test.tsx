@@ -19,7 +19,7 @@ import { PageBuilder, type PageBuilderProps } from "./PageBuilder";
 
 // Every edit redraws the builder. A short history reaches the undo limit without 100 redraws.
 const historyLimit = vi.hoisted(() => 3);
-vi.mock("../../document/sections/history", async (importOriginal) => {
+vi.mock(import("../../document/sections/history"), async (importOriginal) => {
   const history = await importOriginal<typeof import("../../document/sections/history")>();
   return {
     ...history,
@@ -574,7 +574,12 @@ describe("Page Builder section handoff", () => {
   it("keeps the outline, canvas and row inspector on the selected item without a draft edit", () => {
     const { props, services } = splitPage();
     const { container } = render(<PageBuilder {...props} />);
+    const outline = screen.getByRole("button", { expanded: false, name: "Outline" });
+    expect(outline.dataset.slot).toBe("menu-item");
+    expect(outline.hasAttribute("data-active")).toBe(false);
     click("Outline");
+    expect(outline.dataset.active).toBe("true");
+    expect(outline.getAttribute("aria-expanded")).toBe("true");
     click("Left column");
     expect(container.querySelector("[data-selected-slot]")).toBeTruthy();
     expect(screen.getByText("Row 1").closest("details")?.open).toBe(true);

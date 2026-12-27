@@ -77,6 +77,15 @@ export function requireUserProfileWorkspace(providedClient?: SupabaseDbClient) {
   return openProfileWorkspace(true, providedClient);
 }
 
+function accountPhoto(metadata?: Record<string, unknown>) {
+  for (const value of [metadata?.avatar_url, metadata?.picture]) {
+    if (typeof value !== "string") continue;
+    const url = URL.parse(value);
+    if (url?.protocol === "https:" && !url.username && !url.password) return url.href;
+  }
+  return undefined;
+}
+
 /** Resolve the current account's navigation without provisioning its editor. */
 export async function readProfileNavigation() {
   const client = await createClient();
@@ -87,6 +96,7 @@ export async function readProfileNavigation() {
   if (error || !user?.email_confirmed_at) return null;
   const profile = await readOwnedProfileUsername(client, user.id);
   return {
+    avatarUrl: accountPhoto(user.user_metadata),
     isPortfolioAdmin: () => isPortfolioAdmin(client),
     username: profile.error ? undefined : (profile.data?.username ?? undefined),
   };

@@ -6,23 +6,25 @@ const mocks = vi.hoisted(() => ({
   review: vi.fn<() => Promise<object | null>>(async () => ({})),
   upload: vi.fn(async () => "40000000-0000-4000-8000-000000000009"),
 }));
-vi.mock("@mystudio/services/auth", () => ({
+vi.mock(import("@mystudio/services/auth"), () => ({
   AuthAccessError: class extends Error {},
   sameOrigin: (request: Request) => request.headers.get("origin") === "https://studio.test",
 }));
-vi.mock("@/lib/pageforge/access/builder-access", () => ({ isPageForgeEnabled: () => true }));
-vi.mock("@internal/lib/services/pageforge-releases", () => ({
+vi.mock(import("@/lib/pageforge/access/builder-access"), () => ({
+  isPageForgeEnabled: () => true,
+}));
+vi.mock(import("@internal/lib/services/pageforge-releases"), () => ({
   getPageForgeReleases: async () => ({
     review: mocks.review,
     uploadAsset: mocks.upload,
     uploadMotion: mocks.motion,
   }),
 }));
-vi.mock("@/lib/pageforge/media/motion-rendition", () => ({
+vi.mock(import("@/lib/pageforge/media/motion-rendition"), () => ({
   MotionUnavailableError: class extends Error {},
   makePageForgeMotion: mocks.prepare,
 }));
-vi.mock("@/lib/pageforge/media/image-rendition", () => ({
+vi.mock(import("@/lib/pageforge/media/image-rendition"), () => ({
   makePageForgeRendition: async () => "encoded",
   pageForgeImageLimit: 2_000_000,
 }));

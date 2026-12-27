@@ -1,11 +1,4 @@
-/*
- * data-border-effect="gradient | beam | reflective | shine" draws on ::before, so the element
- * needs position: relative (and overflow: hidden for shine). The ring follows its radius and
- * never takes the pointer. Reduced motion stops the beam and hides the shine.
- */
-
-/* === Border and shine === */
-
+/* Keep the stroke off the content, including during a shine pass. */
 @property --effect-beam-angle {
   syntax: "<angle>";
   inherits: false;
@@ -16,8 +9,15 @@
 :is(
   [data-border-effect="gradient"],
   [data-border-effect="beam"],
-  [data-border-effect="reflective"]
+  [data-border-effect="shine"],
+  [data-border-effect="luminous"]
 )::before {
+  --edge: var(--effect-gradient-start);
+  --edge-end: color-mix(
+    in oklab,
+    oklch(from var(--edge) l c calc(h + 85)) 80%,
+    var(--effect-gradient-end)
+  );
   position: absolute;
   inset: 0;
   padding: var(--effect-border-width);
@@ -30,36 +30,41 @@
   mask-composite: exclude;
 }
 
+/* Paint a single rim on compact controls and keep it above any decorative fill. */
+[data-slot="button"][data-border-effect] {
+  border-color: transparent;
+}
+
+[data-slot="button"][data-border-effect]::before {
+  z-index: 1;
+  padding: min(2px, var(--effect-border-width));
+}
+
+[data-slot="button"][data-border-effect="beam"]::before {
+  padding: min(2px, var(--effect-beam-width));
+}
+
+[data-slot="button"]:is(
+  [data-variant="primary"],
+  [data-variant="destructive"]
+)[data-border-effect]::before {
+  --edge: currentColor;
+  --edge-end: color-mix(in oklab, currentColor 32%, transparent);
+  --effect-shine-color: var(--primary);
+}
+
 [data-border-effect="gradient"]::before {
   background: linear-gradient(
     var(--effect-gradient-angle),
-    var(--effect-gradient-start),
+    var(--edge),
     color-mix(in srgb, var(--effect-gradient-end) 65%, transparent),
     var(--effect-gradient-end)
   );
   opacity: var(--effect-gradient-opacity);
 }
 
-/* A short beam travels around a faint base ring. */
-[data-border-effect="beam"]::before {
-  padding: var(--effect-beam-width);
-  background:
-    conic-gradient(
-      from var(--effect-beam-angle),
-      transparent 0% 62%,
-      color-mix(in srgb, var(--effect-gradient-start) 70%, transparent) 76%,
-      var(--effect-gradient-end) 86%,
-      transparent 100%
-    ),
-    linear-gradient(
-      color-mix(in srgb, var(--effect-gradient-start) var(--effect-beam-track-opacity), transparent)
-        0 0
-    );
-  opacity: var(--effect-beam-intensity);
-}
-
-/* Light catches the top-left edge and fades along the sides. */
-[data-border-effect="reflective"]::before {
+/* Iridescent Accent catches light along the edge without tinting the surface. */
+[data-border-effect="gradient"][data-border-tone="neutral"]::before {
   background: linear-gradient(
     var(--effect-gradient-angle),
     color-mix(in srgb, var(--foreground) 55%, transparent) 0%,
@@ -67,23 +72,72 @@
     color-mix(in srgb, var(--foreground) 40%, transparent) 55%,
     color-mix(in srgb, var(--foreground) 18%, transparent) 100%
   );
-  opacity: var(--effect-reflective-opacity);
 }
 
-/* A soft highlight band that sweeps across once. */
+/* Preserve contrast along the entire edge of a compact control. */
+[data-slot="button"][data-border-effect="gradient"]::before {
+  background: linear-gradient(var(--effect-gradient-angle), var(--edge), var(--edge-end));
+}
+
+/* A single moving point on a faint track. */
+[data-border-effect="beam"]::before {
+  padding: var(--effect-beam-width);
+  background:
+    conic-gradient(
+      from var(--effect-beam-angle),
+      transparent 65%,
+      var(--edge) 86% 89%,
+      transparent 92%
+    ),
+    linear-gradient(
+      color-mix(in srgb, var(--edge) var(--effect-beam-track-opacity), transparent) 0 0
+    );
+  opacity: var(--effect-beam-intensity);
+}
+
+/* The diagonal highlight crosses once and leaves a softly tinted rim. */
 [data-border-effect="shine"]::before {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  content: "";
-  background: linear-gradient(
-    var(--effect-shine-angle),
-    transparent 30%,
-    color-mix(in srgb, var(--effect-shine-color) var(--effect-shine-strength), transparent) 48%,
-    transparent 59%
-  );
+  background:
+    linear-gradient(
+      var(--effect-shine-angle),
+      transparent 38%,
+      var(--edge) 48%,
+      var(--effect-shine-color) 50%,
+      var(--edge) 52%,
+      transparent 62%
+    )
+    100% 0 / 250% 100%,
+    linear-gradient(color-mix(in srgb, var(--edge) var(--effect-shine-strength), transparent) 0 0);
   opacity: var(--effect-shine-opacity);
-  translate: -100% 0;
+}
+
+/* Keep the halo outside the masked stroke. Explicit elevation utilities still win. */
+@layer components {
+  [data-border-effect="luminous"] {
+    --luminous-shadow: 0 0 calc(5 * var(--effect-border-width))
+      color-mix(in srgb, var(--primary) 36%, transparent);
+    box-shadow: var(--luminous-shadow);
+  }
+}
+
+/* A requested halo takes precedence over a ghost button's resting shadow-none. */
+@layer utilities {
+  [data-variant="ghost"][data-border-effect="luminous"] {
+    box-shadow: var(--luminous-shadow);
+  }
+}
+
+[data-border-effect="luminous"]::before {
+  background: repeating-conic-gradient(
+    from var(--effect-beam-angle),
+    var(--edge),
+    var(--effect-shine-color) 12deg,
+    var(--edge) 24deg,
+    var(--edge-end) 75deg,
+    color-mix(in srgb, var(--edge) 20%, transparent) 120deg,
+    var(--edge) 180deg
+  );
+  opacity: var(--effect-gradient-opacity);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -92,27 +146,26 @@
       infinite;
   }
 
-  /* Sweeps once on load, and again each time the parent is hovered or focused. */
+  [data-border-effect="luminous"]::before {
+    animation: effect-border-beam calc(3.2s * var(--recipe-loop)) linear infinite;
+  }
+
   [data-border-effect="shine"]::before {
     animation: effect-border-shine
       calc(var(--effect-shine-duration) * var(--effect-duration-multiplier))
       var(--effect-shine-easing) both;
   }
 
-  :is(:hover, :focus-within) > [data-border-effect="shine"]::before,
-  [data-border-effect="shine"]:is(:hover, :focus-within)::before {
+  [data-border-effect="shine"]:is(:hover, :focus-within)::before,
+  :is(:hover, :focus-within)
+    > [data-border-effect="shine"]:not([data-slot="button"], .navigation-menu-item)::before {
     animation-name: effect-border-shine-again;
   }
 }
 
-/* Reduced motion: the beam stays still and the shine is not drawn. */
 @media (prefers-reduced-motion: reduce) {
   [data-border-effect="beam"]::before {
     --effect-beam-angle: var(--effect-beam-rest-angle);
-  }
-
-  [data-border-effect="shine"]::before {
-    display: none;
   }
 }
 
@@ -127,20 +180,14 @@
 }
 
 @keyframes effect-border-shine {
-  from {
-    translate: -100% 0;
-  }
   to {
-    translate: 100% 0;
+    background-position: 0 0;
   }
 }
 
-/* Same motion under a new name, so the browser restarts it on hover. */
+/* Restart on hover or focus. */
 @keyframes effect-border-shine-again {
-  from {
-    translate: -100% 0;
-  }
   to {
-    translate: 100% 0;
+    background-position: 0 0;
   }
 }

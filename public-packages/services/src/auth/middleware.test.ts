@@ -9,7 +9,7 @@ const { createServerClient, getClaims } = vi.hoisted(() => ({
   getClaims: vi.fn(),
 }));
 
-vi.mock("@supabase/ssr", () => ({ createServerClient }));
+vi.mock(import("@supabase/ssr"), () => ({ createServerClient }));
 
 describe("updateSession", () => {
   beforeEach(() => {

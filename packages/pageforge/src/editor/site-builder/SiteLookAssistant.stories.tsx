@@ -23,6 +23,7 @@ const meta = {
       </div>
     ),
   ],
+  title: "PageForge/Site Builder/Site Look Assistant",
 } satisfies Meta<typeof SiteLookAssistant>;
 
 export default meta;

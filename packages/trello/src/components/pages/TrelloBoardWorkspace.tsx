@@ -8,7 +8,6 @@ import { Card } from "@mystudio/ui/card";
 import { Dialog, DialogContent } from "@mystudio/ui/dialog";
 import { Input } from "@mystudio/ui/input";
 import { Label } from "@mystudio/ui/label";
-import { Textarea } from "@mystudio/ui/textarea";
 import { Typography } from "@mystudio/ui/typography";
 
 import { trelloBoardHref } from "../../board-creation";
@@ -227,13 +226,14 @@ export function TrelloBoardWorkspace({
               {editor.type !== "list" && (
                 <>
                   <Label htmlFor="trello-description">Description</Label>
-                  <Textarea
+                  <Input
                     defaultValue={initial?.desc}
                     disabled={pending}
                     id="trello-description"
                     maxLength={1000}
                     name="description"
                     rows={3}
+                    textarea
                   />
                 </>
               )}

@@ -88,7 +88,7 @@ export function MoveSection({
           onDragStart={(event) => drag.start(event, placement.id)}
           size="icon-sm"
           title={title}
-          variant="neutral"
+          variant="ghost"
         >
           <Move />
         </Button>

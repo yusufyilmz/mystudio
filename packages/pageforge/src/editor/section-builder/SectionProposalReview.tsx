@@ -6,7 +6,7 @@ import { useMessages } from "@internal/config/i18n/react";
 import type { PageForgeSectionDraft } from "@internal/types/page";
 import { AssistantProposal } from "@mystudio/ui/assistant-proposal";
 import { Button } from "@mystudio/ui/button";
-import { TextField } from "@mystudio/ui/text-field";
+import { Input } from "@mystudio/ui/input";
 
 import { applySectionCommands } from "../../document/sections/commands";
 import type { BlockTextName } from "../../document/sections/copy-fields";
@@ -166,7 +166,7 @@ function ReviewForm({ assistant, revision, section, onApply }: Props) {
           )}
         </>
       ) : (
-        <TextField
+        <Input
           className="min-h-16"
           disabled={pending}
           helperText={labels.usage}

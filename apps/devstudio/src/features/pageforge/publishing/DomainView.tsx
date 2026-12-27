@@ -7,9 +7,9 @@ import type { PageForgeDomainClaim } from "@internal/types";
 import { Badge } from "@mystudio/ui/badge";
 import { Button } from "@mystudio/ui/button";
 import { Globe } from "@mystudio/ui/icons";
+import { Input } from "@mystudio/ui/input";
 import { RouterLink } from "@mystudio/ui/link";
 import { StudioPage } from "@mystudio/ui/studio";
-import { TextField } from "@mystudio/ui/text-field";
 
 import { releasePath, sitePath } from "@/lib/pageforge/routes";
 
@@ -90,7 +90,7 @@ function Claim({ claim, attach, verify, detach, canClaim, locale }: Props) {
     return (
       <form action={attach} className={panel}>
         <h2 className="text-xl font-semibold">{labels.add}</h2>
-        <TextField
+        <Input
           disabled={!canClaim}
           label={labels.hostname}
           maxLength={253}

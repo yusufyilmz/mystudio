@@ -57,7 +57,7 @@ export function AppLayout({
       <PageShell
         attributes={{
           "data-accent": appearance.accent,
-          "data-platform": "mydevstudio",
+          "data-platform": "mystudio",
           "data-portfolio-theme": portfolioTheme,
           "data-preview-accent": portfolioTheme ? appearance.accent : undefined,
           "data-theme": defaultTheme,

@@ -9,7 +9,6 @@ import { Button } from "@mystudio/ui/button";
 import { Eye, ImageIcon, Upload, Video } from "@mystudio/ui/icons";
 import { Input } from "@mystudio/ui/input";
 import { RadioButton, RadioGroup } from "@mystudio/ui/radio-group";
-import { TextField } from "@mystudio/ui/text-field";
 
 import { sitePanel } from "./styles";
 
@@ -104,7 +103,7 @@ function UploadForm({ assetsUrl, result }: Pick<Props, "assetsUrl" | "result">) 
         <RadioButton label={t.image} value="image" />
         <RadioButton label={t.motion} value="motion" />
       </RadioGroup>
-      <TextField
+      <Input
         disabled={busy}
         label={motion ? t.motionName : t.imageName}
         maxLength={120}
@@ -112,7 +111,7 @@ function UploadForm({ assetsUrl, result }: Pick<Props, "assetsUrl" | "result">) 
         onChange={changed}
         required
       />
-      <TextField
+      <Input
         accept={motion ? "video/mp4,image/gif" : "image/png,image/jpeg,image/webp"}
         disabled={busy}
         helperText={motion ? t.motionHelp : t.imageHelp}

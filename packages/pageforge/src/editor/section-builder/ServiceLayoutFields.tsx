@@ -2,7 +2,7 @@
 
 import { useMessages } from "@internal/config/i18n/react";
 import { type PageForgeSectionNode, pageForgeGroupSettingsSchema } from "@internal/types/page";
-import { TextField } from "@mystudio/ui/text-field";
+import { Input } from "@mystudio/ui/input";
 
 import { cardCollections } from "../../document/sections/block-layout";
 import { Choice } from "../shared/DesignFields";
@@ -71,7 +71,7 @@ export function ServiceDetailsField({
   const labels = useMessages().studio.sectionLayouts;
   return (
     <>
-      <TextField
+      <Input
         className="min-h-16"
         helperText={labels.comparisonHelp}
         label={labels.details}

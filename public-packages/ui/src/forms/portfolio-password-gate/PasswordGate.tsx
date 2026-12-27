@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "../../actions/button";
 import { Card } from "../../cards/card";
 import { useUiText } from "../../layout/locale";
-import { TextField } from "../text-field";
+import { Input } from "../input";
 import { passwordGateStyles } from "./styles";
 import type { PasswordGateProps } from "./types";
 
@@ -48,7 +48,7 @@ export function PasswordGate({ unlock }: PasswordGateProps) {
             }
           }}
         >
-          <TextField
+          <Input
             autoComplete="current-password"
             disabled={busy}
             label={uiText("portfolioPassword", "Portfolio password")}

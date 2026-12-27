@@ -26,6 +26,7 @@ const meta = {
       </div>
     );
   },
+  title: "PageForge/Section Builder/Group Fields",
 } satisfies Meta<typeof GroupFields>;
 export default meta;
 type Story = StoryObj<typeof meta>;

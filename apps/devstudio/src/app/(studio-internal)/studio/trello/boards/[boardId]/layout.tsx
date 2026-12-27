@@ -43,7 +43,7 @@ export default async function TrelloWorkspacePage({
             <>
               Check the connection and reload the board.
               <span className="mt-xs block">
-                <Button href={`/studio/trello/boards/${boardId}`} variant="subtle">
+                <Button href={`/studio/trello/boards/${boardId}`} variant="outline">
                   Try again
                 </Button>
               </span>

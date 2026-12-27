@@ -2,12 +2,13 @@
 
 import type { ReactNode } from "react";
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Palette } from "lucide-react";
 
+import { Button } from "../../actions/button";
 import { Brand } from "../../navigation/brand";
 import { Link } from "../../navigation/link";
 import { cn } from "../../styles/cn";
-import type { ThemeModeSwitchProps } from "../../theme/controls";
+import { type ThemeModeSwitchProps, ThemeSettingsToggle } from "../../theme/controls";
 import { useUiText } from "../locale";
 import { Footer } from "./Footer";
 import { FooterThemeMode } from "./FooterThemeMode";
@@ -30,11 +31,13 @@ type PageFooterBaseProps = Pick<
   | "groups"
   | "navigationLabel"
 > & {
+  /** Add a shortcut to appearance settings next to the mode switch. */
+  appearance?: boolean;
   /** Language control beside the theme mode. */
   language?: ReactNode;
   /** Translated names for the theme mode control. */
   themeLabels?: ThemeModeSwitchProps["labels"];
-  /** Replaces the theme mode and language controls. */
+  /** Replaces the theme mode, appearance and language controls. */
   settings?: ReactNode;
 };
 
@@ -98,6 +101,19 @@ export function PageFooter(props: PageFooterProps) {
           {props.settings ?? (
             <>
               <FooterThemeMode labels={props.themeLabels} />
+              {props.appearance && (
+                <ThemeSettingsToggle
+                  trigger={
+                    <Button
+                      aria-label={uiText("appearance", "Customize appearance")}
+                      size="icon-lg"
+                      variant="ghost"
+                    >
+                      <Palette aria-hidden="true" size={18} />
+                    </Button>
+                  }
+                />
+              )}
               {props.language}
             </>
           )}

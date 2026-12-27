@@ -7,6 +7,7 @@ import { LanguageSettingsEditor } from "./LanguageSettingsEditor";
 
 const meta = {
   component: LanguageSettingsEditor,
+  title: "PageForge/Portfolio/Language Settings Editor",
 } satisfies Meta<typeof LanguageSettingsEditor>;
 export default meta;
 

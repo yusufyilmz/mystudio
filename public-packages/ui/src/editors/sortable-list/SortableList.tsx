@@ -78,7 +78,7 @@ export function MoveButtons({
         {...action}
         key={direction}
         size={size === "md" ? "icon-lg" : "icon-sm"}
-        variant="neutral"
+        variant="ghost"
       >
         <Icon />
       </Button>

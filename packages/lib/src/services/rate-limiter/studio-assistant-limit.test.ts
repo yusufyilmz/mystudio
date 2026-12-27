@@ -5,12 +5,12 @@ import { allowPortfolioChat } from "./portfolio-chat-limit";
 import { allowJobAssistant, allowStudioAssistant } from "./studio-assistant-limit";
 
 const evaluate = vi.hoisted(() => vi.fn());
-vi.mock("@upstash/redis", () => ({
+vi.mock(import("@upstash/redis"), () => ({
   Redis: class {
     eval = evaluate;
   },
 }));
-vi.mock("@internal/config/env", () => ({ env: process.env }));
+vi.mock(import("@internal/config/env"), () => ({ env: process.env }));
 
 describe("Shared daily budgets", () => {
   beforeEach(() => {

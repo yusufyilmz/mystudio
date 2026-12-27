@@ -5,7 +5,7 @@ import { type ReactNode, useId, useRef, useState } from "react";
 import { ArrowRightLeft, Check, X } from "lucide-react";
 
 import { Button } from "../../actions/button";
-import { Textarea } from "../../forms/textarea";
+import { Input } from "../../forms/input";
 import { useUiText } from "../../layout/locale";
 import { MenuItem } from "../../overlays/menu-item";
 import { cn } from "../../styles/cn";
@@ -153,9 +153,9 @@ export function BoardComposer({
         if (title.trim()) onCreateCard?.(title.trim());
       }}
     >
-      <Textarea
+      <Input
         aria-label={uiText("cardTitle", "Card title")}
-        className="resize-none"
+        className="min-h-16 resize-none"
         onChange={(event) => setTitle(event.target.value)}
         onKeyDown={(event) => {
           if (event.nativeEvent.isComposing) return;
@@ -172,6 +172,7 @@ export function BoardComposer({
         placeholder={uiText("enterCardTitle", "Enter a card title…")}
         ref={focusTitle}
         rows={2}
+        textarea
         value={title}
       />
       <div className="flex flex-wrap gap-s">

@@ -6,9 +6,9 @@ const mocks = vi.hoisted(() => ({
   session: vi.fn(),
   trello: vi.fn(),
 }));
-vi.mock("@/lib/platform/home/get-home-links", () => ({ getHomeSession: mocks.session }));
-vi.mock("@/lib/jobs/get-config", () => ({ jobAlertConfig: mocks.relay }));
-vi.mock("@/lib/boards/get-config", () => ({ trelloConfig: mocks.trello }));
+vi.mock(import("@/lib/platform/home/get-home-links"), () => ({ getHomeSession: mocks.session }));
+vi.mock(import("@/lib/jobs/get-config"), () => ({ jobAlertConfig: mocks.relay }));
+vi.mock(import("@/lib/boards/get-config"), () => ({ trelloConfig: mocks.trello }));
 
 import { ProfileMenu } from "./ProfileMenu";
 
@@ -21,6 +21,12 @@ describe("account menu links", () => {
       .mockResolvedValue({ action: ownerAction, isPortfolioAdmin: mocks.adminStatus });
     mocks.relay.mockReset().mockReturnValue(null);
     mocks.trello.mockReset().mockReturnValue(null);
+  });
+
+  it("passes the verified account photo to the profile menu", async () => {
+    const avatarUrl = "https://cdn.example.test/photo.png";
+    mocks.session.mockResolvedValue({ action: ownerAction, avatarUrl, isPortfolioAdmin: null });
+    expect((await ProfileMenu({ action: ownerAction }))?.props.imageSrc).toBe(avatarUrl);
   });
 
   it("offers Trello only to administrators with a configured connection", async () => {

@@ -17,7 +17,7 @@ const text = field.type === "INSTANCE" ? field.getString("Text") : undefined;
 const badge = layout === "stacked" ? instance.findInstance("Context badge") : undefined;
 const badgeCode =
   badge?.type === "INSTANCE"
-    ? figma.code`<ChatContextBadge${renderProp("label", badge.getString("Label"))} />`
+    ? figma.code`<Tag size="m" label={<span className="flex items-center gap-1.5"><AssistantGlyph />${badge.getString("Label")}</span>} />`
     : undefined;
 const busy = state === "generating";
 const value = state === "filled" || busy ? (text ?? "") : "";
@@ -28,7 +28,12 @@ export default {
   id: "mystudio-v2-chat-input",
   imports: [
     'import { ChatInput } from "@mystudio/ui/chat-input";',
-    ...(badgeCode ? ['import { ChatContextBadge } from "@mystudio/ui/chat-context-badge";'] : []),
+    ...(badgeCode
+      ? [
+          'import { Tag } from "@mystudio/ui/tag";',
+          'import { AssistantGlyph } from "@mystudio/ui/icons";',
+        ]
+      : []),
   ],
   metadata: { nestable: true, props: { busy, placeholder, value } },
 };

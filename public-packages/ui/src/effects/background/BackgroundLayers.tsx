@@ -155,7 +155,8 @@ function DecorativeLayers({
   );
 }
 
-function BorderAccentLayer({ accent }: { accent: BorderAccent }) {
+export function BorderAccentLayer({ accent }: { accent: BorderAccent }) {
+  if (accent === "none") return null;
   const {
     position,
     size = 4,

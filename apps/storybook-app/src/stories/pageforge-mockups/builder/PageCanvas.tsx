@@ -208,7 +208,7 @@ function Placement({ study, open, insertAt, item, slot }: Props & { item: Item; 
             aria-label={`Edit ${item.kind}`}
             className={css.hit}
             onClick={() => open(item.id)}
-            variant="unstyled"
+            unstyled
           />
           <Button
             aria-label={`Edit section · ${item.kind}`}
@@ -245,7 +245,7 @@ function Placement({ study, open, insertAt, item, slot }: Props & { item: Item; 
           onDragStart={(e) => study.startDrag(e, { id: item.id, type: "move" })}
           size="icon-sm"
           title="Drag to move or click for options"
-          variant="neutral"
+          variant="ghost"
         >
           <GripVertical />
         </Button>
@@ -421,7 +421,7 @@ function SiteHeader({ study }: { study: Study }) {
                     ?.querySelector(`[data-pick="${item.id}"]`)
                     ?.scrollIntoView({ block: "start" })
                 }
-                variant="unstyled"
+                unstyled
               >
                 {name === "Profile" ? "About" : name}
                 {name === "Contact" && <ArrowUpRight size={14} />}

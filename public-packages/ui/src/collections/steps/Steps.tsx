@@ -106,7 +106,7 @@ export function Steps({
                 disabled={disabled}
                 onClick={() => onStepChange(index)}
                 type="button"
-                variant="unstyled"
+                unstyled
               >
                 {rowContent}
               </Button>

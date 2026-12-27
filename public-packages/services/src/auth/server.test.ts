@@ -3,7 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createClient } from "./server.ts";
 
 const set = vi.hoisted(() => vi.fn());
-vi.mock("next/headers.js", () => ({ cookies: async () => ({ getAll: () => [], set }) }));
+vi.mock(
+  import("next/headers.js"),
+  () => ({ cookies: async () => ({ getAll: () => [], set }) }) as any,
+);
 
 describe("Supabase verifier cookies", () => {
   afterEach(() => {

@@ -16,6 +16,8 @@ export type EditorWorkspaceProps = {
   onViewChange?: (view: "edit" | "preview") => void;
   groups: readonly EditorNavigationGroup[];
   heading?: ReactNode;
+  /** Keep the heading in place and scroll the editor within the remaining viewport. */
+  scrollContent?: boolean;
   sectionIcons?: Readonly<Record<string, LucideIcon>>;
   username: string;
   disabled?: boolean;

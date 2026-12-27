@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import type { PageForgePageContent } from "@internal/types";
 import type { PageForgePageDraft } from "@internal/types/page";
 import { Button } from "@mystudio/ui/button";
-import { PreviewToolbar } from "@mystudio/ui/preview-toolbar";
+import { Toolbar } from "@mystudio/ui/toolbar";
 
 import { type PageForgeLookId, pageForgeLookAppearance } from "../../catalog/templates/looks";
 import { starterArtworkIds, starterArtworkUrl } from "../../catalog/templates/starter-artwork";
@@ -80,7 +80,8 @@ export function TemplateLivePreview({
           ))}
         </nav>
         <div className="flex flex-wrap items-center justify-center gap-xs">
-          <PreviewToolbar
+          <Toolbar
+            variant="preview"
             {...toolbar}
             className="gap-xs border-0 p-0 [&_fieldset:first-child]:hidden sm:[&_fieldset:first-child]:flex"
           />

@@ -49,18 +49,13 @@ const button = link.extend({
   size: z.enum(["sm", "md", "lg", "xl"]).optional(),
   style: z
     .preprocess(
-      (style) => (style === "default" ? "primary" : style),
-      z.enum([
-        "primary",
-        "subtle",
-        "outline",
-        "secondary",
-        "ghost",
-        "text",
-        "link",
-        "destructive",
-        "unstyled",
-      ]),
+      (style) => {
+        if (style === "default") return "primary";
+        if (style === "subtle") return "outline";
+        if (style === "text" || style === "unstyled") return "ghost";
+        return style;
+      },
+      z.enum(["primary", "secondary", "outline", "ghost", "link", "destructive"]),
     )
     .optional(),
 });
@@ -76,13 +71,14 @@ const actionRegion = {
   showActions: z.boolean().optional(),
   wrap: z.boolean().optional(),
 };
-const header = z.strictObject({
+export const pageForgeSectionHeaderSchema = z.strictObject({
   ...actionRegion,
   accent: title.optional(),
   description: description.optional(),
   eyebrow: title.optional(),
   layout: z.enum(["standalone", "responsive"]).optional(),
   level: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+  size: z.enum(["sm", "md", "lg"]).optional(),
   stat: z
     .strictObject({
       caption: title.optional(),
@@ -93,18 +89,26 @@ const header = z.strictObject({
     .optional(),
   textEffect: z.enum(["none", "gradient"]).optional(),
   title: title.optional(),
-  variant: z
-    .enum([
-      "standard",
-      "display-sm",
-      "display",
-      "display-lg",
-      "theme-accent",
-      "library",
-      "library-stat",
-    ])
-    .optional(),
 });
+
+// Convert older saved sections before strict validation. Never write variant back to the document.
+const header = z.preprocess((value) => {
+  if (!value || typeof value !== "object" || !("variant" in value)) return value;
+  const { variant, ...fields } = value;
+  switch (variant) {
+    case "standard":
+    case "theme-accent":
+      return { size: "md", ...fields };
+    case "display-sm":
+    case "display":
+    case "display-lg":
+    case "library":
+    case "library-stat":
+      return { size: "lg", ...fields };
+    default:
+      return value;
+  }
+}, pageForgeSectionHeaderSchema);
 const linksLayout = z.enum(["row", "grid", "stack"]).optional();
 const footer = z.strictObject({
   ...actionRegion,

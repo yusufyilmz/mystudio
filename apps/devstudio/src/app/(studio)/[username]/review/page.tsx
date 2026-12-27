@@ -32,6 +32,7 @@ export default async function PortfolioReviewPage({
       <PageBanner
         description="Review referrals submitted for your portfolio."
         eyebrow="Portfolio moderation"
+        sticky
         title="Pending reviews"
       />
       {reviews ? (

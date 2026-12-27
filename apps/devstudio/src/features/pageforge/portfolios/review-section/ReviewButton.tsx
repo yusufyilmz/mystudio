@@ -48,7 +48,7 @@ export function ReviewButton({ handleReview, id, name, updatedAt }: ReviewButton
           disabled={Boolean(saving)}
           onClick={() => decide(ReviewState.REJECTED)}
           type="button"
-          variant="subtle"
+          variant="outline"
         >
           {saving === ReviewState.REJECTED ? "Rejecting…" : "Reject"}
         </Button>

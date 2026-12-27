@@ -221,7 +221,7 @@ function ReviewTable({ data, selectedRowIds = [], ...props }: DataTableProps<Sec
             align="end"
             mode="menu"
             trigger={
-              <Button size="icon-sm" tooltip={`Actions for ${original.title}`} variant="neutral">
+              <Button size="icon-sm" tooltip={`Actions for ${original.title}`} variant="ghost">
                 <MoreHorizontal />
               </Button>
             }
@@ -276,7 +276,7 @@ function ReviewTable({ data, selectedRowIds = [], ...props }: DataTableProps<Sec
                 onClick={() => setPage(0)}
                 size="icon-sm"
                 tooltip="First page"
-                variant="neutral"
+                variant="ghost"
               >
                 <ChevronsLeft />
               </Button>
@@ -285,7 +285,7 @@ function ReviewTable({ data, selectedRowIds = [], ...props }: DataTableProps<Sec
                 onClick={() => setPage(page - 1)}
                 size="icon-sm"
                 tooltip="Previous page"
-                variant="neutral"
+                variant="ghost"
               >
                 <ChevronLeft />
               </Button>
@@ -294,7 +294,7 @@ function ReviewTable({ data, selectedRowIds = [], ...props }: DataTableProps<Sec
                 onClick={() => setPage(page + 1)}
                 size="icon-sm"
                 tooltip="Next page"
-                variant="neutral"
+                variant="ghost"
               >
                 <ChevronRight />
               </Button>
@@ -303,7 +303,7 @@ function ReviewTable({ data, selectedRowIds = [], ...props }: DataTableProps<Sec
                 onClick={() => setPage(pageCount - 1)}
                 size="icon-sm"
                 tooltip="Last page"
-                variant="neutral"
+                variant="ghost"
               >
                 <ChevronsRight />
               </Button>

@@ -7,6 +7,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { X } from "lucide-react";
 
 import { Button } from "../../actions/button";
+import { Card } from "../../cards/card";
 import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
@@ -53,60 +54,64 @@ export function AgentNotice({
     dismissLabelProp === undefined ? uiText("dismissLabel", "Dismiss notice") : dismissLabelProp;
 
   return (
-    <div
-      className={cn(
-        "flex w-full items-start gap-1 rounded-2xl bg-card py-3 pe-1 ps-3.5 shadow-md inset-ring inset-ring-border",
-        className,
-      )}
-      data-arriving={arriving || undefined}
-      data-slot="agent-notice"
-      data-type={type}
-      {...props}
+    <Card
+      asChild
+      borderEffect="gradient"
+      className={cn("w-full flex-row items-start gap-1 py-3 pe-1 ps-3.5", className)}
+      layout="custom"
+      type={type === "tip" ? "glass" : "glass"}
     >
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span
-          className={cn(
-            "text-xs font-medium text-muted-foreground",
-            type === "notification" && "sr-only",
-          )}
-        >
-          {uiText(type, kickers[type])}
-        </span>
-        <span className="text-[13px] leading-[21px] font-semibold text-foreground">{title}</span>
-        {message && (
-          <Typography
-            as="p"
-            className="text-xs leading-[18px] text-muted-foreground"
-            variant="inherit"
+      <div
+        data-arriving={arriving || undefined}
+        data-slot="agent-notice"
+        data-type={type}
+        {...props}
+      >
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <span
+            className={cn(
+              "text-xs font-medium text-muted-foreground",
+              type === "notification" && "sr-only",
+            )}
           >
-            {message}
-          </Typography>
-        )}
-        {showAction && actionLabel && (
-          <div className="flex">
-            <Button
-              className="h-auto min-h-0 max-w-full border-0 p-0 text-[13px] leading-[21px] whitespace-normal underline underline-offset-4"
-              onClick={onAction}
-              size="sm"
-              type="button"
-              variant="link"
+            {uiText(type, kickers[type])}
+          </span>
+          <span className="text-[13px] leading-[21px] font-semibold text-foreground">{title}</span>
+          {message && (
+            <Typography
+              as="p"
+              className="text-xs leading-[18px] text-muted-foreground"
+              variant="inherit"
             >
-              {actionLabel}
-            </Button>
-          </div>
+              {message}
+            </Typography>
+          )}
+          {showAction && actionLabel && (
+            <div className="flex">
+              <Button
+                className="h-auto min-h-0 max-w-full p-0 text-[13px] leading-[21px] whitespace-normal"
+                onClick={onAction}
+                size="sm"
+                type="button"
+                variant="link"
+              >
+                {actionLabel}
+              </Button>
+            </div>
+          )}
+        </div>
+        {onDismiss && (
+          <Button
+            className="size-7"
+            onClick={onDismiss}
+            size="icon-sm"
+            tooltip={dismissLabel}
+            variant="ghost"
+          >
+            <X aria-hidden="true" />
+          </Button>
         )}
       </div>
-      {onDismiss && (
-        <Button
-          className="size-7"
-          onClick={onDismiss}
-          size="icon-sm"
-          tooltip={dismissLabel}
-          variant="neutral"
-        >
-          <X aria-hidden="true" />
-        </Button>
-      )}
-    </div>
+    </Card>
   );
 }

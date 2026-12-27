@@ -25,6 +25,7 @@ const meta = {
     },
     layout: "fullscreen",
   },
+  title: "Assistant/Companion/UI/Guided Companion",
 } satisfies Meta<typeof GuidedCompanion>;
 export default meta;
 type Story = StoryObj<typeof meta>;

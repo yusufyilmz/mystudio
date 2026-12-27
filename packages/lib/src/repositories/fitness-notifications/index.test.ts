@@ -14,7 +14,7 @@ import {
 } from "./index";
 
 const execute = vi.hoisted(() => vi.fn());
-vi.mock("../../db/client", () => ({
+vi.mock(import("../../db/client"), () => ({
   database: () => ({
     execute,
     transaction: (run: (tx: unknown) => Promise<unknown>) => run({ execute }),

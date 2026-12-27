@@ -6,7 +6,7 @@ import { type Effect, effectNames } from "../../effects/presets";
 import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
-import { ChatStarter, type ChatStarterIcon } from "../chat-starter";
+import { type ChatStarterIcon, ChatStarterItem } from "./ChatStarterItem";
 
 export type ChatStarterOption = {
   title: string;
@@ -78,7 +78,7 @@ export function ChatStarters({
         )}
       >
         {starters.map((starter, index) => (
-          <ChatStarter
+          <ChatStarterItem
             composition={starter.composition ?? effectNames[index % effectNames.length]}
             detail={starter.detail}
             disabled={disabled}

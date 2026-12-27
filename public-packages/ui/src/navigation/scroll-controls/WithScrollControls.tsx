@@ -1,17 +1,11 @@
 import type { ReactNode } from "react";
 
+import type { ScrollControlsProps } from "../../effects/foreground/types";
 import { ScrollProgress } from "../../feedback/progress/ScrollProgress";
 import { ScrollButton } from "./ScrollButton";
 import { ScrollToTop } from "./ScrollToTop";
 
-export type ScrollControlsProps = {
-  /** A reading progress bar above the content. */
-  scrollProgress?: boolean;
-  /** A back-to-top button. With `scrollButton` it is the same button, on the last section. */
-  scrollToTop?: boolean;
-  /** Section ids for a floating next-section button. */
-  scrollButton?: readonly string[];
-};
+export type { ScrollControlsProps } from "../../effects/foreground/types";
 
 /** The scroll controls sit beside the surface, which clips its own content and may be transformed. */
 export function WithScrollControls({
@@ -22,8 +16,9 @@ export function WithScrollControls({
 }: ScrollControlsProps & { children: ReactNode }) {
   return (
     <>
-      {scrollProgress ? <ScrollProgress /> : null}
+      {scrollProgress && scrollProgress !== "bottom" ? <ScrollProgress /> : null}
       {children}
+      {scrollProgress === "bottom" ? <ScrollProgress position="bottom" /> : null}
       {scrollButton?.length ? (
         <ScrollButton backToTop={scrollToTop} sectionIds={scrollButton} />
       ) : scrollToTop ? (

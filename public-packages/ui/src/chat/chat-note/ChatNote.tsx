@@ -59,7 +59,7 @@ export function ChatNote({
             onClick={() => setOpen((current) => !current)}
             onKeyDown={handleKeyDown}
             type="button"
-            variant="unstyled"
+            unstyled
           >
             <Info aria-hidden="true" size={14} />
           </Button>

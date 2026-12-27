@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { StudioChatLoader } from "./StudioChatLoader";
 
 const workspace = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/auth/get-auth", () => ({ requireWorkspace: workspace }));
-vi.mock("@/components/account-menu", () => ({ ProfileMenu: () => null }));
-vi.mock("./actions", () => ({
+vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: workspace }));
+vi.mock(import("@/components/account-menu"), () => ({ ProfileMenu: () => null }));
+vi.mock(import("./actions"), () => ({
   chatAssistantProposeAction: vi.fn(),
   chatAssistantStatusAction: vi.fn(),
   chatEditAction: vi.fn(),

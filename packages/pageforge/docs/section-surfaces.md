@@ -30,7 +30,7 @@ Cards and service items keep their original node IDs, text, bindings, media and 
 | Card setting | Saved under `node.card` |
 | --- | --- |
 | Surface | `type` selects default, elevated, ghost, glass, gradient, outline or subtle. `appearance` independently selects default, header, muted, none or subtle. The shared Card resolves appearance over the surface color and border. |
-| Decoration | `composition`, `material`, `effect`, `lighting`, `borderEffect`, `gradient`. Choose `borderEffect="shimmer"` for a moving ring. |
+| Decoration | `composition`, `material`, `effect`, `lighting`, `borderEffect`, `gradient`. Choose `borderEffect="beam"` for a moving ring. |
 | Pattern | The renderer passes `dots` and `grid` to Card. A saved `off` or missing value leaves the pattern unset. |
 | Accent | PageForge stores `accent`, `accentSize` (up to 32 px) and `accentGradient` (two theme colors). The renderer combines them into `borderAccent`. An omitted edge or `off` hides the stripe. |
 | Layout | `layout` selects stack, plain or custom. `fullWidth` and `allowOverflow` follow the shared Card. Group spacing stays independent. |
@@ -39,7 +39,7 @@ Cards and service items keep their original node IDs, text, bindings, media and 
 
 Saved cards with `backdrop="accent"` use `gradient="accent-glow"` unless a gradient was already selected. A saved `none` adds no gradient.
 
-Older cards map primary and accent spotlights to `hoverEffect="spotlight"`. Saved shimmer switches keep the featured offer sweep or add a shimmer border when no other border is set. Explicit effects take priority.
+Older cards map primary and accent spotlights to `hoverEffect="spotlight"`. Saved shimmer switches keep the featured offer sweep or add a beam border when no other border is set. Saved borders named `reflective` and `shimmer` load as `gradient` and `beam` respectively. Explicit effects take priority.
 
 Choose a single **Card content** mode. Omitting `presentation` preserves the original card children. An incompatible option for the selected kind fails validation.
 

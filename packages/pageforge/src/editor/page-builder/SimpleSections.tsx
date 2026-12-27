@@ -84,7 +84,7 @@ export function SimpleSections({
                   onClick={() => setVisible(row.id, !row.visible)}
                   size="icon-sm"
                   tooltip={toggle}
-                  variant="neutral"
+                  variant="ghost"
                 >
                   {row.visible ? <Eye /> : <EyeOff />}
                 </Button>

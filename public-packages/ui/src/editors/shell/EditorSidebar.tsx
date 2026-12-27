@@ -57,7 +57,7 @@ export function EditorSidebar(props: SidebarProps) {
     <div className={open ? "w-[232px] shrink-0" : "w-[64px] shrink-0"}>
       <nav
         aria-label={uiText("editorSections", "Editor sections")}
-        className="fixed start-0 top-[var(--studio-masthead-height,0px)] z-20 h-[calc(100dvh-var(--studio-masthead-height,0px))] w-[inherit]"
+        className="sticky top-[var(--studio-masthead-height,0px)] z-20 h-[calc(100dvh-var(--studio-masthead-height,0px))] w-full"
         data-slot="sidebar-container"
         id={sectionListId}
       >
@@ -96,7 +96,7 @@ export function EditorSidebar(props: SidebarProps) {
                     ? uiText("collapseSidebar", "Collapse sidebar")
                     : uiText("expandSidebar", "Expand sidebar")
                 }
-                variant="neutral"
+                variant="ghost"
               >
                 <PanelLeft aria-hidden="true" />
               </Button>
@@ -117,11 +117,7 @@ export function MobileEditorSidebar(props: SidebarProps) {
   return (
     <Sheet onOpenChange={props.onOpenChange} open={props.open}>
       <SheetTrigger asChild>
-        <Button
-          size="icon-lg"
-          tooltip={uiText("expandSidebar", "Expand sidebar")}
-          variant="neutral"
-        >
+        <Button size="icon-lg" tooltip={uiText("expandSidebar", "Expand sidebar")} variant="ghost">
           <PanelLeft aria-hidden="true" />
         </Button>
       </SheetTrigger>

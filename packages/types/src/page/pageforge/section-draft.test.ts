@@ -18,6 +18,52 @@ const draft = (content: unknown[], extra: object = {}) => ({
 const entries = (n: number, start = 10) => Array.from({ length: n }, (_, i) => text(i + start));
 
 describe("PageForge section draft boundary", () => {
+  it.each([
+    ["standard", "md"],
+    ["theme-accent", "md"],
+    ["display-sm", "lg"],
+    ["display", "lg"],
+    ["display-lg", "lg"],
+    ["library", "lg"],
+    ["library-stat", "lg"],
+  ])("converts %s to a heading size when reading a saved draft", (variant, size) => {
+    const header = { accent: "Design", stat: { label: "Projects", value: "3" }, title: "Work" };
+    expect(
+      pageForgeSectionDraftSchema.parse(draft([], { header: { ...header, variant } })),
+    ).toEqual(draft([], { header: { ...header, size } }));
+  });
+
+  it("round-trips the three heading sizes and rejects unknown styles", () => {
+    for (const size of ["sm", "md", "lg"]) {
+      const saved = draft([], { header: { size, title: "Work" } });
+      expect(pageForgeSectionDraftSchema.parse(JSON.parse(JSON.stringify(saved)))).toEqual(saved);
+    }
+    for (const header of [{ size: "xl" }, { variant: "unknown" }]) {
+      expect(pageForgeSectionDraftSchema.safeParse(draft([], { header })).success).toBe(false);
+    }
+  });
+
+  it.each([
+    ["reflective", "gradient"],
+    ["shimmer", "beam"],
+  ])("migrates the %s border on saved cards and backgrounds", (old, current) => {
+    const saved = (borderEffect: string) =>
+      draft(
+        [{ body: "Read later", card: { borderEffect }, id: id(2), kind: "card", title: "News" }],
+        { background: { borderEffect }, theme: { "bg-border": borderEffect } },
+      );
+    expect(pageForgeSectionDraftSchema.parse(saved(old))).toEqual(saved(current));
+  });
+
+  it("round-trips luminous backgrounds and rejects unknown border effects", () => {
+    const saved = draft([], { background: { borderEffect: "luminous" } });
+    expect(pageForgeSectionDraftSchema.parse(JSON.parse(JSON.stringify(saved)))).toEqual(saved);
+    expect(
+      pageForgeSectionDraftSchema.safeParse(draft([], { background: { borderEffect: "unknown" } }))
+        .success,
+    ).toBe(false);
+  });
+
   it("allows nested cards to bind title and summary while rejecting expressions and foreign scope", () => {
     const source = { collection: "journal", entry: "opening", kind: "post" };
     const title = { ...source, field: "title" };
@@ -112,13 +158,18 @@ describe("PageForge section draft boundary", () => {
     ])
       expect(pageForgeSectionDraftSchema.safeParse(invalid).success).toBe(false);
   });
-  it("normalizes saved default button styles in standalone and grouped actions", () => {
+  it.each([
+    ["default", "primary"],
+    ["subtle", "outline"],
+    ["text", "ghost"],
+    ["unstyled", "ghost"],
+  ])("normalizes saved %s buttons in standalone and grouped actions", (style, expected) => {
     const action = {
       destination: { nodeId: id(2), type: "node" },
       id: id(3),
       kind: "button",
       label: "View",
-      style: "default",
+      style,
     };
     const saved = draft([text(2)], {
       footer: {
@@ -133,8 +184,8 @@ describe("PageForge section draft boundary", () => {
       header: { actions: [action] },
     });
     const parsed = pageForgeSectionDraftSchema.parse(saved);
-    expect(parsed.document.header?.actions).toMatchObject([{ style: "primary" }]);
-    expect(parsed.document.footer?.actions).toMatchObject([{ items: [{ style: "primary" }] }]);
+    expect(parsed.document.header?.actions).toMatchObject([{ style: expected }]);
+    expect(parsed.document.footer?.actions).toMatchObject([{ items: [{ style: expected }] }]);
     expect(pageForgeSectionDraftSchema.parse(parsed)).toEqual(parsed);
   });
 

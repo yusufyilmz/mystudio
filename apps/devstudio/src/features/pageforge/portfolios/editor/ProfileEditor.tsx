@@ -516,7 +516,7 @@ export function ProfileEditor({
   }
   return (
     <div
-      className="studio [max-width:1160px] [padding:var(--studio-top,_36px)_40px_var(--studio-bottom,_80px)] [margin:auto] max-[767px]:[padding:var(--studio-top,_20px)_18px_var(--studio-bottom,_50px)] [&.studio-editor]:[max-width:none] [padding:0_32px_96px_0] max-[767px]:[&.studio-editor]:[padding:20px_16px_104px] [--studio-bottom:0px] studio-editor [&_.editor-workspace-body]:[padding-top:32px] min-[768px]:[&_.editor-workspace-body]:[padding-left:var(--editor-sidebar-gap,_16px)] max-[767px]:[&_.editor-workspace-body]:[padding-top:0] [&_>_.editor-companion[data-placement='floating']]:[--agent-launcher-size:clamp(3.75rem,_8vw,_5.25rem)]"
+      className="studio studio-editor mx-auto px-4 pt-sm md:px-10 md:pt-s [--studio-masthead-height:var(--page-banner-top,4.5625rem)] [&_.editor-workspace-main]:pb-[104px] md:[&_.editor-workspace-main]:pb-24 md:[&_.editor-workspace-body]:pl-[var(--editor-sidebar-gap,16px)] [&_>_.editor-companion[data-placement='floating']]:[--agent-launcher-size:clamp(3.75rem,_8vw,_5.25rem)]"
       id="admin-content"
     >
       <form
@@ -543,7 +543,7 @@ export function ProfileEditor({
                       disabled={editorDisabled}
                       onClick={arrangeLayout}
                       type="button"
-                      variant="subtle"
+                      variant="outline"
                     >
                       Arrange layout
                     </Button>
@@ -555,13 +555,13 @@ export function ProfileEditor({
                           : startFromScratch
                       }
                       type="button"
-                      variant="subtle"
+                      variant="outline"
                     >
                       {saved.profile.templateChosen === false
                         ? "Resume setup"
                         : "Start from scratch"}
                     </Button>
-                    <Button href="/studio/billing" variant="subtle">
+                    <Button href="/studio/billing" variant="outline">
                       Plan and usage
                     </Button>
                   </div>
@@ -575,6 +575,7 @@ export function ProfileEditor({
               }
               description="Update your story, tailor your CV, and preview what you want to share."
               eyebrow="Portfolio editor"
+              sticky
               title="Edit your portfolio"
             >
               <div className="flex flex-wrap items-center gap-3 border-t border-border bg-card/55 px-[clamp(1.125rem,4vw,2.25rem)] py-2 text-[0.8125rem] text-muted-foreground max-[767px]:gap-2 max-[767px]:text-[10px]">
@@ -616,6 +617,7 @@ export function ProfileEditor({
               />
             </DraftPreviewPane>
           }
+          scrollContent
           sectionIcons={sectionIcons}
           username={username}
           view={view}
@@ -701,7 +703,7 @@ export function ProfileEditor({
                 }
               }}
               type="button"
-              variant="subtle"
+              variant="outline"
             >
               Discard changes
             </Button>
@@ -882,7 +884,7 @@ function SharingSettings({
           The public link changes only when you publish the saved username.
         </p>
         {publication}
-        <Button href={downloadHref} variant="subtle">
+        <Button href={downloadHref} variant="outline">
           Download my saved CV
         </Button>
       </div>

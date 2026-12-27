@@ -1,0 +1,18 @@
+// url=https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O?node-id=199-2244
+// source=public-packages/ui/src/forms/input/Input.tsx
+// component=Input
+
+import figma from "figma";
+
+const instance = figma.selectedInstance;
+const text = instance.getString("Text");
+const state = instance.getPropertyValue("state");
+const size = instance.getPropertyValue("size");
+const { renderProp } = figma.helpers.react;
+const hasValue = state === "filled" || state === "focused" || state === "invalid";
+
+export default {
+  example: figma.code`<Input textarea${renderProp("aria-label", text)}${renderProp("aria-invalid", state === "invalid" || undefined)}${renderProp("disabled", state === "disabled" || undefined)}${renderProp("size", size === "portfolio" ? "lg" : undefined)}${renderProp(hasValue ? "defaultValue" : "placeholder", text)} />`,
+  id: "mystudio-v2-textarea",
+  imports: ['import { Input } from "@mystudio/ui/input";'],
+};

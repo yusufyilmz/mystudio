@@ -32,6 +32,7 @@ const meta = {
       </div>
     );
   },
+  title: "UI/Sections/Planning/Reminders",
 } satisfies Meta<typeof Reminders>;
 
 export default meta;

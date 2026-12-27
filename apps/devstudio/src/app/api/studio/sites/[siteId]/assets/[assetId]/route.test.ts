@@ -6,8 +6,10 @@ const mocks = vi.hoisted(() => ({
   poster: vi.fn(async () => "cG5n"),
   video: vi.fn<() => Promise<string | null>>(async () => "MTIzNA=="),
 }));
-vi.mock("@/lib/pageforge/access/builder-access", () => ({ isPageForgeEnabled: () => true }));
-vi.mock("@internal/lib/services/pageforge-releases", () => ({
+vi.mock(import("@/lib/pageforge/access/builder-access"), () => ({
+  isPageForgeEnabled: () => true,
+}));
+vi.mock(import("@internal/lib/services/pageforge-releases"), () => ({
   getPageForgeReleases: async () => ({
     readDraftAsset: mocks.poster,
     readDraftMotion: mocks.video,

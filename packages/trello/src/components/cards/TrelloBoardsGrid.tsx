@@ -8,7 +8,6 @@ import { Flex } from "@mystudio/ui/flex";
 import { LayoutGrid } from "@mystudio/ui/icons";
 import { Input } from "@mystudio/ui/input";
 import { Spinner } from "@mystudio/ui/spinner";
-import { Textarea } from "@mystudio/ui/textarea";
 import { Typography } from "@mystudio/ui/typography";
 
 import { useTrelloBoards } from "../../hooks/useTrelloBoards";
@@ -208,12 +207,13 @@ export const TrelloBoardsGrid: FC<TrelloBoardsGridProps> = ({
               <Typography className="mb-1" variant="small">
                 Description (Optional)
               </Typography>
-              <Textarea
+              <Input
                 id="board-description"
                 onChange={(e) => setNewBoardDescription(e.target.value)}
                 placeholder="Enter board description..."
                 rows={3}
                 style={{ width: "100%" }}
+                textarea
                 value={newBoardDescription}
               />
             </div>

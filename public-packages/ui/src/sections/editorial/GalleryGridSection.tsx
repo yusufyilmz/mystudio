@@ -1,7 +1,7 @@
 import { cn } from "cn";
 
 import { SectionFrame, sectionFrameProseClassName } from "../../section/section-frame";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { SectionItems } from "../content/SectionItems";
 import { isSectionImage } from "../content/section-image";
 import type { SectionProps } from "../types";
@@ -30,8 +30,8 @@ export function GalleryGridSection(
           id={`${section.id}-heading`}
           layout={editorialLayout ? "responsive" : undefined}
           level={2}
+          size={editorialLayout ? "lg" : undefined}
           title={section.title}
-          variant={editorialLayout ? "display-sm" : undefined}
         />
       }
       id={section.id}

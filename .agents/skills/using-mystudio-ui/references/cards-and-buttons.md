@@ -34,7 +34,7 @@ Read this to pick a card or button and its variants. Defaults are in **bold**. T
 | `borderAccent` | top, right, bottom, left or an object | Use `{ position: "top", size: 4, gradient: "var(--primary)" }` to customize one edge |
 | `pattern` | noise, dots, grid, diagonal, stripes, waves | Omit for no texture. Use `dots`, `grid` or `lines` for adjustable spacing |
 | `gradient` | Named or custom gradient | Use `accent-glow` for a tinted wash from the top corner |
-| `borderEffect` | **none**, gradient, beam, reflective, shine, shimmer | `shimmer` draws an arc around the edge |
+| `borderEffect` | **none**, gradient, beam, shine, luminous | `beam` moves one light along the edge |
 | `hoverEffect` | **none**, glow, tilt, glow-and-tilt, spotlight | `spotlight` follows the pointer. Use hover feedback on actionable cards |
 | `motion` | **none**, entrance, fade-in, float, pulse | Moves the whole card or background. Use `{ type: "entrance", delay: 200 }` for a delay in milliseconds. Use `animation` for artwork alone |
 | `composition` | **none**, editorial, studio-glass, premium-beam, ambient-spotlight, iridescent-accent | Sets `effect`, `lighting`, `surface` and `borderEffect` together. Override any one independently |
@@ -50,7 +50,7 @@ Read this to pick a card or button and its variants. Defaults are in **bold**. T
 | `subtle`   | Muted fill                        | Secondary cards                  |
 | `outline`  | Border, transparent fill          | Cards on a tinted background     |
 | `ghost`    | No border, fill or shadow         | Grouping without a surface       |
-| `glass`    | Blurred and translucent           | Over an image or background only |
+| `glass`    | Blur, saturation and a lit rim    | Over an image or background only |
 | `gradient` | Primary to accent tint            | One promoted card                |
 
 If the actions are buttons inside a card, keep the card static. For two cards side by side, use a grid and set each composition directly.
@@ -86,7 +86,7 @@ import { Link } from "@mystudio/ui/link";
 
 export function GuideCard() {
   return (
-    <Card asChild borderEffect="shimmer" foreground={{ pointerCircle: true }} interaction="lift">
+    <Card asChild borderEffect="beam" foreground={{ pointerCircle: true }} interaction="lift">
       <Link href="/guides/publish">Publish your first site</Link>
     </Card>
   );
@@ -107,7 +107,7 @@ export function GuideCard() {
 | `CardTools` | `title`, `description`, `tools` as `{ icon, label, href? }` |
 | `CatalogItemCard` | `kind` app, content, page, template; `state` **default**, selected, unavailable; `title`, `summary`, `media`, `hoverMedia`, `zoomMedia`, `primaryAction`, `secondaryAction` |
 
-Use `<CardContent embedded>` inside a Card that provides spacing and a surface. `CatalogItemCard` uses that option and shares `media`, `hoverMedia` and `zoomMedia` with CardContent. An alternate image takes precedence over zoom. A selected card uses a reflective edge. The primary action uses glass and shows its label by default. Preview uses an eye icon. Pass an action `icon` for an icon-only control and supply its `label` for the tooltip and accessible name.
+Use `<CardContent embedded>` inside a Card that provides spacing and a surface. `CatalogItemCard` uses that option and shares `media`, `hoverMedia` and `zoomMedia` with CardContent. An alternate image takes precedence over zoom. A selected card uses a gradient edge. The primary action uses glass and shows its label by default. Preview uses an eye icon. Pass an action `icon` for an icon-only control and supply its `label` for the tooltip and accessible name.
 
 Give `CardContent` a `media` image and optional `hoverMedia` to swap on pointer hover or keyboard focus. Use `href` to make the entire card a link. Keep essential information visible without hovering.
 
@@ -117,31 +117,31 @@ Give `CardContent` a `media` image and optional `hoverMedia` to swap on pointer 
 
 `Button` from `/button` renders a native button with `type="button"`, so a submit button needs `type="submit"`. With `href` it renders a link.
 
-Actions and links share `ButtonOptions`. Import it, `ButtonSize` and `ButtonVariant` from `@mystudio/ui/button` when typing a wrapper. Square buttons and links require `tooltip` or `aria-label`. An explicit `aria-label` takes precedence.
+Actions and links share `ButtonOptions`. Import it, `ButtonSize` and `ButtonVariant` from `@mystudio/ui/button` when typing a wrapper. Square buttons and links default to `ghost` with a fill only on hover. They require `tooltip` or `aria-label`. An explicit `aria-label` takes precedence.
 
 | Prop | Values | Use |
 | --- | --- | --- |
-| `variant` | **primary**, secondary, subtle, outline, ghost, neutral, text, link, destructive, unstyled | See the table below |
+| `variant` | **primary**, secondary, outline, glass, ghost, link, destructive | See the table below |
 | `size` | xs 24px, sm 28px, **md** 32px, lg 36px, xl 40px, landing 48px or more | Use `landing` only on marketing pages |
 | `size` for icons | icon-xs 24px, icon-sm 28px, icon-md 32px, icon-lg 36px, icon-xl 40px | Square controls with a label for screen readers |
 | `startIcon`, `endIcon` | node | Icons beside the label |
 | `tooltip` | string | Short hint on hover or keyboard focus for enabled buttons and links. Also supplies the accessible name for icon sizes. |
-| `loading`, `loadingLabel` | boolean, text | Native actions only. Shows a spinner and blocks clicks. Translate `loadingLabel` |
-| `appearance` | **classic**, aurora, glass, luminous, signature | A finish for styled buttons and links |
+| `loading`, `loadingLabel` | boolean, text | Native actions only. Shows a progress bar and blocks clicks. Translate `loadingLabel` |
 | `hoverEffect` | **none**, lift, glow, sweep | Hover and focus feedback |
-| `effect` | **none**, shimmer, spotlight | A single shimmer across the face or a pointer spotlight |
-| `borderEffect` | **none**, gradient, beam, reflective, shine, shimmer | Decorate the edge independently of the face |
+| `effect` | **none**, aurora, shimmer, spotlight | A multicolored fill, single sweep or pointer spotlight |
+| `borderEffect` | **none**, gradient, beam, shine, luminous | Decorate the edge independently of the face |
 | `linkAs` | component | Your router's link. `href` can then be a URL object |
 
 | `variant`              | Use for                                           |
 | ---------------------- | ------------------------------------------------- |
-| `primary`              | The one main action of a view                     |
-| `secondary`, `outline` | Actions beside it                                 |
-| `subtle`, `ghost`      | Toolbars and repeated row actions                 |
-| `neutral`              | Borderless controls that inherit the text color   |
-| `text`, `link`         | Low-emphasis actions in copy                      |
+| `primary`              | Main action with Signature shading                |
+| `secondary`, `outline` | Soft fill or a frosted outline                    |
+| `glass`                | Translucent buttons over images or gradients      |
+| `ghost`                | Toolbars, icon controls and repeated row actions  |
+| `link`                 | Text actions with a single gradient underline     |
 | `destructive`          | Confirm deletion with `<Dialog variant="alert">`. |
-| `unstyled`             | Your own look on the button's behavior            |
+
+For a custom layout, use `<Button unstyled>` and supply the styles. Add `href` for navigation.
 
 ```tsx
 import { ActionGroup } from "@mystudio/ui/action-group";
@@ -157,7 +157,7 @@ export function EditorActions({ saving }: { saving: boolean }) {
       <Button href="/preview" variant="outline">
         Preview
       </Button>
-      <Button size="icon-md" tooltip="Delete page" variant="neutral">
+      <Button size="icon-md" tooltip="Delete page" variant="ghost">
         <Trash2 aria-hidden="true" />
       </Button>
     </ActionGroup>

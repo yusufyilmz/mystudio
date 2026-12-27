@@ -214,7 +214,7 @@ function Order({
         onClick={() => onMove(-1)}
         size="icon-sm"
         tooltip={`Move ${label} up`}
-        variant="neutral"
+        variant="ghost"
       >
         <ArrowUp />
       </Button>
@@ -223,7 +223,7 @@ function Order({
         onClick={() => onMove(1)}
         size="icon-sm"
         tooltip={`Move ${label} down`}
-        variant="neutral"
+        variant="ghost"
       >
         <ArrowDown />
       </Button>
@@ -355,7 +355,7 @@ export function OutlinePanel({
                     onClick={() => insertAt(slot.id)}
                     size="icon-sm"
                     tooltip={`Add to ${slotName(page, group, slot)}`}
-                    variant="neutral"
+                    variant="ghost"
                   >
                     <Plus />
                   </Button>

@@ -41,7 +41,7 @@ export function SchedulingEvent({
       data-state={state}
       onClick={onSelect}
       type="button"
-      variant="unstyled"
+      unstyled
     >
       <span
         className={cn(

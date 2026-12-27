@@ -24,6 +24,7 @@ const meta = {
     source: { id: "about", title: "About" },
   },
   component: TranslatePage,
+  title: "PageForge/Site Builder/Translate Page",
 } satisfies Meta<typeof TranslatePage>;
 
 export default meta;

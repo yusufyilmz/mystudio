@@ -1,6 +1,6 @@
 import { type ReactNode, useId } from "react";
 
-import { PortfolioSection as Section } from "../../section/portfolio-section";
+import { SectionWithHeading } from "../../section/section-with-heading";
 import { cn } from "../../styles/cn";
 import { LanguageItem } from "./LanguageItem";
 
@@ -15,11 +15,12 @@ export type LanguagesProps = {
 export function Languages({ className, direction, id, languages, title }: LanguagesProps) {
   const generatedId = useId();
   return (
-    <Section
-      className={cn("@container", className)}
-      eyebrow=""
-      sectionId={id ?? generatedId}
-      title={title}
+    <SectionWithHeading
+      className={cn("portfolio-section @container py-0 @5xl:py-0", className)}
+      headingProps={{ className: "section-heading md:py-0", sticky: true, title }}
+      id={id ?? generatedId}
+      separator={false}
+      width="bleed"
     >
       <ul
         className={cn(
@@ -34,6 +35,6 @@ export function Languages({ className, direction, id, languages, title }: Langua
           </li>
         ))}
       </ul>
-    </Section>
+    </SectionWithHeading>
   );
 }

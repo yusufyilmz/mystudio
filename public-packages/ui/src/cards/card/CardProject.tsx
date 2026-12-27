@@ -101,7 +101,6 @@ function ProjectActions({ links }: { links: { href: string; label: string; prima
       {links.map((link) => (
         <a
           className={buttonVariants({
-            appearance: "classic",
             size: "sm",
             variant: link.primary ? "primary" : "outline",
           })}

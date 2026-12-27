@@ -201,12 +201,12 @@ export function PortfolioEditor(props: EditorProps) {
               href={props.publicOrigin + editCvPath(handle)}
               rel="noopener noreferrer"
               target="_blank"
-              variant="subtle"
+              variant="outline"
             >
               {copy.studio}
             </Button>
             <form action="/logout" method="post" onSubmit={signOut}>
-              <Button type="submit" variant="subtle">
+              <Button type="submit" variant="outline">
                 {copy.signOut}
               </Button>
             </form>
@@ -229,7 +229,7 @@ export function PortfolioEditor(props: EditorProps) {
                 onClick={state.undo}
                 size="icon-lg"
                 tooltip={copy.undo}
-                variant="neutral"
+                variant="ghost"
               >
                 <Undo2 aria-hidden />
               </Button>
@@ -238,7 +238,7 @@ export function PortfolioEditor(props: EditorProps) {
                 onClick={state.redo}
                 size="icon-lg"
                 tooltip={copy.redo}
-                variant="neutral"
+                variant="ghost"
               >
                 <Redo2 aria-hidden />
               </Button>

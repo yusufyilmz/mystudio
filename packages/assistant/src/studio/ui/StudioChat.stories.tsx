@@ -49,6 +49,7 @@ const meta = {
   component: StudioChat,
   id: "assistant-src-studio-ui-studiochat",
   parameters: { layout: "fullscreen", pageCanvas: true },
+  title: "Assistant/Studio/UI/Studio Chat",
 } satisfies Meta<typeof StudioChat>;
 export default meta;
 type Story = StoryObj<typeof meta>;

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Bold, Italic, Underline } from "lucide-react";
-import { expect, waitFor } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 
 import { StoryGallery } from "../../__mocks__/StoryGallery";
 import { ToggleGroup, ToggleGroupItem } from "./index";
@@ -8,6 +8,7 @@ import { ToggleGroup, ToggleGroupItem } from "./index";
 const meta = {
   component: ToggleGroup,
   parameters: { layout: "centered" },
+  tags: ["autodocs"],
   title: "UI/Actions/Toggle Group",
 } satisfies Meta<typeof ToggleGroup>;
 export default meta;
@@ -63,6 +64,53 @@ export const Disabled: Story = {
   args: { ...Single.args, disabled: true },
 };
 
+const options = [
+  { label: "All", value: "all" },
+  { label: "Drafts", value: "drafts" },
+  { label: "Published", value: "published" },
+];
+
+export const Required: Story = {
+  args: { "aria-label": "Show", onValueChange: fn(), options, type: "required" },
+  play: async ({ canvas, args, userEvent }) => {
+    const all = canvas.getByRole("radio", { name: "All" });
+    await userEvent.click(all);
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    await userEvent.keyboard("{ArrowRight>}");
+    await waitFor(() => expect(canvas.getByRole("radio", { name: "Drafts" })).toBeChecked());
+    await userEvent.keyboard("{/ArrowRight}");
+    await expect(args.onValueChange).toHaveBeenCalledWith("drafts");
+    await userEvent.click(all);
+  },
+};
+
+export const RequiredButtons: Story = {
+  args: {
+    "aria-label": "Show",
+    onValueChange: fn(),
+    options: options.map((option) => ({ ...option, disabled: option.value === "published" })),
+    presentation: "buttons",
+    type: "required",
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.tab();
+    const all = canvas.getByRole("button", { name: "All" });
+    const drafts = canvas.getByRole("button", { name: "Drafts" });
+    await expect(all).toHaveFocus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await waitFor(() => expect(drafts).toHaveFocus());
+    await expect(all).toHaveAttribute("aria-pressed", "true");
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onValueChange).toHaveBeenCalledWith("drafts");
+    await expect(drafts).toHaveAttribute("aria-pressed", "true");
+  },
+};
+
 export const AllVariants: StoryObj = {
-  render: () => <StoryGallery stories={{ Disabled, default: meta, Multiple, Single }} />,
+  render: () => (
+    <StoryGallery
+      stories={{ Disabled, default: meta, Multiple, Required, RequiredButtons, Single }}
+    />
+  ),
 };

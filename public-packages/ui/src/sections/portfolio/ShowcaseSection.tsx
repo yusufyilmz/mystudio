@@ -1,7 +1,7 @@
 import { cn } from "cn";
 
 import { SectionFrame, sectionFrameProseClassName } from "../../section/section-frame";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { SectionItems } from "../content/SectionItems";
 import type { SectionProps } from "../types";
 import { ShowcaseTemplateGallery, type TemplateGalleryActions } from "./ShowcaseTemplateGallery";
@@ -32,8 +32,8 @@ export function ShowcaseSection(
           id={`${section.id}-heading`}
           layout={layout ? "responsive" : undefined}
           level={2}
+          size={layout ? "lg" : undefined}
           title={section.title}
-          variant={layout ? "display" : undefined}
         />
       }
       id={section.id}

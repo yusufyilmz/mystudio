@@ -1,6 +1,6 @@
 import type { ElementType } from "react";
 
-import type { AgentAvatarAgent } from "@mystudio/ui/agent-avatar";
+import type { AgentAvatarAgent } from "@mystudio/ui/agent-companion";
 
 export type AgentNotice = {
   id: string;

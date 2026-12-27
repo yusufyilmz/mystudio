@@ -4,24 +4,23 @@ import { type ComponentProps, type ReactNode, useId } from "react";
 
 import { Card, type CardOptions, type CardProps } from "../../cards/card";
 import { cn } from "../../styles/cn";
-import {
-  PageHeading,
-  type PageHeadingContent,
-  type PageHeadingProps,
-  type PageHeadingRole,
-} from "../../typography/page-heading";
+import { SectionHeading, type SectionHeadingProps } from "../../typography/section-heading";
 import { isLocalLayout, viewStateStyles as styles } from "./styles";
 
 export type ViewStateLayout = keyof typeof styles.layout;
 
-export type ViewStateProps = PageHeadingContent &
-  Pick<CardProps, "loading"> &
+export type ViewStateProps = {
+  title: string;
+  description?: string;
+  eyebrow?: string;
+  level?: SectionHeadingProps["level"];
+} & Pick<CardProps, "loading"> &
   Omit<CardOptions, "interaction" | "hoverEffect"> &
-  Pick<PageHeadingProps, "textEffect" | "actions"> &
+  Pick<SectionHeadingProps, "textEffect" | "actions" | "accent"> &
   Pick<ComponentProps<"section">, "className" | "id" | "lang" | "style" | "dir"> & {
     layout?: ViewStateLayout;
-    /** Visual style. Use level for the heading hierarchy. */
-    headingRole?: Exclude<PageHeadingRole, "off">;
+    /** Title size. Use level for the heading hierarchy. */
+    headingSize?: SectionHeadingProps["size"];
     /** Announce only the text. Interactive actions stay outside the live region. */
     announcement?: "alert" | "status" | "off";
     icon?: ReactNode;
@@ -30,7 +29,7 @@ export type ViewStateProps = PageHeadingContent &
     "data-variant"?: string;
   };
 
-/** A custom message with a static Card, a PageHeading and optional actions. */
+/** A custom message with a static Card, a SectionHeading and optional actions. */
 export function ViewState({
   accent,
   actions,
@@ -42,7 +41,7 @@ export function ViewState({
   description,
   dir,
   eyebrow,
-  headingRole,
+  headingSize,
   icon,
   id,
   lang,
@@ -65,11 +64,13 @@ export function ViewState({
       className={cn("min-w-0", inline ? "@lg:flex-1" : "w-full")}
       role={announcement === "off" ? undefined : announcement}
     >
-      <PageHeading
-        heading={heading}
-        role={headingRole ?? (local ? "compact" : "centered-page")}
+      <SectionHeading
+        {...heading}
+        className={cn(!stacked && "[&_p]:mx-auto", local && !headingSize && "gap-xs text-sm")}
+        id={titleId}
+        layout="responsive"
+        size={headingSize ?? (local ? "sm" : "md")}
         textEffect={textEffect}
-        titleId={titleId}
       />
     </div>
   );

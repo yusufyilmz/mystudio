@@ -7,16 +7,16 @@ const mocks = vi.hoisted(() => ({
   oauth: vi.fn(),
   setCookie: vi.fn(),
 }));
-vi.mock("next/headers", () => ({
+vi.mock(import("next/headers"), () => ({
   cookies: async () => ({ delete: mocks.deleteCookie, set: mocks.setCookie }),
   headers: mocks.headers,
 }));
-vi.mock("next/navigation", () => ({
+vi.mock(import("next/navigation"), () => ({
   redirect: (destination: string): never => {
     throw new Error(destination);
   },
 }));
-vi.mock("@/env", () => ({ env: process.env }));
+vi.mock(import("@/env"), () => ({ env: process.env }));
 
 const client = {
   auth: {
@@ -24,7 +24,7 @@ const client = {
     signInWithOAuth: mocks.oauth,
   },
 };
-vi.mock("@mystudio/services/auth/server", () => ({
+vi.mock(import("@mystudio/services/auth/server"), () => ({
   createClient: async () => client,
 }));
 

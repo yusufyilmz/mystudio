@@ -15,9 +15,11 @@ const mocks = vi.hoisted(() => ({
   save: vi.fn(),
 }));
 
-vi.mock("../../db/client", () => ({ database: () => ({}) }));
-vi.mock("../../db/migrations/load-v1-workspace", () => ({ loadV1Workspace: mocks.loadLegacy }));
-vi.mock("../../repositories/workspace/index", async (original) => ({
+vi.mock(import("../../db/client"), () => ({ database: () => ({}) }));
+vi.mock(import("../../db/migrations/load-v1-workspace"), () => ({
+  loadV1Workspace: mocks.loadLegacy,
+}));
+vi.mock(import("../../repositories/workspace/index"), async (original) => ({
   ...(await original()),
   WorkspaceRepository: class {
     constructor(db: unknown, importWorkspace: (userId: string) => Promise<Workspace>) {

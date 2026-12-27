@@ -1,6 +1,7 @@
 .portfolio-inner {
+  --portfolio-section-gap: var(--spacing-2xl);
   display: grid;
-  gap: var(--spacing-2xl);
+  gap: var(--portfolio-section-gap);
   width: 100%;
   max-width: 1200px;
   padding-block-end: var(--spacing-2xl);
@@ -8,9 +9,23 @@
   margin-inline: auto;
 }
 
+.portfolio-inner > section + section {
+  position: relative;
+}
+
+.portfolio-inner > section + section::before {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--portfolio-section-gap) / -2);
+  height: 1px;
+  pointer-events: none;
+  content: "";
+  background: var(--border);
+}
+
 @media (min-width: 768px) {
   .portfolio-inner {
-    gap: var(--spacing-3xl);
+    --portfolio-section-gap: var(--spacing-3xl);
     padding-block-end: var(--spacing-3xl);
     padding-inline: 40px;
   }

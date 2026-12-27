@@ -1,7 +1,7 @@
 import { Card } from "../../cards/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../navigation/tabs";
 import { Section } from "../../section/section";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { CollectionFrame } from "../CollectionFrame";
 import { ItemMedia } from "../content/ItemMedia";
 import { SectionItemContent } from "../content/SectionItemContent";
@@ -38,13 +38,13 @@ function ProjectDossier({ defaultSelectedItemId, eyebrow, language, section }: T
       layout="custom"
     >
       <SectionHeading
-        className="mb-lg [&_.eyebrow]:font-mono [&_.eyebrow]:text-xs [&_.eyebrow]:text-primary @min-[40rem]:[&_[data-heading-variant]]:text-6xl"
+        className="mb-lg [&_.eyebrow]:font-mono [&_.eyebrow]:text-xs [&_.eyebrow]:text-primary @min-[40rem]:[&_[data-heading-size]]:text-6xl"
         description={section.options?.description}
         eyebrow={eyebrow}
         id={headingId}
         level={2}
+        size="lg"
         title={section.title}
-        variant="display"
       />
       {initialItemId && (
         <Tabs

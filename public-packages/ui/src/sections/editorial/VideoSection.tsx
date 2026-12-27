@@ -4,7 +4,7 @@ import { cn } from "cn";
 
 import { useUiText } from "../../layout/locale";
 import { SectionFrame, sectionFrameProseClassName } from "../../section/section-frame";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { NativeCoverVideo } from "../content/NativeCoverVideo";
 import { SectionItems } from "../content/SectionItems";
 import { isNativeVideoSource } from "../content/section-image";
@@ -57,7 +57,7 @@ export function VideoSection(props: SectionProps & { layout?: "featured-reel" })
     isNativeVideoSource(item.url)
       ? item
       : undefined;
-  const headingPresentation = reel ? ({ layout: "responsive", variant: "display" } as const) : {};
+  const headingPresentation = reel ? ({ layout: "responsive", size: "lg" } as const) : {};
 
   return (
     <SectionFrame

@@ -28,17 +28,17 @@ export function CanvasActions({ kind, sides, insert, hide, remove }: Props) {
             onClick={() => insert(side)}
             size="icon-sm"
             tooltip={label}
-            variant="neutral"
+            variant="ghost"
           >
             <Plus />
           </Button>
         );
       })}
       <div data-item-tools="">
-        <Button onClick={hide} size="icon-sm" tooltip={`Hide ${kind}`} variant="neutral">
+        <Button onClick={hide} size="icon-sm" tooltip={`Hide ${kind}`} variant="ghost">
           <EyeOff />
         </Button>
-        <Button onClick={remove} size="icon-sm" tooltip={`Delete ${kind}`} variant="neutral">
+        <Button onClick={remove} size="icon-sm" tooltip={`Delete ${kind}`} variant="ghost">
           <Trash2 />
         </Button>
       </div>

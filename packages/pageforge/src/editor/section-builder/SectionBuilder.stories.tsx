@@ -70,6 +70,7 @@ const meta = {
       </div>
     );
   },
+  title: "PageForge/Section Builder",
 } satisfies Meta<typeof SectionBuilder>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -104,8 +105,8 @@ export const HeadingAndLinks: Story = {
   play: async ({ canvas, canvasElement, args, userEvent }) => {
     const menu = within(canvasElement.ownerDocument.body);
     await userEvent.click(canvas.getByText("Heading options"));
-    await userEvent.click(canvas.getByRole("combobox", { name: "Heading variant" }));
-    await userEvent.click(await menu.findByRole("option", { name: "library-stat" }));
+    await userEvent.click(canvas.getByRole("combobox", { name: "Heading size" }));
+    await userEvent.click(await menu.findByRole("option", { name: "lg" }));
     await userEvent.type(await canvas.findByRole("textbox", { name: "Accent line" }), "Print lab");
     await userEvent.click(canvas.getByText("Links and actions"));
     const actions = within(canvas.getByRole("group", { name: "Header actions" }));
@@ -118,7 +119,7 @@ export const HeadingAndLinks: Story = {
     await userEvent.click(actions.getByRole("switch", { name: "Show actions" }));
     const header = saved(args.preview as typeof meta.args.preview).header;
     await expect(header?.actions).toEqual(hidden?.actions);
-    await expect(header).toMatchObject({ accent: "Print lab", variant: "library-stat" });
+    await expect(header).toMatchObject({ accent: "Print lab", size: "lg" });
     await expect(args.preview).toHaveBeenCalled();
   },
 };
@@ -256,6 +257,7 @@ export const StepsDirection: Story = {
       collection: "steps",
       stepsDirection: "horizontal",
     });
+    await waitFor(() => expect(select).toHaveFocus());
     await userEvent.click(select);
     await userEvent.click(await menu.findByRole("option", { name: "Vertical" }));
     await expect(list).toHaveAttribute("data-direction", "vertical");

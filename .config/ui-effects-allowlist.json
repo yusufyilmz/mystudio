@@ -37,12 +37,12 @@
   {
     "component": "navigation/navigation-menu",
     "effect": "ring",
-    "reason": "NavigationMenuNavbarItem draws the focus outline in place of the live ring."
+    "reason": "NavigationMenuItem draws the focus outline in place of the live ring."
   },
   {
     "component": "navigation/navigation-menu:NavigationMenuPanel",
     "effect": "motion",
-    "reason": "NavigationMenuDestination rows carry the hover transition."
+    "reason": "NavigationMenuLink rows carry the hover transition."
   },
   {
     "component": "navigation/navigation-menu:NavigationMenuPanel",

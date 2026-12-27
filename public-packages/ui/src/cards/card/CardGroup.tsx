@@ -58,7 +58,7 @@ function ExpandableRow({ item, defaultOpen }: { item: CardGroupItem; defaultOpen
           className="flex min-h-11 w-full cursor-pointer items-center gap-sm rounded-lg px-md py-sm text-left text-sm font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
           onClick={() => setOpen((value) => !value)}
           type="button"
-          variant="unstyled"
+          unstyled
         >
           {item.thumbnail ? (
             // biome-ignore lint/performance/noImgElement: Cards accept portable image sources.

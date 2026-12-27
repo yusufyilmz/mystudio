@@ -238,7 +238,7 @@ function CellActions(props: InspectorProps & { outlined?: boolean }) {
             }}
             size="icon-lg"
             tooltip="Move or swap section"
-            variant="neutral"
+            variant="ghost"
           >
             <Move aria-hidden="true" />
           </Button>
@@ -249,7 +249,7 @@ function CellActions(props: InspectorProps & { outlined?: boolean }) {
             onClick={remove}
             size="icon-lg"
             tooltip="Delete cell"
-            variant="neutral"
+            variant="ghost"
           >
             <Trash2 aria-hidden="true" />
           </Button>
@@ -472,7 +472,7 @@ function EditorTop({
               onClick={() => step("undo")}
               size="icon-lg"
               tooltip="Undo"
-              variant="neutral"
+              variant="ghost"
             >
               <Undo2 />
             </Button>
@@ -481,7 +481,7 @@ function EditorTop({
               onClick={() => step("redo")}
               size="icon-lg"
               tooltip="Redo"
-              variant="neutral"
+              variant="ghost"
             >
               <Redo2 />
             </Button>
@@ -490,7 +490,7 @@ function EditorTop({
               onClick={reset}
               size="icon-lg"
               tooltip="Reset layout"
-              variant="neutral"
+              variant="ghost"
             >
               <RotateCcw />
             </Button>

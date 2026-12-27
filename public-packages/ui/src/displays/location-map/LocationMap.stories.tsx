@@ -61,7 +61,21 @@ export const CustomLabels: Story = {
 };
 
 export const Narrow: Story = {
-  args: { viewLabel: "View map" },
+  args: { title: "Barcelona Convention Centre and Exhibition Hall", viewLabel: "View map" },
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole("link", { name: "View map" });
+    const button = canvas.getByRole("button");
+    const frame = button.closest('[data-slot="location-map-frame"]');
+    if (!frame) throw new Error("Missing map frame");
+    await expect(frame).toContainElement(link);
+    const bounds = frame.getBoundingClientRect();
+    const action = link.getBoundingClientRect();
+    await expect(button.getBoundingClientRect().bottom).toBeLessThanOrEqual(action.top);
+    await expect(frame.scrollHeight).toBe(frame.clientHeight);
+    await expect(frame.scrollWidth).toBe(frame.clientWidth);
+    await expect(bounds.right - action.right).toBeLessThan(16);
+    await expect(bounds.bottom - action.bottom).toBeLessThan(16);
+  },
   render: (args) => (
     <div className="w-60 max-w-full">
       <LocationMap {...args} />

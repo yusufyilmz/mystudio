@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
   managed: vi.fn(),
   rpc: vi.fn(),
 }));
-vi.mock("@mystudio/services/auth/server", () => ({
+vi.mock(import("@mystudio/services/auth/server"), () => ({
   createClient: async () => ({
     auth: { getUser: mocks.getUser },
     from: mocks.from,

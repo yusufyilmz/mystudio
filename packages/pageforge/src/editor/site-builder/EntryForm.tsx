@@ -3,7 +3,6 @@ import { Button } from "@mystudio/ui/button";
 import { Input } from "@mystudio/ui/input";
 import { Label } from "@mystudio/ui/label";
 import { SelectField, SelectItem } from "@mystudio/ui/select";
-import { TextField } from "@mystudio/ui/text-field";
 
 import { sitePanel } from "./styles";
 
@@ -20,7 +19,7 @@ const field = "grid gap-xs";
 
 export function SlugInput({ value }: { value?: string }) {
   return (
-    <TextField
+    <Input
       defaultValue={value}
       label="URL slug"
       maxLength={64}
@@ -46,14 +45,14 @@ export function EntryForm({
       <h2 className="text-xl font-semibold">{entry ? "Edit entry" : "New entry"}</h2>
       <Input name="revision" type="hidden" value={entry?.revision ?? 0} />
       <SlugInput value={entry?.slug} />
-      <TextField
+      <Input
         defaultValue={entry?.title}
         label="Entry title"
         maxLength={120}
         name="title"
         required
       />
-      <TextField
+      <Input
         defaultValue={entry?.summary}
         label="Summary"
         maxLength={400}
@@ -61,7 +60,7 @@ export function EntryForm({
         rows={2}
         textarea
       />
-      <TextField
+      <Input
         defaultValue={entry?.body}
         label="Body"
         maxLength={12000}
@@ -69,14 +68,14 @@ export function EntryForm({
         rows={8}
         textarea
       />
-      <TextField
+      <Input
         defaultValue={entry?.tags.join(", ")}
         label="Tags, separated by commas"
         maxLength={330}
         name="tags"
       />
       {collection.kind === "post" ? (
-        <TextField defaultValue={entry?.byline} label="Byline" maxLength={120} name="byline" />
+        <Input defaultValue={entry?.byline} label="Byline" maxLength={120} name="byline" />
       ) : (
         <>
           <Label className={field}>
@@ -88,7 +87,7 @@ export function EntryForm({
             </SelectField>
           </Label>
           <div className="grid gap-md sm:grid-cols-2">
-            <TextField
+            <Input
               defaultValue={entry?.price?.amount}
               label="Price"
               max={1_000_000_000}
@@ -110,12 +109,7 @@ export function EntryForm({
         </>
       )}
       {collection.kind === "property" && (
-        <TextField
-          defaultValue={entry?.location}
-          label="Location"
-          maxLength={120}
-          name="location"
-        />
+        <Input defaultValue={entry?.location} label="Location" maxLength={120} name="location" />
       )}
       <Label className={field}>
         Release status

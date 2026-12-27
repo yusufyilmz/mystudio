@@ -36,7 +36,7 @@ export function BillingControls({ request = defaultBillingRequest }: { request?:
           id: "portal",
           label: "Manage subscription",
           onClick: () => open("portal"),
-          variant: "subtle",
+          variant: "outline",
         },
       ]}
       busy={busy}

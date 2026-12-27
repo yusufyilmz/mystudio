@@ -14,7 +14,7 @@ const meta = {
   component: RouteRecoveryActions,
   parameters: { layout: "fullscreen", pageCanvas: true },
   tags: ["autodocs"],
-  title: "Apps/MyStudio/Layout/Route Recovery Actions",
+  title: "App/Layout/Route Recovery Actions",
 } satisfies Meta<typeof RouteRecoveryActions>;
 export default meta;
 type Story = StoryObj<typeof meta>;

@@ -22,12 +22,13 @@ export default async function PortfolioManager({
     <StudioPage width="xl">
       <PageBanner
         actions={
-          <Button href="/studio" linkAs={RouterLink} variant="subtle">
+          <Button href="/studio" linkAs={RouterLink} variant="outline">
             My portfolio
           </Button>
         }
         description="Create temporary portfolios, import content and manage publishing."
         eyebrow="Platform administration"
+        sticky
         title="Manage portfolios"
       />
       <CreatePortfolioDialog createAction={createManagedPortfolioAction} />

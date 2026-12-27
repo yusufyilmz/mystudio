@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ rpc: vi.fn() }));
-vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ rpc: mocks.rpc }) }));
+vi.mock(import("@supabase/supabase-js"), () => ({ createClient: () => ({ rpc: mocks.rpc }) }));
 
 import { GET } from "./route";
 
@@ -40,4 +40,4 @@ describe("scheduled publication worker", () => {
 });
 
 // Keep per-test configuration mutable; production schemas are validated separately.
-vi.mock("../../../../env", () => ({ env: process.env }));
+vi.mock(import("../../../../env"), () => ({ env: process.env }));

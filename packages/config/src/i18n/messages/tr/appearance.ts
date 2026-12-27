@@ -218,5 +218,6 @@ export const appearanceTr: AppearanceMessages = {
   searchPlaceholder: "Ayarlarda ara…",
   selected: "{count} seçildi",
   showCompanion: "Yardımcıyı göster",
+  systemTheme: "Sistem temasını kullan",
   themeSettings: "Tema ayarları",
 };

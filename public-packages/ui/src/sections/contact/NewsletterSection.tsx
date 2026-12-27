@@ -2,7 +2,7 @@ import "./newsletter-section.css";
 
 import { Card } from "../../cards/card";
 import { Section } from "../../section/section";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import type { SectionProps } from "../types";
 import { SectionNewsletterView } from "./SectionNewsletterView";
 

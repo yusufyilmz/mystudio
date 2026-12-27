@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { clientAddress } from "./client-address";
 
-vi.mock("@/env", () => ({ env: process.env }));
+vi.mock(import("@/env"), () => ({ env: process.env }));
 
 describe("client address", () => {
   afterEach(() => vi.unstubAllEnvs());

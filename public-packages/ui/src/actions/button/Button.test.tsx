@@ -70,13 +70,7 @@ describe("Button", () => {
       <a href={destination.pathname} {...props} />
     ));
     render(
-      <Button
-        appearance="aurora"
-        hoverEffect="sweep"
-        href={href}
-        linkAs={RouterLink}
-        variant="primary"
-      >
+      <Button effect="aurora" hoverEffect="sweep" href={href} linkAs={RouterLink} variant="primary">
         Home
       </Button>,
     );
@@ -134,11 +128,17 @@ describe("Button", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it("drops the decorative press class when unstyled", () => {
-    render(<Button variant="unstyled">Raw</Button>);
-    const button = screen.getByRole("button");
-    expect(button.classList.contains("motion-press")).toBe(false);
-    expect(button.getAttribute("data-variant")).toBe("unstyled");
+  it("lets custom layouts use Button behavior without applying a visual variant", () => {
+    render(
+      <Button borderEffect="beam" className="grid" unstyled>
+        Custom
+      </Button>,
+    );
+    const control = screen.getByRole("button", { name: "Custom" });
+    expect(control.className).toBe("grid");
+    expect(control.hasAttribute("data-variant")).toBe(false);
+    expect(control.hasAttribute("data-border-effect")).toBe(false);
+    expect(control.getAttribute("type")).toBe("button");
   });
 
   it("exposes variant and size as data attributes", () => {
@@ -153,10 +153,10 @@ describe("Button", () => {
   });
 
   it.each(["icon-xs", "icon-sm", "icon-md", "icon-lg", "icon-xl"] as const)(
-    "keeps neutral %s controls flat",
+    "keeps ghost %s controls flat",
     (size) => {
       render(
-        <Button aria-label="Add" size={size} variant="neutral">
+        <Button aria-label="Add" size={size} variant="ghost">
           +
         </Button>,
       );
@@ -170,7 +170,7 @@ describe("Button", () => {
 
   it("supports the compact icon-control dimensions and accessible loading state", () => {
     const { rerender } = render(
-      <Button aria-label="Save changes" size="icon-xs" type="submit" variant="neutral">
+      <Button aria-label="Save changes" size="icon-xs" type="submit" variant="ghost">
         <span aria-hidden="true">+</span>
       </Button>,
     );
@@ -186,7 +186,7 @@ describe("Button", () => {
         loadingLabel="Saving"
         size="icon-lg"
         type="submit"
-        variant="neutral"
+        variant="ghost"
       >
         <span aria-hidden="true">+</span>
       </Button>,
@@ -196,15 +196,15 @@ describe("Button", () => {
     expect(screen.getByRole("status", { name: "Saving" })).toBeTruthy();
   });
 
-  it("supports appearance and icons on the default button", () => {
+  it("supports icons on outline buttons", () => {
     render(
-      <Button appearance="glass" startIcon={<span aria-hidden="true">+</span>}>
+      <Button startIcon={<span aria-hidden="true">+</span>} variant="outline">
         Create project
       </Button>,
     );
     const button = screen.getByRole("button", { name: "Create project" });
     expect(button.getAttribute("data-slot")).toBe("button");
-    expect(button.getAttribute("data-appearance")).toBe("glass");
+    expect(button.getAttribute("data-variant")).toBe("outline");
     expect(button.className).toContain("h-8");
     expect(button.textContent).toBe("+Create project");
   });

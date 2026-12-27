@@ -79,6 +79,42 @@ import { Settings } from "lucide-react";
 
 ## Navigation menus
 
+`PageHeader` takes an optional `navigation` object. It renders a transparent `NavigationMenu` from 768px up. Each item can be a direct link or a group of links. For a multi-column dropdown, supply a `NavigationMenuPanel` as the group’s `panel`. Keep the group’s `links` for the phone drawer and active section detection.
+
+```tsx
+<PageHeader
+  brand={brand}
+  signedIn={signedIn}
+  signIn={{ href: "/login", label: "Sign in", linkAs: RouterLink }}
+  profileMenu={{ name, initials, imageSrc: avatarUrl, groups, signOut }}
+  language={
+    <LanguageSelector
+      presentation="compact"
+      variant="ghost"
+      options={languages}
+      value={locale}
+      onValueChange={changeLanguage}
+    />
+  }
+  navigation={{
+    label: "Main navigation",
+    action: { href: "/sell", label: "Sell", linkAs: RouterLink },
+    items: [
+      { href: "/overview", label: "Overview" },
+      { label: "Explore", links: exploreLinks, panel: <ExplorePanel /> },
+      { href: "/docs", label: "Docs" },
+    ],
+  }}
+  theme
+/>;
+```
+
+The host supplies the session state, permitted links and sign-out handler. Guests see the optional `signIn` link at the end of the bar. Signed-in users see a circular photo at every screen size. Missing or unavailable photos fall back to initials. You can also pass your own element as `profileMenu`.
+
+Pass `theme` to use labels from `LocaleProvider`. Hover, tap or press Enter on the current mode to reveal the other modes and the appearance settings palette. Pass the same `language` control to `PageFooter` and add `appearance` for direct access to settings beside the footer mode switch.
+
+Set `navigation.position` to `left`, `center` (default) or `right`. Use `navigation.action` for the last link in the menu. Its label has a bottom border and a trailing arrow. Set `action.icon` to change the arrow. The link also appears in the default drawer. Set `linkAs` on any destination or action to use a router link. Override the phone drawer’s labels or links with `navigation.mobile`.
+
 Pass `items` and an accessible name to `Menubar`. Each entry renders as a link when it has an `href` or as a button that calls `onSelect`. Mark the current page with `active`. Use `linkAs` for router links.
 
 ```tsx
@@ -158,29 +194,49 @@ The session endpoint receives a JSON POST with the email and password. Only supp
 | `ThemeChoices` from `@mystudio/ui/theme-choices` | Options, value and `onValueChange`. Use `variant="swatch"` for colors. The app decides when to save. |
 | `PageProviders` and `PageLayout` from `@mystudio/ui/page-shell` | Theme store, `header`, `footer`, `companion`, effects and skip link words, once in the root layout. |
 
+## Sections with a heading
+
+Use `SectionWithHeading` from `@mystudio/ui/sections/core` to pair a `SectionFrame` with a `SectionHeading`. Pass frame props directly. Put the heading’s text, layout, actions and styles in `headingProps`.
+
+```tsx
+<SectionWithHeading
+  headingProps={{ title: "Education", description: "Degrees and certificates", size: "lg" }}
+  id="educations"
+  width="bleed"
+>
+  {children}
+</SectionWithHeading>;
+```
+
+The heading defaults to an h2 with the ID `educations-heading` in this example. Without a section ID, the component generates a unique heading ID. To supply your own heading element, use `heading` in place of `headingProps`. The decorative divider runs vertically between columns in split landing sections and horizontally when stacked. Use `separator={false}` to hide it.
+
 ## Page states
 
-Use [PageState](src/layout/page-variants/PageState.tsx) for a localized preset. Use [ViewState](src/layout/page-variants/ViewState.tsx) for custom content. Both render a static Card and a PageHeading. Pass card options such as `type` and `effect` directly. The app supplies links, retry handlers and other actions.
+Use [PageState](src/layout/page-variants/PageState.tsx) for a localized preset. Use [ViewState](src/layout/page-variants/ViewState.tsx) for custom content. Both render a static Card and a SectionHeading. Pass card options such as `type` and `effect` directly. Full-page errors offer **Go Back** and **Go Home** by default. Back uses browser history and Home links to `/`.
 
 ```tsx
 import { PageState } from "@mystudio/ui/page-state";
 import { ViewState } from "@mystudio/ui/view-state";
 
 <PageState variant="not-found" />;
+<PageState variant="load-error" defaultActions={{ onBack, onHome }} />;
+<PageState variant="unavailable" defaultActions={{ homeHref, signInHref }} />;
 <ViewState layout="stack" type="ghost" title="No projects yet" actions={createProjectButton} />;
 <ViewState layout="panel" level={2} type="glass" effect="aurora" title="Check your inbox" />;
 ```
 
-Return the state directly inside `PageLayout` or `PageFrame` to fill the available main area. Use `standalone` for a full viewport, `panel` for a column and `inline` for a row. Local states use compact headings and h3. Full pages use h1. Set `level` for rank and `headingRole` for style.
+Return the state directly inside `PageLayout` or `PageFrame` to fill the available main area. Use `standalone` for a full viewport, `panel` for a column and `inline` for a row. Local states use compact headings and h3. Full pages use h1. Set `level` for rank and `headingSize` for the SectionHeading size.
 
-| Preset                           | Default layout | Heading       | Card     |
-| -------------------------------- | -------------- | ------------- | -------- |
-| `loading`                        | page           | centered-page | ghost    |
-| `not-found`                      | page           | cinematic     | ghost    |
-| `load-error`, `no-access`        | page           | centered-page | elevated |
-| `unavailable`, `session-expired` | page           | centered-page | glass    |
-| `offline`                        | inline         | compact       | subtle   |
-| `no-results`                     | inline         | compact       | ghost    |
+| Preset                           | Default layout | Heading | Card     |
+| -------------------------------- | -------------- | ------- | -------- |
+| `loading`                        | page           | `md`    | ghost    |
+| `not-found`                      | page           | `lg`    | ghost    |
+| `load-error`, `no-access`        | page           | `md`    | elevated |
+| `unavailable`, `session-expired` | page           | `md`    | glass    |
+| `offline`                        | inline         | `sm`    | subtle   |
+| `no-results`                     | inline         | `sm`    | ghost    |
+
+Configure `defaultActions.homeHref` for a localized home page. Pass `signInHref` for Home and Sign in. Use `onBack` and `onHome` for client router callbacks. Override `labels.goBack`, `labels.goHome` and `labels.signIn` in `defaultActions` or translate the same keys in `messages.ui.pageState`. Pass `actions` to replace the controls or `defaultActions={false}` to hide them. Local layouts, loading and empty results have no automatic controls.
 
 The locale provider reads `messages.ui.pageState` keys such as `notFoundTitle`, `notFoundDescription` and `notFoundEyebrow`. Explicit props take precedence over translations and English defaults. Use `icon={null}` to hide the icon. `load-error` and `unavailable` announce an alert. The other presets announce status. `<ViewState loading title="Loading projects" />` also announces status by default. Other custom states can opt in with `announcement`.
 

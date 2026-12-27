@@ -4,7 +4,10 @@ import { expect } from "storybook/test";
 import { StoryGallery } from "../../__mocks__/StoryGallery";
 import { CompanionSettings } from "./CompanionSettings";
 
-const meta = { component: CompanionSettings } satisfies Meta<typeof CompanionSettings>;
+const meta = {
+  component: CompanionSettings,
+  title: "UI/Theme/Appearance/Companion Settings",
+} satisfies Meta<typeof CompanionSettings>;
 export default meta;
 export const Visibility: StoryObj<typeof meta> = {
   play: async ({ canvas, userEvent }) => {

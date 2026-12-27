@@ -105,7 +105,7 @@ export function AgendaEntry({
           onClick={onOpen}
           size="icon-lg"
           tooltip={`${openLabel}: ${title}`}
-          variant="neutral"
+          variant="ghost"
         >
           <ChevronRight />
         </Button>

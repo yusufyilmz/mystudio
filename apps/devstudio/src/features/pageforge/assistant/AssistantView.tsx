@@ -12,7 +12,6 @@ import { Button } from "@mystudio/ui/button";
 import { Input } from "@mystudio/ui/input";
 import { Label } from "@mystudio/ui/label";
 import { StudioPage } from "@mystudio/ui/studio";
-import { Textarea } from "@mystudio/ui/textarea";
 
 import { pageForgeAssistantPath, pagePath, sitesPath } from "@/lib/pageforge/routes";
 
@@ -115,12 +114,13 @@ export function AssistantView({
           <form className={panel} onSubmit={propose}>
             <Label className="grid gap-xs">
               {target ? "Requested change" : "Site brief"}
-              <Textarea
+              <Input
                 disabled={!!pending}
                 maxLength={4000}
                 onChange={(event) => setPrompt(event.target.value)}
                 required
                 rows={5}
+                textarea
                 value={prompt}
               />
             </Label>

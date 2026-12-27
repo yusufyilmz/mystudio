@@ -18,9 +18,9 @@ export function HeaderSearch({
   onSearch: NonNullable<HeaderProps["onSearch"]>;
 }) {
   const uiText = useUiText("headerSearch");
-  const labels = labelsProp ?? {
-    close: uiText("close", "Close search"),
-    search: uiText("search", "Search"),
+  const labels = {
+    close: labelsProp?.close ?? uiText("close", "Close search"),
+    search: labelsProp?.search ?? uiText("search", "Search"),
   };
   const [open, setOpen] = useState(false);
   const field = useRef<HTMLInputElement>(null);
@@ -81,7 +81,7 @@ export function HeaderSearch({
         ref={trigger}
         size="icon-lg"
         tooltip={open ? labels.close : labels.search}
-        variant="neutral"
+        variant="ghost"
       >
         {open ? <X aria-hidden="true" /> : <Search aria-hidden="true" />}
       </Button>

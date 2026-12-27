@@ -51,7 +51,7 @@ function MenuExample({ onArchive = () => {} }: { onArchive?: () => void }) {
       label="Document"
       mode="menu"
       trigger={
-        <Button aria-label="Document actions" size="icon-lg" variant="neutral">
+        <Button aria-label="Document actions" size="icon-lg" variant="ghost">
           <span aria-hidden>…</span>
         </Button>
       }

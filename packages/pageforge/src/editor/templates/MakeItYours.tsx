@@ -5,9 +5,9 @@ import { type FormEvent, startTransition, useActionState, useEffect, useState } 
 import type { Locale } from "@internal/config/i18n";
 import { Button } from "@mystudio/ui/button";
 import { ArrowLeft, Lock } from "@mystudio/ui/icons";
+import { Input } from "@mystudio/ui/input";
 import { StudioPage } from "@mystudio/ui/studio";
 import { Switch } from "@mystudio/ui/switch";
-import { TextField } from "@mystudio/ui/text-field";
 import { ThemeScopeProvider } from "@mystudio/ui/theme/providers";
 import { ToggleGroup, ToggleGroupItem } from "@mystudio/ui/toggle-group";
 
@@ -161,7 +161,7 @@ export function MakeItYours({
               </p>
             )}
             <div className={`${panel} gap-md`}>
-              <TextField
+              <Input
                 label={labels.siteName}
                 maxLength={120}
                 name="title"

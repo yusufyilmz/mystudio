@@ -7,7 +7,7 @@ import { exampleViewProfile, getPortfolioExample } from "@/lib/platform/examples
 import { EngineerPortfolio } from "./EngineerPortfolio";
 
 const stream = vi.hoisted(() => vi.fn());
-vi.mock("@internal/assistant/stream-client", () => ({ streamPortfolioAnswer: stream }));
+vi.mock(import("@internal/assistant/stream-client"), () => ({ streamPortfolioAnswer: stream }));
 
 const example = getPortfolioExample("avery-morgan");
 if (!example) throw new Error("Engineer portfolio example is missing");

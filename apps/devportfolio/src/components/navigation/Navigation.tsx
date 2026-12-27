@@ -76,7 +76,7 @@ export function Navigation({ locale }: { locale: Locale }) {
                 }
               }}
               trigger={
-                <Button size="icon-lg" tooltip={themeLabel} variant="neutral">
+                <Button size="icon-lg" tooltip={themeLabel} variant="ghost">
                   <Palette aria-hidden="true" />
                 </Button>
               }

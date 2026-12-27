@@ -13,6 +13,12 @@ function layer(container: HTMLElement, name: string) {
 }
 
 describe("Background", () => {
+  it("can hide the accent without removing the full border", () => {
+    const { container } = render(<Background borderAccent="none" borderEffect="gradient" />);
+    expect(layer(container, "border-accent")).toBeNull();
+    expect(container.querySelector('[data-border-effect="gradient"]')).not.toBeNull();
+  });
+
   it.each([
     ["left", "width"],
     ["right", "width"],
@@ -32,23 +38,27 @@ describe("Background", () => {
     expect(bar?.closest('[data-border-effect="beam"]')).not.toBeNull();
   });
 
-  it("shares the shimmer border and pointer spotlight with Card", () => {
-    const move = vi.fn();
-    render(
-      <Background
-        borderEffect="shimmer"
-        data-testid="surface"
-        hoverEffect="spotlight"
-        onPointerMove={move}
-      />,
-    );
-    const root = screen.getByTestId("surface");
-    expect(root.dataset.borderEffect).toBe("shimmer");
-    expect(root.querySelector('[data-slot="hover-spotlight"]')).not.toBeNull();
-    fireEvent.pointerMove(root, { clientX: 56, clientY: 19, pointerType: "mouse" });
-    expect(root.style.getPropertyValue("--spot-x")).toBe("56px");
-    expect(move).toHaveBeenCalledOnce();
-  });
+  it.each(["beam", "luminous"] as const)(
+    "shares the %s border and pointer spotlight with Card",
+    (borderEffect) => {
+      const move = vi.fn();
+      render(
+        <Background
+          borderEffect={borderEffect}
+          data-testid="surface"
+          hoverEffect="spotlight"
+          onPointerMove={move}
+        />,
+      );
+      const root = screen.getByTestId("surface");
+      expect(root.dataset.borderEffect).toBe(borderEffect);
+      expect(root.dataset.effectAllowContinuous).toBe("1");
+      expect(root.querySelector('[data-slot="hover-spotlight"]')).not.toBeNull();
+      fireEvent.pointerMove(root, { clientX: 56, clientY: 19, pointerType: "mouse" });
+      expect(root.style.getPropertyValue("--spot-x")).toBe("56px");
+      expect(move).toHaveBeenCalledOnce();
+    },
+  );
 
   afterEach(() => {
     cleanup();

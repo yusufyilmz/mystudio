@@ -7,6 +7,7 @@ const meta = {
   args: { autoTips: false },
   component: StudioCompanion,
   parameters: { layout: "fullscreen" },
+  title: "Assistant/Companion/UI/Studio Companion",
 } satisfies Meta<typeof StudioCompanion>;
 export default meta;
 

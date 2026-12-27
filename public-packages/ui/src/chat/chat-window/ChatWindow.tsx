@@ -5,11 +5,11 @@ import "../chat-motion.css";
 import { type ReactNode, type Ref, useId, useRef } from "react";
 
 import { EffectLayer } from "../../effects/background";
+import { Tag } from "../../feedback/tag";
+import { AssistantGlyph } from "../../icons";
 import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
-import { AssistantGlyph } from "../chat-assistant-glyph";
-import { ChatContextBadge } from "../chat-context-badge";
 import { ChatInput, type ChatInputProps } from "../chat-input";
 import { ChatNote } from "../chat-note";
 import { type ChatStarterOption, ChatStarters } from "../chat-starters";
@@ -137,7 +137,17 @@ export function ChatWindow({
   const titleId = headingId ?? defaultHeadingId;
   const contextLabel = context === "studio" ? "Studio" : uiText("contextLabel", "Portfolio");
   const {
-    badge = <ChatContextBadge label={contextLabel} />,
+    badge = (
+      <Tag
+        label={
+          <span className="flex items-center gap-1.5">
+            <AssistantGlyph />
+            {contextLabel}
+          </span>
+        }
+        size="m"
+      />
+    ),
     hint = (
       <>
         <kbd>Enter</kbd> {uiText("send", "to send")}

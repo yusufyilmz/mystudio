@@ -65,7 +65,6 @@ function GoogleSignInButton({
   const { pending } = useFormStatus();
   return (
     <Button
-      appearance="glass"
       className="min-h-10 w-full"
       disabled={busy || pending}
       hoverEffect="lift"
@@ -204,7 +203,7 @@ function LoginCard({
       )}
       {children}
       {backHref && (
-        <Button className="w-fit" href={backHref} variant="text">
+        <Button className="w-fit" href={backHref} variant="ghost">
           {backLabel}
         </Button>
       )}
@@ -417,15 +416,15 @@ export function LoginPanel({
             size="icon-sm"
             tooltip={showPassword ? copy.hidePassword : copy.showPassword}
             type="button"
-            variant="neutral"
+            variant="ghost"
           >
             <DecorativeIcon icon={showPassword ? EyeOff : Eye} />
           </Button>
         </div>
         <Button
-          appearance="aurora"
           className="min-h-10 w-full"
           disabled={busy}
+          effect="aurora"
           hoverEffect="sweep"
           type="submit"
         >
@@ -439,7 +438,6 @@ export function LoginPanel({
       {localTestEndpoint && (
         <div className="local-test-login grid gap-xs">
           <Button
-            appearance="glass"
             className="min-h-10 w-full"
             disabled={busy}
             hoverEffect="lift"

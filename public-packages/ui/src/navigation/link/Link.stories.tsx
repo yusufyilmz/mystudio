@@ -2,13 +2,14 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Mail } from "lucide-react";
 import { expect } from "storybook/test";
 
-import { Link } from "./Link";
+import { HoverPrefetchLink, Link, PreloadLink, RouterLink } from "./index";
 
 const meta = {
   args: { children: "Open Studio", href: "/studio", prefetch: false },
   component: Link,
   parameters: { layout: "padded" },
   tags: ["autodocs"],
+  title: "UI/Navigation/Link",
 } satisfies Meta<typeof Link>;
 
 export default meta;
@@ -51,6 +52,21 @@ export const External: Story = {
 };
 
 export const Variants: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const plain = canvas.getByRole("link", { name: "Jump to details" });
+    for (const link of canvas.getAllByRole("link")) {
+      const style = getComputedStyle(link);
+      await expect(style.textDecorationLine).toBe("none");
+      await expect(style.backgroundImage).toContain("linear-gradient(to right");
+      await expect(style.backgroundSize).toBe(link === plain ? "0% 2px" : "100% 2px");
+    }
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(plain).toHaveFocus();
+    await expect(getComputedStyle(plain).outlineStyle).toBe("solid");
+    plain.blur();
+  },
   render: () => (
     <div className="grid justify-items-start gap-md text-sm">
       <Link href="/studio" prefetch={false}>
@@ -69,7 +85,6 @@ export const Variants: Story = {
   ),
 };
 
-import { HoverPrefetchLink, PreloadLink, RouterLink } from "./index";
 export const Navigation: Story = {
   render: () => (
     <nav className="grid gap-md">

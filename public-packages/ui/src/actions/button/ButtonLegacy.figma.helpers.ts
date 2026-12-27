@@ -58,7 +58,7 @@ export const legacyButtonTemplate = {
     const glyph = renderGlyph(iconInstance, !!iconOnly);
 
     return {
-      example: figma.code`<Button${renderProp("variant", iconControl ? "neutral" : variant)}${renderProp("size", iconControl ? "icon-lg" : size)}${renderProp("disabled", disabled)}${renderProp("aria-label", iconOnly ? accessibleName : undefined)}>${glyph.example}${iconOnly ? "" : label}</Button>`,
+      example: figma.code`<Button${renderProp("variant", iconControl ? "ghost" : variant)}${renderProp("size", iconControl ? "icon-lg" : size)}${renderProp("disabled", disabled)}${renderProp("aria-label", iconOnly ? accessibleName : undefined)}>${glyph.example}${iconOnly ? "" : label}</Button>`,
       imports: ['import { Button } from "@mystudio/ui/button";', ...glyph.imports],
       metadata: { nestable: true },
     };

@@ -3,13 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { profile } from "@internal/types";
 
 const mocks = vi.hoisted(() => ({ available: vi.fn(), read: vi.fn() }));
-vi.mock("@internal/lib/services/published-profile", () => ({
+vi.mock(import("@internal/lib/services/published-profile"), () => ({
   readPublicProfileByUsername: mocks.read,
 }));
-vi.mock("@/lib/assistant/visitor-chat/get-access", () => ({
+vi.mock(import("@/lib/assistant/visitor-chat/get-access"), () => ({
   premiumChatAvailable: mocks.available,
 }));
-vi.mock("@internal/assistant/chat/ui", () => ({ PortfolioVisitorChat: () => null }));
+vi.mock(import("@internal/assistant/chat/ui"), () => ({ PortfolioVisitorChat: () => null }));
 
 import PortfolioChatPage from "./page";
 

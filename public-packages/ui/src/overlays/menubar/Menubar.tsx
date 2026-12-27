@@ -8,7 +8,7 @@ import { Menubar as MenubarPrimitive } from "radix-ui";
 
 import { cn } from "../../styles/cn";
 import { useThemeScope } from "../../theme/providers/theme-scope/theme-scope-context";
-import { MenuContext } from "../menu-context";
+import { type MenubarLayout, MenubarNavContext, MenuContext } from "../menu-context";
 import { MenuItem } from "../menu-item";
 import {
   menuLabelClass,
@@ -25,6 +25,8 @@ export type MenubarEntry = {
   shortLabel?: string;
   /** Entries without a destination render a button and call onSelect. */
   href?: string;
+  /** Overrides the bar’s router for this destination. */
+  linkAs?: ElementType;
   /** Marks the current page with aria-current. */
   active?: boolean;
   icon?: ReactNode;
@@ -33,7 +35,7 @@ export type MenubarEntry = {
 
 type NavigationListProps = ComponentProps<"ul"> & {
   /** Use vertical for a drawer or tabs for responsive equal-width columns. */
-  layout?: "horizontal" | "vertical" | "tabs";
+  layout?: MenubarLayout;
   /** Show a tinted panel around the items. Defaults to true for tabs only. */
   withBackground?: boolean;
 };
@@ -98,7 +100,9 @@ export function Menubar(props: MenubarProps) {
         className={cn(tabs && "h-full @max-4xl:min-h-16 @max-4xl:flex-col @max-4xl:gap-xs")}
         icon={item.icon}
         nav
-        {...(item.href ? { href: item.href, linkAs } : { onClick: item.onSelect })}
+        {...(item.href
+          ? { href: item.href, linkAs: item.linkAs ?? linkAs }
+          : { onClick: item.onSelect })}
       >
         {tabs && item.shortLabel ? (
           <>
@@ -116,7 +120,7 @@ export function Menubar(props: MenubarProps) {
     <ul
       aria-label={items ? undefined : label}
       className={cn(
-        "max-w-full list-none gap-xs shadow-none",
+        "max-w-full list-none gap-sm shadow-none",
         layoutClass[layout],
         withBackground && navigationMenuBackground,
         // Two or four tabs fill rows of two. Other counts use rows of three.
@@ -127,7 +131,7 @@ export function Menubar(props: MenubarProps) {
       data-slot="menubar"
       {...list}
     >
-      {entries ?? children}
+      <MenubarNavContext value={layout}>{entries ?? children}</MenubarNavContext>
     </ul>
   );
 

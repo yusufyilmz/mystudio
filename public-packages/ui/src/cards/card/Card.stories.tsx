@@ -10,6 +10,7 @@ import {
   choices,
 } from "../../__mocks__/BackgroundOptions.fixtures";
 import { figmaDesign } from "../../__mocks__/figma-design";
+import { GlassBackdrop } from "../../__mocks__/GlassBackdrop";
 import { VariantGallery } from "../../__mocks__/VariantGallery";
 import { Button } from "../../actions/button";
 import { Card } from "./Card";
@@ -17,8 +18,8 @@ import type { CardOptions, CardProps } from "./types";
 
 const projectTitle = "Atlas field guide";
 const project = {
-  children: "A map of quiet places in the city.",
-  description: "Design research",
+  children: "Explore quiet streets and rooftop gardens mapped by local residents.",
+  description: "A walking guide to the city.",
   title: projectTitle,
 };
 
@@ -216,21 +217,72 @@ const groups = {
   ),
   type: choices(types, (type) => card({ type })),
   ...backgroundGalleries((props, label) => (
-    <Card {...props} aria-label={label} className="min-h-36 justify-end" title={projectTitle}>
+    <Card {...project} {...props} aria-label={label} className="min-h-36">
       {props.hoverEffect ? (
         <a className="underline" href={`#${label}`}>
           Open project
         </a>
       ) : (
-        project.description
+        project.children
       )}
     </Card>
   )),
 } satisfies Record<keyof CardOptions, ReactNode> & Record<string, ReactNode>;
 
 export const AllProps: Story = {
-  globals: { motion: "reduced" },
   render: () => <AllPropGalleries component="Card" groups={groups} />,
+};
+
+export const AllVariants: Story = {
+  render: () => (
+    <AllPropGalleries
+      component="Card"
+      groups={groups}
+      variants={[
+        "type",
+        "appearance",
+        "borderAccent",
+        "pattern",
+        "hoverEffect",
+        "motion",
+        "layout",
+        "interaction",
+        "surface",
+        "lighting",
+        "borderEffect",
+        "effect",
+        "gradient",
+        "composition",
+      ]}
+    />
+  ),
+};
+
+export const Glass: Story = {
+  args: {
+    children: "A walking tour of the city’s rooftop gardens and hidden courtyards.",
+    className: "w-full max-w-xs",
+    description: undefined,
+    title: "City after dusk",
+    type: "glass",
+  },
+  play: async ({ canvas }) => {
+    const card = canvas.getByRole("article");
+    const style = getComputedStyle(card);
+    await expect(style.backdropFilter).toContain("saturate(1.6)");
+    if (style.backdropFilter.includes("url(")) {
+      const map = card.querySelector("feImage");
+      await expect(map).toHaveAttribute("width", String(card.offsetWidth));
+      await expect(map).toHaveAttribute("height", String(card.offsetHeight));
+    }
+    await expect(style.boxShadow).toContain("inset");
+    await expect(canvas.getByRole("heading", { name: "City after dusk" })).toBeVisible();
+  },
+  render: (args) => (
+    <GlassBackdrop>
+      <Card {...args} />
+    </GlassBackdrop>
+  ),
 };
 
 export const Type: Story = {
@@ -398,7 +450,16 @@ export const Surface: Story = {
 
 export const Gradient: Story = { render: () => groups.gradient };
 export const Image: Story = { render: () => groups.image };
-export const Effect: Story = { render: () => groups.effect };
+export const Effect: Story = {
+  play: async ({ canvasElement }) => {
+    const fold = canvasElement.querySelector('[data-background-effect="folded-light"]');
+    if (!fold) throw new Error("Missing folded light");
+    // The second plane used to start below the bottom of short cards.
+    const plane = getComputedStyle(fold, "::before").backgroundPositionY.split(",")[1];
+    await expect(Number.parseFloat(plane ?? "")).toBeLessThan(fold.clientHeight);
+  },
+  render: () => groups.effect,
+};
 export const Lighting: Story = { render: () => groups.lighting };
 export const Pattern: Story = { render: () => groups.pattern };
 export const Dots: Story = { render: () => groups.dots };
@@ -420,5 +481,11 @@ export const BorderEffect: Story = {
 
 export const Composition: Story = {
   parameters: { design: figmaDesign("3936:99778") },
+  play: async ({ canvas }) => {
+    const iridescent = canvas.getByRole("article", { name: "iridescent-accent" });
+    const rim = getComputedStyle(iridescent, "::before");
+    await expect(rim.backgroundImage).toMatch(/34%.*55%/);
+    await expect(rim.maskComposite).toContain("exclude");
+  },
   render: () => groups.composition,
 };

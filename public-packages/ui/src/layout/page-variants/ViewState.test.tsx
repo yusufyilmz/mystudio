@@ -7,12 +7,12 @@ import { ViewState } from "./ViewState";
 describe("ViewState", () => {
   afterEach(cleanup);
 
-  it("uses a static Card and a named PageHeading with caller-supplied content", () => {
+  it("uses a static Card and a named SectionHeading with caller-supplied content", () => {
     render(
       <ViewState
         effect="aurora"
         eyebrow="404"
-        headingRole="cinematic"
+        headingSize="lg"
         level={2}
         textEffect="glint"
         title="Page not found"
@@ -22,7 +22,7 @@ describe("ViewState", () => {
     const section = screen.getByRole("region", { name: "Page not found" });
     const heading = screen.getByRole("heading", { level: 2 });
     expect(section.getAttribute("aria-labelledby")).toBe(heading.id);
-    expect(heading.closest("header")?.dataset.pageHeading).toBe("cinematic");
+    expect(heading.dataset.headingSize).toBe("lg");
     expect(heading.dataset.textEffect).toBe("glint");
     const card = screen.getByRole("article");
     expect(card.dataset.interaction).toBe("static");
@@ -44,7 +44,7 @@ describe("ViewState", () => {
       />,
     );
     const heading = screen.getByRole("heading", { level: 3, name: "No projects yet" });
-    expect(heading.closest("header")?.dataset.pageHeading).toBe("compact");
+    expect(heading.dataset.headingSize).toBe("sm");
     expect(screen.getByText("+").closest('[aria-hidden="true"]')).toBeTruthy();
     expect(screen.getByRole("button", { name: "Add project" })).toBeTruthy();
     expect(screen.queryByRole("status")).toBeNull();
@@ -83,7 +83,7 @@ describe("ViewState", () => {
       />,
     );
     const heading = screen.getByRole("heading", { level: 3 });
-    expect(heading.closest("header")?.dataset.pageHeading).toBe("compact");
+    expect(heading.dataset.headingSize).toBe("sm");
     expect(screen.getByRole("status").contains(screen.getByRole("button"))).toBe(false);
   });
 });

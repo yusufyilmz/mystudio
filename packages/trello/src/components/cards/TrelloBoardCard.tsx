@@ -83,19 +83,14 @@ export const TrelloBoardCard: FC<TrelloBoardCardProps> = ({
             </Typography>
 
             <Flex gap="xs">
-              <Button
-                onClick={handleEditClick}
-                size="icon-sm"
-                tooltip="Edit board"
-                variant="neutral"
-              >
+              <Button onClick={handleEditClick} size="icon-sm" tooltip="Edit board" variant="ghost">
                 <SquarePen aria-hidden="true" size={16} />
               </Button>
               <Button
                 onClick={handleDeleteClick}
                 size="icon-sm"
                 tooltip="Delete board"
-                variant="neutral"
+                variant="ghost"
               >
                 <Trash2 aria-hidden="true" size={16} />
               </Button>

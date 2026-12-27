@@ -7,9 +7,10 @@ import { ArrowLeft, Plus, SquarePen } from "lucide-react";
 import { format, getMessages, type Locale } from "@internal/config/i18n";
 import { Brand } from "@mystudio/ui/brand";
 import { Button } from "@mystudio/ui/button";
-import { ChatContextBadge } from "@mystudio/ui/chat-context-badge";
 import { ChatWindow } from "@mystudio/ui/chat-window";
 import { Header } from "@mystudio/ui/header";
+import { AssistantGlyph } from "@mystudio/ui/icons";
+import { Tag } from "@mystudio/ui/tag";
 import { ThemeSettingsToggle } from "@mystudio/ui/theme/controls";
 
 import { Conversation, ConversationError } from "./Conversation";
@@ -133,7 +134,17 @@ export function ChatScreen({
           <ChatWindow
             className={started ? undefined : "max-h-full overflow-y-auto"}
             composer={{
-              badge: <ChatContextBadge label={badge} />,
+              badge: (
+                <Tag
+                  label={
+                    <span className="flex items-center gap-1.5">
+                      <AssistantGlyph />
+                      {badge}
+                    </span>
+                  }
+                  size="m"
+                />
+              ),
               busy,
               companion: {
                 activity: chatActivity({ busy, error, message, messages }),

@@ -14,7 +14,6 @@ import { Button } from "@mystudio/ui/button";
 import { Input } from "@mystudio/ui/input";
 import { Label } from "@mystudio/ui/label";
 import { MoveButtons, moveItem } from "@mystudio/ui/sortable-list";
-import { TextField } from "@mystudio/ui/text-field";
 
 export type GalleryActions = {
   assetUrl: (id: string) => string;
@@ -157,7 +156,7 @@ export function GalleryImagesEditor({
                     <Badge variant="outline">Needs approval</Badge>
                   ) : null}
                 </div>
-                <TextField
+                <Input
                   label="Image description (alt text)"
                   maxLength={pageForgeGalleryLimits.alt}
                   onChange={(event) =>
@@ -165,7 +164,7 @@ export function GalleryImagesEditor({
                   }
                   value={image.alt}
                 />
-                <TextField
+                <Input
                   label="Caption"
                   maxLength={pageForgeGalleryLimits.caption}
                   onChange={(event) =>
@@ -257,7 +256,7 @@ export function GalleryImagesEditor({
                   onClick={() => add([{ alt: asset.label, assetId: asset.id }])}
                   title={asset.label}
                   type="button"
-                  variant="unstyled"
+                  unstyled
                 >
                   <Image
                     alt=""

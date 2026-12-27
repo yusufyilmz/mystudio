@@ -90,7 +90,7 @@ export function PalettePicker<Value extends string>({
                 key={option.value}
                 onClick={() => onChange(option.value)}
                 type="button"
-                variant="unstyled"
+                unstyled
               >
                 <PalettePreview option={option} />
               </Button>

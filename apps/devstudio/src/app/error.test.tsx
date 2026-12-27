@@ -7,7 +7,10 @@ import { LocaleProvider } from "@mystudio/ui/locale";
 import ErrorRoute from "./error";
 
 const router = vi.hoisted(() => ({ back: vi.fn(), replace: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => router }));
+vi.mock(import("next/navigation"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  useRouter: vi.fn().mockReturnValue(router),
+}));
 
 describe("Error route", () => {
   afterEach(() => {

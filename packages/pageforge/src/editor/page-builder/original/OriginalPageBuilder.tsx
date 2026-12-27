@@ -11,11 +11,11 @@ import type {
 } from "@internal/types";
 import { layoutSupportsRegion, pageRegionIds } from "@internal/types";
 import { Button } from "@mystudio/ui/button";
-import { PreviewToolbar } from "@mystudio/ui/preview-toolbar";
 import { SelectField, SelectItem } from "@mystudio/ui/select";
 import { MoveButtons } from "@mystudio/ui/sortable-list";
 import { StudioPage } from "@mystudio/ui/studio";
 import { Switch } from "@mystudio/ui/switch";
+import { Toolbar } from "@mystudio/ui/toolbar";
 
 import { pageForgeSectionPresets as starters } from "../../../catalog/templates/templates";
 import { PageForgePageComposition } from "../../../renderer/PageComposition";
@@ -342,7 +342,7 @@ function PageBuilderCanvas({
 
   return (
     <section aria-label="Page canvas" className="grid min-w-0 content-start gap-sm">
-      <PreviewToolbar {...toolbar} />
+      <Toolbar variant="preview" {...toolbar} />
       <div className="grid h-[70dvh] min-w-0">
         <PreviewViewport device={toolbar.device} zoom={toolbar.zoom}>
           <PageForgePageComposition

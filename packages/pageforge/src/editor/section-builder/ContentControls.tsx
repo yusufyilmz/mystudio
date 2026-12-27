@@ -5,13 +5,13 @@ import type {
   PageForgeAsset,
   PageForgeSectionDraft as Section,
 } from "@internal/types/page";
-import { pageForgeSectionFieldsSchema, pageForgeSectionLimits } from "@internal/types/page";
+import { pageForgeSectionHeaderSchema, pageForgeSectionLimits } from "@internal/types/page";
 import { Button } from "@mystudio/ui/button";
 import { Copy, Trash2 } from "@mystudio/ui/icons";
+import { Input } from "@mystudio/ui/input";
 import { Label } from "@mystudio/ui/label";
 import { MoveButtons } from "@mystudio/ui/sortable-list";
 import { Switch } from "@mystudio/ui/switch";
-import { TextField } from "@mystudio/ui/text-field";
 
 import { samplePostingLabel } from "../../catalog/sections/search-layouts";
 import type { SectionCommand } from "../../document/sections/command-schema";
@@ -58,7 +58,7 @@ export function ItemControls({
         }
         size="icon-sm"
         tooltip={t.duplicateItem}
-        variant="neutral"
+        variant="ghost"
       >
         <Copy />
       </Button>
@@ -77,7 +77,7 @@ export function ItemControls({
         }}
         size="icon-sm"
         tooltip={t.remove}
-        variant="neutral"
+        variant="ghost"
       >
         <Trash2 />
       </Button>
@@ -137,12 +137,12 @@ export function MediaFields({
       />
       {media && (
         <>
-          <TextField
+          <Input
             label={t.alt}
             onChange={(event) => write({ ...media, alt: event.currentTarget.value })}
             value={media.alt}
           />
-          <TextField
+          <Input
             label={t.caption}
             onChange={(event) => write({ ...media, caption: event.currentTarget.value })}
             value={media.caption ?? ""}
@@ -178,8 +178,7 @@ export function MediaFields({
 type Action = NonNullable<NonNullable<Section["document"]["footer"]>["actions"]>[number];
 type Link = Extract<Node, { kind: "links" }>["items"][number];
 
-const buttonShape = pageForgeSectionFieldsSchema.shape.header.unwrap().shape.actions.unwrap()
-  .element.options[0].shape;
+const buttonShape = pageForgeSectionHeaderSchema.shape.actions.unwrap().element.options[0].shape;
 type ButtonEntry = Extract<Action, { destination: unknown }>;
 
 function LinkFields({ item, refresh, card }: Props & { item: ButtonEntry | Link; card?: boolean }) {
@@ -198,7 +197,7 @@ function LinkFields({ item, refresh, card }: Props & { item: ButtonEntry | Link;
   const validTarget = configurable && canEnable(dest);
   return (
     <>
-      <TextField
+      <Input
         label={"kind" in item ? t.actionLabel : t.linkLabel}
         onChange={(event) => {
           item.label = event.currentTarget.value;
@@ -243,7 +242,7 @@ function LinkFields({ item, refresh, card }: Props & { item: ButtonEntry | Link;
         </details>
       )}
       {editableTarget && (
-        <TextField
+        <Input
           label={t.target}
           onChange={(event) => {
             const value = event.currentTarget.value;

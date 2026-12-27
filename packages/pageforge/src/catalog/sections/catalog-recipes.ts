@@ -701,8 +701,8 @@ function materialize(recipe: Recipe, assets: PageForgeAsset[]): PageForgeSection
             description: source === "hero-split" ? undefined : description,
             eyebrow: source === "hero-summary" ? "Independent designer" : undefined,
             level: 1,
+            size: "lg",
             title,
-            variant: source === "hero-editorial" ? "display-lg" : "display",
           }
         : { description, title },
       kind: "composition",

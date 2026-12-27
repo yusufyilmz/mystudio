@@ -4,13 +4,13 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { Button } from "./index";
 
-describe("Button appearance and motion", () => {
+describe("Button surfaces and motion", () => {
   afterEach(cleanup);
 
-  it("is static by default: no shimmer, no spotlight, classic appearance", () => {
+  it("uses the signature shading without motion by default", () => {
     render(<Button>Continue</Button>);
     const button = screen.getByRole("button", { name: "Continue" });
-    expect(button.getAttribute("data-appearance")).toBe("classic");
+    expect(button.classList).toContain("bg-linear-to-b");
     expect(button.getAttribute("data-effect")).toBe("none");
     expect(button.classList.contains("motion-shimmer")).toBe(false);
   });
@@ -45,12 +45,12 @@ describe("Button appearance and motion", () => {
 
   it("shares pointer tracking, hover and border effects with links", () => {
     const { rerender } = render(
-      <Button borderEffect="reflective" effect="spotlight" hoverEffect="glow" href="#details">
+      <Button borderEffect="gradient" effect="spotlight" hoverEffect="glow" href="#details">
         Details
       </Button>,
     );
     const link = screen.getByRole("link");
-    expect(link.dataset.borderEffect).toBe("reflective");
+    expect(link.dataset.borderEffect).toBe("gradient");
     expect(link.dataset.hoverEffect).toBe("glow");
     expect(link.querySelector("[data-slot=button-spotlight]")).toBeTruthy();
     fireEvent.pointerMove(link, { clientX: 18, clientY: 7 });
@@ -64,12 +64,12 @@ describe("Button appearance and motion", () => {
     expect(link.dataset.effectAllowContinuous).toBe("1");
   });
 
-  it("keeps the border still while disabled, loading or unstyled", () => {
-    const { rerender } = render(<Button borderEffect="shimmer">Save</Button>);
+  it("keeps the border still while disabled or loading", () => {
+    const { rerender } = render(<Button borderEffect="beam">Save</Button>);
     const button = screen.getByRole("button");
-    expect(button.dataset.borderEffect).toBe("shimmer");
+    expect(button.dataset.borderEffect).toBe("beam");
     rerender(
-      <Button borderEffect="shimmer" disabled>
+      <Button borderEffect="beam" disabled>
         Save
       </Button>,
     );
@@ -80,37 +80,78 @@ describe("Button appearance and motion", () => {
       </Button>,
     );
     expect(button.dataset.borderEffect).toBeUndefined();
-    rerender(
-      <Button borderEffect="gradient" variant="unstyled">
-        Save
-      </Button>,
-    );
-    expect(button.dataset.borderEffect).toBeUndefined();
   });
 
-  it("uses a shimmering gradient only on the Luminous outline, keeping the base surface", () => {
+  it("uses the shared luminous edge with an independent aurora fill", () => {
     render(
-      <Button appearance="luminous" variant="secondary">
+      <Button borderEffect="luminous" effect="aurora">
         Continue
       </Button>,
     );
     const button = screen.getByRole("button");
-    expect(button.classList.contains("bg-transparent")).toBe(true);
-    const layer = button.querySelector('[aria-hidden="true"]');
-    expect(layer?.className).toContain("[mask-composite:exclude]");
-    // The outline shimmers: a bright arc circles it, and it stays still under reduced motion.
-    expect(layer?.classList.contains("motion-luminous")).toBe(true);
+    expect(button.dataset.borderEffect).toBe("luminous");
+    expect(button.dataset.effect).toBe("aurora");
+    expect(button.querySelector('[aria-hidden="true"]')?.className).toContain("radial-gradient");
   });
 
-  it("uses the translucent card tint and medium backdrop blur for Glass", () => {
+  it.each([
+    ["primary", "hover:bg-primary-hover"],
+    ["secondary", "hover:bg-secondary-hover"],
+    ["outline", "hover:bg-primary-lighter"],
+  ] as const)(
+    "gives %s actions and links a default hover without a motion preset",
+    (variant, fill) => {
+      render(
+        <>
+          <Button variant={variant}>Save</Button>
+          <Button href="/start" size="landing" variant={variant}>
+            Start
+          </Button>
+        </>,
+      );
+      for (const control of [screen.getByRole("button"), screen.getByRole("link")]) {
+        expect(control.classList).toContain(fill);
+        if (variant === "outline") expect(control.classList).toContain("hover:border-primary");
+        expect(control.classList).not.toContain("motion-lift");
+      }
+    },
+  );
+
+  it("uses liquid glass only when requested on actions and links", () => {
     render(
-      <Button appearance="glass" variant="secondary">
-        Continue
+      <>
+        <Button size="landing" variant="glass">
+          Reserve
+        </Button>
+        <Button href="#trips" variant="glass">
+          Trips
+        </Button>
+        <Button unstyled variant="glass">
+          Custom
+        </Button>
+      </>,
+    );
+    const action = screen.getByRole("button", { name: "Reserve" });
+    expect(action.classList).toContain("min-h-[48px]");
+    expect(action.classList).toContain("liquid-glass");
+    const link = screen.getByRole("link");
+    expect(link.classList).toContain("liquid-glass");
+    const filters = [action, link].map((control) => control.querySelector("filter")?.id);
+    expect(filters.every(Boolean)).toBe(true);
+    expect(new Set(filters).size).toBe(2);
+    expect(screen.getByRole("button", { name: "Custom" }).querySelector("filter")).toBeNull();
+    expect(screen.getByRole("button", { name: "Custom" }).classList).not.toContain("liquid-glass");
+  });
+
+  it("uses frosted glass for outline actions and links", () => {
+    render(
+      <Button href="#details" variant="outline">
+        Details
       </Button>,
     );
-    const glass = screen.getByRole("button").querySelector('[aria-hidden="true"]');
-    expect(glass?.classList.contains("bg-card/30")).toBe(true);
-    expect(glass?.classList.contains("backdrop-blur-md")).toBe(true);
+    const link = screen.getByRole("link");
+    expect(link.classList).toContain("bg-card/30");
+    expect(link.classList).toContain("backdrop-blur-md");
   });
 
   it("reserves the start icon and label space behind the loading bar", () => {
@@ -125,16 +166,15 @@ describe("Button appearance and motion", () => {
   });
 
   it.each(["sm", "md", "lg", "xl"] as const)(
-    "gives every variant the same %s dimensions, so they line up side by side",
+    "keeps %s heights and gaps aligned while link underlines fit their labels",
     (size) => {
       const variants = [
         "primary",
         "secondary",
         "outline",
+        "glass",
         "ghost",
         "destructive",
-        "subtle",
-        "text",
         "link",
       ] as const;
       render(
@@ -150,36 +190,47 @@ describe("Button appearance and motion", () => {
         screen
           .getByRole("button", { name: variant })
           .className.split(" ")
-          .filter((name) => /^(h|min-h|px|gap|text)-(\d|\[\d)/.test(name))
+          .filter((name) => /^(h|min-h|gap|text)-(\d|\[\d)/.test(name))
           .sort()
           .join(" "),
       );
       expect(dimensions[0]).toContain("h-");
       expect(new Set(dimensions).size).toBe(1);
+      expect(screen.getByRole("button", { name: "link" }).classList).toContain("px-0");
     },
   );
 
-  it("fills secondary so it differs from outline, but keeps glass and luminous see-through", () => {
+  it.each(["md", "landing"] as const)("gives %s links a single gradient underline", (size) => {
     render(
-      <>
-        <Button variant="secondary">Secondary</Button>
-        <Button variant="outline">Outline</Button>
-        <Button appearance="glass" variant="secondary">
-          Glass
-        </Button>
-        <Button appearance="luminous" variant="secondary">
-          Luminous
-        </Button>
-      </>,
+      <Button href="#details" size={size} variant="link">
+        Details
+      </Button>,
     );
-    const classes = (name: string) => screen.getByRole("button", { name }).className.split(" ");
-    expect(classes("Secondary")).toContain("bg-secondary");
-    expect(classes("Secondary")).toContain("text-secondary-foreground");
-    expect(classes("Outline")).not.toContain("bg-secondary");
-    for (const name of ["Glass", "Luminous"]) {
-      expect(classes(name)).toContain("bg-transparent");
-      expect(classes(name)).not.toContain("bg-secondary");
+    const { classList } = screen.getByRole("link");
+    for (const token of [
+      "border-0",
+      "bg-linear-to-r",
+      "bg-size-[100%_2px]",
+      "bg-bottom",
+      "rounded-none",
+      "shadow-none",
+      "px-0",
+    ]) {
+      expect(classList).toContain(token);
     }
+    expect(classList).not.toContain("border-b");
+    expect(classList).not.toContain("hover:underline");
+  });
+
+  it("keeps the secondary fill when decorating the edge", () => {
+    render(
+      <Button borderEffect="luminous" variant="secondary">
+        Continue
+      </Button>,
+    );
+    const button = screen.getByRole("button");
+    expect(button.classList).toContain("bg-secondary");
+    expect(button.classList).toContain("text-secondary-foreground");
   });
 
   it("keeps primary colour at reduced opacity when disabled or loading, but greys out other types", () => {
@@ -198,19 +249,20 @@ describe("Button appearance and motion", () => {
     expect(classes).not.toContain("disabled:opacity-60");
   });
 
-  it("uses muted text for the text type and foreground text for links", () => {
+  it("uses muted text for ghost buttons and foreground text for links", () => {
     render(
       <>
-        <Button variant="text">Text</Button>
+        <Button variant="ghost">Ghost</Button>
         <Button variant="link">Link</Button>
       </>,
     );
-    expect(screen.getByRole("button", { name: "Text" }).className).toContain(
+    expect(screen.getByRole("button", { name: "Ghost" }).className).toContain(
       "text-muted-foreground",
     );
-    const link = screen.getByRole("button", { name: "Link" }).className;
+    const link = screen.getByRole("button", { name: "Link" }).classList;
     expect(link).toContain("text-foreground");
     expect(link).not.toContain("text-primary");
+    expect(link).toContain("hover:text-primary");
   });
 
   it("applies the hover effect only to enabled buttons", () => {
@@ -230,32 +282,5 @@ describe("Button appearance and motion", () => {
     );
     expect(button.getAttribute("data-hover-effect")).toBe("none");
     expect(button.classList.contains("button-hover-glow")).toBe(false);
-  });
-
-  it("keeps the loading bar inside an unstyled button", () => {
-    render(
-      <Button loading variant="unstyled">
-        Raw
-      </Button>,
-    );
-    expect(screen.getByRole("button").classList.contains("relative")).toBe(true);
-  });
-
-  it("lets an unstyled button lay out its own children", () => {
-    render(
-      <Button className="grid" variant="unstyled">
-        <span data-testid="sample" />
-        <span>Label</span>
-      </Button>,
-    );
-    expect(screen.getByTestId("sample").parentElement).toBe(screen.getByRole("button"));
-  });
-
-  it("leaves sizing and decoration to the caller when unstyled", () => {
-    render(<Button variant="unstyled">Raw</Button>);
-    const button = screen.getByRole("button");
-    expect(button.getAttribute("data-variant")).toBe("unstyled");
-    expect(button.classList.contains("motion-press")).toBe(false);
-    expect(button.classList.contains("motion-shimmer")).toBe(false);
   });
 });

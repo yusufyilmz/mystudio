@@ -23,6 +23,7 @@ const meta = {
   },
   component: JobsDashboard,
   id: "pageforge-src-editor-portfolio-jobs-jobsdashboard",
+  title: "PageForge/Portfolio/Jobs/Jobs Dashboard",
 } satisfies Meta<typeof JobsDashboard>;
 export default meta;
 type Story = StoryObj<typeof meta>;

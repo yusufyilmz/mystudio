@@ -28,6 +28,7 @@ export default async function BillingPage({
         <PageBanner
           description="Review your plan and usage. Pro adds optional visitor chat and private editing proposals."
           eyebrow="Account and billing"
+          sticky
           title="Subscription settings"
         />
       }

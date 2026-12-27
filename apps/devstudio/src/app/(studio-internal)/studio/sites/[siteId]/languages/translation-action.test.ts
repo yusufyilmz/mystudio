@@ -5,11 +5,11 @@ import { PageForgePersistenceError } from "@internal/lib/services/pageforge-draf
 import { createTranslationAction, proposeTranslationAction } from "./translation-action";
 
 const mocks = vi.hoisted(() => ({ create: vi.fn(), headers: vi.fn(), propose: vi.fn() }));
-vi.mock("@/lib/pageforge/assistant/translation", () => ({
+vi.mock(import("@/lib/pageforge/assistant/translation"), () => ({
   createTranslation: mocks.create,
   proposeTranslation: mocks.propose,
 }));
-vi.mock("next/headers", () => ({ headers: mocks.headers }));
+vi.mock(import("next/headers"), () => ({ headers: mocks.headers }));
 
 describe("Translation actions", () => {
   beforeEach(() => {

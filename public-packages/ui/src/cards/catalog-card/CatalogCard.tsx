@@ -35,10 +35,10 @@ export type CatalogItemAction = {
 export type CatalogItemCardProps = Pick<CardContentProps, "media" | "hoverMedia" | "zoomMedia"> & {
   /** Figma `kind`: the item type shown as a label. */
   kind: CatalogItemKind;
-  /** Figma `state`. Selected adds a reflective edge. Unavailable disables actions. */
+  /** Figma `state`. Selected adds a gradient edge. Unavailable disables actions. */
   state?: CatalogItemState;
   /** Figma `Title`. */
-  title: string;
+  title: ReactNode;
   /** Figma `Summary`. */
   summary?: string;
   /** Figma `Metadata`. */
@@ -47,13 +47,13 @@ export type CatalogItemCardProps = Pick<CardContentProps, "media" | "hoverMedia"
   primaryAction?: CatalogItemAction;
   /** Optional second action (Figma `Preview action`). */
   secondaryAction?: CatalogItemAction;
-  kindLabel?: string;
+  kindLabel?: ReactNode;
   statusLabel?: string;
   className?: string;
 };
 
 const selectedAppearance = {
-  borderEffect: "reflective",
+  borderEffect: "gradient",
   "data-effect-border-width": "1px",
   lighting: "accent",
 } as const;
@@ -95,7 +95,8 @@ export function CatalogItemCard({
 }: CatalogItemCardProps) {
   const uiText = useUiText("catalogCard");
   const selected = state === "selected";
-  const kindLabel = kindLabelProp ?? uiText(kind, kindLabels[kind]);
+  const actionLabel = typeof title === "string" ? title : uiText(kind, kindLabels[kind]);
+  const kindLabel = kindLabelProp === undefined ? uiText(kind, kindLabels[kind]) : kindLabelProp;
   const defaultStatus = stateLabels[state];
   const statusLabel = statusLabelProp ?? (defaultStatus && uiText(state, defaultStatus));
   const unavailable = state === "unavailable";
@@ -158,7 +159,7 @@ export function CatalogItemCard({
       />
       {primaryAction || secondaryAction ? (
         <ActionGroup
-          aria-label={title}
+          aria-label={actionLabel}
           className="mt-auto items-center gap-sm border-t border-border/70 pt-md"
           data-slot="catalog-item-actions"
         >
@@ -186,14 +187,13 @@ function CatalogAction({
   return (
     <Button
       {...target}
-      appearance={primary ? "glass" : undefined}
       className={
         icon
           ? "group/tool"
           : "h-auto min-h-10 min-w-0 max-w-full grow gap-sm py-1 text-center leading-5 whitespace-normal wrap-anywhere"
       }
       {...(icon ? { size: "icon-xl", tooltip: action.label } : { size: "lg" })}
-      variant={primary ? "secondary" : "outline"}
+      variant={icon ? undefined : "outline"}
     >
       {icon ? (
         <span

@@ -14,8 +14,7 @@ export const cardVariants = cva(
         default: "border-border/75 bg-card shadow-md",
         elevated: "border-border/75 bg-card shadow-lg",
         ghost: "border-transparent bg-transparent shadow-none",
-        // Cards use the XL blur at rest. Explicit intensity scopes control the material.
-        glass: "shadow-lg [&:not([data-effect-intensity]_*)]:[--effect-glass-blur:var(--blur-xl)]",
+        glass: "shadow-lg",
         gradient:
           "border-border/75 bg-gradient-to-br from-primary/35 via-card to-accent/40 shadow-md",
         outline: "border-border bg-transparent shadow-md",

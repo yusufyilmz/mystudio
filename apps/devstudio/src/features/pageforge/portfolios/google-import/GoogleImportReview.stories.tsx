@@ -28,6 +28,7 @@ const meta = {
     onApply: fn(),
   },
   component: Review,
+  title: "PageForge/Portfolios/Google Import/Google Import Review",
 } satisfies Meta<typeof Review>;
 export default meta;
 type Story = StoryObj<typeof meta>;

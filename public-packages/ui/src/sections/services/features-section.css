@@ -2,7 +2,7 @@
   padding-block: clamp(2.5rem, 6vw, 4.5rem);
 }
 
-.feature-layout [data-heading-variant] {
+.feature-layout [data-heading-size] {
   font-size: clamp(2.25rem, 8cqi, 3.75rem);
   line-height: 1.06;
 }

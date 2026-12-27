@@ -3,6 +3,7 @@
 import type { ComponentProps, ReactNode } from "react";
 
 import { Button } from "../../actions/button";
+import { CatalogItemCard } from "../../cards/catalog-card";
 import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
@@ -63,14 +64,6 @@ export function AssistantProposal({
     suggestedLabelProp === undefined ? uiText("suggestedLabel", "Suggested") : suggestedLabelProp;
 
   const comparison = layout === "comparison";
-  const panel = cn(
-    "flex min-w-0 flex-col gap-3 rounded-xl border p-4",
-    comparison && "@min-[640px]:min-h-[220px] @min-[640px]:p-6",
-  );
-  const copy = cn(
-    "text-lg leading-[1.28] font-semibold tracking-tight text-foreground",
-    comparison && "@min-[640px]:text-2xl @min-[640px]:leading-[1.2]",
-  );
   const hasActions = onApply || onEdit || onDiscard;
 
   return (
@@ -120,20 +113,13 @@ export function AssistantProposal({
         reviewContent
       ) : (
         <div className={cn("grid gap-3", comparison && "@min-[640px]:grid-cols-2")}>
-          <div className={cn(panel, "border-border bg-muted/50")}>
-            <span className="text-sm leading-normal font-medium text-primary">{currentLabel}</span>
-            <Typography as="p" className={copy} variant="inherit">
-              {currentCopy}
-            </Typography>
-          </div>
-          <div className={cn(panel, "border-primary")}>
-            <span className="text-sm leading-normal font-medium text-primary">
-              {suggestedLabel}
-            </span>
-            <Typography as="p" className={copy} variant="inherit">
-              {suggestedCopy}
-            </Typography>
-          </div>
+          <CatalogItemCard kind="content" kindLabel={currentLabel} title={currentCopy} />
+          <CatalogItemCard
+            className="border-primary"
+            kind="content"
+            kindLabel={suggestedLabel}
+            title={suggestedCopy}
+          />
         </div>
       )}
       {draftNote && (

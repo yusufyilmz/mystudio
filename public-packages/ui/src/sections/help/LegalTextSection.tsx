@@ -4,7 +4,7 @@ import { cn } from "cn";
 
 import { Card } from "../../cards/card";
 import { SectionFrame } from "../../section/section-frame";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { SectionItemContent } from "../content/SectionItemContent";
 import { SectionItemsFrame } from "../content/SectionItems";
 import type { SectionProps } from "../types";
@@ -37,12 +37,12 @@ function LegalReading({ section, language }: SectionProps) {
       context="composed"
       heading={
         <SectionHeading
-          className="@min-[40rem]/legal:[&_[data-heading-variant]]:text-6xl"
+          className="@min-[40rem]/legal:[&_[data-heading-size]]:text-6xl"
           description={section.options?.description}
           id={headingId}
           level={2}
+          size="lg"
           title={section.title}
-          variant="display"
         />
       }
       id={section.id}

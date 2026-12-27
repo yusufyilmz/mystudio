@@ -3,7 +3,7 @@
   container-type: inline-size;
 }
 
-.testimonials-layout [data-heading-variant] {
+.testimonials-layout [data-heading-size] {
   font-size: clamp(2.25rem, 8.6cqi, 3.75rem);
   line-height: 1.06;
   letter-spacing: -0.05em;

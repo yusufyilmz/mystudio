@@ -23,7 +23,7 @@ import { CollectionGrid } from "@mystudio/ui/collection-grid";
 import { Section } from "@mystudio/ui/section";
 import { SectionBackground } from "@mystudio/ui/section-background";
 import { SectionFooter } from "@mystudio/ui/section-footer";
-import { SectionHeader } from "@mystudio/ui/section-header";
+import { SectionHeading } from "@mystudio/ui/section-heading";
 
 export function Services() {
   return (
@@ -37,7 +37,7 @@ export function Services() {
         />
       }
       header={
-        <SectionHeader
+        <SectionHeading
           description="Three ways to work together."
           eyebrow="Services"
           id="services-title"
@@ -71,17 +71,18 @@ export function Services() {
 
 | Component | Import | Use | Main props |
 | --- | --- | --- | --- |
-| `SectionHeader` | `/section-header` | A heading with actions | Everything of `SectionHeading`, `actions`, `layout` **stacked**, inline, compact |
-| `SectionHeading` | `/section-heading` | A heading without a wrapper for actions | `id`, `title` and `level` (1 to 3) are required. `eyebrow`, `description`, `accent`, `variant`, `textEffect`, `stat` |
+| `SectionHeading` | `/section-heading` | A heading with optional supporting content and actions | `id`, `title` and `level` (1 to 3) are required. `eyebrow`, `description`, `accent`, `size`, `textEffect`, `stat`, `layout`, `actions`, `actionLayout` |
 | `SectionContent` | `/section-content` | A column of blocks in reading order | Standard `div` props |
 | `SectionFooter` | `/section-footer` | The next step | `supportingText`, `actions`, `links`, `showDivider` (on), `layout` **inline**, stacked |
 | `SectionBackground` | `/section-background` | Decoration behind a section | `preset` aurora, editorial, grid, mesh, spotlight, **transparent** |
 | `SectionCard` | `/section-card` | A `Card` in its own `<section>` | `Card` props except `layout` |
 | `CollectionGrid` | `/collection-grid` | Equal columns | `columns` 1, 2, **3**, 4. Always one column on phones |
 | `ContentGroup` | `/content-group` | Related blocks | `layout` **stack**, row, grid, split (1:2), masonry |
-| `SplitLayout` | `/split-layout` | Side content beside main content | `aside`, `layout` **aside-left**, aside-right, stacked. `aside` comes first on phones |
+| `SectionSplitLayout` | `/split-layout` | Heading beside or above item cards | `label`, `items`, optional `sectionId` and `layout` **aside-left**, aside-right, stacked. The heading comes first on phones. Empty collections render nothing. |
 
-`SectionHeading` `variant` is standard by default. `display-sm`, `display` and `display-lg` grow the title, `theme-accent` colors it, `library` and `library-stat` are editorial, and `landing` is for marketing pages. `stat` works with `library-stat`. `accent` adds a second, colored line.
+Use `SectionHeading size="sm"` in compact spaces, `md` (default) for sections and `lg` for prominent titles. Choose `level` for the document outline. Set `layout="responsive"` to size the heading to its column or `layout="split"` to place the description beside the title when space allows. Add `accent` for a gradient second line and `stat` for a metric at any size.
+
+Pass buttons or links in `actions`. The default `actionLayout="stacked"` places them below the heading. Use `inline` to place them beside the heading when space allows or `compact` for a full-width column of actions.
 
 The package has more section views, such as `SectionFrame`, `SectionTabs`, `SectionAccordion`, `SectionCarousel` and `SectionCollection`. They have no public path, so an app cannot import them. Use these instead:
 
@@ -160,11 +161,11 @@ Pass a complete JSON-LD object or array to `structuredData` on `PageLayout` or `
 | `PageMain` | `/page-shell` | A content column inside the existing `main` | `width`, `background` |
 | `StudioPage` | `/studio` | One app screen with its heading | `title`, `description`, `back`, `actions`, `width`, `background` |
 | `PageHeader`, `PageFooter` | `/header`, `/footer` | The site's header and footer | See the `developing-page` skill |
-| `ViewState` | `/view-state` | A custom message in a static Card with a PageHeading | `title`, `description`, `eyebrow`, `icon`, `layout`, `level`, `headingRole`, `type`, `effect`, `actions` |
+| `ViewState` | `/view-state` | A custom message in a static Card with a SectionHeading | `title`, `description`, `eyebrow`, `icon`, `layout`, `level`, `headingSize`, `type`, `effect`, `actions` |
 | `PageState` | `/page-state` | A localized preset built on ViewState | `variant` is required. Override any ViewState default. |
-| `PreviewToolbar` | `/preview-toolbar` | Device and light or dark switch above a preview | `device`, `appearance` and their change handlers |
+| `Toolbar` | `/toolbar` | Icon actions, page editing or preview settings | Use `label` and/or `icon` with `actions`, or supply custom children. Use `variant="editor"` with `pageName`, or `variant="preview"` with `device`, `appearance` and their change handlers. |
 
-Use `<PageState variant="not-found" />` directly in the frame. `loading`, `load-error`, `no-access`, `session-expired` and `unavailable` also fill the page. `offline` and `no-results` default to `inline`. Use `standalone` for a full viewport or `panel` in a column. Local layouts default to h3, full pages to h1. Override the rank with `level` and the style with `headingRole`.
+Use `<PageState variant="not-found" />` directly in the frame. `loading`, `load-error`, `no-access`, `session-expired` and `unavailable` also fill the page. `offline` and `no-results` default to `inline`. Use `standalone` for a full viewport or `panel` in a column. Local layouts default to h3, full pages to h1. Override the rank with `level` and the size with `headingSize`.
 
 Use `<PageState variant="loading" />` for localized loading or `<ViewState loading title={labels.loading} />` for custom copy. Both use Card’s skeleton and keep the heading visible. Actions return when loading ends. Omit additional skeletons and live regions.
 
@@ -174,29 +175,24 @@ Set `messages.ui.pageState` on the locale provider using keys such as `notFoundT
 
 `Paper` renders its title as plain text until you set `titleLevel`.
 
-Choose `Flex` for a toolbar or row, `CollectionGrid` for equal items, `ContentGroup` for blocks in a section and `SplitLayout` for a sidebar. Plain Tailwind classes are fine for a one-off arrangement.
+For the default toolbar, supply each action with an `id`, a `label` for the tooltip, an `icon` and an `onClick` handler. Pass `tabs` with `id`, `label`, `current` and `onClick` for centered navigation below the actions. Name the row with `tabsLabel`. Set `separator` to draw a line between rows. The editor variant also accepts `separator` above its pages.
+
+Use `ToolbarItem` for navigation and choices inside `Toolbar`. Use `Button` for commands. Choose `Flex` for a plain row, `CollectionGrid` for equal items, `ContentGroup` for blocks in a section and `SectionSplitLayout` for a heading beside a list of cards. Plain Tailwind classes are fine for a one-off arrangement.
 
 ## Typography
 
 | Component | Import | Use |
 | --- | --- | --- |
-| `PageHeading` | `/page-heading` | The heading of a page, with breadcrumb and actions |
-| `SectionHeading` | `/section-heading` | The heading of a section |
+| `PageHeading` | `/page-heading` | A large homepage heading with optional breadcrumb and actions |
+| `SectionHeading` | `/section-heading` | An app page or section heading |
 | `Typography` | `/typography` | Any other text |
 | `Heading1` to `Heading6`, `Body1`, `Body2`, `Lead`, `Caption`, `Muted` | `/typography` | Short names for one `Typography` variant |
 | `Eyebrow` | `/eyebrow` | The small label above a title. `as` **p**, span |
 | `ContentText` | `/content-text` | A plain title, body and closing line. All strings |
 
-**PageHeading.** `heading` is an object: `title`, `level`, `eyebrow`, `description`, `accent`. `level` defaults to 2, so set `level: 1` for the page's `h1`. `role` is a style name, not an ARIA role:
+**PageHeading.** Use this for a large homepage title. Set `heading.level` to 1 for the page’s h1. The default is 2. Add `heading.eyebrow` and `heading.description` for supporting copy. Omit `heading` to show only breadcrumbs, custom content and actions. For an app page, use `SectionHeading` with `level={1}` and a unique `id`.
 
-| `role`                          | Use for                                                 |
-| ------------------------------- | ------------------------------------------------------- |
-| **standard**, `standard-accent` | Content pages. The second paints `accent` as a gradient |
-| `app-page`                      | App screens                                             |
-| `compact`                       | Local state panels and rows                             |
-| `centered-page`                 | Short centered pages                                    |
-| `cinematic`, `landing`          | Marketing heroes                                        |
-| `off`                           | Breadcrumb and actions without a title                  |
+Use `heading.accent` for a static second line or pass `phrases` to type a list in its place. With multiple phrases a pause button sits beside the actions. Supply `phraseLabels` for localized play and pause labels. Reduced motion keeps the first phrase visible.
 
 `textEffect` on both headings is **none**, gradient or glint. It paints the `accent` line, or the title when there is none.
 
@@ -219,10 +215,7 @@ import { Typography } from "@mystudio/ui/typography";
 export function Intro() {
   return (
     <>
-      <PageHeading
-        heading={{ accent: "Make it yours.", level: 1, title: "Build your site" }}
-        role="standard-accent"
-      />
+      <PageHeading heading={{ accent: "Make it yours.", level: 1, title: "Build your site" }} />
       <Typography as="h2" variant="h4">
         Recent projects
       </Typography>

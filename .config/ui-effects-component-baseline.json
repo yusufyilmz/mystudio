@@ -30,7 +30,6 @@
   "forms/radio-group": ["motion", "ring", "shadow"],
   "forms/select": ["motion", "shadow"],
   "forms/slider": ["motion", "ring", "shadow"],
-  "forms/textarea": ["motion", "ring", "shadow"],
   "layout/background": ["gradient", "motion"],
   "layout/background:Background.composition": ["gradient", "motion"],
   "layout/paper": ["glow", "motion"],

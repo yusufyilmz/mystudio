@@ -18,7 +18,6 @@
     [data-slot="banner"],
     [data-slot="badge"],
     [data-slot="input"],
-    [data-slot="textarea"],
     [data-slot="select-trigger"],
     [data-slot="select-content"],
     [data-slot="popover-content"],
@@ -38,7 +37,6 @@
     [data-slot="sidebar-nav-row"],
     [data-slot="tabs-list"],
     [data-slot="toggle-group"],
-    [data-slot="segmented-control"],
     [data-slot="toolbar"],
     [data-slot="palette-picker"]:not(.palette-picker),
     [data-slot$="-panel"],
@@ -80,7 +78,7 @@
     [data-slot$="-panel"],
     [data-slot="banner"],
     [data-slot="input-otp-slot"],
-    [data-slot="segmented-indicator"],
+    [data-slot="toggle-group-indicator"],
     [data-slot="sidebar-nav-row"],
     [data-slot="palette-picker"],
     [data-slot="resizable-handle"] > span,
@@ -93,7 +91,7 @@
     [data-slot="card"]:not(.bg-transparent),
     [data-slot="button"],
     [data-slot="input"]
-  ).shadow-none:not(:where([data-variant="neutral"])) {
+  ).shadow-none:not(:where([data-variant="ghost"], [data-variant="link"])) {
     @apply shadow-sm;
   }
 }

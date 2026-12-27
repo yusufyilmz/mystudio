@@ -6,7 +6,7 @@ import type { CollectionQuery } from "@/lib/pageforge/public-site/public-collect
 
 import PublicSitePage, { generatePublicSiteMetadata } from "./PublicSitePage";
 
-vi.mock("next/navigation", () => ({
+vi.mock(import("next/navigation"), () => ({
   redirect: (url: string) => {
     throw new Error(url);
   },
@@ -14,24 +14,26 @@ vi.mock("next/navigation", () => ({
 const { getRelease } = vi.hoisted(() => ({
   getRelease: vi.fn(async (): Promise<unknown> => null),
 }));
-vi.mock("@/lib/pageforge/public-site/public-release", () => ({
+vi.mock(import("@/lib/pageforge/public-site/public-release"), () => ({
   getPublicRelease: getRelease,
 }));
-vi.mock("@internal/pageforge/renderer", () => ({
+vi.mock(import("@internal/pageforge/renderer"), () => ({
   PageDocument: () => null,
   PageForgeCollectionList: () => null,
 }));
-vi.mock("@internal/lib/services/pageforge-drafts", () => ({
+vi.mock(import("@internal/lib/services/pageforge-drafts"), () => ({
   getPageForgeDrafts: async () => ({ listSites: async () => [] }),
 }));
-vi.mock("./PublicCollectionView", () => ({ PublicCollectionView: () => null }));
-vi.mock("@internal/pageforge/site-builder", () => ({ ReportPageForgeSite: () => null }));
-vi.mock("@/lib/pageforge/access/builder-access", () => ({ isPageForgeEnabled: () => true }));
-vi.mock("@/lib/pageforge/publishing/domain-routing", () => ({
+vi.mock(import("./PublicCollectionView"), () => ({ PublicCollectionView: () => null }));
+vi.mock(import("@internal/pageforge/site-builder"), () => ({ ReportPageForgeSite: () => null }));
+vi.mock(import("@/lib/pageforge/access/builder-access"), () => ({
+  isPageForgeEnabled: () => true,
+}));
+vi.mock(import("@/lib/pageforge/publishing/domain-routing"), () => ({
   getPageForgeCustomOrigin: async () => "https://new.example",
   pageForgePublicUrl: (_handle: string, path: string, origin: string) => new URL(path, origin).href,
 }));
-vi.mock("@internal/lib/services/pageforge-collections", () => ({
+vi.mock(import("@internal/lib/services/pageforge-collections"), () => ({
   readPageForgeCollection: async (
     _handle: string,
     slug: string,

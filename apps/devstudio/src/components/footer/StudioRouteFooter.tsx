@@ -16,6 +16,7 @@ export async function StudioRouteFooter({ path }: { path: string }) {
   return (
     <div className={`contents ${studioFieldClass}`}>
       <PageFooter
+        appearance
         footerGroups={footerGroups.map((group) => ({
           ...group,
           links: group.links.map((link) => ({ ...link, linkAs: StudioHeaderLink })),
@@ -24,7 +25,7 @@ export async function StudioRouteFooter({ path }: { path: string }) {
         homeHref={homeHref}
         language={
           action.signedIn && (
-            <PageLanguage locale={locale} saveLocaleAction={saveAccountLocaleAction} />
+            <PageLanguage compact locale={locale} saveLocaleAction={saveAccountLocaleAction} />
           )
         }
         variant="platform"

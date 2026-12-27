@@ -4,21 +4,23 @@ import CollectionsPage from "./[collection]/[entry]/page";
 import IndexPage from "./page";
 
 const mocks = vi.hoisted(() => ({ list: vi.fn(), review: vi.fn(), site: vi.fn() }));
-vi.mock("@/lib/pageforge/access/builder-access", () => ({
+vi.mock(import("@/lib/pageforge/access/builder-access"), () => ({
   requirePageForgeBuilder: async () => ({ listPages: async () => [], readSite: mocks.site }),
 }));
-vi.mock("@internal/lib/services/pageforge-collections", () => ({
+vi.mock(import("@internal/lib/services/pageforge-collections"), () => ({
   getPageForgeCollections: async () => ({ list: mocks.list }),
 }));
-vi.mock("@internal/lib/services/pageforge-releases", () => ({
+vi.mock(import("@internal/lib/services/pageforge-releases"), () => ({
   getPageForgeReleases: async () => ({ review: mocks.review }),
 }));
-vi.mock("@/lib/pageforge/publishing/domain-routing", () => ({
+vi.mock(import("@/lib/pageforge/publishing/domain-routing"), () => ({
   getPageForgeCustomOrigin: async () => "https://example.com",
   pageForgePublicUrl: (_handle: string, path: string, origin: string) => `${origin}/${path}`,
 }));
-vi.mock("@/lib/i18n/get-interface-locale", () => ({ getInterfaceLocale: async () => "en" }));
-vi.mock("next/navigation", () => ({
+vi.mock(import("@/lib/i18n/get-interface-locale"), () => ({
+  getInterfaceLocale: async () => "en",
+}));
+vi.mock(import("next/navigation"), () => ({
   notFound: () => {
     throw new Error("not found");
   },

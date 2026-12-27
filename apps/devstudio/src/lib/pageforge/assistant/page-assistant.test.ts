@@ -13,20 +13,22 @@ const mocks = vi.hoisted(() => ({
   read: vi.fn(),
   workspace: vi.fn(),
 }));
-vi.mock("@/env", () => ({ env: { SUPABASE_SERVICE_ROLE_KEY: "local-layout-test" } }));
-vi.mock("@/lib/auth/get-auth", () => ({ requireWorkspace: mocks.workspace }));
-vi.mock("../access/builder-access", () => ({
+vi.mock(import("@/env"), () => ({ env: { SUPABASE_SERVICE_ROLE_KEY: "local-layout-test" } }));
+vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: mocks.workspace }));
+vi.mock(import("../access/builder-access"), () => ({
   requirePageForgeBuilder: async () => ({
     listPages: async () => [],
     readBuilderRecord: mocks.read,
     readPage: mocks.page,
   }),
 }));
-vi.mock("@internal/lib/services/pageforge-releases", () => ({
+vi.mock(import("@internal/lib/services/pageforge-releases"), () => ({
   getPageForgeReleases: async () => ({ listAssets: mocks.assets }),
 }));
-vi.mock("@internal/lib/services/rate-limits", () => ({ allowStudioAssistant: async () => true }));
-vi.mock("@/lib/billing/server", () => ({
+vi.mock(import("@internal/lib/services/rate-limits"), () => ({
+  allowStudioAssistant: async () => true,
+}));
+vi.mock(import("@/lib/billing/server"), () => ({
   createPremiumUsage: () => ({
     cancel: vi.fn(),
     finish: vi.fn(async () => undefined),
@@ -34,7 +36,7 @@ vi.mock("@/lib/billing/server", () => ({
   }),
   premiumAiConfigured: () => true,
 }));
-vi.mock("@internal/assistant/pageforge-proposal", () => ({
+vi.mock(import("@internal/assistant/pageforge-proposal"), () => ({
   PageForgeProposalModel: class {
     pageLayout = mocks.layout;
   },

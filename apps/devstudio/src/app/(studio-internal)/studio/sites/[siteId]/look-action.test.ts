@@ -5,11 +5,11 @@ import { PageForgePersistenceError } from "@internal/lib/services/pageforge-draf
 import { applySiteLookAction, proposeSiteLookAction } from "./look-action";
 
 const mocks = vi.hoisted(() => ({ apply: vi.fn(), headers: vi.fn(), propose: vi.fn() }));
-vi.mock("@/lib/pageforge/assistant/look-assistant", () => ({
+vi.mock(import("@/lib/pageforge/assistant/look-assistant"), () => ({
   applySiteBrand: mocks.apply,
   proposeSiteLook: mocks.propose,
 }));
-vi.mock("next/headers", () => ({ headers: mocks.headers }));
+vi.mock(import("next/headers"), () => ({ headers: mocks.headers }));
 const siteId = crypto.randomUUID();
 
 describe("Site look actions", () => {

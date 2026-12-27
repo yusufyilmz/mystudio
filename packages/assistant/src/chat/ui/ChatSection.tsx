@@ -72,7 +72,7 @@ const ChatControls: React.FC<ChatSectionProps & { leading?: React.ReactNode }> =
             }}
             size="icon-xl"
             tooltip={"Resume Chat"}
-            variant="neutral"
+            variant="ghost"
           >
             <MessageCircle aria-hidden="true" />
           </Button>
@@ -85,7 +85,7 @@ const ChatControls: React.FC<ChatSectionProps & { leading?: React.ReactNode }> =
           }}
           size="icon-xl"
           tooltip={"Referral Chat"}
-          variant="neutral"
+          variant="ghost"
         >
           <UserRoundPlus aria-hidden="true" />
         </Button>

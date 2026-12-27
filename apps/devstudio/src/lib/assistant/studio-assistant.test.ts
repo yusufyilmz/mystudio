@@ -14,14 +14,14 @@ const mocks = vi.hoisted(() => ({
   workspace: vi.fn(),
 }));
 
-vi.mock("@/lib/auth/get-auth", () => ({ requireWorkspace: mocks.workspace }));
-vi.mock("@internal/lib/services/rate-limits", () => ({ allowStudioAssistant: mocks.rate }));
-vi.mock("@internal/assistant/studio", () => ({
+vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: mocks.workspace }));
+vi.mock(import("@internal/lib/services/rate-limits"), () => ({ allowStudioAssistant: mocks.rate }));
+vi.mock(import("@internal/assistant/studio"), () => ({
   PortfolioEditModel: class {
     propose = mocks.propose;
   },
 }));
-vi.mock("@/lib/billing/server", () => {
+vi.mock(import("@/lib/billing/server"), () => {
   return {
     createPremiumUsage: () => ({ cancel: vi.fn(), finish: mocks.finish, reserve: mocks.reserve }),
     premiumAiConfigured: () =>

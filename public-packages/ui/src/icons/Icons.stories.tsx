@@ -14,6 +14,7 @@ import {
   RidgeArtwork,
   RosetteArtwork,
 } from "./Artwork";
+import { AssistantGlyph } from "./AssistantGlyph";
 import { BrandMark } from "./BrandMark";
 import { DecorativeIcon } from "./DecorativeIcon";
 import { GoogleIcon } from "./GoogleIcon";
@@ -181,7 +182,7 @@ export const ThemeDefaults: Story = {
               <span className="ml-auto text-success">
                 <Check className="text-success" />
               </span>
-              <Button size="icon-lg" tooltip="Continue" variant="neutral">
+              <Button size="icon-lg" tooltip="Continue" variant="ghost">
                 <ArrowRight />
               </Button>
             </div>
@@ -233,13 +234,13 @@ export const IconOnlyActions: Story = {
   },
   render: () => (
     <div className="flex items-center gap-2">
-      <Button size="icon-lg" tooltip="Edit profile" variant="neutral">
+      <Button size="icon-lg" tooltip="Edit profile" variant="ghost">
         <Pencil />
       </Button>
-      <Button size="icon-lg" tooltip="Open GitHub" variant="neutral">
+      <Button size="icon-lg" tooltip="Open GitHub" variant="ghost">
         <GitHubIcon />
       </Button>
-      <Button disabled size="icon-lg" tooltip="Open LinkedIn" variant="neutral">
+      <Button disabled size="icon-lg" tooltip="Open LinkedIn" variant="ghost">
         <LinkedInIcon />
       </Button>
     </div>
@@ -256,7 +257,7 @@ function MotionExample() {
         onClick={() => setOpen(!open)}
         size="icon-lg"
         tooltip="Details"
-        variant="neutral"
+        variant="ghost"
       >
         <ChevronDown
           className={`transition-transform duration-150 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
@@ -267,7 +268,7 @@ function MotionExample() {
         onClick={() => setDark(!dark)}
         size="icon-lg"
         tooltip="Dark theme"
-        variant="neutral"
+        variant="ghost"
       >
         {dark ? <Moon /> : <Sun />}
       </Button>
@@ -335,6 +336,7 @@ export const AllCustomIcons: Story = {
   parameters: { layout: "padded" },
   render: () => {
     const items: Record<string, ReactNode> = {
+      AssistantGlyph: <AssistantGlyph className="w-48" />,
       BrandMark: <BrandMark className="size-8" />,
       DecorativeIcon: <DecorativeIcon icon={Mail} size={24} />,
       GitHubIcon: <GitHubIcon />,

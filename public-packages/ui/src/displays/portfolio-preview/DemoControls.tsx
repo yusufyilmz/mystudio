@@ -52,7 +52,7 @@ export function DemoControls({
             style={{ backgroundColor: "rgb(var(--portfolio-accent-choice-dark))" }}
             title={item}
             type="button"
-            variant="unstyled"
+            unstyled
           >
             <span aria-hidden="true">{accent === item ? "✓" : ""}</span>
           </Button>
@@ -71,7 +71,7 @@ export function DemoControls({
             style={themeSwatchColor(item.id)}
             title={item.name}
             type="button"
-            variant="unstyled"
+            unstyled
           >
             <span aria-hidden="true">{theme === item.id ? "✓" : ""}</span>
           </Button>

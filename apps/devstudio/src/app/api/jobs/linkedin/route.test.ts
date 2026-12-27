@@ -4,11 +4,11 @@ const mocks = vi.hoisted(() => ({
   rpc: vi.fn(async () => ({ error: null })),
   secret: "fictional-relay-secret-at-least-32-characters",
 }));
-vi.mock("@/lib/jobs/get-config", () => ({
+vi.mock(import("@/lib/jobs/get-config"), () => ({
   jobAlertConfig: () => ({ domain: "jobs.example.test", secret: mocks.secret }),
   jobStorageSettings: () => ({ serviceRoleKey: "test-placeholder", url: "https://example.test" }),
 }));
-vi.mock("@supabase/supabase-js", () => ({
+vi.mock(import("@supabase/supabase-js"), () => ({
   createClient: () => ({ rpc: mocks.rpc }),
 }));
 

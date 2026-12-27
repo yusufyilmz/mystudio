@@ -1,13 +1,10 @@
 import { type ReactNode, useLayoutEffect, useMemo } from "react";
 
-import { LucideProvider } from "@mystudio/ui/icons";
 import {
   appearanceAttributes,
   appearanceOptions,
   interfaceThemePresets,
 } from "@mystudio/ui/theme/appearance";
-
-import { iconSizes, iconStrokes } from "../settings";
 
 type ThemeGlobals = Record<string, unknown>;
 
@@ -94,13 +91,13 @@ export function ThemePreview({
       {...attributes}
       style={style as React.CSSProperties}
     >
-      <LucideProvider
+      {/* <LucideProvider
         nonScalingStroke={globals.iconScaling === "fixed"}
         size={iconSizes.find((size) => `${size}px` === globals.iconSize) ?? 24}
         strokeWidth={iconStrokes.find((stroke) => stroke.value === globals.iconStroke)?.width ?? 2}
-      >
-        {children}
-      </LucideProvider>
+      > */}
+      {children}
+      {/* </LucideProvider> */}
     </div>
   );
 }

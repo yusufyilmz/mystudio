@@ -7,18 +7,20 @@ const mocks = vi.hoisted(() => ({
   workspace: vi.fn(async () => ({ user: { id: "signed-in" } })),
 }));
 
-vi.mock("@/lib/auth/get-auth", () => ({
+vi.mock(import("@/lib/auth/get-auth"), () => ({
   requireWorkspace: mocks.workspace,
 }));
 
-vi.mock("@/lib/jobs/import-chatgpt", () => ({
+vi.mock(import("@/lib/jobs/import-chatgpt"), () => ({
   importChatgptResearch: mocks.importer,
 }));
-vi.mock("@/lib/jobs/get-workspace", () => ({
+vi.mock(import("@/lib/jobs/get-workspace"), () => ({
   JobsError: class extends Error {},
   loadJobs: mocks.loadJobs,
 }));
-vi.mock("@internal/lib/services/rate-limits", () => ({ allowJobResearchImport: mocks.allow }));
+vi.mock(import("@internal/lib/services/rate-limits"), () => ({
+  allowJobResearchImport: mocks.allow,
+}));
 
 import { ProfileAccessError } from "@internal/lib/services/profile";
 

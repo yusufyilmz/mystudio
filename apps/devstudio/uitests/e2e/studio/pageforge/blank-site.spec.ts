@@ -51,7 +51,7 @@ test("Studio opens a private first page before a public handle is claimed", asyn
   await expect(page).toHaveURL(/\/studio\/sites\/[a-f0-9-]+\/pages\/[a-f0-9-]+$/);
   await page.getByRole("link", { name: "Back to Site Builder" }).click();
   await expect(
-    page.locator("#page-content").getByText("Private draft", { exact: true }),
+    page.getByRole("main").getByText("Private draft", { exact: true }).filter({ visible: true }),
   ).toBeVisible();
   await expect(page).toHaveURL(/\/studio\/sites\/[a-f0-9-]+$/);
   await expect(page.getByRole("group", { name: "Site tools" })).toBeVisible();
@@ -95,10 +95,12 @@ fixtureTest(
     await expect(page).toHaveURL(/\/studio\/sites\/[a-f0-9-]+$/);
 
     async function compare(tab: typeof page) {
-      await tab
+      const theme = tab
         .getByRole("group", { name: "Site tools" })
-        .getByRole("button", { name: "Theme" })
-        .click();
+        .getByRole("button", { name: "Theme" });
+      await theme.click();
+      await expect(theme).toHaveAttribute("aria-expanded", "true");
+      await expect(theme).toHaveAttribute("data-active", "true");
       await tab.getByRole("button", { name: "Compare site themes" }).click();
       const dialog = tab.getByRole("dialog", { name: "Site themes" });
       await expect(dialog).toBeVisible();

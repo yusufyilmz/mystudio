@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useMessages } from "@internal/config/i18n/react";
 import type { PageForgeSectionDraft } from "@internal/types/page";
 import { Button } from "@mystudio/ui/button";
-import { TextField } from "@mystudio/ui/text-field";
+import { Input } from "@mystudio/ui/input";
 
 import { applySectionCommands } from "../../document/sections/commands";
 import { type SectionImageField, sectionImageFields } from "../../document/sections/image-fields";
@@ -42,7 +42,7 @@ function PhotoField({ field, label, src, describe, change }: FieldProps) {
       <div className="flex items-end gap-sm">
         {/* biome-ignore lint/performance/noImgElement: a thumbnail of a private draft, which the host serves. */}
         <img alt="" className="size-12 rounded-md object-cover" src={src} />
-        <TextField
+        <Input
           className="min-w-0 flex-1"
           label={label}
           maxLength={240}

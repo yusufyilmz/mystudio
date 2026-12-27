@@ -216,7 +216,24 @@ describe("Card", () => {
     expect(card?.getAttribute("data-type")).toBe("glass");
     expect(card?.getAttribute("data-layout")).toBe("plain");
     expect(card?.getAttribute("data-material")).toBe("glass");
+    expect(card?.classList).toContain("liquid-glass");
     expect(card?.classList.contains("shadow-lg")).toBe(true);
+  });
+
+  it("attaches liquid glass to the slotted element and removes it with the finish", () => {
+    const { rerender } = render(
+      <Card asChild type="glass">
+        <a href="#city">City map</a>
+      </Card>,
+    );
+    const link = screen.getByRole("link", { name: "City map" });
+    expect(link.querySelector("filter")).toBeTruthy();
+    rerender(
+      <Card asChild surface="none" type="glass">
+        <a href="#city">City map</a>
+      </Card>,
+    );
+    expect(screen.getByRole("link").querySelector("filter")).toBeNull();
   });
 
   it("delays the whole card without delaying its artwork", () => {
@@ -434,6 +451,7 @@ describe("Card", () => {
     expect(card.querySelector('[data-background-effect="mesh"]')).toBeTruthy();
     rerender(<Card composition="studio-glass" surface="none" type="glass" />);
     expect(card.dataset.material).toBeUndefined();
+    expect(card.classList).not.toContain("liquid-glass");
   });
 
   it("draws a composition as atmosphere, light, material and border", () => {
@@ -449,11 +467,11 @@ describe("Card", () => {
     expect(light?.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("keeps edge light on the surface and allows shimmer to override a preset border", () => {
-    const { container } = render(<Card borderEffect="shimmer" composition="premium-beam" />);
+  it("keeps edge light on the surface and allows luminous to override a preset border", () => {
+    const { container } = render(<Card borderEffect="luminous" composition="premium-beam" />);
     const card = screen.getByRole("article");
     expect(card.getAttribute("data-lighting")).toBe("edge");
-    expect(card.dataset.borderEffect).toBe("shimmer");
+    expect(card.dataset.borderEffect).toBe("luminous");
     expect(container.querySelector("[data-slot='card-lighting']")).toBeNull();
   });
 });

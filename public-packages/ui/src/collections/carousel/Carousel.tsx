@@ -341,13 +341,13 @@ export function CarouselPrevious({
   return (
     <Button
       aria-label={labelProp}
-      className={cn("size-12 rounded-full border-transparent bg-card [&_svg]:size-5", className)}
+      className={cn("size-12 rounded-full [&_svg]:size-5", className)}
       data-slot="carousel-previous"
       disabled={!canScrollPrev}
       onClick={scrollPrev}
       size="icon-sm"
       tooltip={hint}
-      variant="neutral"
+      variant="ghost"
       {...props}
     >
       <ArrowLeft />
@@ -369,13 +369,13 @@ export function CarouselNext({
   return (
     <Button
       aria-label={labelProp}
-      className={cn("size-12 rounded-full border-transparent bg-card [&_svg]:size-5", className)}
+      className={cn("size-12 rounded-full [&_svg]:size-5", className)}
       data-slot="carousel-next"
       disabled={!canScrollNext}
       onClick={scrollNext}
       size="icon-sm"
       tooltip={hint}
-      variant="neutral"
+      variant="ghost"
       {...props}
     >
       <ArrowRight />
@@ -412,7 +412,7 @@ export function CarouselStatus({ className, ...props }: ComponentProps<"div">) {
             key={snap}
             onClick={() => scrollTo(index)}
             type="button"
-            variant="unstyled"
+            unstyled
           >
             <ProgressSegment active={index === selectedIndex} />
           </Button>
@@ -445,7 +445,7 @@ export function CarouselAutoplayToggle({
           ? uiText("startAutoplay", "Start autoplay")
           : uiText("pauseAutoplay", "Pause autoplay"))
       }
-      variant="neutral"
+      variant="ghost"
       {...props}
     >
       {autoplay.paused ? <Play /> : <Pause />}

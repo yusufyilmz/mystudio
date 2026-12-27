@@ -24,8 +24,8 @@ import { LanguageSelector } from "../../navigation/language-selector";
 import { MobileMenu } from "../../navigation/mobile-menu";
 import {
   NavigationMenu,
-  NavigationMenuDestination,
-  NavigationMenuNavbarItem,
+  NavigationMenuItem,
+  NavigationMenuLink,
   NavigationMenuPanel,
 } from "../../navigation/navigation-menu";
 import { UserMenuTrigger } from "../../navigation/profile-menu";
@@ -49,7 +49,7 @@ const portfolioLinks: MenubarEntry[] = [
 ];
 
 const appearance = (
-  <Button className="rounded-lg" size="icon-lg" tooltip="Customise appearance" variant="neutral">
+  <Button className="rounded-lg" size="icon-lg" tooltip="Customise appearance" variant="ghost">
     <Palette aria-hidden="true" />
   </Button>
 );
@@ -67,7 +67,7 @@ function LinkButton({ children }: { children: ReactNode }) {
 function AlertButton({ children, label }: { children: ReactNode; label: string }) {
   return (
     <span className="relative inline-flex">
-      <Button size="icon-lg" tooltip={label} variant="neutral">
+      <Button size="icon-lg" tooltip={label} variant="ghost">
         {children}
       </Button>
       <span
@@ -103,28 +103,28 @@ const anchor = (title: string) => `#${title.toLowerCase()}`;
 /** Public links: Examples and Studio open a panel on hover, the rest are plain items. */
 const publicNavigation = (
   <NavigationMenu aria-label="Primary">
-    <NavigationMenuNavbarItem active label="Examples" showChevron value="examples">
+    <NavigationMenuItem active label="Examples" showChevron value="examples">
       <NavigationMenuPanel>
         <div className="flex w-[20rem] flex-col gap-xs">
           {examples.map((item) => (
-            <NavigationMenuDestination {...item} href={anchor(item.title)} key={item.title} />
+            <NavigationMenuLink {...item} href={anchor(item.title)} key={item.title} />
           ))}
         </div>
       </NavigationMenuPanel>
-    </NavigationMenuNavbarItem>
-    <NavigationMenuNavbarItem label="Start" value="start" />
-    <NavigationMenuNavbarItem label="Studio" showChevron value="studio">
+    </NavigationMenuItem>
+    <NavigationMenuItem label="Start" value="start" />
+    <NavigationMenuItem label="Studio" showChevron value="studio">
       <NavigationMenuPanel>
         <div className="grid w-[36rem] grid-cols-2 gap-xs">
           {studio.map((item) => (
-            <NavigationMenuDestination {...item} href={anchor(item.title)} key={item.title} />
+            <NavigationMenuLink {...item} href={anchor(item.title)} key={item.title} />
           ))}
         </div>
       </NavigationMenuPanel>
-    </NavigationMenuNavbarItem>
-    <NavigationMenuNavbarItem label="Themes" value="themes" />
-    <NavigationMenuNavbarItem label="Sections" value="sections" />
-    <NavigationMenuNavbarItem label="Questions" value="questions" />
+    </NavigationMenuItem>
+    <NavigationMenuItem label="Themes" value="themes" />
+    <NavigationMenuItem label="Sections" value="sections" />
+    <NavigationMenuItem label="Questions" value="questions" />
   </NavigationMenu>
 );
 
@@ -482,9 +482,9 @@ export const AllVariants: Story = {
     if (!trigger) return;
     const active = canvas.getByRole("button", { name: "Examples" });
     const fontScale = Number.parseFloat(getComputedStyle(trigger).getPropertyValue("--text-scale"));
-    await expect(Number.parseFloat(getComputedStyle(trigger).fontSize)).toBeCloseTo(13 * fontScale);
-    await expect(getComputedStyle(trigger).fontWeight).toBe("400");
-    await expect(getComputedStyle(active).fontWeight).toBe("500");
+    await expect(Number.parseFloat(getComputedStyle(trigger).fontSize)).toBeCloseTo(14 * fontScale);
+    await expect(getComputedStyle(trigger).fontWeight).toBe("500");
+    await expect(getComputedStyle(active).fontWeight).toBe("600");
     for (const link of canvas.getAllByRole("link", { current: "page" })) {
       await expect(getComputedStyle(link).fontSize).toBe(getComputedStyle(active).fontSize);
       await expect(getComputedStyle(link).backgroundImage).toBe(

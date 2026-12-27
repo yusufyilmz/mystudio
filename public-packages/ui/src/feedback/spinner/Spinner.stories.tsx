@@ -8,6 +8,7 @@ const meta = {
   args: { label: "Loading projects" },
   component: Spinner,
   parameters: { layout: "centered" },
+  title: "UI/Feedback/Spinner",
 } satisfies Meta<typeof Spinner>;
 
 export default meta;

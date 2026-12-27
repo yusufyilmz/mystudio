@@ -2,19 +2,27 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import AdminLayout from "./layout";
-import SiteLayout from "./sites/[siteId]/layout";
+import type { PageFrameProps } from "@mystudio/ui/page-shell";
+
+import StudioRoute from "./layout";
+import StudioSiteRoute from "./sites/[siteId]/layout";
 
 const mocks = vi.hoisted(() => ({ path: "/studio", signedIn: true }));
 
-vi.mock("next/navigation", () => ({
-  useParams: () => (mocks.path === "/studio/sites/ada" ? { siteId: "ada" } : {}),
+vi.mock(import("next/navigation"), () => ({
+  useParams: vi
+    .fn()
+    .mockImplementation(() => (mocks.path === "/studio/sites/ada" ? { siteId: "ada" } : {})),
   usePathname: () => mocks.path,
 }));
-vi.mock("@/components/header/StudioRouteHeader", () => ({ StudioRouteHeader: () => <header /> }));
-vi.mock("@/components/footer/StudioRouteFooter", () => ({ StudioRouteFooter: () => <footer /> }));
-vi.mock("@/components/layout/RouteFrame", () => ({
-  RouteFrame: ({ header, children, footer }: Record<string, React.ReactNode>) => (
+vi.mock(import("@/components/header/StudioRouteHeader"), () => ({
+  StudioRouteHeader: vi.fn().mockImplementation(() => <header />),
+}));
+vi.mock(import("@/components/footer/StudioRouteFooter"), () => ({
+  StudioRouteFooter: vi.fn().mockImplementation(() => <footer />),
+}));
+vi.mock(import("@mystudio/ui/page-shell"), () => ({
+  PageFrame: ({ header, children, footer }: PageFrameProps) => (
     <>
       {header}
       <main>{children}</main>
@@ -22,18 +30,20 @@ vi.mock("@/components/layout/RouteFrame", () => ({
     </>
   ),
 }));
-vi.mock("next/headers", () => ({
+vi.mock(import("next/headers"), () => ({
   headers: async () => new Headers({ "x-profile-path": mocks.path }),
 }));
-vi.mock("@/lib/platform/home/get-home-links", () => ({
+vi.mock(import("@/lib/platform/home/get-home-links"), () => ({
   getHomeAction: async () => ({ href: "/studio", label: "Open", signedIn: mocks.signedIn }),
 }));
-vi.mock("@/lib/i18n/get-interface-locale", () => ({ getInterfaceLocale: async () => "en" }));
-vi.mock("@/features/assistant/StudioRouteCompanion", () => ({
-  StudioRouteCompanion: () => <aside>Companion</aside>,
+vi.mock(import("@/lib/i18n/get-interface-locale"), () => ({
+  getInterfaceLocale: async () => "en",
+}));
+vi.mock(import("@/features/assistant/StudioRouteCompanion"), () => ({
+  StudioRouteCompanion: vi.fn().mockImplementation(() => <aside>Companion</aside>),
 }));
 
-const render = async () => renderToStaticMarkup(await AdminLayout({ children: <div>Screen</div> }));
+const render = async () => renderToStaticMarkup(await StudioRoute({ children: <div>Screen</div> }));
 
 describe("Studio layout", () => {
   beforeEach(() => {
@@ -65,11 +75,11 @@ describe("Studio layout", () => {
 
   it("uses only the nested site frame for an open site", async () => {
     mocks.path = "/studio/sites/ada";
-    const site = await SiteLayout({
+    const site = await StudioSiteRoute({
       children: <div>Page builder</div>,
       params: Promise.resolve({ siteId: "ada" }),
     });
-    const html = renderToStaticMarkup(await AdminLayout({ children: site }));
+    const html = renderToStaticMarkup(await StudioRoute({ children: site }));
     expect(html.match(/<main>/g)).toHaveLength(1);
     expect(html.match(/<header>/g)).toHaveLength(1);
     expect(html.match(/<footer>/g)).toHaveLength(1);

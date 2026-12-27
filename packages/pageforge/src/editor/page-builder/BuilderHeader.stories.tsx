@@ -8,6 +8,7 @@ const meta = {
   },
   component: BuilderHeader,
   parameters: { layout: "centered" },
+  title: "PageForge/Page Builder/Builder Header",
 } satisfies Meta<typeof BuilderHeader>;
 
 export default meta;

@@ -110,7 +110,7 @@ export function CommentComposer({
               size="icon-lg"
               tooltip={uiText("addEmoji", "Add emoji")}
               type="button"
-              variant="neutral"
+              variant="ghost"
             >
               <Smile />
             </Button>
@@ -122,13 +122,12 @@ export function CommentComposer({
               size="icon-lg"
               tooltip={uiText("addMedia", "Add media")}
               type="button"
-              variant="neutral"
+              variant="ghost"
             >
               <ImagePlus />
             </Button>
           ) : null}
           <Button
-            className="bg-muted"
             disabled={!canSubmit}
             loading={submitting}
             loadingLabel={uiText("postingComment", "Posting comment")}

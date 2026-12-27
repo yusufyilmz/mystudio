@@ -1,7 +1,9 @@
 "use client";
 
-import { AssistantFeedback as Feedback } from "@mystudio/ui/assistant-feedback";
-import { AssistantFeedbackItem } from "@mystudio/ui/assistant-feedback-item";
+import {
+  AssistantFeedbackItem,
+  AssistantFeedback as Feedback,
+} from "@mystudio/ui/assistant-feedback";
 import { AssistantTools as TaskFields } from "@mystudio/ui/portfolio-controls";
 
 import type { AssistantFeedbackProps, AssistantToolsProps } from "./types";

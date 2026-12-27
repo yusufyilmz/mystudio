@@ -7,11 +7,12 @@ import { shallow } from "zustand/shallow";
 
 import { logger } from "@internal/utils/client-logger";
 import { Button } from "@mystudio/ui/button";
+import { Input } from "@mystudio/ui/input";
 import { Typography } from "@mystudio/ui/typography";
 
 import { trelloActions, trelloSelectors, useTrelloStore } from "../../stores/trello-store";
 import type { TrelloCard as TrelloCardType, TrelloList as TrelloListType } from "../../types";
-import { Flex, Heading, Input, ListContainer, Panel, Stack } from "../ui";
+import { Flex, Heading, ListContainer, Panel, Stack } from "../ui";
 import { TrelloCard } from "./TrelloCard";
 
 interface TrelloListProps {

@@ -9,7 +9,6 @@ import { Input } from "@mystudio/ui/input";
 import { Label } from "@mystudio/ui/label";
 import { RouterLink } from "@mystudio/ui/link";
 import { SelectField, SelectItem } from "@mystudio/ui/select";
-import { Textarea } from "@mystudio/ui/textarea";
 
 import {
   BOARD_DESCRIPTION_LIMIT,
@@ -52,11 +51,11 @@ export function TrelloBoardCreateForm({ action, boardsHref }: TrelloBoardCreateF
                 </Button>
               )}
               {state.href && (
-                <Button href={state.href} variant="subtle">
+                <Button href={state.href} variant="outline">
                   Open in Trello
                 </Button>
               )}
-              <Button href={boardsHref} linkAs={RouterLink} variant="subtle">
+              <Button href={boardsHref} linkAs={RouterLink} variant="outline">
                 Back to boards
               </Button>
             </div>
@@ -91,7 +90,7 @@ export function TrelloBoardCreateForm({ action, boardsHref }: TrelloBoardCreateF
               </div>
               <div className="grid gap-2">
                 <Label htmlFor={`${id}-description`}>Description (optional)</Label>
-                <Textarea
+                <Input
                   aria-describedby={errors?.description ? `${id}-description-error` : undefined}
                   aria-invalid={Boolean(errors?.description)}
                   id={`${id}-description`}
@@ -100,6 +99,7 @@ export function TrelloBoardCreateForm({ action, boardsHref }: TrelloBoardCreateF
                   onChange={(event) => setDescription(event.target.value)}
                   ref={descriptionInput}
                   rows={4}
+                  textarea
                   value={description}
                 />
                 {errors?.description && (
@@ -129,7 +129,7 @@ export function TrelloBoardCreateForm({ action, boardsHref }: TrelloBoardCreateF
               <Button disabled={pending} type="submit">
                 {pending ? "Creating board…" : "Create board"}
               </Button>
-              <Button href={boardsHref} linkAs={RouterLink} variant="subtle">
+              <Button href={boardsHref} linkAs={RouterLink} variant="outline">
                 Cancel
               </Button>
             </div>

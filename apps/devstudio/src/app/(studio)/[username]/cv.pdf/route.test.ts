@@ -7,15 +7,15 @@ const mocks = vi.hoisted(() => ({
   render: vi.fn(),
   resolve: vi.fn(),
 }));
-vi.mock("@internal/lib/services/published-profile", () => ({
+vi.mock(import("@internal/lib/services/published-profile"), () => ({
   readPortfolioAccessStatus: mocks.gate,
   readPublicProfileByUsername: mocks.publicRead,
   resolvePublishedUsername: mocks.resolve,
 }));
-vi.mock("@/lib/pageforge/portfolios/public/get-access-session", () => ({
+vi.mock(import("@/lib/pageforge/portfolios/public/get-access-session"), () => ({
   readProtectedProfile: mocks.protectedRead,
 }));
-vi.mock("@/lib/cv/get-response", () => ({ cvResponse: mocks.render }));
+vi.mock(import("@/lib/cv/get-response"), () => ({ cvResponse: mocks.render }));
 
 import { GET } from "./route";
 

@@ -3,8 +3,8 @@ import { Button } from "../../actions/button";
 import { Card } from "../../cards/card";
 import { Badge } from "../../feedback/badge";
 import { StatusIndicator } from "../../feedback/status-indicator";
+import { Input } from "../../forms/input";
 import { Label } from "../../forms/label";
-import { Textarea } from "../../forms/textarea";
 import {
   type Completion,
   editable,
@@ -103,10 +103,12 @@ function Overview(props: Session & Plan) {
         {notes && (
           <Label className="grid min-w-0 gap-xs font-semibold" unstyled>
             {notes.title}
-            <Textarea
+            <Input
+              className="min-h-16 max-h-none resize-y"
               disabled={!change}
               onChange={(event) => change?.(event.target.value)}
               placeholder={notes.placeholder}
+              textarea
               value={notes.value}
             />
           </Label>

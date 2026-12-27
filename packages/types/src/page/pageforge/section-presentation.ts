@@ -1,6 +1,11 @@
 import { z } from "zod";
 
-import { appearanceOptions, themePreferenceAliases } from "@mystudio/ui/theme/appearance";
+import {
+  appearanceOptions,
+  borderEffects,
+  cleanThemePreferences,
+  themePreferenceAliases,
+} from "@mystudio/ui/theme/appearance";
 
 export const pageForgeDeviceVisibilitySchema = z.strictObject({
   desktop: z.boolean().optional(),
@@ -21,11 +26,18 @@ const fields = Object.fromEntries<z.ZodEnum>(
       z.enum([...choices, ...Object.keys(themePreferenceAliases[key] ?? {})]),
     ]),
 ) as { [K in keyof Options]: z.ZodEnum<{ [V in Options[K][number]]: V }> };
-export const pageForgeSectionThemeSchema = z.strictObject(fields).partial();
+// Normalize saved surface and theme borders before validating the current choices.
+const borderEffect = z.preprocess(
+  (value) => cleanThemePreferences({ "bg-border": value })["bg-border"] ?? value,
+  z.enum(borderEffects),
+);
+export const pageForgeSectionThemeSchema = z
+  .strictObject({ ...fields, "bg-border": borderEffect })
+  .partial();
 export type PageForgeSectionTheme = z.output<typeof pageForgeSectionThemeSchema>;
 
 const surface = {
-  borderEffect: z.enum(["none", "gradient", "beam", "reflective", "shine", "shimmer"]),
+  borderEffect,
   composition: z.enum([
     "none",
     "editorial",

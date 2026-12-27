@@ -121,7 +121,7 @@ export function Marquee({
         size="icon-lg"
         tooltip={paused ? playLabel : pauseLabel}
         type="button"
-        variant="neutral"
+        variant="ghost"
       >
         <Icon aria-hidden />
       </Button>

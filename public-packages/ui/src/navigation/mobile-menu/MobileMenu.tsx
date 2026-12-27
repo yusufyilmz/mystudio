@@ -52,7 +52,7 @@ export function MobileMenu({
   return (
     <Drawer direction={direction} onOpenChange={onOpenChange} open={open}>
       <DrawerTrigger asChild>
-        <Button className="size-10" size="icon-lg" tooltip={label} variant="neutral">
+        <Button className="size-10" size="icon-lg" tooltip={label} variant="ghost">
           <Menu aria-hidden="true" />
         </Button>
       </DrawerTrigger>
@@ -70,7 +70,7 @@ export function MobileMenu({
             aria-label={closeLabel}
             className="absolute end-(--spacing-md) top-(--spacing-md) size-10"
             size="icon-lg"
-            variant="neutral"
+            variant="ghost"
           >
             <X aria-hidden="true" />
           </Button>

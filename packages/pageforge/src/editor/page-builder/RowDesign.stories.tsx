@@ -64,6 +64,7 @@ const meta = {
   component: PageBuilder,
   id: "studio-pageforge-row-design",
   parameters: { layout: "fullscreen", pageCanvas: true },
+  title: "PageForge/Page Builder/Row Design",
 } satisfies Meta<typeof PageBuilder>;
 export default meta;
 type Story = StoryObj<typeof meta>;

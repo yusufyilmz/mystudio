@@ -13,7 +13,7 @@
   text-align: end;
 }
 
-.team-identity-section [data-heading-variant] {
+.team-identity-section [data-heading-size] {
   font-size: clamp(2.25rem, 7cqi, 3.75rem);
   line-height: 1.06;
 }

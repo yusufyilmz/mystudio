@@ -7,7 +7,7 @@ import {
   type PageForgeAsset,
 } from "@internal/types/page";
 import { Button } from "@mystudio/ui/button";
-import { TextField } from "@mystudio/ui/text-field";
+import { Input } from "@mystudio/ui/input";
 
 import { cardEffects } from "../../document/sections/card-effects";
 import { AssetField, Choice } from "../shared/DesignFields";
@@ -45,7 +45,7 @@ function Control(props: ControlProps) {
     );
   if (option instanceof z.ZodNumber)
     return (
-      <TextField
+      <Input
         label={label}
         max={option.maxValue ?? undefined}
         min={option.minValue ?? undefined}
@@ -211,7 +211,8 @@ function Controls({
   return (
     <div className="grid min-w-0 gap-sm">
       {Object.entries(shape).map(([key, field]) => {
-        const option = field instanceof z.ZodOptional ? field.unwrap() : field;
+        const input = field instanceof z.ZodOptional ? field.unwrap() : field;
+        const option = input instanceof z.ZodPipe ? input.out : input;
         const label = names?.[key] ?? labels[key as keyof typeof labels];
         const current = value[key];
         function change(next: unknown) {

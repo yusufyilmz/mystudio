@@ -4,8 +4,8 @@ import { type ReactNode, useId } from "react";
 
 import { useUiText } from "../../layout/locale";
 import { Separator } from "../../layout/separator";
-import { SectionHeading, type SectionHeadingProps } from "../../section/section-heading";
 import { cn } from "../../styles/cn";
+import { SectionHeading, type SectionHeadingProps } from "../../typography/section-heading";
 
 export type BoardProps = {
   /** Ordered BoardColumn elements. The host owns drag, selection and persistence. */
@@ -36,7 +36,7 @@ export function Board({ heading, children, label: labelProp, className }: BoardP
         <>
           <SectionHeading
             {...heading}
-            className="gap-sm @min-[33rem]:[&_[data-heading-variant]]:text-[1.92rem]!"
+            className="gap-sm @min-[33rem]:[&_[data-heading-size]]:text-[1.92rem]!"
             id={id}
             layout="responsive"
           />

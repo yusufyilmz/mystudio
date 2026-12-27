@@ -31,7 +31,7 @@ export function ModeField({
             key={value}
             onClick={() => onModeChange(value)}
             type="button"
-            variant="unstyled"
+            unstyled
           >
             <span
               aria-hidden="true"

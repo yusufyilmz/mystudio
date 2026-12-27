@@ -8,7 +8,7 @@ import { Button } from "../../actions/button";
 import { Input } from "../../forms/input";
 import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
-import { AgentAvatar, type AgentAvatarActivity, type AgentAvatarAgent } from "../agent-avatar";
+import { AgentAvatar, type AgentAvatarActivity, type AgentAvatarAgent } from "../agent-companion";
 
 export type ChatInputProps = {
   value: string;

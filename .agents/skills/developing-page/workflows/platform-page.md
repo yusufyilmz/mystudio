@@ -1,6 +1,6 @@
 # Platform page
 
-For product pages such as the homepage, pricing, legal and sign-in. The [platform layout](../../../../apps/devstudio/src/app/(platform)/layout.tsx) supplies server data. [PlatformFrame](../../../../apps/devstudio/src/components/layout/PlatformFrame.tsx) chooses the header and footer for the active page and hides both for previews and public portfolios.
+For product pages such as the homepage, pricing, legal and sign-in. The [platform layout](../../../../apps/devstudio/src/app/(platform)/layout.tsx) supplies server data.
 
 1. Read [product direction](../../repo-product-direction/SKILL.md). Match claims to the [feature inventory](../../../../docs/features.md).
 2. Add the route under `apps/devstudio/src/app/(platform)` and the screen under `apps/devstudio/src/features/platform/<page>`. Keep the English and Turkish routes on one shared screen.

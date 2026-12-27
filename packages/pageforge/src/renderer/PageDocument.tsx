@@ -144,7 +144,7 @@ function renderDocument({
             onClick={() => editSection(sectionId)}
             size="icon-sm"
             tooltip="Edit section"
-            variant="neutral"
+            variant="ghost"
           >
             <Pencil />
           </Button>

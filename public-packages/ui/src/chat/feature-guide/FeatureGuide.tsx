@@ -12,7 +12,7 @@ import { Toast } from "../../feedback/toast";
 import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
-import { AgentAvatar, type AgentAvatarAgent } from "../agent-avatar";
+import { AgentAvatar, type AgentAvatarAgent } from "../agent-companion";
 
 export type FeatureGuideStep = {
   id: string;
@@ -87,7 +87,7 @@ export function FeatureGuide({
             size="icon-sm"
             tooltip={disableTipsLabel}
             type="button"
-            variant="neutral"
+            variant="ghost"
           >
             <BellOff aria-hidden="true" />
           </Button>

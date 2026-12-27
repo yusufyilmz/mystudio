@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { expect } from "storybook/test";
 
 import { VariantGallery } from "../../__mocks__/VariantGallery";
@@ -16,16 +15,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const roles = [
-  "off",
-  "compact",
-  "standard",
-  "standard-accent",
-  "cinematic",
-  "landing",
-  "app-page",
-  "centered-page",
-] as const;
 const breadcrumb = "Workspace / Portfolio projects";
 const heading = {
   description: "Manage and organize your projects in one place.",
@@ -33,181 +22,78 @@ const heading = {
   title: "My projects",
 };
 
-const marketingActions = (
-  <>
-    <Button className="h-[2.875rem] gap-3 px-6 font-semibold" endIcon={<ArrowUpRight />}>
-      Open your studio
-    </Button>
-    <Button className="px-3" endIcon={<ArrowRight />} variant="text">
-      Explore examples
-    </Button>
-  </>
-);
-
-const studioActions = (
-  <>
-    <Button variant="outline">Settings</Button>
-    <Button>New project</Button>
-  </>
-);
-
-const marketingDescription =
-  "Create a website with character, shape it your way, and publish when you’re ready.";
 const marketingEyebrow = "YOUR IDEAS, YOUR CORNER OF THE WEB";
-const landingHeading = {
-  accent: "that feels like you.",
-  description: `A portfolio, a restaurant, a blog, a shop. ${marketingDescription}`,
-  eyebrow: `• ${marketingEyebrow}`,
-  title: "Make a space",
-};
-
-function HeadingRole({ role }: { role: (typeof roles)[number] }) {
-  const marketing = role === "cinematic" || role === "landing";
-  const centered = role === "centered-page";
-  const accented = marketing || role === "standard-accent";
-  const roleHeading = {
-    ...heading,
-    accent: accented ? "Make it your own." : undefined,
-    eyebrow: centered ? undefined : heading.eyebrow,
-  };
-
-  return (
-    <PageHeading
-      actions={marketing ? marketingActions : studioActions}
-      breadcrumb={centered || marketing ? undefined : breadcrumb}
-      heading={role === "off" ? undefined : roleHeading}
-      role={role}
-    />
-  );
-}
-
-export const Default: Story = { args: { breadcrumb, heading, role: "standard" } };
-
-const examples = [
-  {
-    actions: marketingActions,
-    heading: landingHeading,
-    label: "Landing · Wide",
-    role: "landing",
-    width: 550,
-  },
-  {
-    actions: marketingActions,
-    heading: landingHeading,
-    label: "Landing · Mobile",
-    role: "landing",
-    width: 343,
-  },
-  {
-    actions: marketingActions,
+export const Default: Story = {
+  args: {
+    actions: (
+      <>
+        <Button href="#create" size="landing">
+          Create your website <span aria-hidden>↗</span>
+        </Button>
+        <Button href="#examples" size="landing" variant="link">
+          Explore examples <span aria-hidden>→</span>
+        </Button>
+      </>
+    ),
     heading: {
-      accent: "your own.",
-      description: marketingDescription,
+      description:
+        "Keep your CV up to date, create a page for your work or your shop, and ask your assistant for help along the way. Publish when you’re ready.",
       eyebrow: marketingEyebrow,
-      title: "Make it",
+      level: 1,
+      title: "One studio.",
     },
-    label: "Cinematic · Wide",
-    role: "cinematic",
-    width: 620,
+    phrases: ["Your CV.", "Your Page.", "Your Assistant."],
   },
-  {
-    actions: studioActions,
-    breadcrumb: "Workspace / Projects",
-    heading: {
-      accent: "Make it your own.",
-      description: "Start a new project or manage your existing websites.",
-      eyebrow: "WORKSPACE",
-      title: "Your next project.",
-    },
-    label: "Standard accent · Desktop",
-    role: "standard-accent",
-    width: 900,
-  },
-] as const;
-
-/** The examples drawn in Figma, at the widths used there. */
-export const Examples: Story = {
-  render: () => (
-    <div className="grid gap-3xl">
-      {examples.map(({ label, width, ...heading }) => (
-        <section
-          aria-label={label}
-          className="grid w-full gap-md"
-          key={label}
-          style={{ maxWidth: width }}
-        >
-          <p className="text-sm text-muted-foreground">{label}</p>
-          <PageHeading {...heading} />
-        </section>
-      ))}
-    </div>
-  ),
-};
-
-export const ApprovedRoles: Story = {
-  render: () => (
-    <div className="grid gap-xl">
-      {[343, 760, 1120].map((width) => (
-        <div className="grid w-full gap-xl" key={width} style={{ maxWidth: width }}>
-          {roles.map((role) => (
-            <article key={role}>
-              <HeadingRole role={role} />
-            </article>
-          ))}
-        </div>
-      ))}
-    </div>
-  ),
-};
-
-function roleStory(role: (typeof roles)[number]): Story {
-  return { render: () => <HeadingRole role={role} /> };
-}
-
-export const Off: Story = roleStory("off");
-export const Compact: Story = {
-  args: { heading: { ...heading, level: 3 }, role: "compact", titleId: "compact-title" },
+  decorators: [
+    (Story) => (
+      <div className="max-w-[610px]">
+        <Story />
+      </div>
+    ),
+  ],
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { level: 3 })).toHaveAttribute("id", "compact-title");
+    const title = canvas.getByRole("heading", { level: 1 });
+    await expect(title.closest("header")).toHaveAttribute("data-page-heading", "landing");
+    await expect(getComputedStyle(title).fontWeight).toBe("550");
+    const style = getComputedStyle(title);
+    await expect(
+      Number.parseFloat(style.lineHeight) / Number.parseFloat(style.fontSize),
+    ).toBeCloseTo(1.02);
+    const accent = title.querySelector("span");
+    if (!accent) throw new Error("Missing typed accent");
+    await expect(getComputedStyle(accent).backgroundImage).toContain("linear-gradient");
   },
 };
-export const Standard: Story = roleStory("standard");
-export const StandardAccent: Story = roleStory("standard-accent");
-export const Cinematic: Story = roleStory("cinematic");
-export const Landing: Story = roleStory("landing");
-export const AppPage: Story = roleStory("app-page");
-export const CenteredPage: Story = roleStory("centered-page");
+
+export const StaticAccent: Story = {
+  args: {
+    heading: {
+      accent: "that feels like you.",
+      eyebrow: marketingEyebrow,
+      title: "Make a space",
+    },
+  },
+};
+
+export const WithBreadcrumb: Story = {
+  args: { breadcrumb, heading: { ...heading, level: 1 }, titleId: "projects-title" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { level: 1 })).toHaveAttribute("id", "projects-title");
+    await expect(canvas.getByText(breadcrumb)).toBeVisible();
+  },
+};
 
 export const CustomContent: Story = {
   args: {
-    actions: <button type="button">Settings</button>,
+    actions: <Button variant="outline">Settings</Button>,
     breadcrumb,
     children: <p>Custom page content</p>,
-    heading,
-    role: "off",
   },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("heading")).toBeNull();
     await expect(canvas.getByRole("button", { name: "Settings" })).toBeVisible();
     await expect(canvas.getByText("Custom page content")).toBeVisible();
   },
-};
-
-export const AllVariants: Story = {
-  render: () => (
-    <VariantGallery
-      variants={roles.map(
-        (role) =>
-          [
-            role,
-            <article key={role}>
-              <HeadingRole role={role} />
-            </article>,
-          ] as const,
-      )}
-      wide
-    />
-  ),
 };
 
 /** Figma `textEffect`: the accent line, or the whole title without one. */
@@ -224,4 +110,20 @@ export const GlintText: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading")).toHaveAttribute("data-text-effect", "glint");
   },
+};
+
+export const AllVariants: Story = {
+  render: () => (
+    <VariantGallery
+      variants={[
+        ["Typed accent", <PageHeading {...Default.args} key="Default" />],
+        ["Static accent", <PageHeading {...StaticAccent.args} key="StaticAccent" />],
+        ["Breadcrumb", <PageHeading {...WithBreadcrumb.args} key="WithBreadcrumb" />],
+        ["Gradient", <PageHeading {...GradientText.args} key="GradientText" />],
+        ["Glint", <PageHeading {...GlintText.args} key="GlintText" />],
+        ["Custom content", <PageHeading {...CustomContent.args} key="CustomContent" />],
+      ]}
+      wide
+    />
+  ),
 };

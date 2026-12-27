@@ -41,6 +41,7 @@ const meta = {
       </div>
     );
   },
+  title: "UI/Sections/Planning/Daily Tasks",
 } satisfies Meta<typeof DailyTasks>;
 
 export default meta;

@@ -21,12 +21,12 @@ describe("Button icon sizes", () => {
     expectTypeOf<{ href: "/"; size: "icon-xl" }>().not.toExtend<ButtonProps>();
     expectTypeOf<{ size: "icon-lg"; "aria-label": string; href: "/" }>().toExtend<ButtonProps>();
     expectTypeOf<"default">().not.toExtend<ButtonSize>();
-    expectTypeOf<"default">().not.toExtend<ButtonVariant>();
+    expectTypeOf<ButtonVariant>().toEqualTypeOf<
+      "primary" | "secondary" | "outline" | "glass" | "ghost" | "link" | "destructive"
+    >();
     expectTypeOf<NonNullable<ButtonOptions["size"]>>().toEqualTypeOf<ButtonSize>();
     expectTypeOf<NonNullable<ButtonOptions["variant"]>>().toEqualTypeOf<ButtonVariant>();
-    expectTypeOf<
-      Extract<keyof ButtonOptions, "presentation" | "unstyled" | "motion">
-    >().toBeNever();
+    expectTypeOf<Extract<keyof ButtonOptions, "presentation" | "motion">>().toBeNever();
     render(
       <Button aria-label="View project" href="/project" size="icon-xl" variant="outline">
         +
@@ -59,9 +59,35 @@ describe("Button icon sizes", () => {
     expect(screen.getByRole("button", { name: "Save" }).hasAttribute("aria-label")).toBe(false);
   });
 
+  it("defaults square controls to a hover-only primary tint, including disabled ghost icons", () => {
+    render(
+      <>
+        <Button aria-label="Add" size="icon-md">
+          +
+        </Button>
+        <Button aria-label="Preview" href="/preview" size="icon-md">
+          ↗
+        </Button>
+        <Button aria-label="Remove" disabled size="icon-lg" variant="ghost">
+          ×
+        </Button>
+        <Button startIcon={<span>+</span>}>Create</Button>
+      </>,
+    );
+    for (const name of ["Add", "Preview", "Remove"]) {
+      const control = screen.getByLabelText(name);
+      expect(control.dataset.variant).toBe("ghost");
+      expect(control.classList).toContain("bg-transparent");
+      expect(control.classList).toContain("hover:bg-primary-lighter");
+      expect(control.classList).not.toContain("hover:bg-muted");
+      expect(control.classList).not.toContain("disabled:bg-muted");
+    }
+    expect(screen.getByText("Create").classList).toContain("bg-primary");
+  });
+
   it("keeps a native button", () => {
     render(
-      <Button aria-label="Add project" size="icon-lg" variant="neutral">
+      <Button aria-label="Add project" size="icon-lg" variant="ghost">
         +
       </Button>,
     );

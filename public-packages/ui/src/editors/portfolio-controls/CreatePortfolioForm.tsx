@@ -124,7 +124,7 @@ export function CreatePortfolioForm<Id extends string>({
               : uiText("createPrivatePortfolio", "Create private portfolio")}
           </Button>
           {importedName !== undefined && (
-            <Button onClick={onClearImport} type="button" variant="subtle">
+            <Button onClick={onClearImport} type="button" variant="outline">
               {uiText("clearImportedContent", "Clear imported content")}
             </Button>
           )}

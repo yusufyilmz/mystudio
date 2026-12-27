@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 
 import { StoryGallery } from "../../__mocks__/StoryGallery";
-import { AssistantFeedbackItem } from "../assistant-feedback-item";
 import { AssistantFeedback } from "./AssistantFeedback";
+import { AssistantFeedbackItem } from "./AssistantFeedbackItem";
 
 const meta = {
   args: { heading: "Feedback by section" },

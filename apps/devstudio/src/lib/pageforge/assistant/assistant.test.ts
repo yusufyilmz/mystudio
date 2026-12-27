@@ -42,23 +42,23 @@ const mocks = vi.hoisted(() => ({
   workspace: vi.fn(),
 }));
 
-vi.mock("@/env", () => ({ env: { SUPABASE_SERVICE_ROLE_KEY: "synthetic-fixture-key" } }));
-vi.mock("@/lib/auth/get-auth", () => ({ requireWorkspace: mocks.workspace }));
-vi.mock("@internal/lib/services/rate-limits", () => ({
+vi.mock(import("@/env"), () => ({ env: { SUPABASE_SERVICE_ROLE_KEY: "synthetic-fixture-key" } }));
+vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: mocks.workspace }));
+vi.mock(import("@internal/lib/services/rate-limits"), () => ({
   allowStudioAssistant: mocks.allow,
 }));
-vi.mock("@internal/utils/logger", () => ({ logger: { info: mocks.info } }));
-vi.mock("@internal/lib/services/pageforge-drafts", async (importOriginal) => ({
+vi.mock(import("@internal/utils/logger"), () => ({ logger: { info: mocks.info } }));
+vi.mock(import("@internal/lib/services/pageforge-drafts"), async (importOriginal) => ({
   ...(await importOriginal<typeof import("@internal/lib/services/pageforge-drafts")>()),
   getPageForgeDrafts: async () => mocks,
 }));
-vi.mock("@/lib/billing/server", () => {
+vi.mock(import("@/lib/billing/server"), () => {
   return {
     createPremiumUsage: () => ({ cancel: vi.fn(), finish: mocks.finish, reserve: mocks.reserve }),
     premiumAiConfigured: () => true,
   };
 });
-vi.mock("@internal/assistant/pageforge-proposal", async (importOriginal) => ({
+vi.mock(import("@internal/assistant/pageforge-proposal"), async (importOriginal) => ({
   ...(await importOriginal<typeof import("@internal/assistant/pageforge-proposal")>()),
   PageForgeProposalModel: class {
     section = mocks.generateSection;

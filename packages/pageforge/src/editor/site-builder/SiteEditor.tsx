@@ -22,7 +22,6 @@ import { Input } from "@mystudio/ui/input";
 import { Label } from "@mystudio/ui/label";
 import { RouterLink } from "@mystudio/ui/link";
 import { SelectField, SelectGroup, SelectItem, SelectLabel } from "@mystudio/ui/select";
-import { TextField } from "@mystudio/ui/text-field";
 
 import { pageForgeStarters, pageForgeTemplateKey } from "../../catalog/templates/templates";
 import { SiteHandleField, SiteNameField } from "../shared/SiteFields";
@@ -83,8 +82,8 @@ function PageAction({
 function PageFields({ title, slug }: { title?: string; slug?: string }) {
   return (
     <div className="grid gap-sm">
-      <TextField defaultValue={title} label="Page name" maxLength={120} name="title" required />
-      <TextField
+      <Input defaultValue={title} label="Page name" maxLength={120} name="title" required />
+      <Input
         autoCapitalize="none"
         defaultValue={slug}
         label="Page slug"
@@ -197,7 +196,7 @@ export function SiteEditor({
                   ))}
                 </SelectField>
               </Label>
-              <TextField label="New page slug" maxLength={64} name="slug" required />
+              <Input label="New page slug" maxLength={64} name="slug" required />
               <div>
                 <Button type="submit" variant="outline">
                   Apply page template
@@ -436,7 +435,7 @@ export function SiteSettings({
         <form action={save} className="grid gap-md" id="site-settings">
           <SiteNameField defaultValue={settings.title} />
           <div className="grid gap-md">
-            <TextField
+            <Input
               defaultValue={settings.language ?? "en"}
               label="Language code"
               maxLength={35}
@@ -465,7 +464,7 @@ export function SiteSettings({
             pages={pages}
             selected={settings.navigation}
           />
-          <TextField
+          <Input
             defaultValue={settings.footer}
             label="Footer"
             maxLength={300}

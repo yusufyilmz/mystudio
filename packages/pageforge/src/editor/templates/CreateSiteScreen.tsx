@@ -6,8 +6,8 @@ import type { Locale } from "@internal/config/i18n";
 import { Button } from "@mystudio/ui/button";
 import { CatalogItemCard } from "@mystudio/ui/catalog-card";
 import { ArrowLeft, Sparkles } from "@mystudio/ui/icons";
+import { Input } from "@mystudio/ui/input";
 import { StudioPage } from "@mystudio/ui/studio";
-import { TextField } from "@mystudio/ui/text-field";
 
 import { suggestStarters } from "../../catalog/templates/suggest-starter";
 import {
@@ -151,7 +151,7 @@ export function CreateSiteScreen({
 
         <section className="grid gap-md rounded-xl border border-border bg-card p-lg">
           <form className="grid gap-sm" onSubmit={submitDescription}>
-            <TextField
+            <Input
               label={labels.describeLabel}
               name="description"
               onChange={(event) => setDescription(event.target.value)}
@@ -210,7 +210,7 @@ export function CreateSiteScreen({
         >
           <input name="requestId" type="hidden" value={requestId} />
           <input name="editor" type="hidden" value="simple" />
-          <TextField
+          <Input
             defaultValue={blank.title}
             error={blank.error ? labels.blankError : undefined}
             helperText={labels.blankHelp}

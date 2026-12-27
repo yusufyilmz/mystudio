@@ -97,6 +97,27 @@ describe("useAppearance", () => {
     expect(result.current.activeMode).toBe("system");
   });
 
+  it("follows the device immediately and until an explicit mode is chosen without a provider", () => {
+    const media = Object.assign(new EventTarget(), { matches: false });
+    vi.stubGlobal("matchMedia", () => media);
+    const { result } = renderHook(() => useAppearance());
+
+    act(() => result.current.setMode("system"));
+    expect(result.current.mode).toBe("light");
+    expect(result.current.activeMode).toBe("system");
+    act(() => {
+      media.matches = true;
+      media.dispatchEvent(new Event("change"));
+    });
+    expect(result.current.mode).toBe("dark");
+    act(() => result.current.setMode("dark"));
+    act(() => {
+      media.matches = false;
+      media.dispatchEvent(new Event("change"));
+    });
+    expect(result.current.mode).toBe("dark");
+  });
+
   it("keeps both changes without a provider", () => {
     const { result } = renderHook(() => useAppearance());
 

@@ -1,24 +1,25 @@
-import type { ReactNode } from "react";
+"use client";
 
-import { ArrowUpRight } from "lucide-react";
+import { type ComponentProps, type ReactElement, useContext } from "react";
 
-import type { Locale } from "@internal/config/i18n";
+import { getMessages, type Locale } from "@internal/config/i18n";
 import { Brand } from "@mystudio/ui/brand";
-import { Button } from "@mystudio/ui/button";
 import { PageHeader } from "@mystudio/ui/header";
 import { RouterLink } from "@mystudio/ui/link";
-import { ThemeSettingsToggle } from "@mystudio/ui/theme/controls";
 
+import { LibrarySearchContext } from "@/components/layout/library-search-context";
+import { PageLanguage } from "@/components/page-language/PageLanguage";
 import { platformLayoutLabels } from "@/lib/i18n/labels";
 
 export type PlatformHeaderProps = {
-  accountMenu?: ReactNode;
+  accountMenu?: ReactElement | null;
   /** Drop the sign-in button where it would only link to the current screen. */
   hideAction?: boolean;
   /** The homepage's own action. Other product pages offer sign-in and link back to the homepage. */
   homeAction?: { href: string; signedIn: boolean };
-  language?: ReactNode;
   locale: Locale;
+  saveLocaleAction?: ComponentProps<typeof PageLanguage>["saveLocaleAction"];
+  onSearch?: (query: string) => void;
 };
 
 /** The header of MyStudio's product pages. */
@@ -26,48 +27,41 @@ export function PlatformHeader({
   accountMenu,
   hideAction,
   homeAction,
-  language,
   locale,
+  onSearch,
+  saveLocaleAction,
 }: PlatformHeaderProps) {
-  const { action, companionLabels, homeHref, labels, links } = platformLayoutLabels(
-    locale,
-    homeAction,
-  );
+  const searchLibrary = useContext(LibrarySearchContext);
+  const { action, homeHref, labels, links } = platformLayoutLabels(locale, homeAction);
   return (
     <PageHeader
-      actions={
-        <>
-          {!hideAction && (
-            <Button
-              className={accountMenu ? "max-md:hidden" : undefined}
-              href={action.href}
-              linkAs={!action.signedIn && homeAction ? RouterLink : undefined}
-              size="lg"
-              variant="outline"
-            >
-              {action.signedIn ? labels.myStudio : labels.signIn}
-              <ArrowUpRight aria-hidden="true" size={14} />
-            </Button>
-          )}
-          {accountMenu}
-        </>
+      brand={<Brand aria-label="MyStudio" className="max-lg:[&>span]:hidden" href={homeHref} />}
+      language={
+        <PageLanguage
+          compact
+          homePage={Boolean(homeAction)}
+          locale={locale}
+          saveLocaleAction={saveLocaleAction}
+        />
       }
-      brand={
-        <Brand aria-label="MyStudio" className="max-[560px]:[&>span]:hidden" href={homeHref} />
+      navigation={{ items: links, label: labels.navigation, mobile: { label: labels.menu } }}
+      onSearch={
+        onSearch ??
+        (homeAction && searchLibrary ? (query) => searchLibrary.current?.(query) : undefined)
       }
-      context="public"
-      links={links}
-      menuLabel={labels.menu}
-      navigationLabel={labels.navigation}
-      settings={
-        <>
-          {language && <div className="hidden md:block">{language}</div>}
-          <ThemeSettingsToggle
-            companionLabels={companionLabels}
-            labels={{ dark: labels.switchToDark, light: labels.switchToLight }}
-          />
-        </>
+      profileMenu={accountMenu}
+      searchLabels={{ search: getMessages(locale).home.homeLibrarySection.picker.filter }}
+      signedIn={action.signedIn}
+      signIn={
+        hideAction
+          ? undefined
+          : {
+              href: action.href,
+              label: labels.signIn,
+              linkAs: homeAction ? RouterLink : undefined,
+            }
       }
+      theme
     />
   );
 }

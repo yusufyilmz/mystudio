@@ -45,6 +45,7 @@ type SharedContent = Exclude<keyof Content, "kind" | "descriptionRole">;
 
 function options(field: unknown): unknown[] {
   if (field instanceof z.ZodOptional) return options(field.unwrap());
+  if (field instanceof z.ZodPipe) return options(field.out);
   if (field instanceof z.ZodBoolean) return [true, false];
   if (field instanceof z.ZodNumber) return [1];
   if (field instanceof z.ZodUUID) return ["00000000-0000-4000-8000-000000000001"];

@@ -16,9 +16,9 @@ import { AssistantProposal } from "@mystudio/ui/assistant-proposal";
 import { Button } from "@mystudio/ui/button";
 import { Card } from "@mystudio/ui/card";
 import { Checkbox } from "@mystudio/ui/checkbox";
+import { Input } from "@mystudio/ui/input";
 import { Label as LibraryLabel } from "@mystudio/ui/label";
 import { ProposalComparison } from "@mystudio/ui/portfolio-controls";
-import { Textarea as LibraryTextarea } from "@mystudio/ui/textarea";
 
 import { chatStorage } from "../../chat/state";
 import { ChatScreen } from "../../chat/ui/ChatScreen";
@@ -574,13 +574,14 @@ function AssistantWorkspace({
           profile={profile}
           value={task}
         />
-        <LibraryLabel htmlFor="ai-studio-message">What would you like to change?</LibraryLabel>
-        <LibraryTextarea
+        <Input
           disabled={busy}
           id="ai-studio-message"
+          label="What would you like to change?"
           maxLength={4000}
           onChange={(event) => setMessage(event.target.value)}
           rows={4}
+          textarea
           value={message}
         />
         <Button
@@ -614,7 +615,7 @@ function AssistantWorkspace({
               setStatus("AI changes undone in your draft.");
             }}
             type="button"
-            variant="subtle"
+            variant="outline"
           >
             Undo AI changes
           </Button>
@@ -700,7 +701,7 @@ function ProposalReview({
           <Button disabled={stale || selected.length === 0} onClick={apply} type="button">
             Apply selected changes to draft
           </Button>{" "}
-          <Button onClick={discard} type="button" variant="subtle">
+          <Button onClick={discard} type="button" variant="outline">
             Discard proposal
           </Button>
         </>

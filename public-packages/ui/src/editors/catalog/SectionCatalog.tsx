@@ -142,7 +142,7 @@ export function SectionCatalog<Id extends string>({
                   if (selected === exampleId) preview.current?.focus();
                 }}
                 type="button"
-                variant="unstyled"
+                unstyled
               />
             </li>
           ))}

@@ -15,6 +15,7 @@ const meta = {
   component: PageProviders,
   parameters: { layout: "padded" },
   tags: ["autodocs"],
+  title: "UI/Layout/Page Shell/Page Providers",
 } satisfies Meta<typeof PageProviders>;
 
 export default meta;

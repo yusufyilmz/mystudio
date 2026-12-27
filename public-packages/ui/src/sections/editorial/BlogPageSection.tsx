@@ -1,7 +1,7 @@
 import { cn } from "cn";
 
 import { Section } from "../../section/section";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { CollectionFrame } from "../CollectionFrame";
 import type { SectionProps } from "../types";
 import { PostPreview } from "./PostPreview";

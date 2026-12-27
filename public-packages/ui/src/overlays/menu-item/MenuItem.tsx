@@ -5,7 +5,10 @@ import "../menu-nav.css";
 import {
   type ComponentProps,
   type ContextType,
+  cloneElement,
   type ElementType,
+  isValidElement,
+  type PointerEventHandler,
   type ReactNode,
   useContext,
 } from "react";
@@ -13,9 +16,16 @@ import {
 import { Check, ChevronRight } from "lucide-react";
 import type { DropdownMenu } from "radix-ui";
 
-import { Button } from "../../actions/button";
+import { Button, type ButtonOptions } from "../../actions/button";
+import { type BorderAccent, BorderAccentLayer } from "../../effects/background";
+import {
+  ControlLayers,
+  controlAttributes,
+  controlEffectClass,
+  pointerHandler,
+} from "../../effects/ControlLayers";
 import { cn } from "../../styles/cn";
-import { MenuContext } from "../menu-context";
+import { MenubarNavContext, MenuContext } from "../menu-context";
 import {
   type MenuItemDensity,
   type MenuItemPresentation,
@@ -30,8 +40,13 @@ import {
 
 export type MenuItemState = "default" | "hover" | "focus" | "disabled" | "destructive";
 
-type MenuItemCommon = {
-  /** Use the navigation highlight for aria-current="page" or data-active="true". */
+type MenuEffects = Pick<ButtonOptions, "effect" | "hoverEffect" | "borderEffect"> & {
+  /** A persistent edge stripe. Omit for the navigation state underline or use "none" to hide it. */
+  borderAccent?: BorderAccent;
+};
+
+type MenuItemCommon = MenuEffects & {
+  /** Render a navigation button or link with a bottom accent for the current page or open menu. */
   nav?: boolean;
   /** Glyph shown before the label, usually a Lucide icon. */
   icon?: ReactNode;
@@ -78,11 +93,24 @@ const stateClass: Record<MenuItemState, string> = {
   hover: "bg-muted",
 };
 
+function menubarAccent(props: MenuItemProps) {
+  const selected =
+    props["aria-current"] === "page" ||
+    ("data-active" in props && (props["data-active"] === true || props["data-active"] === "true"));
+  return selected ? "bottom" : "none";
+}
+
 /** A link or button on its own, or an action, checkbox, radio option or submenu trigger inside a menu. */
 export function MenuItem(props: MenuItemProps) {
   const menu = useContext(MenuContext);
+  const layout = useContext(MenubarNavContext);
+  const inMenubar = layout && props.nav;
   const {
     nav,
+    effect,
+    hoverEffect = inMenubar ? "glow" : undefined,
+    borderEffect,
+    borderAccent = inMenubar ? menubarAccent(props) : undefined,
     inset,
     icon,
     showIcon = true,
@@ -97,7 +125,11 @@ export function MenuItem(props: MenuItemProps) {
   } = props;
   const controlled = !!menu && !nav;
   const classes = itemClasses({
-    className,
+    className: cn(
+      inMenubar && "tracking-wide",
+      inMenubar && layout === "horizontal" && "min-h-9",
+      className,
+    ),
     controlled,
     density,
     inset:
@@ -125,10 +157,77 @@ export function MenuItem(props: MenuItemProps) {
       </ItemContent>
     );
 
-  if (controlled) return renderMenuItem(menu, rest, classes, state, content);
-  if (rest.kind && rest.kind !== "action")
+  const item = decorateItem(rest, classes, content, state, {
+    borderAccent,
+    borderEffect,
+    effect,
+    hoverEffect,
+  });
+  if (controlled) return renderMenuItem(menu, item.attributes, item.classes, state, item.content);
+  if (item.attributes.kind && item.attributes.kind !== "action")
     throw new Error("Menu choices require a menu or menubar.");
-  return renderNativeItem(rest, classes, state, content);
+  return renderNativeItem(item.attributes, item.classes, state, item.content, nav);
+}
+
+function decorateItem(
+  attributes: ItemBehavior,
+  classes: string,
+  content: ReactNode,
+  state: MenuItemState,
+  { effect = "none", hoverEffect = "none", borderEffect = "none", borderAccent }: MenuEffects,
+) {
+  const decorated = effect !== "none" || hoverEffect !== "none" || borderEffect !== "none";
+  if (
+    (!decorated && !borderAccent) ||
+    state === "disabled" ||
+    ("disabled" in attributes && attributes.disabled) ||
+    attributes["aria-disabled"] === true ||
+    attributes["aria-disabled"] === "true"
+  )
+    return { attributes, classes, content };
+
+  const stripe = borderAccent && borderAccent !== "none";
+  const layers = (
+    <>
+      {stripe && <BorderAccentLayer accent={borderAccent} />}
+      <ControlLayers effect={effect} hoverEffect={hoverEffect} />
+    </>
+  );
+  return {
+    attributes: {
+      ...attributes,
+      "data-border-accent":
+        typeof borderAccent === "string" ? borderAccent : borderAccent?.position,
+      ...controlAttributes(effect, hoverEffect, borderEffect, "href" in attributes),
+      onPointerMove: pointerHandler(
+        effect,
+        attributes.onPointerMove as PointerEventHandler<HTMLElement>,
+      ),
+    },
+    classes: cn(
+      (stripe || decorated) && "relative isolate overflow-hidden",
+      controlEffectClass(effect, hoverEffect),
+      classes,
+    ),
+    content: stripe || effect !== "none" ? withLayers(attributes, content, layers) : content,
+  };
+}
+
+function withLayers(attributes: ItemBehavior, content: ReactNode, layers: ReactNode) {
+  // Radix asChild must still receive a single element to attach handlers and focus to.
+  if (
+    "asChild" in attributes &&
+    attributes.asChild &&
+    isValidElement<{ children?: ReactNode }>(content)
+  ) {
+    return cloneElement(content, {}, layers, content.props.children);
+  }
+  return (
+    <>
+      {layers}
+      {content}
+    </>
+  );
 }
 
 function itemClasses({
@@ -290,14 +389,16 @@ function renderNativeItem(
   className: string,
   state: MenuItemState,
   content: ReactNode,
+  nav = false,
 ) {
   if ("href" in rest && rest.href !== undefined) {
     const { href, linkAs, kind: _kind, onSelect, onClick, ...anchor } = rest;
     // A link cannot be disabled, so it loses its destination, handler and place in the tab order.
     const disabled = state === "disabled";
-    const Link = disabled ? "a" : (linkAs ?? "a");
+    const Link = disabled ? "a" : nav ? Button : (linkAs ?? "a");
     return (
       <Link
+        {...(nav && !disabled && { linkAs, variant: "ghost" })}
         className={className}
         data-slot="menu-item"
         data-state={state}
@@ -328,7 +429,8 @@ function renderNativeItem(
       data-slot="menu-item"
       data-state={state}
       type="button"
-      variant="unstyled"
+      unstyled={!nav}
+      variant={nav ? "ghost" : undefined}
       {...button}
       disabled={state === "disabled" || button.disabled}
       onClick={(event) => {

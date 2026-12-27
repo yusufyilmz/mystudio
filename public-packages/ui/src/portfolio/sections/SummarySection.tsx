@@ -2,6 +2,7 @@ import "./summary-section.css";
 
 import { ArrowUpRight, Download } from "lucide-react";
 
+import { Card } from "../../cards/card";
 import { Background } from "../../layout/background";
 import { getPortfolioCopy } from "../languages";
 import { summarySectionStyles } from "./summary-styles";
@@ -11,25 +12,34 @@ type FeaturedProject = NonNullable<SummarySectionOptions["profile"]>["projects"]
 
 function FeaturedWork({ label, projects }: { label: string; projects: FeaturedProject[] }) {
   return (
-    <aside aria-label={label} className="hero-featured-work">
-      <h2>{label}</h2>
-      <ol>
-        {projects.map((project, index) => (
-          <li key={project.id}>
-            <a href={project.url || "#projects"}>
-              <span aria-hidden="true" className="hero-project-index">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <span className="hero-project-copy">
-                <strong>{project.name}</strong>
-                <span>{project.description}</span>
-              </span>
-              <ArrowUpRight aria-hidden="true" size={17} />
-            </a>
-          </li>
-        ))}
-      </ol>
-    </aside>
+    <Card
+      asChild
+      borderEffect="gradient"
+      className="self-center border-border shadow-2xl"
+      fill="card"
+      gradient="accent-glow"
+      layout="stack"
+    >
+      <aside aria-label={label} className="hero-featured-work">
+        <h2>{label}</h2>
+        <ol>
+          {projects.map((project, index) => (
+            <li key={project.id}>
+              <a href={project.url || "#projects"}>
+                <span aria-hidden="true" className="hero-project-index">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span className="hero-project-copy">
+                  <strong>{project.name}</strong>
+                  <span>{project.description}</span>
+                </span>
+                <ArrowUpRight aria-hidden="true" size={17} />
+              </a>
+            </li>
+          ))}
+        </ol>
+      </aside>
+    </Card>
   );
 }
 

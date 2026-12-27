@@ -24,7 +24,33 @@
       border-box;
   }
 
-  .navigation-menu-item:is([aria-current="page"], [data-active="true"]) {
+  .navigation-menu-item[data-variant="ghost"]:not(
+    :disabled,
+    [aria-disabled="true"],
+    [data-border-accent]
+  ):is(
+    [aria-current="page"],
+    [data-active="true"],
+    [data-state="open"],
+    [data-state="hover"],
+    [data-state="focus"],
+    :hover,
+    :focus-visible
+  ) {
+    background-image: linear-gradient(90deg, var(--accent), var(--primary));
+    background-repeat: no-repeat;
+    background-position: bottom;
+    background-size: 100% 3px;
+  }
+
+  .navigation-menu-item:is([aria-current="page"], [data-active="true"]) svg {
+    color: var(--menu-tab-accent);
+  }
+
+  .navigation-menu-item[data-slot="sidebar-nav-row"]:is(
+    [aria-current="page"],
+    [data-active="true"]
+  ) {
     background:
       linear-gradient(to bottom right, var(--menu-tab-tint), var(--background)) padding-box,
       linear-gradient(
@@ -34,10 +60,6 @@
         var(--primary)
       )
       border-box;
-
-    & svg {
-      color: var(--menu-tab-accent);
-    }
   }
 
   /* Winter keeps its light media tint and dark wine accent in dark mode, where neither reads. */

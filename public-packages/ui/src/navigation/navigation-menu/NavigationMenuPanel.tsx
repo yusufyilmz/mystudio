@@ -5,7 +5,7 @@ import { navigationMenuShadow } from "../menu-styles";
 
 /**
  * The surface that holds destinations in columns, separated by dividers. Use it as the children of
- * a NavigationMenuNavbarItem. Each direct child becomes one column.
+ * a NavigationMenuItem. Each direct child becomes one column.
  */
 export function NavigationMenuPanel({ className, children, ...props }: ComponentProps<"div">) {
   return (

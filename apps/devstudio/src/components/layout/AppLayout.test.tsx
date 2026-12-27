@@ -27,6 +27,7 @@ describe("AppLayout", () => {
       </AppLayout>,
     );
     expect(platform).toContain('class="dark"');
+    expect(platform).toContain('data-platform="mystudio"');
     expect(platform).toContain('data-theme="platform"');
     expect(platform).not.toContain('data-brand="platform"');
     expect(platform).toContain('data-mode="dark"');

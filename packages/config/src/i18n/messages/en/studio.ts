@@ -475,7 +475,7 @@ export const studioEn = {
     heading: "Heading options",
     headingLayout: "Heading layout",
     headingLevel: "Heading level",
-    headingVariant: "Heading variant",
+    headingSize: "Heading size",
     keep: "Keep columns on small screens",
     label: "Label",
     linksLayout: "Link layout",

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
+  createClient: vi.fn(),
   eq: vi.fn(),
   from: vi.fn(),
   getUser: vi.fn(),
@@ -8,13 +9,10 @@ const mocks = vi.hoisted(() => ({
   publicProfile: vi.fn(),
   select: vi.fn(),
 }));
-vi.mock("@mystudio/services/auth/server", () => ({
-  createClient: async () => ({
-    auth: { getUser: mocks.getUser },
-    from: mocks.from,
-  }),
+vi.mock(import("@mystudio/services/auth/server"), () => ({
+  createClient: mocks.createClient,
 }));
-vi.mock("@internal/lib/services/published-profile", () => ({
+vi.mock(import("@internal/lib/services/published-profile"), () => ({
   readPublicProfile: mocks.publicProfile,
 }));
 
@@ -23,6 +21,10 @@ import { getHomeAction, getHomeExample, getHomeSession } from "@/lib/platform/ho
 describe("HomeLinks", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    mocks.createClient.mockResolvedValue({
+      auth: { getUser: mocks.getUser },
+      from: mocks.from,
+    });
     mocks.getUser.mockResolvedValue({ data: { user: null }, error: null });
     mocks.from.mockReturnValue({ select: mocks.select });
     mocks.select.mockReturnValue({ eq: mocks.eq });
@@ -40,6 +42,31 @@ describe("HomeLinks", () => {
     });
     expect(mocks.from).not.toHaveBeenCalled();
   });
+  it.each([
+    [
+      {
+        avatar_url: "https://cdn.example.test/photo.png",
+        picture: "https://cdn.example.test/other.png",
+      },
+      "https://cdn.example.test/photo.png",
+    ],
+    [
+      { avatar_url: "javascript:void(0)", picture: "https://cdn.example.test/other.png" },
+      "https://cdn.example.test/other.png",
+    ],
+    [{ avatar_url: "https://user:pass@example.test/a", picture: "data:text/plain,x" }, undefined],
+    [{}, undefined],
+  ] as const)("reads a safe account photo only for the menu (%#)", async (metadata, expected) => {
+    mocks.getUser.mockResolvedValue({
+      data: { user: { email_confirmed_at: "today", id: "alice-id", user_metadata: metadata } },
+      error: null,
+    });
+    const session = await getHomeSession();
+    expect(session.avatarUrl).toBe(expected);
+    expect(session.action).not.toHaveProperty("avatarUrl");
+    expect(mocks.getUser).toHaveBeenCalledTimes(1);
+  });
+
   it("shares an administrator check with server callers", async () => {
     mocks.getUser.mockResolvedValue({
       data: { user: { email_confirmed_at: "today", id: "alice-id" } },

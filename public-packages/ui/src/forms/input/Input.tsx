@@ -1,11 +1,20 @@
 import { type ComponentProps, type ReactElement, type ReactNode, useId } from "react";
 
 import { cn } from "../../styles/cn";
+import { Label } from "../label";
 
 type InputPresentationProps = {
   /** `comfortable` is the 44px field; `compact` is the 36px default. */
   density?: "compact" | "comfortable";
+  /** Visible label linked to the native control. */
+  label?: ReactNode;
+  /** Supporting copy shown when there is no error. */
   helperText?: ReactNode;
+  /** Replaces helper text, marks the field invalid and announces the error. */
+  error?: ReactNode;
+  containerClassName?: string;
+  labelClassName?: string;
+  helperClassName?: string;
   /** Decorative icon. Its position follows the current text direction. */
   icon?: ReactNode;
   iconPosition?: "start" | "end";
@@ -105,143 +114,128 @@ function InputWithIcon({
   );
 }
 
-function splitInputProps<T extends InputProps>({
-  "aria-describedby": describedBy,
-  "aria-invalid": invalid,
-  className,
-  density,
-  helperText,
-  icon,
-  iconPosition,
-  size,
-  textarea: _textarea,
-  unstyled,
-  ...nativeProps
-}: T) {
+function hasContent(value: ReactNode) {
+  return Boolean(value) || value === 0;
+}
+
+function fieldFeedback(
+  error: ReactNode,
+  helperText: ReactNode,
+  invalid: InputProps["aria-invalid"],
+  describedBy: string | undefined,
+  messageId: string,
+) {
+  const hasError = hasContent(error);
+  const message = hasError ? error : helperText;
+  const hasMessage = hasContent(message);
   return {
-    nativeProps,
-    presentation: {
-      className,
-      density,
-      describedBy,
-      helperText,
-      icon,
-      iconPosition,
-      invalid,
-      size,
-      unstyled,
-    },
+    description: [describedBy, hasMessage && messageId].filter(Boolean).join(" ") || undefined,
+    hasError,
+    hasMessage,
+    invalidField: hasError || (invalid !== undefined && String(invalid) !== "false"),
+    message,
   };
 }
 
-type ControlProps = Pick<
-  ComponentProps<"input">,
-  "aria-describedby" | "aria-invalid" | "className"
-> & {
-  "data-density"?: InputPresentationProps["density"];
-  "data-size"?: InputPresentationProps["size"];
-  "data-slot"?: "input";
-};
-
-/** Collect a single line of text in a native field. */
-export function Input(props: InputProps) {
-  if (props.textarea === true) {
-    const {
-      nativeProps: { type: _type, htmlSize: _htmlSize, rows, ...nativeProps },
-      presentation,
-    } = splitInputProps(props);
-    return (
-      <InputFrame
-        {...presentation}
-        disabled={props.disabled}
-        textareaSizing={rows === undefined ? "content" : "fixed"}
-      >
-        {(controlProps) => <textarea rows={rows ?? 1} {...nativeProps} {...controlProps} />}
-      </InputFrame>
-    );
-  }
-
-  const {
-    nativeProps: { htmlSize, ...nativeProps },
-    presentation,
-  } = splitInputProps(props);
-  return (
-    <InputFrame {...presentation} disabled={props.disabled}>
-      {(controlProps) => <input size={htmlSize} {...nativeProps} {...controlProps} />}
-    </InputFrame>
-  );
+function multilineSizing(
+  props: Pick<InputProps, "textarea"> & { rows?: number },
+): TextareaSizing | undefined {
+  if (!props.textarea) return undefined;
+  return props.rows === undefined ? "content" : "fixed";
 }
 
-function InputFrame({
-  children,
+/** Collect a single line or multiline value with an optional label, hint and error. */
+export function Input({
+  "aria-describedby": describedBy,
+  "aria-invalid": invalid,
   className,
+  containerClassName,
   density = "compact",
-  describedBy,
-  disabled,
+  error,
+  helperClassName,
   helperText,
   icon,
   iconPosition = "start",
-  invalid,
+  id,
+  label,
+  labelClassName,
   size = "md",
-  textareaSizing,
   unstyled = false,
-}: InputPresentationProps & {
-  children: (props: ControlProps) => ReactElement;
-  className?: string;
-  describedBy?: string;
-  disabled?: boolean;
-  invalid?: ComponentProps<"input">["aria-invalid"];
-  textareaSizing?: TextareaSizing;
-}) {
-  const helperId = useId();
+  ...props
+}: InputProps) {
+  const generatedId = useId();
+  const controlId = id ?? generatedId;
+  const messageId = `${controlId}-message`;
+  const { hasError, hasMessage, invalidField, message, description } = fieldFeedback(
+    error,
+    helperText,
+    invalid,
+    describedBy,
+    messageId,
+  );
   const large = size === "lg";
-  const invalidField = invalid !== undefined && String(invalid) !== "false";
-  const hasHelper = Boolean(helperText) || helperText === 0;
-  const describedByIds = [describedBy, hasHelper ? helperId : undefined].filter(Boolean).join(" ");
-  const fieldClassName = unstyled
-    ? className
-    : inputClassName({
-        className,
-        density,
-        iconPosition: icon ? iconPosition : undefined,
-        invalidField,
-        large,
-        textareaSizing,
-      });
-
-  const control = children({
-    "aria-describedby": describedByIds || undefined,
-    "aria-invalid": invalid,
-    className: fieldClassName,
+  const controlProps = {
+    "aria-describedby": description,
+    "aria-invalid": hasError || invalid,
+    className: unstyled
+      ? className
+      : inputClassName({
+          className,
+          density,
+          iconPosition: icon ? iconPosition : undefined,
+          invalidField,
+          large,
+          textareaSizing: multilineSizing(props),
+        }),
     "data-density": unstyled ? undefined : density,
     "data-size": unstyled ? undefined : size,
     "data-slot": unstyled ? undefined : "input",
-  });
+    id: hasContent(label) ? controlId : id,
+  };
 
-  const field =
-    !unstyled && icon ? (
-      <InputWithIcon disabled={disabled} icon={icon} large={large} position={iconPosition}>
+  let control: ReactElement;
+  if (props.textarea) {
+    const { textarea: _textarea, rows = 1, ...native } = props;
+    control = <textarea rows={rows} {...native} {...controlProps} />;
+  } else {
+    const { textarea: _textarea, htmlSize, ...native } = props;
+    control = <input size={htmlSize} {...native} {...controlProps} />;
+  }
+  if (!unstyled && icon) {
+    control = (
+      <InputWithIcon disabled={props.disabled} icon={icon} large={large} position={iconPosition}>
         {control}
       </InputWithIcon>
-    ) : (
-      control
     );
+  }
 
-  if (!hasHelper) return field;
-
+  // Feedback can change while typing. Keep the control mounted when it does.
+  const content = (
+    <>
+      {hasContent(label) && (
+        <Label className={labelClassName} htmlFor={controlId} required={props.required}>
+          {label}
+        </Label>
+      )}
+      {control}
+      {hasMessage && (
+        <p
+          className={cn(
+            "text-xs leading-4.5",
+            invalidField ? "text-destructive-text" : "text-muted-foreground",
+            helperClassName,
+          )}
+          data-slot="input-helper"
+          id={messageId}
+          role={hasError ? "alert" : undefined}
+        >
+          {message}
+        </p>
+      )}
+    </>
+  );
+  if (!hasContent(label) && !containerClassName) return content;
   return (
-    <div className="grid min-w-0 gap-(--spacing-xs)">
-      {field}
-      <p
-        className={cn(
-          "px-1 text-xs leading-4",
-          invalidField ? "text-destructive-text" : "text-muted-foreground",
-        )}
-        data-slot="input-helper"
-        id={helperId}
-      >
-        {helperText}
-      </p>
-    </div>
+    <div className={cn("flex w-full min-w-0 flex-col gap-xs", containerClassName)}>{content}</div>
   );
 }

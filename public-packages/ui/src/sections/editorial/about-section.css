@@ -9,7 +9,7 @@
   align-items: center;
 }
 
-.about-identity-intro [data-heading-variant] {
+.about-identity-intro [data-heading-size] {
   font-size: clamp(2.25rem, 6.5cqi, 3.75rem);
   line-height: 1.06;
 }

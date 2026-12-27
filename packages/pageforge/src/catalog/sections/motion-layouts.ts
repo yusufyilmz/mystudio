@@ -18,8 +18,8 @@ export function motionLayouts(assets: PageForgeAsset[]) {
         header: {
           description: hero.description,
           level: 1,
+          size: "lg",
           title: hero.title,
-          variant: "display",
         },
         kind: "composition",
         name: kind,

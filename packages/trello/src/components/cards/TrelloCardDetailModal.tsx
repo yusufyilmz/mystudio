@@ -7,9 +7,8 @@ import { Button } from "@mystudio/ui/button";
 import { cn } from "@mystudio/ui/cn";
 import { Dialog, DialogDescription, DialogPanel, DialogTitle } from "@mystudio/ui/dialog";
 import { Flex } from "@mystudio/ui/flex";
+import { Input } from "@mystudio/ui/input";
 import { Separator } from "@mystudio/ui/separator";
-import { TextField } from "@mystudio/ui/text-field";
-import { Textarea } from "@mystudio/ui/textarea";
 import { Typography } from "@mystudio/ui/typography";
 
 import { trelloActions } from "../../stores/trello-store";
@@ -97,14 +96,14 @@ function CardDetailHeader({
             size="icon-sm"
             tooltip={isCompleted ? "Mark incomplete" : "Mark complete"}
             type="button"
-            variant="neutral"
+            variant="ghost"
           >
             {isCompleted ? "✅" : "⭕"}
           </Button>
 
           <div className="min-w-0 flex-1">
             {isEditingTitle ? (
-              <TextField
+              <Input
                 autoFocus
                 className="text-2xl font-semibold"
                 disabled={isSaving}
@@ -129,7 +128,7 @@ function CardDetailHeader({
                 }}
                 title="Click to edit title"
                 type="button"
-                variant="unstyled"
+                unstyled
               >
                 <Heading className="text-2xl leading-snug" level={2} style={{ margin: 0 }}>
                   {card.name || "Untitled Card"}
@@ -149,14 +148,14 @@ function CardDetailHeader({
             size="icon-sm"
             tooltip="Share"
             type="button"
-            variant="neutral"
+            variant="ghost"
           >
             📤
           </Button>
-          <Button size="icon-sm" tooltip="Cover" type="button" variant="neutral">
+          <Button size="icon-sm" tooltip="Cover" type="button" variant="ghost">
             🖼️
           </Button>
-          <Button size="icon-sm" tooltip="More actions" type="button" variant="neutral">
+          <Button size="icon-sm" tooltip="More actions" type="button" variant="ghost">
             ⋯
           </Button>
           <Button
@@ -164,7 +163,7 @@ function CardDetailHeader({
             size="icon-sm"
             tooltip="Close"
             type="button"
-            variant="neutral"
+            variant="ghost"
           >
             ✕
           </Button>
@@ -216,13 +215,14 @@ function CardDescriptionSection({
 
       {isEditingDesc ? (
         <Flex direction="column" gap="sm">
-          <Textarea
+          <Input
             className="min-h-40"
             disabled={isSaving}
             onChange={(event) => setEditDesc(event.target.value)}
             placeholder="Add a more detailed description..."
             ref={descInputRef}
             rows={8}
+            textarea
             value={editDesc}
           />
           <Flex gap="sm">
@@ -251,7 +251,7 @@ function CardDescriptionSection({
             setIsEditingDesc(true);
           }}
           type="button"
-          variant="unstyled"
+          unstyled
         >
           {card.desc ? (
             <MarkdownRenderer markdown={card.desc} />
@@ -441,7 +441,7 @@ export const TrelloCardDetailModal: FC<TrelloCardDetailModalProps> = ({
                       size="icon-sm"
                       tooltip="Add a label"
                       type="button"
-                      variant="neutral"
+                      variant="ghost"
                     >
                       ➕
                     </Button>

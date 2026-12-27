@@ -68,8 +68,20 @@ describe("PageFooter", () => {
     expect(screen.getByRole("button", { name: "Dil" })).toBeTruthy();
   });
 
+  it("can put a direct appearance button between mode and language", () => {
+    render(
+      <PageFooter appearance brand="Market" language={<button type="button">Language</button>} />,
+    );
+    const controls = screen.getAllByRole("button");
+    expect(controls.at(-2)).toBe(screen.getByRole("button", { name: "Customize appearance" }));
+    expect(controls.at(-1)).toBe(screen.getByRole("button", { name: "Language" }));
+    expect(screen.queryByRole("button", { name: "Appearance controls" })).toBeNull();
+  });
+
   it("lets host settings replace the default controls", () => {
-    render(<PageFooter brand="Market" settings={<button type="button">Palette</button>} />);
+    render(
+      <PageFooter appearance brand="Market" settings={<button type="button">Palette</button>} />,
+    );
     expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Palette"]);
   });
 

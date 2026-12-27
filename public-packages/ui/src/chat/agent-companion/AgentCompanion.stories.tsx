@@ -5,8 +5,8 @@ import { expect, fn } from "storybook/test";
 
 import { StoryGallery } from "../../__mocks__/StoryGallery";
 import { ThemeScopeProvider } from "../../theme/providers/theme-scope";
-import type { AgentAvatarActivity } from "../agent-avatar";
 import { AgentNotice } from "../agent-notice";
+import type { AgentAvatarActivity } from "./AgentAvatar";
 import { AgentCompanion } from "./AgentCompanion";
 
 const meta = {

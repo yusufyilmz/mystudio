@@ -7,7 +7,7 @@ import { instantiatePageForgeTemplate } from "@internal/pageforge/templates";
 import { AssistantView } from "./AssistantView";
 
 const { push, refresh } = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }) }));
+vi.mock(import("next/navigation"), () => ({ useRouter: () => ({ push, refresh }) }));
 
 const draft = instantiatePageForgeTemplate({
   choices: ["intro"],

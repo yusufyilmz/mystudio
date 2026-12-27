@@ -1,9 +1,9 @@
 import { StudioRouteFooter } from "@/components/footer/StudioRouteFooter";
 import { StudioRouteHeader } from "@/components/header/StudioRouteHeader";
-import { StudioFrame } from "@/components/layout/StudioFrame";
+import { RouteFrame } from "@/components/layout/RouteFrame";
 import { sitePath } from "@/lib/pageforge/routes";
 
-export default async function SiteLayout({
+export default async function StudioSiteRoute({
   children,
   params,
 }: {
@@ -12,12 +12,12 @@ export default async function SiteLayout({
 }) {
   const path = sitePath((await params).siteId);
   return (
-    <StudioFrame
+    <RouteFrame
       footer={<StudioRouteFooter path={path} />}
       header={<StudioRouteHeader path={path} />}
-      site
+      studio="site"
     >
       {children}
-    </StudioFrame>
+    </RouteFrame>
   );
 }

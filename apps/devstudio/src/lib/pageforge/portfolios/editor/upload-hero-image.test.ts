@@ -5,7 +5,7 @@ import { createClient } from "@mystudio/services/auth/client";
 
 import { uploadHeroImage } from "./upload-hero-image";
 
-vi.mock("@mystudio/services/auth/client", () => ({ createClient: vi.fn() }));
+vi.mock(import("@mystudio/services/auth/client"), () => ({ createClient: vi.fn() }));
 
 describe("uploadHeroImage", () => {
   it("rejects wrong types and oversized files before reaching storage", async () => {

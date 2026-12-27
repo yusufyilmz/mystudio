@@ -128,10 +128,8 @@
           "options": {
             "inputComponents": [
               "Input",
-              "Textarea",
               "NativeSelect",
               "LibraryInput",
-              "LibraryTextarea",
               "LibraryNativeSelect",
               "Checkbox",
               "RadioGroupItem"

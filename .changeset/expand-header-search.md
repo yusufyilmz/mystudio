@@ -10,4 +10,4 @@ MobileMenu opens a full-height drawer from the left by default, including for th
 
 PageHeader shows the drawer trigger below 768px. From 768px up, it closes any open drawer and shows the links inline.
 
-Header and PageHeader keep navigation centered when search is available. Set `navigationPosition` to `"left"` or `"right"` to place the links beside the brand or controls with a divider. On phones, PageHeader opens the drawer from the right when you choose `"right"`.
+Header and PageHeader keep navigation centered when search is available. Set Header’s `navigationPosition` or PageHeader’s `navigation.position` to `"left"` or `"right"` to place the links beside the brand or controls with a divider. On phones, PageHeader opens the drawer from the right when you choose `"right"`.

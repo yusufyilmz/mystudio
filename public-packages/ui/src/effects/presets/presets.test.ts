@@ -18,12 +18,28 @@ describe("effect presets", () => {
     ["studio-glass", "mesh", "directional", "glass", "gradient"],
     ["premium-beam", "spotlight", "edge", "frosted", "beam"],
     ["ambient-spotlight", "orbs", "accent", "none", "none"],
-    ["iridescent-accent", "mesh", "none", "iridescent", "reflective"],
+    ["iridescent-accent", "mesh", "none", "iridescent", "gradient"],
   ] as const)("resolves %s", (preset, effect, lighting, surface, border) => {
     expect(resolveEffect({ effect: preset })).toEqual({
       background: { effect, lighting, surface },
       border,
+      borderTone: preset === "iridescent-accent" ? "neutral" : undefined,
     });
+  });
+
+  it("keeps the neutral edge on Iridescent Accent until the border is overridden", () => {
+    const effect = "iridescent-accent";
+    expect(
+      effectAttributes(resolveEffect({ background: { surface: "none" }, effect })),
+    ).toMatchObject({
+      "data-border-effect": "gradient",
+      "data-border-tone": "neutral",
+    });
+    for (const border of ["gradient", "none", "beam"] as const) {
+      const attributes = effectAttributes(resolveEffect({ border, effect }));
+      expect(attributes["data-border-effect"]).toBe(border === "none" ? undefined : border);
+      expect(attributes).not.toHaveProperty("data-border-tone", "neutral");
+    }
   });
 
   it("keeps background overrides flat and preserves the preset finish", () => {
@@ -44,13 +60,16 @@ describe("effect presets", () => {
     });
   });
 
-  it("opts a beam into looping and leaves the other borders still", () => {
-    expect(effectAttributes(resolveEffect({ border: "beam" }))).toMatchObject({
-      "data-border-effect": "beam",
-      "data-effect-allow-continuous": "1",
-    });
-    expect(
-      effectAttributes(resolveEffect({ border: "gradient" }))["data-effect-allow-continuous"],
-    ).toBeUndefined();
-  });
+  it.each(["beam", "luminous"] as const)(
+    "opts %s into looping and leaves gradient still",
+    (border) => {
+      expect(effectAttributes(resolveEffect({ border }))).toMatchObject({
+        "data-border-effect": border,
+        "data-effect-allow-continuous": "1",
+      });
+      expect(
+        effectAttributes(resolveEffect({ border: "gradient" }))["data-effect-allow-continuous"],
+      ).toBeUndefined();
+    },
+  );
 });

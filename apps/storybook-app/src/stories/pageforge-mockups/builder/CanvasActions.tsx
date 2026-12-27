@@ -38,7 +38,7 @@ export function CanvasActions({ add, rows, columns, hide, remove, page }: Props)
             onClick={() => add(edge)}
             size="icon-sm"
             tooltip={label}
-            variant="neutral"
+            variant="ghost"
           >
             <Plus aria-hidden="true" />
           </Button>
@@ -52,18 +52,13 @@ export function CanvasActions({ add, rows, columns, hide, remove, page }: Props)
               onClick={hide}
               size="icon-sm"
               tooltip="Hide in preview"
-              variant="neutral"
+              variant="ghost"
             >
               <EyeOff aria-hidden="true" />
             </Button>
           )}
           {remove && (
-            <Button
-              onClick={remove}
-              size="icon-sm"
-              tooltip="Delete selected item"
-              variant="neutral"
-            >
+            <Button onClick={remove} size="icon-sm" tooltip="Delete selected item" variant="ghost">
               <Trash2 aria-hidden="true" />
             </Button>
           )}

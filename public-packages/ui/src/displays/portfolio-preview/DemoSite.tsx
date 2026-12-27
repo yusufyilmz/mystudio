@@ -62,7 +62,7 @@ export function DemoSite({
           className="flex items-center gap-[25px] rounded-[6px] border-0 bg-primary px-[12px] py-[8px] text-[9px] font-semibold text-card"
           onClick={onOpenCv}
           type="button"
-          variant="unstyled"
+          unstyled
         >
           {uiText("previewCv", "Preview your CV")}
           <span aria-hidden="true">↗</span>

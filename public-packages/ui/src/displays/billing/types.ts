@@ -6,7 +6,7 @@ export interface BillingAction {
   id: string;
   label: ReactNode;
   onClick: () => void;
-  variant?: "primary" | "subtle";
+  variant?: "primary" | "outline";
 }
 
 export interface BillingFeature {

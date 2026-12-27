@@ -185,8 +185,8 @@ test("admin appearance controls stay separate and compact", async ({ page, seedO
   ).toBeInViewport();
   await settings.click();
   await page
-    .getByRole("button", { name: "Reset appearance" })
-    .filter({ hasText: "Reset appearance" })
+    .getByRole("dialog", { name: "Make yourself at home" })
+    .getByRole("button", { exact: true, name: "Reset appearance" })
     .click();
   await page.keyboard.press("Escape");
 });

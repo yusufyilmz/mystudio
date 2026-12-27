@@ -146,7 +146,7 @@ export const TrelloArticleComments: FC<TrelloArticleCommentsProps> = ({
             cursor: "pointer",
             padding: "8px 16px",
           }}
-          variant="unstyled"
+          unstyled
         >
           Retry
         </Button>

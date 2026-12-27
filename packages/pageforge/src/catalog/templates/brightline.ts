@@ -21,8 +21,8 @@ export function brightlineHome(): PageForgePageDraft {
         description:
           "Plumbing, shelves, doors and the list on your fridge. Riverside and nearby streets.",
         eyebrow: "Taking jobs this week",
+        size: "lg",
         title: "Small repairs, done properly and on time.",
-        variant: "display-lg",
       },
     },
     {
@@ -49,8 +49,8 @@ export function brightlineHome(): PageForgePageDraft {
       ],
       header: {
         description: "Prices cover the first hour. Parts are billed at cost.",
+        size: "lg",
         title: "What we fix",
-        variant: "display-sm",
       },
     },
   );
@@ -65,7 +65,7 @@ export function brightlineHome(): PageForgePageDraft {
           step("3. Done and tidied", "Pay after you have checked it."),
         ]),
       ],
-      header: { title: "Three steps, no surprises", variant: "display-sm" },
+      header: { size: "lg", title: "Three steps, no surprises" },
     },
   );
   kit.row(
@@ -75,8 +75,8 @@ export function brightlineHome(): PageForgePageDraft {
       header: {
         actions: [kit.button("Request a visit", { anchor: "visit", type: "anchor" })],
         description: "Most visits happen within a week.",
+        size: "lg",
         title: "Something on the list?",
-        variant: "display-sm",
       },
     },
   );

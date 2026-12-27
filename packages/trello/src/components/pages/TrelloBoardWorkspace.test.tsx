@@ -5,7 +5,7 @@ import type { TrelloBoard, TrelloCard, TrelloList } from "../../types";
 import { TrelloCardDialog } from "./TrelloCardDialog";
 
 const prefetch = vi.hoisted(() => vi.fn());
-vi.mock("next/link", async (importOriginal) => {
+vi.mock(import("next/link"), async (importOriginal) => {
   const original = await importOriginal<typeof import("next/link")>();
   return {
     ...original,
@@ -16,7 +16,7 @@ vi.mock("next/link", async (importOriginal) => {
   };
 });
 const replace = vi.hoisted(() => vi.fn());
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
+vi.mock(import("next/navigation"), () => ({ useRouter: () => ({ replace }) }));
 
 import { TrelloBoardWorkspace } from "./TrelloBoardWorkspace";
 

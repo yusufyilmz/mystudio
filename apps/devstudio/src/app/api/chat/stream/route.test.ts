@@ -5,11 +5,11 @@ const { sameOrigin, access, answer } = vi.hoisted(() => ({
   answer: vi.fn(),
   sameOrigin: vi.fn(),
 }));
-vi.mock("@/lib/auth/get-auth", () => ({ sameOrigin }));
-vi.mock("@/lib/assistant/visitor-chat/get-stream-access", () => ({
+vi.mock(import("@/lib/auth/get-auth"), () => ({ sameOrigin }));
+vi.mock(import("@/lib/assistant/visitor-chat/get-stream-access"), () => ({
   requireMainPortfolioChat: access,
 }));
-vi.mock("@internal/assistant", () => ({
+vi.mock(import("@internal/assistant"), () => ({
   PortfolioChatModel: class {
     answer = answer;
   },

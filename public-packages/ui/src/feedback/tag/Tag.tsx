@@ -119,7 +119,7 @@ export function Tag({
           )}
           onClick={onClick}
           type="button"
-          variant="unstyled"
+          unstyled
         >
           {content}
         </Button>
@@ -137,7 +137,7 @@ export function Tag({
           className={cn(actionBase, actionFocus, "-me-1 grid size-6 shrink-0 place-items-center")}
           onClick={onRemove}
           type="button"
-          variant="unstyled"
+          unstyled
         >
           <X aria-hidden="true" className="size-3" />
         </Button>

@@ -54,7 +54,7 @@ function WeekAgendaRow({
           onClick={() => onOpenEvent(event)}
           size="icon-lg"
           tooltip={uiText("openTitle", "Open {title}", { title: event.title })}
-          variant="neutral"
+          variant="ghost"
         >
           <ChevronRight aria-hidden="true" />
         </Button>

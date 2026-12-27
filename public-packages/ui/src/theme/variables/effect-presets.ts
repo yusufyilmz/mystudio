@@ -1,13 +1,6 @@
 import type { BackgroundOptions } from "./background";
 
-export const borderEffects = [
-  "none",
-  "gradient",
-  "beam",
-  "reflective",
-  "shine",
-  "shimmer",
-] as const;
+export const borderEffects = ["none", "gradient", "beam", "shine", "luminous"] as const;
 
 export type BorderEffect = (typeof borderEffects)[number];
 
@@ -38,7 +31,7 @@ export const effects = {
   },
   "iridescent-accent": {
     background: { effect: "mesh", lighting: "none", surface: "iridescent" },
-    border: "reflective",
+    border: "gradient",
   },
   "premium-beam": {
     background: { effect: "spotlight", lighting: "edge", surface: "frosted" },

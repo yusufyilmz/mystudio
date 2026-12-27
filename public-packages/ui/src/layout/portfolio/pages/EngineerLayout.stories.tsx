@@ -51,7 +51,7 @@ export const Featured: Story = {
   args: {
     featured: true,
     ownerLink: <a href="/studio">Edit profile</a>,
-    scrollSectionIds: ["summary", "projects"],
+    sectionIds: ["summary", "projects"],
   },
 };
 

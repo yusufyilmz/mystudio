@@ -881,8 +881,11 @@ export const uiTr = {
   },
   notificationPreferences: {
     allow: "Bu cihazda uygulama açıkken hatırlatıcılara izin verildi.",
+    allowed: "İzin verildi",
     allowOpenAppReminders: "Uygulama açıkken hatırlatmalara izin ver",
-    browserPermission: "Tarayıcı izni:",
+    askFirst: "Önce sor",
+    blocked: "Engellendi",
+    browserPermission: "Tarayıcı izni",
     couldNotCompleteRequest: "İşlem tamamlanamadı. Lütfen tekrar deneyin.",
     deviceNotSubscribed: "Bu cihaz bildirimlere abone değil.",
     deviceSubscribed: "Bu cihaz bildirimlere abone.",
@@ -901,6 +904,7 @@ export const uiTr = {
       "Bildirimler engellendi. Tarayıcı ayarlarında bildirimlere izin verip yeniden deneyin.",
     sendTestNotification: "Test bildirimi gönder",
     test: "Test gönderildi. Bu cihazdaki bildirimi kontrol edin.",
+    unavailable: "Kullanılamıyor",
     unsupported: "Bu cihazda tarayıcı anlık bildirimleri kullanılamıyor.",
   },
   notifications: {
@@ -914,11 +918,14 @@ export const uiTr = {
     triggerLabel: "Bildirimler",
   },
   pageFooter: {
+    appearance: "Görünümü özelleştir",
     createWebsite: "Web sitenizi oluşturun",
     description: "Sizi yansıtan bir site oluşturun ve her şeyi tek yerden yönetin.",
     navigation: "Alt menü",
   },
   pageState: {
+    goBack: "Geri dön",
+    goHome: "Ana sayfaya git",
     loadErrorDescription: "Lütfen daha sonra tekrar dene.",
     loadErrorEyebrow: "Hata",
     loadErrorTitle: "Bu sayfa yüklenemedi",
@@ -935,6 +942,7 @@ export const uiTr = {
     offlineTitle: "Çevrimdışısın",
     sessionExpiredDescription: "Devam etmek için yeniden giriş yap.",
     sessionExpiredTitle: "Oturumun sona erdi",
+    signIn: "Giriş yap",
     unavailableDescription: "Lütfen daha sonra tekrar dene.",
     unavailableTitle: "Bu sayfa şu anda kullanılamıyor",
   },

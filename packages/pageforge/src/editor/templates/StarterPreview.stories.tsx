@@ -8,6 +8,7 @@ const meta = {
   args: { starter: currentStarter("restaurant-menu") },
   component: StarterPreview,
   parameters: { layout: "padded" },
+  title: "PageForge/Templates/Starter Preview",
 } satisfies Meta<typeof StarterPreview>;
 
 export default meta;

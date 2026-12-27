@@ -9,11 +9,11 @@ const mocks = vi.hoisted(() => ({
   requireConfirmedUser: vi.fn(),
 }));
 
-vi.mock("../../db/clients/server", () => ({
+vi.mock(import("../../db/clients/server"), () => ({
   createClient: async () => mocks.client,
 }));
 
-vi.mock("@mystudio/services/auth", async (importOriginal) => ({
+vi.mock(import("@mystudio/services/auth"), async (importOriginal) => ({
   ...(await importOriginal<typeof import("@mystudio/services/auth")>()),
   requireConfirmedUser: mocks.requireConfirmedUser,
 }));

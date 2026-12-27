@@ -3,7 +3,6 @@
 import { Button } from "../../actions/button";
 import { Input } from "../../forms/input";
 import { Label } from "../../forms/label";
-import { Textarea } from "../../forms/textarea";
 import { useUiText } from "../../layout/locale";
 import type { CvJobReviewViewProps } from "./types";
 export function CvJobReview({
@@ -33,9 +32,11 @@ export function CvJobReview({
       </p>
       <Label>
         {uiText("jobDescription", "Job description")}
-        <Textarea
+        <Input
+          className="min-h-16 max-h-none resize-y"
           maxLength={20000}
           onChange={(event) => onJobChange(event.target.value)}
+          textarea
           value={job}
         />
       </Label>

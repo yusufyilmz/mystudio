@@ -3,9 +3,10 @@ import {
   type PageForgeAsset,
   type PageForgeSectionDraft,
   pageForgeSectionFieldsSchema,
+  pageForgeSectionHeaderSchema,
 } from "@internal/types/page";
 import { Button } from "@mystudio/ui/button";
-import { TextField } from "@mystudio/ui/text-field";
+import { Input } from "@mystudio/ui/input";
 
 import { Choice } from "../shared/DesignFields";
 import { ActionFields, type Dispatch, MediaFields, SwitchField } from "./ContentControls";
@@ -13,7 +14,7 @@ import { SurfaceFields } from "./SurfaceFields";
 
 type Document = PageForgeSectionDraft["document"];
 type Props = { doc: Document; refresh: () => void };
-const headerOptions = pageForgeSectionFieldsSchema.shape.header.unwrap().shape;
+const headerOptions = pageForgeSectionHeaderSchema.shape;
 const footerOptions = pageForgeSectionFieldsSchema.shape.footer.unwrap().shape;
 
 export function HeadingOptions({ doc, refresh }: Props) {
@@ -29,11 +30,10 @@ export function HeadingOptions({ doc, refresh }: Props) {
       <summary>{a.heading}</summary>
       <div className="grid min-w-0 gap-sm">
         <Choice
-          choices={headerOptions.variant.unwrap().options}
-          empty={t.default}
-          label={a.headingVariant}
-          value={header.variant}
-          write={(value) => update({ variant: headerOptions.variant.parse(value || undefined) })}
+          choices={headerOptions.size.unwrap().options}
+          label={a.headingSize}
+          value={header.size ?? "md"}
+          write={(value) => update({ size: headerOptions.size.parse(value) })}
         />
         <Choice
           choices={headerOptions.layout.unwrap().options}
@@ -60,36 +60,36 @@ export function HeadingOptions({ doc, refresh }: Props) {
             update({ textEffect: headerOptions.textEffect.parse(value || undefined) })
           }
         />
-        <TextField
+        <Input
           label={a.eyebrow}
           onChange={(event) => update({ eyebrow: event.currentTarget.value || undefined })}
           value={header.eyebrow ?? ""}
         />
-        <TextField
+        <Input
           label={a.accent}
           onChange={(event) => update({ accent: event.currentTarget.value || undefined })}
           value={header.accent ?? ""}
         />
         {stat && (
           <>
-            <TextField
+            <Input
               label={a.statLabel}
               onChange={(event) => update({ stat: { ...stat, label: event.currentTarget.value } })}
               value={stat.label}
             />
-            <TextField
+            <Input
               label={a.statValue}
               onChange={(event) => update({ stat: { ...stat, value: event.currentTarget.value } })}
               value={stat.value}
             />
-            <TextField
+            <Input
               label={a.description}
               onChange={(event) =>
                 update({ stat: { ...stat, description: event.currentTarget.value } })
               }
               value={stat.description ?? ""}
             />
-            <TextField
+            <Input
               label={a.statCaption}
               onChange={(event) =>
                 update({ stat: { ...stat, caption: event.currentTarget.value || undefined } })
@@ -211,7 +211,7 @@ export function RegionFields({
       <details>
         <summary>{t.layout}</summary>
         <div className="grid gap-sm">
-          <TextField
+          <Input
             label={t.name}
             onChange={(event) => {
               doc.name = event.currentTarget.value || undefined;
@@ -219,7 +219,7 @@ export function RegionFields({
             }}
             value={doc.name ?? ""}
           />
-          <TextField
+          <Input
             label={t.anchor}
             onChange={(event) => {
               doc.anchor = event.currentTarget.value.replace(/^#/, "") || undefined;

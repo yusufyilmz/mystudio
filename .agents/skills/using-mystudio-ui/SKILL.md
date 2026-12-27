@@ -61,8 +61,8 @@ These exports look alike. Each path is a subpath of `@mystudio/ui`. For anything
 | List actions for one item | `FloatingPanel` from `/floating-panel` with `mode="menu"` or `mode="context"` for right-click. Use `MenuItem` from `/menu-item` in both and in `Menubar`. | `Select`, which holds a value |
 | Report the outcome of an action | `Toast` from `/toast` | `Alert` from `/alert`, a static inline message |
 | Keep a message on a page or section | `Banner` from `/banner` | `Toast` |
-| Switch between panels of content | `Tabs` from `/tabs`, or `ContentTabs` from `/content-tabs` for a data array | `SegmentedControl`, which selects a value and renders no panels |
-| Pick exactly one filter or view | `SegmentedControl` from `/segmented-control` | A single `ToggleGroup`, which lets people clear the active option |
+| Switch between panels of content | `Tabs` from `/tabs`, or `ContentTabs` from `/content-tabs` for a data array | `ToggleGroup`, which selects a value and renders no panels |
+| Pick exactly one filter or view | `ToggleGroup` from `/toggle-group` with `type="required"` and `options` | `type="single"`, which lets people clear the active option |
 | Turn one setting on or off at once | `Switch` from `/switch` | `Checkbox`, which accepts or selects an option |
 | Submit one choice from a menu with a form | `SelectField` from `/select` | A bare `Select`, which leaves the label and empty choice to the caller |
 | Pick one from a few visible options | `RadioGroup` with `RadioButton`, or `OptionSelector` for pills and swatches | `RadioGroupItem` alone, which needs a separate label |

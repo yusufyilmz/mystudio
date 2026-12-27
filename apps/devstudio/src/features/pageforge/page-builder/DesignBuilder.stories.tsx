@@ -11,6 +11,7 @@ const meta = {
   component: DesignBuilder,
   id: "studio-pageforge-design-builder",
   parameters: { layout: "fullscreen", pageCanvas: true },
+  title: "PageForge/Page Builder/Design Builder",
 } satisfies Meta<typeof DesignBuilder>;
 export default meta;
 type Story = StoryObj<typeof meta>;

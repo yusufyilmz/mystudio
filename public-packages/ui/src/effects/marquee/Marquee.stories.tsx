@@ -4,7 +4,7 @@ import { useArgs, useState } from "storybook/preview-api";
 import { expect } from "storybook/test";
 
 import { StoryGallery } from "../../__mocks__/StoryGallery";
-import { SegmentedControl } from "../../actions/segmented-control";
+import { ToggleGroup } from "../../actions/toggle-group";
 import { Card } from "../../cards/card/Card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../forms/select";
 import { RosetteArtwork } from "../../icons/Artwork";
@@ -163,13 +163,14 @@ export const Default: Story = {
         <div className="flex flex-wrap items-end gap-sm">
           <div className="grid gap-xs">
             <span className="text-xs font-medium text-muted-foreground">Preset</span>
-            <SegmentedControl
+            <ToggleGroup
               aria-label="Marquee preset"
               className="[&_button]:px-2"
               onValueChange={(value) =>
                 updateArgs({ variant: variants.find((item) => item.value === value)?.value })
               }
               options={[...variants]}
+              type="required"
               value={args.variant}
             />
           </div>
@@ -199,7 +200,7 @@ export const Default: Story = {
           />
           <div className="grid gap-xs">
             <span className="text-xs font-medium text-muted-foreground">Placement</span>
-            <SegmentedControl
+            <ToggleGroup
               aria-label="Marquee placement"
               className="[&_button]:px-2"
               onValueChange={setPlacement}
@@ -207,12 +208,13 @@ export const Default: Story = {
                 { label: "After intro", value: "intro" },
                 { label: "After work", value: "work" },
               ]}
+              type="required"
               value={placement}
             />
           </div>
           <div className="grid gap-xs">
             <span className="text-xs font-medium text-muted-foreground">Direction</span>
-            <SegmentedControl
+            <ToggleGroup
               aria-label="Marquee direction"
               onValueChange={(value) =>
                 updateArgs({ direction: value === "left" ? "left" : "right" })
@@ -237,6 +239,7 @@ export const Default: Story = {
                   value: "right",
                 },
               ]}
+              type="required"
               value={args.direction}
             />
           </div>

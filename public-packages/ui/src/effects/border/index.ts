@@ -5,6 +5,6 @@ export { type BorderEffect, borderEffects } from "../../theme/variables/effect-p
 export function borderAttributes(border: BorderEffect) {
   return {
     "data-border-effect": border === "none" ? undefined : border,
-    "data-effect-allow-continuous": border === "beam" ? "1" : undefined,
+    "data-effect-allow-continuous": border === "beam" || border === "luminous" ? "1" : undefined,
   };
 }

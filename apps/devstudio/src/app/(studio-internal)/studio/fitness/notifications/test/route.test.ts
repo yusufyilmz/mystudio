@@ -2,11 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 
 import { POST } from "./route";
 
-vi.mock("@/env", () => ({ env: {} }));
-vi.mock("@mystudio/services/auth", () => ({
+vi.mock(import("@/env"), () => ({ env: {} }));
+vi.mock(import("@mystudio/services/auth"), () => ({
   sameOrigin: (r: Request) => r.headers.get("origin") === "https://studio.example",
 }));
-vi.mock("@/lib/fitness/owner", () => ({
+vi.mock(import("@/lib/fitness/owner"), () => ({
   fitnessOwner: async (r: Request) =>
     r.headers.get("x-fitness-account") === "owner" ? { user: { id: "owner" } } : null,
 }));

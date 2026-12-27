@@ -5,16 +5,16 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import MissingSite from "./not-found";
 
 const request = vi.hoisted(() => ({ host: "localhost", locale: "en" }));
-vi.mock("next/headers", () => ({
+vi.mock(import("next/headers"), () => ({
   headers: async () => new Headers({ host: request.host }),
 }));
-vi.mock("@internal/config", () => ({
+vi.mock(import("@internal/config"), () => ({
   urls: { studio: { siteUrl: () => "https://studio.example" } },
 }));
-vi.mock("@/lib/i18n/get-interface-locale", () => ({
+vi.mock(import("@/lib/i18n/get-interface-locale"), () => ({
   getInterfaceLocale: async () => request.locale,
 }));
-vi.mock("@/lib/pageforge/publishing/domain-routing", () => ({
+vi.mock(import("@/lib/pageforge/publishing/domain-routing"), () => ({
   customDomainsEnabled: () => true,
   isHostedPageForgeHost: (host: string) => host === "localhost",
 }));

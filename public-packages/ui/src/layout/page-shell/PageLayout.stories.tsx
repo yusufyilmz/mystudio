@@ -1,7 +1,6 @@
 import { useState } from "react";
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ArrowUpRight } from "lucide-react";
 import { expect, fn, waitFor, within } from "storybook/test";
 
 import { exampleFooter, turkishLayout } from "../../__mocks__/layout.fixtures";
@@ -10,9 +9,7 @@ import { Button } from "../../actions/button";
 import { ToastProvider, useToast } from "../../feedback/toast";
 import { Brand } from "../../navigation/brand";
 import { LanguageSelector } from "../../navigation/language-selector";
-import { UserMenuTrigger } from "../../navigation/profile-menu";
 import { SkipLink } from "../../navigation/skip-link/SkipLink";
-import { ThemeSettingsToggle } from "../../theme/controls";
 import { appearanceOptions } from "../../theme/variables";
 import { PageFooter } from "../footer";
 import { PageHeader } from "../header/PageHeader";
@@ -55,67 +52,72 @@ const languages = [
   { code: "TR", label: "Türkçe", value: "tr" },
 ];
 
-const language = (value: "en" | "tr", compact?: boolean) => (
-  <LanguageSelector
-    options={languages}
-    presentation={compact ? "compact" : undefined}
-    value={value}
-  />
-);
+const profile = {
+  groups: [{ id: "studio", items: [{ href: "/studio", label: "My studio" }] }],
+  initials: "AR",
+  name: "Alex Rivera",
+};
 
 const brand = <Brand aria-label="MyStudio" className="max-[560px]:[&>span]:hidden" href="/" />;
 
 function platformHeader({
-  locale = "en",
   links = ["Examples", "Themes", "Questions"],
   navigation = "Main navigation",
   action = "Sign in",
+  signedIn = false,
 } = {}) {
   return (
     <PageHeader
-      actions={
-        <Button href="/login" size="lg" variant="outline">
-          {action}
-          <ArrowUpRight aria-hidden="true" size={14} />
-        </Button>
-      }
       brand={brand}
-      closeLabel="Close menu"
       context="public"
-      links={links.map((label) => ({ href: `#${label}`, label }))}
-      menuLabel="Open navigation"
-      navigationLabel={navigation}
-      settings={
-        <>
-          <div className="hidden md:block">{language(locale === "tr" ? "tr" : "en", true)}</div>
-          <ThemeSettingsToggle />
-        </>
-      }
+      navigation={{
+        items: links.map((label) => ({ href: `#${label}`, label })),
+        label: navigation,
+        mobile: { closeLabel: "Close menu", label: "Open navigation" },
+      }}
+      profileMenu={profile}
+      signedIn={signedIn}
+      signIn={{ href: "/login", label: action }}
+      theme
     />
   );
 }
 
 const studioHeader = (onSearch?: (query: string) => void) => (
   <PageHeader
-    actions={<UserMenuTrigger initials="AR" name="Alex Rivera" subtitle="Pro plan" />}
     brand={brand}
-    closeLabel="Close menu"
     context="studio"
-    links={[
-      { href: "/studio", label: "Workspace" },
-      { href: "/studio/sites", label: "Sites" },
-      { href: "/#questions", label: "Help" },
-    ]}
-    menuLabel="Studio navigation"
-    navigationLabel="Studio navigation"
+    navigation={{
+      items: [
+        { href: "/studio", label: "Workspace" },
+        { href: "/studio/sites", label: "Sites" },
+        { href: "/#questions", label: "Help" },
+      ],
+      label: "Studio navigation",
+      mobile: { closeLabel: "Close menu" },
+    }}
     onSearch={onSearch}
+    profileMenu={profile}
     searchLabels={{ close: "Close search", search: "Search Studio" }}
-    settings={<ThemeSettingsToggle />}
+    signedIn
+    theme
   />
 );
 
 const footer = (accountHref: string) => (
-  <PageFooter footerGroups={exampleFooter(accountHref)} variant="platform" />
+  <PageFooter
+    appearance
+    footerGroups={exampleFooter(accountHref)}
+    language={
+      <LanguageSelector
+        defaultValue="en"
+        options={languages}
+        presentation="compact"
+        variant="ghost"
+      />
+    }
+    variant="platform"
+  />
 );
 
 const meta = {
@@ -159,7 +161,7 @@ export const Default: Story = {
 };
 
 export const SignedIn: Story = {
-  args: { footer: footer("/avery/edit"), header: platformHeader({ action: "My studio" }) },
+  args: { footer: footer("/avery/edit"), header: platformHeader({ signedIn: true }) },
 };
 
 export const Turkish: Story = {
@@ -167,17 +169,24 @@ export const Turkish: Story = {
     children: heading("Web sitesi örnekleri"),
     footer: (
       <PageFooter
+        appearance
         footerGroups={turkishLayout.footerGroups}
         footerLabels={turkishLayout.footerLabels}
         homeHref={turkishLayout.homeHref}
-        language={language("tr")}
+        language={
+          <LanguageSelector
+            defaultValue="tr"
+            options={languages}
+            presentation="compact"
+            variant="ghost"
+          />
+        }
         variant="platform"
       />
     ),
     header: platformHeader({
       action: "Giriş yap",
       links: ["Örnekler", "Temalar", "Sorular"],
-      locale: "tr",
       navigation: "Ana menü",
     }),
     lang: "tr",

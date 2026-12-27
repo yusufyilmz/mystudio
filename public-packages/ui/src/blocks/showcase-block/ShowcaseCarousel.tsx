@@ -79,7 +79,7 @@ export function ShowcaseCarousel({
           onClick={() => api?.scrollPrev()}
           size="icon-lg"
           tooltip={labels.previous}
-          variant="neutral"
+          variant="ghost"
         >
           <ArrowLeft aria-hidden="true" />
         </Button>
@@ -111,7 +111,7 @@ export function ShowcaseCarousel({
           onClick={() => api?.scrollNext()}
           size="icon-lg"
           tooltip={labels.next}
-          variant="neutral"
+          variant="ghost"
         >
           <ArrowRight aria-hidden="true" />
         </Button>
@@ -159,7 +159,7 @@ function ShowcaseSlide({
             className="showcase-link absolute inset-0 z-1 cursor-pointer rounded-[var(--radius)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
             onClick={onPreview}
             type="button"
-            variant="unstyled"
+            unstyled
           />
           <SiteMockup site={item.site} size="featured" />
         </div>

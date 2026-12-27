@@ -69,7 +69,7 @@ export function NavUser({
             )}
             data-slot="nav-user"
             type="button"
-            variant="unstyled"
+            unstyled
           >
             <AccountIdentity
               avatar={{ initials, showBadge, src }}

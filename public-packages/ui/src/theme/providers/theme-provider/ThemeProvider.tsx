@@ -1,6 +1,8 @@
 "use client";
 
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+
+import { LucideProvider } from "lucide-react";
 
 import {
   type AppearanceRestore,
@@ -37,6 +39,8 @@ export type ThemeProviderProps = {
   defaultMode: AppearanceMode;
   /** `false` turns pointer effects, such as the mouse glow, off until the visitor allows them. */
   defaultPointerEffects?: boolean;
+  /** Default size and stroke of every icon. An icon's own props still win. */
+  icons?: Omit<ComponentProps<typeof LucideProvider>, "children">;
   portfolioTheme?: string;
   /** The mode that resetting the appearance chooses. */
   resetMode?: AppearanceMode;
@@ -53,6 +57,7 @@ export function ThemeProvider({
   defaultTheme,
   defaultMode,
   defaultPointerEffects,
+  icons,
   portfolioTheme,
   resetMode = "system",
 }: ThemeProviderProps) {
@@ -118,6 +123,7 @@ export function ThemeProvider({
   return (
     <ThemeContext.Provider
       value={{
+        defaultMode,
         mode,
         preferences: {
           activeMode,
@@ -133,7 +139,11 @@ export function ThemeProvider({
         toggle,
       }}
     >
-      <BackgroundContext.Provider value={resolvedBackground}>{children}</BackgroundContext.Provider>
+      <LucideProvider nonScalingStroke {...icons}>
+        <BackgroundContext.Provider value={resolvedBackground}>
+          {children}
+        </BackgroundContext.Provider>
+      </LucideProvider>
     </ThemeContext.Provider>
   );
 }

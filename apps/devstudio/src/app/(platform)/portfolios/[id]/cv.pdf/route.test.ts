@@ -4,12 +4,12 @@ const mocks = vi.hoisted(() => ({
   published: vi.fn(),
   render: vi.fn(),
 }));
-vi.mock("@internal/lib/services/published-profile", () => ({
+vi.mock(import("@internal/lib/services/published-profile"), () => ({
   readPublicProfile: mocks.published,
 }));
-vi.mock("@/lib/cv/get-response", () => ({ cvResponse: mocks.render }));
+vi.mock(import("@/lib/cv/get-response"), () => ({ cvResponse: mocks.render }));
 
-vi.mock("@/lib/pageforge/portfolios/public/get-access-session", () => ({
+vi.mock(import("@/lib/pageforge/portfolios/public/get-access-session"), () => ({
   readProtectedProfile: vi.fn().mockResolvedValue(null),
 }));
 

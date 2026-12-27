@@ -71,7 +71,6 @@
   --effect-shine-strength: 36%;
   --effect-shine-duration: 1.1s;
   --effect-shine-easing: var(--ease-out-expo);
-  --effect-reflective-opacity: 100%;
   --effect-iridescent-angle: 120deg;
 
   --effect-pattern-size: 24px;
@@ -128,7 +127,6 @@
   --effect-shine-strength: 0%;
   --effect-shine-duration: 1.1s;
   --effect-shine-easing: var(--ease-out-expo);
-  --effect-reflective-opacity: 0%;
   --effect-iridescent-angle: 120deg;
   --effect-pattern-size: 24px;
   --effect-pattern-gap: 22px;
@@ -179,7 +177,6 @@
   --effect-shine-strength: 36%;
   --effect-shine-duration: 1.1s;
   --effect-shine-easing: var(--ease-out-expo);
-  --effect-reflective-opacity: 55%;
   --effect-iridescent-angle: 120deg;
   --effect-pattern-size: 16px;
   --effect-pattern-gap: 32px;
@@ -230,7 +227,6 @@
   --effect-shine-strength: 36%;
   --effect-shine-duration: 1.1s;
   --effect-shine-easing: var(--ease-out-expo);
-  --effect-reflective-opacity: 100%;
   --effect-iridescent-angle: 120deg;
   --effect-pattern-size: 32px;
   --effect-pattern-gap: 16px;

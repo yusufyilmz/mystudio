@@ -49,7 +49,7 @@ export function AppearanceToolbar({
             size="icon-lg"
             tooltip={text.reset}
             type="button"
-            variant="neutral"
+            variant="ghost"
           >
             <RotateCcw aria-hidden />
           </Button>
@@ -67,7 +67,7 @@ export function AppearanceToolbar({
               key={label}
               onClick={() => onSelect(label)}
               type="button"
-              variant="unstyled"
+              unstyled
             >
               <Icon aria-hidden="true" size={15} />
               {categoryName(label, builder, text)}

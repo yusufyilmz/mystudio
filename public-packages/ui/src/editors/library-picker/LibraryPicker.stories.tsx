@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 
@@ -45,6 +47,19 @@ export const Search: Story = {
   },
 };
 
+export const Filtered: Story = {
+  args: catalog,
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.queryByRole("button", { name: /Artwork/ })).toBeNull();
+    await userEvent.clear(canvas.getByRole("searchbox"));
+    await expect(canvas.getByRole("button", { name: /Artwork/ })).toBeVisible();
+  },
+  render: () => {
+    const [query, onQueryChange] = useState("editions");
+    return <LibraryPicker {...catalog} filter={{ onQueryChange, query }} />;
+  },
+};
+
 export const Empty: Story = {
   args: { ...catalog, items: [] },
   play: async ({ canvas }) => {
@@ -63,5 +78,5 @@ export const Editor: Story = {
 };
 
 export const AllVariants: StoryObj = {
-  render: () => <StoryGallery stories={{ default: meta, Editor, Empty, Search }} />,
+  render: () => <StoryGallery stories={{ default: meta, Editor, Empty, Filtered, Search }} />,
 };

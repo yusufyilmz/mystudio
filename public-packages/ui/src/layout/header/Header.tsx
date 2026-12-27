@@ -21,7 +21,7 @@ export interface HeaderProps extends ComponentProps<"header"> {
   /** Shows the search icon before the actions and receives the query on submit. */
   onSearch?: (query: string) => void;
   /** Accessible names for search and close. The search name also labels the field. */
-  searchLabels?: { search: string; close: string };
+  searchLabels?: { search: string; close?: string };
   /**
    * Appearance and language controls at the very end. On desktop a thin rule separates them
    * from the actions.
@@ -70,7 +70,9 @@ function HeaderControls({
     <>
       <HeaderSearch labels={searchLabels} onSearch={onSearch} />
       {(actions || settings) && (
-        <div className={cn("flex shrink-0 items-center gap-s", hideOnNarrow)}>{buttons}</div>
+        <div className={cn("flex shrink-0 items-center gap-s max-lg:gap-0", hideOnNarrow)}>
+          {buttons}
+        </div>
       )}
     </>
   );
@@ -129,8 +131,8 @@ export function Header({
         <div
           className={cn(
             "flex min-w-0 items-center gap-xs",
-            "[&_.navigation-menu-item]:text-[length:calc(0.8125rem*var(--text-scale))] [&_.navigation-menu-item]:leading-5",
-            "[&_.navigation-menu-item:not([aria-current=page],[data-active])]:font-normal",
+            "[&_.navigation-menu-item]:text-[length:calc(0.875rem*var(--text-scale))] [&_.navigation-menu-item]:leading-5",
+            "[&_.navigation-menu-item]:font-medium [&_.navigation-menu-item:is([aria-current=page],[data-active=true])]:font-semibold",
             right && "ms-auto",
             onSearch && "group-has-[[data-search-open]]/header:hidden",
           )}
@@ -144,7 +146,7 @@ export function Header({
       {(end || centred) && (
         <div
           className={cn(
-            "flex min-w-0 items-center justify-end gap-s",
+            "flex min-w-0 items-center justify-end gap-s max-lg:gap-0",
             !right && "ms-auto",
             centred ? "min-w-fit flex-1" : "shrink-0",
             onSearch &&

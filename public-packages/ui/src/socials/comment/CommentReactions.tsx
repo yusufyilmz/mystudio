@@ -149,7 +149,7 @@ export function CommentReactions({
             onClick={onClose}
             size="icon-sm"
             tooltip={uiText("closeReactions", "Close reactions")}
-            variant="neutral"
+            variant="ghost"
           >
             <X />
           </Button>

@@ -1,11 +1,10 @@
 import { headers } from "next/headers";
 
-import { House, Lock, LogIn } from "lucide-react";
+import { Lock } from "lucide-react";
 
 import { urls } from "@internal/config";
 import { getMessages } from "@internal/config/i18n";
 import { Background } from "@mystudio/ui/background";
-import { Button } from "@mystudio/ui/button";
 import { PageState } from "@mystudio/ui/page-state";
 
 import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
@@ -30,22 +29,11 @@ export default async function MissingSite() {
   return (
     <Background data-mode="dark" data-theme="platform" effect="spotlight" radius="none">
       <PageState
-        actions={
-          <>
-            <Button className="h-auto min-h-11" href={homeHref} startIcon={<House />}>
-              {copy.goHome}
-            </Button>
-            <Button
-              className="h-auto min-h-11"
-              href={signInHref}
-              size="lg"
-              startIcon={<LogIn />}
-              variant="outline"
-            >
-              {copy.signIn}
-            </Button>
-          </>
-        }
+        defaultActions={{
+          homeHref,
+          labels: { goHome: copy.goHome, signIn: copy.signIn },
+          signInHref,
+        }}
         description={copy.message}
         eyebrow={copy.eyebrow}
         icon={<Lock className="size-6" />}

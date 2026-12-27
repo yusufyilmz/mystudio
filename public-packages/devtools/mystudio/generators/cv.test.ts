@@ -12,24 +12,31 @@ const { renderCv, readPublicProfile, readPublishedProfile } = vi.hoisted(() => (
   renderCv: vi.fn(),
 }));
 
-vi.mock("../host.ts", () => ({
-  hostModule: (name: string) =>
+vi.mock(
+  import("../host.ts"),
+  () =>
     ({
-      cvRenderer: { cvHelpers: {}, renderCv },
-      publishedProfiles: { readPublicProfile, readPublishedProfile },
-    })[name],
-  settings: { generators: { cvTemplate: "templates/fixture.hbs" } },
-}));
+      hostModule: (name: string) =>
+        ({
+          cvRenderer: { cvHelpers: {}, renderCv },
+          publishedProfiles: { readPublicProfile, readPublishedProfile },
+        })[name],
+      settings: { generators: { cvTemplate: "templates/fixture.hbs" } },
+    }) as any,
+);
 
-vi.mock("node:fs", async (original) => ({
-  ...(await original<typeof import("node:fs")>()),
+vi.mock(import("node:fs"), () => ({
   existsSync: vi.fn(() => false),
 }));
-vi.mock("node:fs/promises", () => ({
-  mkdir: vi.fn(),
-  readFile: vi.fn(async () => "fixture template"),
-  writeFile: vi.fn(),
-}));
+vi.mock(
+  import("node:fs/promises"),
+  () =>
+    ({
+      mkdir: vi.fn(),
+      readFile: vi.fn(async () => "fixture template"),
+      writeFile: vi.fn(),
+    }) as any,
+);
 type CvAction = (answers: Record<string, unknown>) => Promise<string>;
 function cvAction(): CvAction {
   const setGenerator = vi.fn((_name: string, definition: unknown) => definition);

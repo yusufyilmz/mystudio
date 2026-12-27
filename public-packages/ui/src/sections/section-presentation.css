@@ -20,7 +20,7 @@
 .library-section[data-columns="4"] {
   --section-columns: 4;
 }
-.library-section > h2:not([data-heading-variant]) {
+.library-section > h2:not([data-heading-size]) {
   margin-bottom: 1.5rem;
   font-size: clamp(27px, 3vw, 42px);
   line-height: 1.15;
@@ -52,7 +52,7 @@
   font-size: clamp(1.125rem, 2.2vw, 1.5rem);
   color: var(--foreground);
 }
-.library-section h3:not([data-heading-variant]) {
+.library-section h3:not([data-heading-size]) {
   margin-bottom: 0.75rem;
   font-size: calc(1.1875rem * var(--text-scale, 1));
 }

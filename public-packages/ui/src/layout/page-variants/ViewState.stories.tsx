@@ -103,19 +103,13 @@ export const AllVariants: Story = {
       <ViewState {...Stack.args} actions={undefined} />
       <ViewState {...Stack.args} />
       <ViewState {...args} layout="panel" />
-      <ViewState
-        {...args}
-        effect="none"
-        headingRole="centered-page"
-        layout="panel"
-        type="elevated"
-      />
+      <ViewState {...args} effect="none" layout="panel" type="elevated" />
       <ViewState {...args} className="md:col-span-2" effect="none" layout="inline" type="subtle" />
       <ViewState
         {...args}
         className="md:col-span-2"
         effect="none"
-        headingRole="cinematic"
+        headingSize="lg"
         layout="page"
         type="ghost"
       />

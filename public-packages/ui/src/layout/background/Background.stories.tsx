@@ -8,6 +8,7 @@ import {
   backgroundControls,
   backgroundGalleries,
   choices,
+  customBorderAccent,
 } from "../../__mocks__/BackgroundOptions.fixtures";
 import { figmaDesign } from "../../__mocks__/figma-design";
 import { DemoSections, demoSectionIds, ScrollDemo } from "../../__mocks__/Scroll.fixtures";
@@ -19,7 +20,7 @@ import type { ForegroundOptions } from "./types";
 
 const radii = ["none", "sm", "md", "lg", "xl", "2xl", "full"] as const;
 const shadows = ["none", "xs", "sm", "md", "lg"] as const;
-const frame = "grid min-h-40 min-w-0 place-items-center border border-border/75 p-lg";
+const frame = "grid min-h-64 min-w-0 place-items-center border border-border/75 p-lg";
 
 const meta = {
   args: {
@@ -42,9 +43,17 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 const backgrounds = backgroundGalleries((props, label) => (
-  <Background aria-label={label} className={frame} fill="card" {...props}>
-    <p className="relative text-center font-medium">
-      {props.mask === "cursor-spotlight" ? "Move the pointer" : "Field notes"}
+  <Background
+    aria-label={label}
+    className={frame}
+    radius={props.composition || props.borderEffect || props.surface ? "xl" : undefined}
+    {...props}
+  >
+    <p
+      className="relative min-w-0 text-center text-2xl font-semibold capitalize wrap-break-word"
+      data-preview-title={props.mask === "cursor-spotlight" ? undefined : label}
+    >
+      {props.mask === "cursor-spotlight" ? "Move the pointer" : label}
     </p>
   </Background>
 ));
@@ -95,6 +104,10 @@ const groups = {
   effect: (
     <div className="grid gap-md">
       {backgrounds.effect}
+      <h3 className="font-semibold">Aurora over different fills</h3>
+      {choices(["transparent", "default", "card", "muted"], (fill) => (
+        <Background className={frame} effect="aurora" fill={fill} />
+      ))}
       <h3 className="font-semibold">Transitions disabled</h3>
       <div data-animation="full" data-transition="none">
         {choices(["aurora", "mesh", "orbs", "spotlight"], (effect) => (
@@ -149,8 +162,39 @@ const groups = {
 };
 
 export const AllProps: Story = {
-  globals: { motion: "reduced" },
   render: () => <AllPropGalleries component="Background" groups={groups} />,
+};
+
+export const AllVariants: Story = {
+  render: () => (
+    <AllPropGalleries
+      component="Background"
+      groups={groups}
+      variants={[
+        "effect",
+        "gradient",
+        "fill",
+        "pattern",
+        "image",
+        "overlay",
+        "dots",
+        "grid",
+        "lines",
+        "animation",
+        "mask",
+        "blur",
+        "radius",
+        "shadow",
+        "surface",
+        "lighting",
+        "borderAccent",
+        "borderEffect",
+        "hoverEffect",
+        "motion",
+        "composition",
+      ]}
+    />
+  ),
 };
 
 export const Motion: Story = { render: () => groups.motion };
@@ -286,7 +330,25 @@ export const Animation: Story = {
 };
 
 export const BorderAccent: Story = { render: () => groups.borderAccent };
-export const BorderEffect: Story = { render: () => groups.borderEffect };
+/** Edit the position, size in pixels and CSS gradient together in Controls. */
+export const CustomBorderAccent: Story = {
+  args: { borderAccent: customBorderAccent, borderEffect: "gradient", fill: "card", radius: "xl" },
+  argTypes: { borderAccent: { control: "object", options: undefined } },
+};
+
+export const BorderEffect: Story = {
+  play: async ({ canvasElement }) => {
+    const gradient = canvasElement.querySelector('[data-border-effect="gradient"]');
+    if (!gradient) throw new Error("Missing gradient border");
+    await expect(getComputedStyle(gradient, "::before").backgroundImage).toContain(" / 0.65)");
+    const luminous = canvasElement.querySelector('[data-border-effect="luminous"]');
+    if (!luminous) throw new Error("Missing luminous border");
+    const edge = getComputedStyle(luminous, "::before");
+    await expect(edge.backgroundImage).toContain("conic-gradient");
+    await expect(edge.maskComposite).toContain("exclude");
+  },
+  render: () => groups.borderEffect,
+};
 
 export const Composition: Story = {
   parameters: { design: figmaDesign("3936:111859") },
@@ -294,6 +356,11 @@ export const Composition: Story = {
     await expect(canvasElement.querySelectorAll("[data-background-effect]")).toHaveLength(
       effectNames.length + 1,
     );
+    for (const name of ["editorial", "studio-glass"]) {
+      const sample = canvasElement.querySelector(`[aria-label="${name}"]`);
+      if (!sample) throw new Error(`Missing ${name}`);
+      await expect(getComputedStyle(sample, "::before").backgroundImage).toContain(" / 0.65)");
+    }
     const background = canvasElement.querySelector('[aria-label="Custom layers"]');
     await expect(background).toHaveAttribute("data-fill", "card");
     await expect(background?.querySelector('[data-layer="pattern"]')).toBeInTheDocument();

@@ -9,33 +9,22 @@ import { buttonTemplate } from "../../actions/button/Button.figma.helpers";
 import { legacyButtonTemplate } from "../../actions/button/ButtonLegacy.figma.helpers";
 
 const instance = figma.selectedInstance;
-const role = instance.getEnum("Heading", {
-  "App page": "app-page",
-  "Centered page": "centered-page",
-  Cinematic: "cinematic",
-  Landing: "landing",
-  Off: "off",
-  Standard: "standard",
-  "Standard accent": "standard-accent",
-});
+const hidden = instance.getEnum("Heading", { Off: "off" }) === "off";
 const { renderProp } = figma.helpers.react;
 const textEffect = instance.getEnum("textEffect", { glint: "glint", gradient: "gradient" });
 const breadcrumb = instance.getBoolean("Show breadcrumb")
   ? instance.getString("Breadcrumb")
   : undefined;
-const heading =
-  role === "off"
-    ? undefined
-    : {
-        accent: instance.getBoolean("Show accent")
-          ? instance.getString("Accent phrase")
-          : undefined,
-        description: instance.getBoolean("Show description")
-          ? instance.getString("Description")
-          : undefined,
-        eyebrow: instance.getBoolean("Show eyebrow") ? instance.getString("Eyebrow") : undefined,
-        title: instance.getString("Title"),
-      };
+const heading = hidden
+  ? undefined
+  : {
+      accent: instance.getBoolean("Show accent") ? instance.getString("Accent phrase") : undefined,
+      description: instance.getBoolean("Show description")
+        ? instance.getString("Description")
+        : undefined,
+      eyebrow: instance.getBoolean("Show eyebrow") ? instance.getString("Eyebrow") : undefined,
+      title: instance.getString("Title"),
+    };
 const primary = instance.getBoolean("Show primary action")
   ? instance.findInstance("Primary action")
   : undefined;
@@ -50,14 +39,13 @@ const secondaryCode =
   secondary?.type === "INSTANCE"
     ? nestedExample(secondary, buttonTemplate, legacyButtonTemplate)
     : undefined;
-const marketing = role === "cinematic" || role === "landing";
 const actions =
   instance.getBoolean("Show actions") && (primaryCode || secondaryCode)
-    ? figma.code` actions={<>${marketing ? figma.code`${primaryCode}${secondaryCode}` : figma.code`${secondaryCode}${primaryCode}`}</>}`
+    ? figma.code` actions={<>${primaryCode}${secondaryCode}</>}`
     : undefined;
 
 export default {
-  example: figma.code`<PageHeading${renderProp("role", role)}${renderProp("breadcrumb", breadcrumb)}${renderProp("textEffect", textEffect)}${heading ? figma.code` heading={${JSON.stringify(heading)}}` : undefined}${actions} />`,
+  example: figma.code`<PageHeading${renderProp("breadcrumb", breadcrumb)}${renderProp("textEffect", textEffect)}${heading ? figma.code` heading={${JSON.stringify(heading)}}` : undefined}${actions} />`,
   id: "mystudio-page-header",
   imports: ['import { PageHeading } from "@mystudio/ui/page-heading";'],
 };

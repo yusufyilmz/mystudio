@@ -187,12 +187,12 @@ function RevealToggle({
       <Button
         aria-controls={detailsId}
         aria-expanded={open}
-        className="mt-2.5 self-start text-foreground"
+        className="text-foreground"
         data-reveal-toggle=""
         onClick={onToggle}
         size="icon-xl"
         tooltip={label}
-        variant="neutral"
+        variant="ghost"
       >
         {arrow}
       </Button>
@@ -205,7 +205,7 @@ function RevealToggle({
     <Button
       aria-controls={detailsId}
       aria-expanded={open}
-      className="group/reveal-toggle mt-2.5 min-h-9 gap-xs self-start px-sm text-sm text-muted-foreground"
+      className="group/reveal-toggle h-auto min-h-9 max-w-1/2 gap-xs px-sm text-sm whitespace-normal text-muted-foreground"
       data-reveal-toggle=""
       onClick={onToggle}
       type="button"
@@ -266,7 +266,12 @@ export function RevealCard({
 
   return (
     <Card
-      className={cn("w-full", open && surfaced && "border-primary/60 before:paused", className)}
+      className={cn(
+        "w-full",
+        shimmer && surfaced && "motion-border-shimmer motion-reduce:before:animate-none",
+        open && surfaced && "border-primary/60 before:paused",
+        className,
+      )}
       data-mode={mode}
       data-slot="reveal-card"
       data-state={open ? "expanded" : "compact"}
@@ -275,7 +280,6 @@ export function RevealCard({
       interaction={surfaced ? interaction : "static"}
       layout="stack"
       {...cardEvents}
-      borderEffect={shimmer && surfaced ? "shimmer" : undefined}
       type={surfaced ? "default" : "ghost"}
     >
       <div className="flex min-w-0 flex-col wrap-anywhere">
@@ -288,13 +292,23 @@ export function RevealCard({
             {media}
           </div>
         ) : null}
-        <Typography
-          as="h3"
-          className="text-xl font-semibold leading-6.5 tracking-tight text-foreground"
-          variant="inherit"
-        >
-          {heading}
-        </Typography>
+        <div className="flex items-center gap-sm">
+          <Typography
+            as="h3"
+            className="min-w-0 flex-1 text-xl font-semibold leading-6.5 tracking-tight text-foreground"
+            variant="inherit"
+          >
+            {heading}
+          </Typography>
+          <RevealToggle
+            detailsId={detailsId}
+            hints={hints}
+            onToggle={onToggle}
+            open={open}
+            subject={subject}
+            toggleLabel={toggleLabel}
+          />
+        </div>
         {subtitle ? (
           <Typography as="p" className="mt-xs text-sm text-muted-foreground" variant="inherit">
             {subtitle}
@@ -317,14 +331,6 @@ export function RevealCard({
             </div>
           </div>
         ) : null}
-        <RevealToggle
-          detailsId={detailsId}
-          hints={hints}
-          onToggle={onToggle}
-          open={open}
-          subject={subject}
-          toggleLabel={toggleLabel}
-        />
         <div
           aria-hidden={!open}
           className={cn(

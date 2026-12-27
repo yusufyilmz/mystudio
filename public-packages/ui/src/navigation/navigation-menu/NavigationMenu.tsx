@@ -40,7 +40,7 @@ export function NavigationMenu({
       data-viewport={viewport}
       {...props}
     >
-      <NavigationMenuPrimitive.List asChild>
+      <NavigationMenuPrimitive.List asChild className="border-none">
         <Menubar nav withBackground={withBackground}>
           {children}
         </Menubar>

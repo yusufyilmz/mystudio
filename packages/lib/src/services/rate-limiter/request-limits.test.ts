@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { allowBillingSession, allowPasswordSignIn, allowPricing } from "./request-limits";
 
 const increment = vi.hoisted(() => vi.fn());
-vi.mock("@internal/config/env", () => ({ env: process.env }));
-vi.mock("@mystudio/services/cache", async (original) => ({
+vi.mock(import("@internal/config/env"), () => ({ env: process.env }));
+vi.mock(import("@mystudio/services/cache"), async (original) => ({
   ...(await original<typeof import("@mystudio/services/cache")>()),
   RedisCacheClient: class {
     incrementWithExpiry = increment;

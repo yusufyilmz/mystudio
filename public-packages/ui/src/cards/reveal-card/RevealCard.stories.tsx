@@ -35,7 +35,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Compact: Story = {};
+export const Compact: Story = {
+  play: async ({ canvas }) => {
+    const heading = canvas.getByRole("heading").getBoundingClientRect();
+    const toggle = canvas.getByRole("button").getBoundingClientRect();
+    await expect(toggle.left).toBeGreaterThanOrEqual(heading.right);
+    await expect(toggle.top + toggle.height / 2).toBeCloseTo(heading.top + heading.height / 2, 0);
+  },
+};
 export const Expanded: Story = { args: { defaultExpanded: true } };
 export const Rich: Story = { args: { media, mode: "rich" } };
 export const Quiet: Story = { args: { mode: "quiet" } };
@@ -117,12 +124,25 @@ export const WithHints: Story = {
 export const AllVariants: Story = {
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getAllByRole("button", { name: "Show details" })[0];
-    if (!trigger) throw new Error("Missing disclosure control");
+    const card = trigger?.closest('[data-slot="reveal-card"]');
+    if (!trigger || !card) throw new Error("Missing disclosure control");
+    const rim = getComputedStyle(card, "::before");
+    const reduced =
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      rim.getPropertyValue("--motion-decor").trim() === "0";
+    await expect(rim.padding).toBe("1px");
+    if (!reduced) {
+      await expect(rim.animationName).toBe("motion-border-shimmer");
+      await expect(rim.animationDuration).toBe("12s");
+    }
     await userEvent.tab();
     await expect(trigger).toHaveFocus();
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    if (!reduced) await expect(rim.animationPlayState).toBe("paused");
     await userEvent.keyboard("{Escape}");
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    if (!reduced) await expect(rim.animationPlayState).toBe("running");
+    trigger.blur();
   },
   render: (args) => (
     <VariantGallery

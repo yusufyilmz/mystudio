@@ -4,14 +4,16 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ action: vi.fn(), example: vi.fn(), session: vi.fn() }));
-vi.mock("@/lib/platform/home/get-home-links", () => ({
+vi.mock(import("@/lib/platform/home/get-home-links"), () => ({
   getHomeAction: mocks.action,
   getHomeExample: mocks.example,
   getHomeSession: mocks.session,
 }));
 
-vi.mock("@/lib/pageforge/access/builder-access", () => ({ isPageForgeEnabled: () => true }));
-vi.mock("@/lib/jobs/get-config", () => ({ jobAlertConfig: () => null }));
+vi.mock(import("@/lib/pageforge/access/builder-access"), () => ({
+  isPageForgeEnabled: () => true,
+}));
+vi.mock(import("@/lib/jobs/get-config"), () => ({ jobAlertConfig: () => null }));
 
 import Page from "./page";
 

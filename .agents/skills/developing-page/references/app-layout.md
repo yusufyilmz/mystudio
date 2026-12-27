@@ -143,7 +143,7 @@ Return a whole-route fallback directly inside the existing frame. Omit the usual
 - `PageState` needs only `variant`. `loading`, `load-error`, `not-found`, `unavailable`, `no-access` and `session-expired` default to `page`. In Next.js use `loading.tsx`, `error.tsx` and `not-found.tsx` for the matching route cases. Keep access decisions on the server and private details out of messages.
 - `offline` and `no-results` default to `inline`. Keep cached results visible and offer to clear filters for an empty search.
 - For a collection with no items yet, render `<ViewState layout="stack" type="ghost" title={labels.empty} actions={addButton} />` directly. Keep the title and optional description in the feature’s translations. Omit the action if the user cannot add an item.
-- Both components use a static `Card` and `PageHeading`. Pass `type`, `effect`, `appearance`, `headingRole` and `textEffect` directly. Use `level={2}` below an h1. The visual style does not set the heading rank.
+- Both components use a static `Card` and `SectionHeading`. Pass `type`, `effect`, `appearance`, `headingSize` and `textEffect` directly. Use `level={2}` below an h1. The visual style does not set the heading rank.
 - Put translations in `messages.ui.pageState` on the locale provider. Keys combine the camelCase variant with `Title`, `Description` or `Eyebrow`, such as `notFoundTitle`. Missing keys use English. Explicit props win. Use `icon={null}` to hide the icon.
 - Supply links and buttons in `actions`. The app owns retry handlers and destinations. `load-error` and `unavailable` announce alerts. Other presets announce status. `<ViewState loading title={labels.loading} />` announces status by default. Other custom messages stay silent unless you set `announcement`. Keep actions outside the live message.
 
@@ -155,7 +155,9 @@ Both props take a finished element, so the app decides what is in them.
 - **Different by route** — Use `PageShell` inside the root providers and render `PageFrame` in the relevant route layout. Pass the header and footer there. Use the active segment for changes within a layout that stays mounted.
 - **None** — Omit the header and footer props.
 
-`PageHeader` from `@mystudio/ui/header` requires `brand`, `navigationLabel` and `menuLabel`. It also takes `links`, `menuGroups`, `navigationEnd`, `search`, `actions`, `settings` and `linkAs`. `PageFooter` from `@mystudio/ui/footer` requires `brand` and takes `groups`, `description`, `credit`, `action`, `language` and `settings`. Its `variant="platform"` brings MyStudio's own brand and words, so other apps leave it out.
+`PageHeader` from `@mystudio/ui/header` requires `brand`. Pass `navigation` with a `label` and `items` for direct links or dropdowns. A dropdown has a `label`, `links` and an optional `panel` for custom content. The drawer uses the same links unless you set `navigation.mobile.groups`. Set `navigation.position` for alignment and `navigation.action` for the final underlined link. Set `linkAs` on individual links. Pass `onSearch`, `language`, `theme` and `account` directly to PageHeader. For visitors use `account={{ signedIn: false, href: "/login", label: "Sign in" }}`. For members pass `{ signedIn: true, profile }` with ProfileMenu props or `{ signedIn: true, menu }` with an existing menu element. Keep session checks, language saving and sign-out in the app.
+
+`PageFooter` from `@mystudio/ui/footer` requires `brand` and takes `groups`, `description`, `credit`, `action`, `language` and `settings`. Its `variant="platform"` brings MyStudio's own brand and words, so other apps leave it out.
 
 ## A complete example
 
@@ -210,9 +212,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <PageHeader
             actions={<Button href="/contact">Start a project</Button>}
             brand={brand}
-            links={links}
-            menuLabel="Open menu"
-            navigationLabel="Main navigation"
+            navigation={{ items: links, label: "Main navigation", mobile: { label: "Open menu" } }}
           />
         }
         skipLabel="Skip to content"

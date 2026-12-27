@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CreatePortfolioDialog } from "@/features/pageforge/portfolios/public/create/CreatePortfolioDialog";
 
 const navigation = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => navigation }));
+vi.mock(import("next/navigation"), () => ({ useRouter: () => navigation }));
 
 describe("CreatePortfolio dialog", () => {
   afterEach(() => {

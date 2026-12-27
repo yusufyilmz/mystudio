@@ -54,7 +54,7 @@ function ItemMenu({ name, children }: { name: string; children: ReactNode }) {
           className="[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/row:opacity-100 [@media(hover:hover)]:group-focus-within/row:opacity-100 [@media(hover:hover)]:data-[state=open]:opacity-100"
           size="icon-sm"
           tooltip={uiText("moreActionsName", "More actions for {name}", { name })}
-          variant="neutral"
+          variant="ghost"
         >
           <Ellipsis aria-hidden="true" />
         </Button>

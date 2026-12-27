@@ -1,36 +1,29 @@
 import { cn } from "../../styles/cn";
-import { SectionFrame } from "../section-frame";
-import { SectionHeading } from "../section-heading";
+import { SectionWithHeading } from "../section-with-heading";
 import type { SectionSurfaceProps } from "../types";
 
+/** @deprecated Use SectionWithHeading with id and headingProps. */
 export function PortfolioSection({
   children,
   sectionId,
   title,
   subtitle,
-  className = "",
+  className,
   eyebrow,
 }: SectionSurfaceProps) {
-  const label = eyebrow ?? sectionId?.replaceAll("-", " ");
   return (
-    <SectionFrame
+    <SectionWithHeading
       className={cn("portfolio-section", className)}
-      context="standalone"
-      heading={
-        <SectionHeading
-          className="section-heading"
-          description={subtitle}
-          eyebrow={label}
-          id={sectionId ? `${sectionId}-heading` : "section-heading"}
-          level={2}
-          title={title ?? ""}
-        />
-      }
+      headingProps={{
+        className: "section-heading",
+        description: subtitle,
+        eyebrow: eyebrow ?? sectionId?.replaceAll("-", " "),
+        title: title ?? "",
+      }}
       id={sectionId}
-      surface="plain"
-      width="contained"
+      width="bleed"
     >
       {children}
-    </SectionFrame>
+    </SectionWithHeading>
   );
 }

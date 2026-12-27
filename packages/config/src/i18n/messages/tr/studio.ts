@@ -479,7 +479,7 @@ export const studioTr: StudioMessages = {
     heading: "Başlık seçenekleri",
     headingLayout: "Başlık düzeni",
     headingLevel: "Başlık seviyesi",
-    headingVariant: "Başlık çeşidi",
+    headingSize: "Başlık boyutu",
     keep: "Küçük ekranlarda sütunları koru",
     label: "Etiket",
     linksLayout: "Bağlantı düzeni",

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { House, Lock, LogIn } from "lucide-react";
+import { Lock } from "lucide-react";
 import { expect, fn } from "storybook/test";
 
 import { Button } from "../../actions/button";
@@ -23,6 +23,8 @@ export const NotFound: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
     await expect(canvas.getByText("404")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Go Back" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Go Home" })).toHaveAttribute("href", "/");
     await expect(canvas.getByRole("article")).toHaveAttribute("data-type", "ghost");
   },
   render: () => (
@@ -30,6 +32,18 @@ export const NotFound: Story = {
       <PageState variant="not-found" />
     </PageFrame>
   ),
+};
+
+const routerActions = { onBack: fn(), onHome: fn() };
+
+export const RouterActions: Story = {
+  args: { defaultActions: routerActions, variant: "load-error" },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Go Back" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Go Home" }));
+    await expect(routerActions.onBack).toHaveBeenCalledOnce();
+    await expect(routerActions.onHome).toHaveBeenCalledOnce();
+  },
 };
 
 export const Page: Story = {
@@ -69,26 +83,11 @@ export const Standalone: Story = {
 
 export const Unavailable: Story = {
   args: {
-    actions: (
-      <>
-        <Button
-          className="h-auto min-h-11"
-          href="https://studio.example.test/"
-          startIcon={<House />}
-        >
-          Go to homepage
-        </Button>
-        <Button
-          className="h-auto min-h-11"
-          href="https://studio.example.test/login"
-          size="lg"
-          startIcon={<LogIn />}
-          variant="outline"
-        >
-          Owner sign in
-        </Button>
-      </>
-    ),
+    defaultActions: {
+      homeHref: "https://studio.example.test/",
+      labels: { goHome: "Go to homepage", signIn: "Owner sign in" },
+      signInHref: "https://studio.example.test/login",
+    },
     description:
       "If you own this page, sign in to check its visibility. Otherwise, you can return to MyStudio.",
     eyebrow: "Page unavailable",

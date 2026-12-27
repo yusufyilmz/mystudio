@@ -10,8 +10,7 @@ export function cardEffects({ backdrop, spotlight, shimmer, ...card }: Card, fea
   if (spotlight && spotlight !== "none") card.hoverEffect ??= "spotlight";
   const preset =
     card.composition && card.composition !== "none" ? effects[card.composition] : undefined;
-  if (shimmer && !featured && (!preset || preset.border === "none"))
-    card.borderEffect ??= "shimmer";
+  if (shimmer && !featured && (!preset || preset.border === "none")) card.borderEffect ??= "beam";
   return card;
 }
 

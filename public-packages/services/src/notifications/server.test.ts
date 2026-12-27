@@ -10,7 +10,7 @@ import {
 } from "./server";
 
 const transport = vi.hoisted(() => vi.fn());
-vi.mock("web-push", () => ({ sendNotification: transport }));
+vi.mock(import("web-push"), () => ({ sendNotification: transport }));
 const subscription = {
   endpoint: "https://fcm.googleapis.com/fcm/send/fixture:token",
   keys: {

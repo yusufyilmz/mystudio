@@ -8,7 +8,6 @@ import { Button } from "@mystudio/ui/button";
 import { Checkbox } from "@mystudio/ui/checkbox";
 import { Input } from "@mystudio/ui/input";
 import { Label } from "@mystudio/ui/label";
-import { Textarea } from "@mystudio/ui/textarea";
 
 export function TaskForm({
   busy,
@@ -56,12 +55,13 @@ export function TaskForm({
         </div>
         <div className="grid gap-2">
           <Label htmlFor={`${id}-description`}>{taskForm.description}</Label>
-          <Textarea
+          <Input
             defaultValue={task?.description}
             id={`${id}-description`}
             maxLength={2000}
             name="description"
             rows={3}
+            textarea
           />
         </div>
         <div className="grid min-w-0 gap-4 sm:grid-cols-2">

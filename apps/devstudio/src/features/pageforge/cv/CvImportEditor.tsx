@@ -153,7 +153,7 @@ export function CvImportEditor({
                 setMessage("Import cancelled. Your draft is unchanged.");
               }}
               type="button"
-              variant="subtle"
+              variant="outline"
             >
               Cancel import
             </Button>

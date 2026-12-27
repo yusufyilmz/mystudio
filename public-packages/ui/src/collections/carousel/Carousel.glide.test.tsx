@@ -13,7 +13,7 @@ import {
   CarouselStatus,
 } from "./Carousel";
 
-const { api, engine, glide, listeners, useEmbla } = vi.hoisted(() => {
+const { api, engine, glide, listeners, useEmblaCarousel } = vi.hoisted(() => {
   const listeners = new Map<string, Set<() => void>>();
   const engine = { options: { loop: true } };
   const glide = { isPlaying: vi.fn(), play: vi.fn(), reset: vi.fn(), stop: vi.fn() };
@@ -37,15 +37,15 @@ const { api, engine, glide, listeners, useEmbla } = vi.hoisted(() => {
     selectedScrollSnap: () => 0,
   };
   const ref = () => {};
-  const useEmbla = vi.fn((_options?: { loop?: boolean }, _plugins?: { name: string }[]) => [
+  const useEmblaCarousel = vi.fn((_options?: { loop?: boolean }, _plugins?: { name: string }[]) => [
     ref,
     api,
   ]);
-  return { api, engine, glide, listeners, useEmbla };
+  return { api, engine, glide, listeners, useEmblaCarousel };
 });
 
 // jsdom has no layout, so a stand-in hands over the controls Embla would. The story runs the real one.
-vi.mock("embla-carousel-react", () => ({ default: useEmbla }));
+vi.mock(import("embla-carousel-react"), () => ({ default: useEmblaCarousel }) as any);
 
 function show(props: Partial<CarouselProps> = {}) {
   return render(
@@ -97,7 +97,7 @@ describe("Carousel gliding", () => {
 
   it("loops and glides without pausing for itself", () => {
     show();
-    const [options, plugins] = useEmbla.mock.lastCall ?? [];
+    const [options, plugins] = useEmblaCarousel.mock.lastCall ?? [];
     expect(options?.loop).toBe(true);
     expect(plugins?.map((plugin) => plugin.name)).toEqual(["autoScroll"]);
     expect(gliding()).toBe(true);
@@ -107,7 +107,7 @@ describe("Carousel gliding", () => {
 
   it("leaves the glide out of a stepped autoplay", () => {
     show({ autoplay: 2000 });
-    expect(useEmbla.mock.lastCall?.[1]).toBeUndefined();
+    expect(useEmblaCarousel.mock.lastCall?.[1]).toBeUndefined();
     expect(glide.play).not.toHaveBeenCalled();
   });
 

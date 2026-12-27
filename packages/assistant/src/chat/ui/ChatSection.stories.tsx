@@ -10,6 +10,7 @@ const meta = {
     portfolioChatHref: "/alex/chat",
   },
   component: ChatSection,
+  title: "Assistant/Chat/UI/Chat Section",
 } satisfies Meta<typeof ChatSection>;
 export default meta;
 type Story = StoryObj<typeof meta>;

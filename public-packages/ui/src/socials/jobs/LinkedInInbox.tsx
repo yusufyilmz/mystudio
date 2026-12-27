@@ -4,7 +4,6 @@ import { Button } from "../../actions/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../cards/card";
 import { Input } from "../../forms/input";
 import { Label } from "../../forms/label";
-import { Textarea } from "../../forms/textarea";
 import { useUiText } from "../../layout/locale";
 import type { JobActions, LinkedInAlerts } from "./types";
 
@@ -95,7 +94,7 @@ export function LinkedInInbox({
                   "requirementsCvMatchingOptional",
                   "Requirements for CV matching (optional)",
                 )}
-                <Textarea maxLength={2000} name="description" rows={3} />
+                <Input maxLength={2000} name="description" rows={3} textarea />
               </Label>
               <div className="flex flex-wrap items-center gap-2">
                 <Button disabled={busy} type="submit">

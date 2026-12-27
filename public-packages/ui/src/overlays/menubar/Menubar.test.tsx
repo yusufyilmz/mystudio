@@ -171,6 +171,15 @@ describe("Menubar", () => {
       };
       const { rerender } = render(<Menubar {...props} withBackground />);
       const current = screen.getByRole("link", { current: "page" });
+      expect(screen.getByRole("list").classList).toContain("gap-sm");
+      const other = screen.getByRole("button");
+      expect(current.dataset.borderAccent).toBe("bottom");
+      expect(other.dataset.borderAccent).toBe("none");
+      expect(other.querySelector('[data-layer="border-accent"]')).toBeNull();
+      for (const item of [current, other]) {
+        expect(item.dataset.hoverEffect).toBe("glow");
+        expect(item.classList).toContain("tracking-wide");
+      }
       const itemClass = current.className;
       expect(screen.getByRole("list").classList).toContain("navigation-menu-background");
       rerender(<Menubar {...props} withBackground={false} />);

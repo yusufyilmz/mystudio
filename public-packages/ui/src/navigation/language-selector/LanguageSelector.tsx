@@ -25,6 +25,8 @@ type LanguageSelectorCommon = {
   onValueChange?: (value: string) => void;
   disabled?: boolean;
   className?: string;
+  /** Button style for the compact trigger. */
+  variant?: "outline" | "ghost";
 };
 
 export type LanguageSelectorProps = LanguageSelectorCommon &
@@ -43,6 +45,7 @@ export function LanguageSelector({
   onValueChange,
   disabled = false,
   className,
+  variant = "outline",
 }: LanguageSelectorProps) {
   const uiText = useUiText("languageSelector");
   const label = labelProp === undefined ? uiText("language", "Language") : labelProp;
@@ -73,14 +76,16 @@ export function LanguageSelector({
             className={className}
             disabled={disabled}
             size="lg"
-            variant="outline"
+            variant={variant}
           >
             <Globe aria-hidden="true" />
-            {current?.code}
-            <ChevronDown aria-hidden="true" className="size-3" />
+            <span className="inline-flex items-center gap-1" data-slot="language-details">
+              {current?.code}
+              <ChevronDown aria-hidden="true" className="size-3" />
+            </span>
           </Button>
         ) : (
-          <button
+          <Button
             className={cn(
               "inline-flex h-14 w-50 min-w-0 items-center justify-between gap-s rounded-lg border border-border bg-card px-sm py-s text-left text-foreground outline-none cursor-pointer transition-colors motion-duration-fast hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[state=open]:bg-muted disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
               className,
@@ -94,7 +99,7 @@ export function LanguageSelector({
               <span className="truncate text-base">{current?.label ?? value}</span>
             </span>
             <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-foreground" />
-          </button>
+          </Button>
         )
       }
     >

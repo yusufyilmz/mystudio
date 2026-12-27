@@ -138,7 +138,7 @@ export function Toast({
           data-slot="toast-dismiss"
           onClick={onClose}
           type="button"
-          variant="unstyled"
+          unstyled
         >
           <X aria-hidden="true" className="size-4" />
         </Button>

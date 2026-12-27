@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "../../actions/button";
 import { SelectField, SelectGroup, SelectItem, SelectLabel } from "../../forms/select";
 import { useUiText } from "../../layout/locale";
+import { cn } from "../../styles/cn";
 import { EditorSidebar, MobileEditorSidebar } from "./EditorSidebar";
 import type { EditorWorkspaceProps } from "./types";
 
@@ -17,6 +18,7 @@ export function EditorWorkspace({
   onViewChange,
   groups,
   heading,
+  scrollContent = false,
   sectionIcons,
   username,
   disabled,
@@ -28,6 +30,7 @@ export function EditorWorkspace({
   const uiText = useUiText("editorWorkspace");
 
   const [localView, setLocalView] = useState<"edit" | "preview">("preview");
+  const workspace = useRef<HTMLDivElement>(null);
   const toolbar = useRef<HTMLDivElement>(null);
   const viewButton = useRef<HTMLButtonElement>(null);
   const sectionListId = useId();
@@ -53,12 +56,22 @@ export function EditorWorkspace({
   useEffect(() => {
     const element = toolbar.current;
     if (!element) return;
-    const { top, bottom } = element.getBoundingClientRect();
-    const topOffset = Number.parseFloat(getComputedStyle(element).scrollMarginTop) || 0;
-    if (top < topOffset || bottom > window.innerHeight) {
-      element.scrollIntoView?.({ block: "start" });
+    if (scrollContent && element.parentElement) {
+      element.parentElement.scrollTop = 0;
+      return;
     }
-  }, [active, view]);
+    const { top, bottom } = element.getBoundingClientRect();
+    // Scroll the whole column when its pinned heading would cover the toolbar.
+    const first = workspace.current?.firstElementChild;
+    const pinned = first && getComputedStyle(first).position === "sticky";
+    const topOffset = pinned
+      ? first.getBoundingClientRect().bottom
+      : Number.parseFloat(getComputedStyle(element).scrollMarginTop) || 0;
+    if (top < topOffset || bottom > window.innerHeight) {
+      const target = pinned ? workspace.current : element;
+      target?.scrollIntoView?.({ block: "start" });
+    }
+  }, [active, scrollContent, view]);
 
   function changeView(next: "edit" | "preview") {
     if (controlledView === undefined) setLocalView(next);
@@ -82,7 +95,12 @@ export function EditorWorkspace({
   };
   return (
     <div
-      className="editor-workspace flex min-h-dvh w-full"
+      className={cn(
+        "editor-workspace flex w-full",
+        scrollContent
+          ? "h-[calc(100dvh-var(--studio-masthead-height,0px))] [--studio-heading-gap:0px]"
+          : "min-h-dvh",
+      )}
       data-slot="sidebar-wrapper"
       data-view={view}
     >
@@ -90,9 +108,15 @@ export function EditorWorkspace({
       <div
         className="editor-workspace-body relative flex min-w-0 flex-1 flex-col gap-md bg-background"
         data-slot="sidebar-inset"
+        ref={workspace}
       >
         {heading}
-        <div className="editor-workspace-main [min-width:0] [overflow:clip] [background:var(--card)] [border:1px_solid_var(--border)] [border-radius:16px]">
+        <div
+          className={cn(
+            "editor-workspace-main [min-width:0] [background:var(--card)] [border:1px_solid_var(--border)] [border-radius:16px]",
+            scrollContent ? "min-h-0 flex-1 overflow-y-auto" : "overflow-clip",
+          )}
+        >
           <div
             className="editor-workspace-toolbar [display:flex] [gap:16px] [align-items:center] [justify-content:space-between] [min-height:64px] [padding:12px_28px] [scroll-margin-top:4.25rem] [border-bottom:1px_solid_var(--border)] max-[767px]:[flex-wrap:wrap] [padding:16px]"
             ref={toolbar}

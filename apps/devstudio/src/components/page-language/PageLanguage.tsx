@@ -45,6 +45,7 @@ export function PageLanguage({ compact, locale, saveLocaleAction, homePage }: Pa
         document.cookie = `${localeCookieName}=${next}; Path=/; Max-Age=31536000; SameSite=Lax`;
       }
       if (homePage) window.location.assign(next === "tr" ? "/tr" : "/");
+      else if (!saveLocaleAction) window.location.reload();
     });
   };
   return (
@@ -61,6 +62,7 @@ export function PageLanguage({ compact, locale, saveLocaleAction, homePage }: Pa
         }))}
         presentation={compact ? "compact" : "field"}
         value={locale}
+        variant="ghost"
       />
       {error && (
         <span className="text-sm text-destructive" role="alert">

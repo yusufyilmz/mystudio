@@ -32,7 +32,7 @@ function HeaderMenu({
             className={headerStyles.menuTrigger}
             size="icon-sm"
             tooltip={menuLabel}
-            variant="neutral"
+            variant="ghost"
           >
             <Menu aria-hidden="true" />
           </Button>

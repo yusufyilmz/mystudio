@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
 
 import { Button } from "../../actions/button";
+import { RouterLink } from "../../navigation/link";
 import { cn } from "../../styles/cn";
 import { PageMain, type PageMainProps } from "../page-shell/PageMain";
 
 export type StudioPageProps = Omit<PageMainProps, "title"> & {
   actions?: ReactNode;
   /** The page one level up. */
-  back?: { href: string; label: ReactNode };
+  back?: { native?: boolean; href: string; label: ReactNode };
   description?: ReactNode;
   /** The page's `h1`. Leave out when the content supplies its own heading. */
   title?: ReactNode;
@@ -29,7 +30,12 @@ export function StudioPage({
       {(back || title) && (
         <header className="grid gap-xs">
           {back && (
-            <Button className="w-fit" href={back.href} variant="link">
+            <Button
+              className="w-fit"
+              href={back.href}
+              linkAs={back.native ? undefined : RouterLink}
+              variant="link"
+            >
               {back.label}
             </Button>
           )}

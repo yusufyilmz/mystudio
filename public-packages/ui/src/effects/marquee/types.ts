@@ -1,9 +1,12 @@
 import type { ComponentProps, ReactNode } from "react";
 
-import type { BackgroundProps } from "../../layout/background";
+import type { BackgroundGradient, BackgroundProps } from "../../layout/background";
 
 export type MarqueeProps = Omit<ComponentProps<"section">, "children"> &
-  Pick<BackgroundProps, "surface" | "material" | "gradient" | "shadow"> & {
+  Pick<BackgroundProps, "shadow"> & {
+    gradient?: BackgroundGradient;
+    surface?: BackgroundProps["fill"];
+    material?: BackgroundProps["surface"];
     /** Accessible name of the strip, also used in the button's default names. */
     label: string;
     /** The items. They are rendered twice for the seamless loop, so give them no ids. */

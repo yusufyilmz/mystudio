@@ -1,5 +1,5 @@
 import { SectionFrame } from "../../section/section-frame";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { SectionItemContent } from "../content/SectionItemContent";
 import { SectionItemsFrame } from "../content/SectionItems";
 import type { SectionProps } from "../types";

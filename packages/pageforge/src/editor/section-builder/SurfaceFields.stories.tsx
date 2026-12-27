@@ -43,6 +43,7 @@ const meta = {
       </div>
     );
   },
+  title: "PageForge/Section Builder/Surface Fields",
 } satisfies Meta<typeof SurfaceFields>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -74,6 +75,28 @@ export const BackgroundLayers: Story = {
     });
     await userEvent.click(canvas.getByRole("button", { name: "Reset Section background" }));
     await expect(args.write).toHaveBeenLastCalledWith(undefined);
+  },
+};
+export const BorderEffect: Story = {
+  play: async ({ canvas, canvasElement, userEvent, args }) => {
+    await userEvent.click(canvas.getByText("Section background"));
+    await userEvent.click(canvas.getByRole("combobox", { name: "Border effect" }));
+    const menu = within(canvasElement.ownerDocument.body);
+    const luminous = await menu.findByRole("option", { name: "luminous" });
+    await expect(menu.getAllByRole("option").map((item) => item.textContent)).toEqual([
+      "Default",
+      "none",
+      "gradient",
+      "beam",
+      "shine",
+      "luminous",
+    ]);
+    await userEvent.click(luminous);
+    await expect(args.write).toHaveBeenLastCalledWith({
+      borderEffect: "luminous",
+      gradient: "ocean",
+      surface: "muted",
+    });
   },
 };
 export const CardMotion: Story = {

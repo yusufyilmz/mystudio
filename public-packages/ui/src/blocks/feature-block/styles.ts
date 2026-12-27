@@ -9,5 +9,4 @@ export const featureCardClass = [
   "[&_h3]:mt-[21px] [&_h3]:mb-[15px] [&_h3]:text-[length:clamp(26px,3vw,36px)] [&_h3]:leading-[1.25] [&_h3]:font-medium [&_h3]:tracking-[-0.04em]",
   "[&_[data-slot=reveal-card-brief]_p]:max-w-[390px] [&_[data-slot=reveal-card-brief]_p]:text-[12px] [&_[data-slot=reveal-card-brief]_p]:leading-[1.85]",
   "[&_[data-slot=reveal-card-details]_p]:max-w-[56ch] [&_[data-slot=reveal-card-details]_p]:text-[14px] [&_[data-slot=reveal-card-details]_p]:leading-[1.65] [&_[data-slot=reveal-card-details]_p]:text-foreground",
-  "[&_[data-reveal-toggle]]:mt-[20px]",
 ].join(" ");

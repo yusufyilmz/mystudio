@@ -50,22 +50,21 @@ test("Studio opens a private first page before a public handle is claimed", asyn
   await page.getByRole("button", { name: "Create page" }).click();
   await expect(page).toHaveURL(/\/studio\/sites\/[a-f0-9-]+\/pages\/[a-f0-9-]+$/);
   await page.getByRole("link", { name: "Back to Site Builder" }).click();
-  await expect(page.getByText("Private draft", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText("Private draft", { exact: true }).filter({ visible: true }),
+  ).toBeVisible();
   await expect(page).toHaveURL(/\/studio\/sites\/[a-f0-9-]+$/);
   await expect(page.getByRole("group", { name: "Site tools" })).toBeVisible();
   const url = page.url();
   await page.getByRole("link", { name: "Review publication" }).click();
   await page.getByRole("link", { name: "Choose a public address before publishing" }).click();
-  await expect(page).toHaveURL(`${url}#public-handle`);
-  await expect(page.getByRole("button", { exact: true, name: "Settings" })).toHaveAttribute(
-    "aria-expanded",
-    "true",
-  );
+  await expect(page).toHaveURL(`${url}/settings#public-handle`);
   await expect(page.getByRole("textbox", { name: "Site handle" })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.goto(`${url}?media=uploaded#images`);
   await expect(page.getByRole("button", { name: "Upload image" })).toBeVisible();
-  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(`${url}/images?media=uploaded`);
+  await page.goto(url);
   await page.getByRole("link", { exact: true, name: "Create page" }).click();
   await page.getByRole("textbox", { name: "Page title" }).fill("About");
   await page.getByRole("button", { name: "Create page" }).click();
@@ -96,10 +95,12 @@ fixtureTest(
     await expect(page).toHaveURL(/\/studio\/sites\/[a-f0-9-]+$/);
 
     async function compare(tab: typeof page) {
-      await tab
+      const theme = tab
         .getByRole("group", { name: "Site tools" })
-        .getByRole("button", { name: "Theme" })
-        .click();
+        .getByRole("button", { name: "Theme" });
+      await theme.click();
+      await expect(theme).toHaveAttribute("aria-expanded", "true");
+      await expect(theme).toHaveAttribute("data-active", "true");
       await tab.getByRole("button", { name: "Compare site themes" }).click();
       const dialog = tab.getByRole("dialog", { name: "Site themes" });
       await expect(dialog).toBeVisible();
@@ -226,7 +227,10 @@ fixtureTest(
     const createPage = async (title: string) => {
       await page.goto(site);
       await button("Add").click();
-      await page.getByText("Create a page with a custom URL").click();
+      await page
+        .getByRole("complementary", { name: "Add a page" })
+        .getByText("Create a page with a custom URL")
+        .click();
       await field("Page name").fill(title);
       await field("Page slug").fill(title.toLowerCase());
       await button("Create page").click();
@@ -655,7 +659,10 @@ fixtureTest(
       await expect(page).toHaveURL(/\/studio\/sites\/[a-f0-9-]+$/);
       const site = page.url();
       await page.getByRole("button", { exact: true, name: "Add" }).click();
-      await page.getByText("Create a page with a custom URL").click();
+      await page
+        .getByRole("complementary", { name: "Add a page" })
+        .getByText("Create a page with a custom URL")
+        .click();
       await page.getByRole("textbox", { name: "Page name" }).fill("Home");
       await page.getByRole("textbox", { name: "Page slug" }).fill("home");
       await page.getByRole("button", { name: "Create page" }).click();
@@ -688,12 +695,18 @@ fixtureTest(
 
       await page.goto(site);
       await page.getByRole("button", { exact: true, name: "Add" }).click();
-      await page.getByText("Create a page with a custom URL").click();
+      await page
+        .getByRole("complementary", { name: "Add a page" })
+        .getByText("Create a page with a custom URL")
+        .click();
       await page.getByRole("textbox", { name: "Page name" }).fill("About");
       await page.getByRole("textbox", { name: "Page slug" }).fill("about");
       await page.getByRole("button", { name: "Create page" }).click();
       await page.getByRole("link", { name: "Return to original editor" }).click();
-      await page.getByText("Split", { exact: true }).click();
+      await page
+        .getByRole("radiogroup", { name: "Page layout" })
+        .getByText("Split", { exact: true })
+        .click();
       await expect(page.getByRole("radio", { name: "Split" })).toBeChecked();
       await page.getByRole("button", { name: "Add section" }).click();
       await page.getByLabel("Region for Text").click();
@@ -761,18 +774,28 @@ fixtureTest(
       await page.getByRole("button", { name: "Font: Editorial Serif" }).click();
       const siteFont = '[data-font="serif"]';
       await expect(
-        page.getByTitle("Saved draft of Home").contentFrame().locator(siteFont).first(),
+        page
+          .getByTitle("Saved draft of Home")
+          .filter({ visible: true })
+          .contentFrame()
+          .locator(siteFont)
+          .first(),
       ).toBeVisible();
       await Promise.all([
         page.waitForResponse(
           (response) =>
             response.request().method() === "POST" && response.url().includes("/studio/sites/"),
         ),
-        page.getByRole("button", { name: "Save site settings" }).click(),
+        page.getByRole("button", { name: "Apply to draft" }).click(),
       ]);
       await page.goto(site);
       await expect(
-        page.getByTitle("Saved draft of Home").contentFrame().locator(siteFont).first(),
+        page
+          .getByTitle("Saved draft of Home")
+          .filter({ visible: true })
+          .contentFrame()
+          .locator(siteFont)
+          .first(),
       ).toBeVisible();
       await page.getByRole("link", { exact: true, name: "Home" }).click();
       await expect(page.getByRole("heading", { name: /Page design · Home/ })).toBeVisible();
@@ -837,7 +860,7 @@ fixtureTest(
       await page.getByRole("button", { name: "Save design" }).click();
       await expect(page.getByRole("main").getByRole("status")).toContainText("All changes saved");
       await page.getByRole("link", { name: "Back to Site Builder" }).click();
-      const thumbnail = page.getByTitle("Saved draft of Home");
+      const thumbnail = page.getByTitle("Saved draft of Home").filter({ visible: true });
       await expect(
         thumbnail.contentFrame().getByRole("heading", { name: "Dinner reservations" }),
       ).toBeVisible();
@@ -1071,7 +1094,10 @@ fixtureTest(
       await page.getByRole("link", { name: "App pages" }).click();
       await expect(page.getByRole("heading", { name: "App pages" })).toBeVisible();
       await expect(page.getByText("Coming soon", { exact: true })).toHaveCount(6);
-      expect((await other.request.get(page.url())).status()).toBe(404);
+      const unavailable = await other.newPage();
+      await unavailable.goto(page.url());
+      await expect(unavailable.getByRole("heading", { name: "Page Not Found" })).toBeVisible();
+      await unavailable.close();
       expect((await request.get(`/${claimed}-retry/about`)).status()).toBe(404);
 
       await page.goto("/studio/sites/templates?starter=studio-starter");
@@ -1109,4 +1135,53 @@ fixtureTest("SaaS Minimal opens its saved homepage directly", async ({ page, see
   await expect(
     page.getByRole("form", { name: "Rename page" }).getByRole("textbox", { name: "Page name" }),
   ).toHaveValue("Home");
+});
+
+fixtureTest("Back warns before leaving a modified page", async ({ page, seedOwner }) => {
+  await seedOwner("pageforge");
+  await page.goto("/studio/sites/new");
+  await page.getByRole("textbox", { name: "Page title" }).fill("Draft guard");
+  await page.getByRole("button", { name: "Create page" }).click();
+  await saveFaqDesign(page);
+  const editor = page.url();
+  await page.getByRole("link", { name: "Back to Site Builder" }).click();
+  await expect(page).toHaveURL(/\/studio\/sites\/[a-f0-9-]+$/);
+  await page.evaluate(() => Object.assign(window, { sameDocument: true }));
+  await page
+    .locator(`a[href="${new URL(editor).pathname}"]:visible`)
+    .first()
+    .click();
+  await expect(page).toHaveURL(editor);
+  expect(await page.evaluate(() => "sameDocument" in window)).toBe(false);
+  await page.getByRole("button", { exact: true, name: "Edit section" }).click();
+  await page.getByRole("textbox", { exact: true, name: "Heading" }).fill("Unsaved");
+  await page.getByRole("button", { exact: true, name: "Done" }).click();
+  const warning = page.waitForEvent("dialog");
+  await page.evaluate(() => window.history.back());
+  const dialog = await warning;
+  expect(dialog.type()).toBe("beforeunload");
+  await dialog.dismiss();
+  await expect(page).toHaveURL(editor);
+});
+
+fixtureTest("Site data loads ahead only after keyboard focus", async ({ page, seedOwner }) => {
+  await seedOwner("pageforge");
+  await page.goto("/studio/sites/new");
+  await page.getByRole("textbox", { name: "Page title" }).fill("Focus test");
+  await page.getByRole("button", { name: "Create page" }).click();
+  await expect(page).toHaveURL(/\/pages\/[a-f0-9-]+$/);
+  const site = new URL(page.url()).pathname.split("/pages/")[0];
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === site && request.headers().rsc === "1")
+      requests.push(request.url());
+  });
+  await page.goto("/studio/sites");
+  const link = page.locator(`main h3 a[href="${site}"]`).first();
+  await expect(link).toBeVisible();
+  await link.scrollIntoViewIfNeeded();
+  await page.waitForLoadState("networkidle");
+  expect(requests).toHaveLength(0);
+  await link.focus();
+  await expect.poll(() => requests.length).toBeGreaterThan(0);
 });

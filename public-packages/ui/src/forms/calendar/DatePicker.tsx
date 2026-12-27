@@ -58,13 +58,13 @@ export function DatePicker({
       )}
       classNames={{
         button_next: cn(
-          buttonVariants({ size: "icon", variant: "ghost" }),
+          buttonVariants({ size: "icon-md", variant: "ghost" }),
           "size-8 p-0 select-none aria-disabled:opacity-50",
           calendarButtonMotion,
           defaultClassNames.button_next,
         ),
         button_previous: cn(
-          buttonVariants({ size: "icon", variant: "ghost" }),
+          buttonVariants({ size: "icon-md", variant: "ghost" }),
           "size-8 p-0 select-none aria-disabled:opacity-50",
           calendarButtonMotion,
           defaultClassNames.button_previous,
@@ -213,7 +213,7 @@ export function CalendarDayButton({
   return (
     <Button
       className={cn(
-        "flex size-auto min-h-6.75 w-full flex-col rounded-md text-xs disabled:bg-transparent disabled:opacity-70 gap-xs leading-none font-normal text-foreground group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:ring-2 group-data-[focused=true]/day:ring-ring data-[range-end=true]:rounded-md data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-accent data-[range-middle=true]:text-accent-foreground data-[range-start=true]:rounded-md data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground [&>span]:text-xs [&>span]:opacity-70",
+        "flex size-auto px-0 min-h-6.75 w-full flex-col rounded-md text-xs disabled:bg-transparent disabled:opacity-70 gap-xs leading-none font-normal text-foreground group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:ring-2 group-data-[focused=true]/day:ring-ring data-[range-end=true]:rounded-md data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-accent data-[range-middle=true]:text-accent-foreground data-[range-start=true]:rounded-md data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground [&>span]:text-xs [&>span]:opacity-70",
         modifiers.outside && "text-muted-foreground",
         calendarButtonMotion,
         defaultClassNames.day,
@@ -230,7 +230,7 @@ export function CalendarDayButton({
         !modifiers.range_middle
       }
       ref={ref}
-      size="icon"
+      size="md"
       variant="ghost"
       {...props}
     />

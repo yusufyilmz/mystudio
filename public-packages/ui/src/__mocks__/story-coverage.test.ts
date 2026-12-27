@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 const src = path.resolve(import.meta.dirname, "..");
 const variantsStory =
-  /^export (?:const|function) (?:\w*AllVariants|Variants|VariantMatrix|VariantStates|Gallery)\b/m;
+  /^export (?:const|function) (?:\w*AllVariants|AllProps|Variants|VariantMatrix|VariantStates|Gallery)\b/m;
 // Nothing a story could show: an image the server renders, and scripts that only search engines read.
 const notShown = new Set([
   "seo/ArticleSchema.tsx",

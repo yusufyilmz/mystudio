@@ -36,6 +36,7 @@ const meta = {
   args: designOf("restaurant-menu"),
   component: PageDocument,
   parameters: { layout: "fullscreen" },
+  title: "PageForge/Preview/Starter Designs",
 } satisfies Meta<typeof PageDocument>;
 export default meta;
 type Story = StoryObj<typeof meta>;

@@ -39,8 +39,8 @@ export function alexRiveraHome(): PageForgePageDraft {
         ],
         description:
           "I design calm interfaces for busy products, then build them in React with the same care.",
+        size: "lg",
         title: "Designer who ships the front end.",
-        variant: "display-lg",
       },
     },
   );
@@ -76,7 +76,7 @@ export function alexRiveraHome(): PageForgePageDraft {
           ),
         ]),
       ],
-      header: { title: "Selected work", variant: "display-sm" },
+      header: { size: "lg", title: "Selected work" },
     },
   );
   kit.row(
@@ -84,8 +84,8 @@ export function alexRiveraHome(): PageForgePageDraft {
     {
       header: {
         description: "Nine years across product studios and one stubborn side project.",
+        size: "lg",
         title: "Experience",
-        variant: "display-sm",
       },
     },
     {
@@ -107,8 +107,8 @@ export function alexRiveraHome(): PageForgePageDraft {
       header: {
         actions: [kit.button("Start a conversation", contact)],
         description: "Usually replies within two days.",
+        size: "lg",
         title: "Have a project in mind?",
-        variant: "display",
       },
     },
   );
@@ -132,8 +132,8 @@ export function alexRiveraContact(): PageForgePageDraft {
       header: {
         description:
           "I started in print, moved to product design and kept going until I could build what I drew. I like small teams, plain words and interfaces that get out of the way.",
+        size: "lg",
         title: "Hello. I'm Alex.",
-        variant: "display-lg",
       },
     },
   );
@@ -143,8 +143,8 @@ export function alexRiveraContact(): PageForgePageDraft {
       header: {
         description:
           "Tell me what you are making, who it is for and when you need it. hello@example.com works too.",
+        size: "lg",
         title: "Say hello",
-        variant: "display-sm",
       },
     },
     { content: [kit.text("", { inquiry: {} })], name: "Contact form" },

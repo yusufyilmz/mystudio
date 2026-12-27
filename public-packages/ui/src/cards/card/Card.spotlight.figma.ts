@@ -8,13 +8,13 @@ const instance = figma.selectedInstance;
 const { renderProp } = figma.helpers.react;
 
 const spotlight = instance.getEnum("spotlight", {
-  accent: "accent",
+  accent: "spotlight",
   none: "none",
-  primary: "primary",
+  primary: "spotlight",
 });
 
 export default {
-  example: figma.code`<Card${renderProp("spotlight", spotlight)} />`,
+  example: figma.code`<Card${renderProp("hoverEffect", spotlight)} />`,
   id: "mystudio-v2-card-spotlight",
   imports: ['import { Card } from "@mystudio/ui/card";'],
   metadata: { nestable: true },

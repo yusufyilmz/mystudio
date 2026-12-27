@@ -15,6 +15,12 @@
 :root,
 [data-animation]:not([data-animation="none"]) {
   --motion-decor: 1;
+  /* Loading feedback stays active while the button blocks clicks. */
+  --motion-loading: 1;
+}
+
+[data-animation="none"] {
+  --motion-loading: 0;
 }
 
 [data-animation="none"],
@@ -219,7 +225,7 @@
   }
 }
 
-/* Give the outer border a brighter sweep than the inset Card shimmer. */
+/* Keep the chat composer sweep aligned with its outer border. */
 [data-effect-border="shimmer"] {
   @apply motion-border-shimmer;
 
@@ -233,29 +239,6 @@
 @keyframes motion-border-shimmer {
   to {
     --motion-border-angle: 360deg;
-  }
-}
-
-/* Luminous outline: the soft gradient border with a bright arc that keeps running around it.
-   Put it on a masked, padded layer. Static when motion is reduced. */
-@utility motion-luminous {
-  background-image:
-    conic-gradient(
-      from var(--motion-border-angle),
-      transparent 55%,
-      color-mix(in srgb, var(--primary) 95%, transparent) 88%,
-      transparent 100%
-    ),
-    linear-gradient(
-      115deg,
-      color-mix(in srgb, var(--accent) 65%, transparent),
-      color-mix(in srgb, var(--primary) 85%, transparent),
-      color-mix(in srgb, var(--accent) 65%, transparent)
-    );
-  animation: motion-border-shimmer calc(3.2s * var(--motion-decor, 1)) linear infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
   }
 }
 
@@ -395,6 +378,20 @@
   animation: motion-card-float calc(2s * var(--motion-decor, 1)) var(--ease-in-out) infinite;
 }
 
+@utility motion-tool-wave {
+  animation: motion-tool-wave calc(800ms * var(--motion-decor, 1)) ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes motion-tool-wave {
+  50% {
+    transform: translateY(-4px) scale(1.1);
+  }
+}
+
 @utility motion-card-pulse {
   animation: motion-card-pulse calc(2s * var(--motion-decor, 1)) var(--ease-in-out) infinite;
 }
@@ -408,6 +405,24 @@
 @keyframes motion-card-pulse {
   75% {
     opacity: 0.55;
+  }
+}
+
+@utility motion-button-progress {
+  animation: motion-button-progress calc(850ms * var(--motion-loading, 1)) ease-in-out infinite
+    alternate;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes motion-button-progress {
+  from {
+    translate: -75% 0;
+  }
+  to {
+    translate: 75% 0;
   }
 }
 

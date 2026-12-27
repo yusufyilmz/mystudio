@@ -13,6 +13,7 @@ import {
 
 import { ActionGroup } from "../../actions/action-group";
 import { Button } from "../../actions/button";
+import { type PreviewAppearance, type PreviewDevice, Toolbar } from "../../actions/toolbar";
 import { Card } from "../../cards/card";
 import {
   Collapsible,
@@ -20,17 +21,11 @@ import {
   CollapsibleTrigger,
 } from "../../collections/disclosure-item";
 import { List, ListItem } from "../../collections/list";
-import { ScrollButton } from "../../effects/scroll";
 import { AspectRatio } from "../../layout/aspect-ratio";
 import { Background } from "../../layout/background";
 import { Footer } from "../../layout/footer";
 import { Header } from "../../layout/header";
 import { Paper } from "../../layout/paper";
-import {
-  type PreviewAppearance,
-  type PreviewDevice,
-  PreviewToolbar,
-} from "../../layout/preview-toolbar";
 import { Resizable, type ResizableOrientation } from "../../layout/resizable";
 import { ScrollArea } from "../../layout/scroll-area";
 import { Separator } from "../../layout/separator";
@@ -38,15 +33,15 @@ import { useMotionPreference } from "../../motion/useMotionPreference";
 import { Brand } from "../../navigation/brand";
 import { LanguageSelector } from "../../navigation/language-selector";
 import { QuickLinkItem, QuickLinks } from "../../navigation/quick-links";
+import { ScrollButton } from "../../navigation/scroll-controls/ScrollButton";
 import { type ThemeMode, ThemeModeSwitch } from "../../theme/controls";
 import { ThemeScopeProvider } from "../../theme/providers/theme-scope";
+import { SectionHeading } from "../../typography/section-heading";
 import { Typography } from "../../typography/typography";
 import { CollectionGrid } from "../collection-grid";
 import { SectionBackground } from "../section-background";
 import { SectionContent } from "../section-content";
 import { SectionFooter } from "../section-footer";
-import { SectionHeader } from "../section-header";
-import { SectionHeading } from "../section-heading";
 import { Section } from "./Section";
 
 const services = [
@@ -100,7 +95,7 @@ function ServiceLinks({ compact }: { compact: boolean }) {
   return (
     <ActionGroup className={compact ? "w-full" : undefined} layout={compact ? "stacked" : "inline"}>
       <Button>Start a project</Button>
-      <Button variant="text">Explore services</Button>
+      <Button variant="ghost">Explore services</Button>
     </ActionGroup>
   );
 }
@@ -160,11 +155,11 @@ function ServicesExample({ compact }: { compact: boolean }) {
           </SectionContent>
         </Section>
       </div>
-      <SectionHeader
+      <SectionHeading
         {...heading}
+        actionLayout={compact ? "compact" : "inline"}
         actions={<ServiceLinks compact={compact} />}
         id={`${id}-actions`}
-        layout={compact ? "compact" : "inline"}
       />
       <SectionFooter
         actions={<ServiceLinks compact={compact} />}
@@ -254,12 +249,13 @@ function PagePreview({ initialAppearance }: { initialAppearance: PreviewAppearan
       <Typography as="h3" className="font-semibold" variant="inherit">
         Preview · device and appearance
       </Typography>
-      <PreviewToolbar
+      <Toolbar
         appearance={appearance}
         className="max-w-[375px]"
         device={device}
         onAppearanceChange={changeTheme}
         onDeviceChange={setDevice}
+        variant="preview"
       />
       <ThemeScopeProvider
         className={`grid min-w-0 gap-md ${phone ? "max-w-[375px]" : "w-full"}`}
@@ -272,10 +268,10 @@ function PagePreview({ initialAppearance }: { initialAppearance: PreviewAppearan
                 Sign in <ArrowUpRight aria-hidden="true" />
               </Button>
               <Button
-                aria-label="Toggle preview appearance"
                 className="hidden @min-[20rem]:inline-flex"
                 onClick={() => changeTheme(appearance === "light" ? "dark" : "light")}
                 size="icon-sm"
+                tooltip="Toggle preview appearance"
               >
                 <Palette aria-hidden="true" />
               </Button>
@@ -285,7 +281,7 @@ function PagePreview({ initialAppearance }: { initialAppearance: PreviewAppearan
           leading={
             <>
               {phone && (
-                <Button aria-label="Menu" size="icon-sm" variant="ghost">
+                <Button size="icon-sm" tooltip="Menu" variant="ghost">
                   <Menu aria-hidden="true" />
                 </Button>
               )}
@@ -470,17 +466,13 @@ export function LayoutSurfacePatterns() {
                 Manage your pages and preferences.
               </Typography>
             </Paper>
-            <Background
-              className="grid place-items-center p-md text-sm"
-              radius="none"
-              surface="muted"
-            >
+            <Background className="grid place-items-center p-md text-sm" fill="muted" radius="none">
               Muted surface
             </Background>
             <Background
               className="grid place-items-center p-md text-sm"
+              fill="primary"
               radius="none"
-              surface="primary"
             >
               Primary surface
             </Background>

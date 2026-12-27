@@ -1,16 +1,21 @@
+"use client";
+
 import { cn } from "cn";
 
 import { FAQList } from "../../collections/faq-list";
+import { useUiText } from "../../layout/locale";
 import { Section } from "../../section/section";
+import { landingClass } from "../../section/section/landing-styles";
 import { SectionAccordion } from "../../section/section-accordion";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import type { FAQBlockProps } from "./faq-types";
 
 const faqLayouts = {
   "faq-reversed": {
     intro: "min-w-0 md:col-start-2 md:row-start-1",
     list: "min-w-0 md:col-start-1 md:row-start-1",
-    wrapper: "grid min-w-0 items-start gap-lg md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-xl",
+    wrapper:
+      "grid min-w-0 items-start gap-lg md:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] md:gap-xl",
   },
   "faq-stacked": {
     intro: "mx-auto max-w-prose text-center",
@@ -20,12 +25,10 @@ const faqLayouts = {
   standard: {
     intro: "min-w-0",
     list: "min-w-0",
-    wrapper: "grid min-w-0 items-start gap-lg md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-xl",
+    wrapper:
+      "grid min-w-0 items-start gap-lg md:grid-cols-[minmax(0,35fr)_minmax(0,65fr)] md:gap-xl",
   },
 } as const;
-
-const landingClass =
-  "my-[110px] grid grid-cols-[1fr_1.15fr] gap-[70px] border-t border-border pt-[65px] pb-0 max-[1001px]:gap-[40px] max-[761px]:my-[65px] max-[761px]:grid-cols-[1fr] max-[761px]:gap-[28px] max-[761px]:pt-[45px]";
 
 export function FAQBlock(props: FAQBlockProps) {
   return props.variant === "landing" ? <LandingFAQ {...props} /> : <StandardFAQ {...props} />;
@@ -56,8 +59,8 @@ function LandingFAQ({
         eyebrow={eyebrow}
         id={headingId}
         level={2}
+        size="lg"
         title={title}
-        variant="landing"
       />
       <FAQList
         items={items.map(({ id, title: question, content }) => ({
@@ -82,6 +85,8 @@ function StandardFAQ({
   className,
   ...props
 }: FAQBlockProps) {
+  const uiText = useUiText("fAQBlock");
+
   const classes = faqLayouts[layout ?? "standard"];
   return (
     <Section
@@ -104,7 +109,9 @@ function StandardFAQ({
         <div className={classes.list}>
           <SectionAccordion
             items={items}
-            label={typeof title === "string" ? title : "Common questions"}
+            label={
+              typeof title === "string" ? title : uiText("commonQuestions", "Common questions")
+            }
           />
         </div>
       )}

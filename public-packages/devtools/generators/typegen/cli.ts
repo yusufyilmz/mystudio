@@ -6,7 +6,7 @@ import { Command } from "commander";
 
 import { projectManifest, scriptManager } from "../../shared/cli/run.ts";
 import { createConsoleUI } from "../../shared/logger/console-ui.ts";
-import { hostDirectory, projectPath } from "../../shared/repository/project.ts";
+import { projectPath, supabaseDirectory } from "../../shared/repository/project.ts";
 import { repoRoot } from "../../shared/repository/repository.ts";
 import { settings } from "../../shared/settings.ts";
 
@@ -47,7 +47,7 @@ function generate() {
     "--schema",
     "public",
     "--workdir",
-    hostDirectory(),
+    supabaseDirectory(),
   ]);
   if (!types.includes("export type Database")) throw new Error("No Database type was returned");
   const biome = join(repoRoot, "node_modules/.bin/biome");

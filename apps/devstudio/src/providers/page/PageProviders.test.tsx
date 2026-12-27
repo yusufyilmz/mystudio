@@ -4,10 +4,11 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { accountPreferenceSession, companionStorage } from "@internal/assistant/companion";
-import { LocaleProvider, useLocale } from "@internal/config/i18n/react";
+import { useMessages } from "@internal/config/i18n/react";
 import { AgentCompanion } from "@mystudio/ui/agent-companion";
 import { AppearanceOptions, CompanionSettings } from "@mystudio/ui/appearance";
 import { Dialog, DialogContent } from "@mystudio/ui/dialog";
+import { LocaleProvider, useLocale } from "@mystudio/ui/locale";
 import { PageLayout } from "@mystudio/ui/page-shell";
 import { useThemeControls } from "@mystudio/ui/theme/providers";
 import { useToast } from "@mystudio/ui/toast";
@@ -18,6 +19,10 @@ import { PageProviders } from "./PageProviders";
 
 function LocaleLabel({ name }: { name: string }) {
   return <span data-testid={name}>{useLocale()}</span>;
+}
+
+function AppLabel() {
+  return <span>{useMessages().login.form.access}</span>;
 }
 
 function ModeToggle() {
@@ -64,18 +69,26 @@ describe("PageProviders", () => {
       <LocaleProvider locale="tr">
         <PageProviders accent="cyan" defaultMode="light">
           <LocaleLabel name="content-locale" />
+          <AppLabel />
+          <AppearanceOptions />
         </PageProviders>
       </LocaleProvider>,
     );
     expect(screen.getByTestId("content-locale").textContent).toBe("tr");
+    expect(screen.getByText("Çalışma alanına erişim")).toBeTruthy();
+    expect(screen.getByRole("searchbox", { name: "Görünümde ara" })).toBeTruthy();
     rerender(
       <LocaleProvider locale="tr">
         <PageProviders accent="cyan" defaultMode="light" locale="en">
           <LocaleLabel name="content-locale" />
+          <AppLabel />
+          <AppearanceOptions />
         </PageProviders>
       </LocaleProvider>,
     );
     expect(screen.getByTestId("content-locale").textContent).toBe("en");
+    expect(screen.getByText("Workspace access")).toBeTruthy();
+    expect(screen.getByRole("searchbox", { name: "Search appearance" })).toBeTruthy();
   });
 
   it("resets the dialog to system mode and page defaults in one action", () => {

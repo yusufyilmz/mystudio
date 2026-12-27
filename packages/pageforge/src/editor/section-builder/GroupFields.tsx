@@ -40,6 +40,21 @@ export function GroupFields({ group, refresh }: { group: Group; refresh: () => v
       {isSearchCollection(group.collection) && (
         <p className="text-sm text-muted-foreground">{sectionLayouts.searchHelp}</p>
       )}
+      {group.collection === "steps" && (
+        <Choice
+          choices={options.stepsDirection.unwrap().options}
+          label={sectionLayouts.stepsDirection}
+          labels={{
+            horizontal: sectionLayouts.stepsHorizontal,
+            vertical: sectionLayouts.stepsVertical,
+          }}
+          value={group.stepsDirection ?? "vertical"}
+          write={(value) => {
+            group.stepsDirection = options.stepsDirection.parse(value);
+            refresh();
+          }}
+        />
+      )}
       {!group.collection && (
         <>
           <Choice

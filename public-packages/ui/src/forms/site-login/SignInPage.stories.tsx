@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 
 import { StoryGallery } from "../../__mocks__/StoryGallery";
+import { Dialog, DialogPanel, DialogTitle } from "../../overlays/dialog";
 import { ThemeSettingsToggle } from "../../theme/controls/theme-settings-toggle";
 import { SiteLoginScreen } from "./SiteLoginScreen";
 
@@ -34,6 +35,26 @@ export const Default: Story = {
     await expect(password).toHaveAttribute("type", "password");
   },
 };
+
+export const InDialog: Story = {
+  args: { layout: "dialog" },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const dialog = within(await body.findByRole("dialog", { name: "Sign in" }));
+    await waitFor(() => expect(dialog.getByLabelText("Email")).toBeVisible());
+    await expect(dialog.queryByRole("complementary")).toBeNull();
+    await expect(dialog.queryByRole("link", { name: /Back/ })).toBeNull();
+  },
+  render: (args) => (
+    <Dialog defaultOpen>
+      <DialogPanel aria-describedby={undefined} className="max-h-[calc(100dvh-2rem)]">
+        <DialogTitle className="sr-only">Sign in</DialogTitle>
+        <SiteLoginScreen {...args} />
+      </DialogPanel>
+    </Dialog>
+  ),
+};
+
 export const SignInError: Story = { args: { errorCode: "google_failed" } };
 export const PasswordOnly: Story = { args: { googleAction: undefined } };
 

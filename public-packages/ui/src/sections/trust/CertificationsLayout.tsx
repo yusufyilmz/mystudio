@@ -4,7 +4,7 @@ import { Button } from "../../actions/button";
 import { Card } from "../../cards/card";
 import { Separator } from "../../layout/separator";
 import { SectionFrame } from "../../section/section-frame";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { safeLink as isWebLink } from "../../utils/safe-link";
 import type { SectionProps } from "../types";
 

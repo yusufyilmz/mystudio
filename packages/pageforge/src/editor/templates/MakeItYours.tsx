@@ -5,9 +5,9 @@ import { type FormEvent, startTransition, useActionState, useEffect, useState } 
 import type { Locale } from "@internal/config/i18n";
 import { Button } from "@mystudio/ui/button";
 import { ArrowLeft, Lock } from "@mystudio/ui/icons";
+import { Input } from "@mystudio/ui/input";
 import { StudioPage } from "@mystudio/ui/studio";
 import { Switch } from "@mystudio/ui/switch";
-import { TextField } from "@mystudio/ui/text-field";
 import { ThemeScopeProvider } from "@mystudio/ui/theme/providers";
 import { ToggleGroup, ToggleGroupItem } from "@mystudio/ui/toggle-group";
 
@@ -161,7 +161,7 @@ export function MakeItYours({
               </p>
             )}
             <div className={`${panel} gap-md`}>
-              <TextField
+              <Input
                 label={labels.siteName}
                 maxLength={120}
                 name="title"
@@ -184,25 +184,7 @@ export function MakeItYours({
               <p aria-hidden="true" className="text-sm font-medium">
                 {labels.lookLabel}
               </p>
-              <ToggleGroup
-                aria-label={labels.lookLabel}
-                className="flex w-full justify-between border-0 bg-transparent p-0"
-                // Choosing the chosen look again would clear it, so an empty value is ignored.
-                onValueChange={(value) => value && change({ look: value as PageForgeLookId })}
-                type="single"
-                value={look}
-              >
-                {pageForgeLooks.map(({ brand, id }) => (
-                  <ToggleGroupItem
-                    className="grid justify-items-center gap-xs px-xs"
-                    key={id}
-                    value={id}
-                  >
-                    <LookSwatch brand={brand} />
-                    <span className="text-xs">{labels.looks[id]}</span>
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
+              <LookPicker labels={labels} look={look} onChange={(look) => change({ look })} />
               <input name="look" type="hidden" value={look} />
             </div>
             <fieldset className={`${panel} m-0 gap-sm`}>
@@ -332,5 +314,33 @@ function LookSwatch({ brand }: { brand: PageForgeLookBrand }) {
     <ThemeScopeProvider brand={brand} className="inline-flex" mode="light">
       <span aria-hidden="true" className="block size-4 rounded-full bg-primary" />
     </ThemeScopeProvider>
+  );
+}
+
+export function LookPicker({
+  labels,
+  look,
+  onChange,
+}: {
+  labels: ReturnType<typeof startLabels>;
+  look: PageForgeLookId;
+  onChange: (look: PageForgeLookId) => void;
+}) {
+  return (
+    <ToggleGroup
+      aria-label={labels.lookLabel}
+      className="flex w-full justify-between border-0 bg-transparent p-0"
+      // Choosing the chosen look again would clear it, so an empty value is ignored.
+      onValueChange={(value) => value && onChange(value as PageForgeLookId)}
+      type="single"
+      value={look}
+    >
+      {pageForgeLooks.map(({ brand, id }) => (
+        <ToggleGroupItem className="grid justify-items-center gap-xs px-xs" key={id} value={id}>
+          <LookSwatch brand={brand} />
+          <span className="text-xs">{labels.looks[id]}</span>
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
   );
 }

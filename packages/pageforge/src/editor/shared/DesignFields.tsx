@@ -69,9 +69,8 @@ function useThemeFields(
             aria-label={t.resetLabel.replace("{setting}", label)}
             disabled={!changed}
             onClick={() => write(resetThemeSetting(theme, key))}
-            presentation="icon"
-            size="sm"
-            title={reset}
+            size="icon-sm"
+            tooltip={reset}
             type="button"
             variant="ghost"
           >

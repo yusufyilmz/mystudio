@@ -5,13 +5,14 @@
  * `<Package>/<folders…>/<Leaf>`. `src`, `components`, `stories`, and `__stories__`
  * are omitted. A story basename that repeats its folder (`ChatBubble` beside
  * `chat-bubble`, or `flex.stories` beside `flex`) is omitted, and so are `index` and `examples`.
- * Only the top-level `title` on `const meta` or `export default` is changed.
+ * Add or update the top-level title on the exported metadata object.
  * Nested `title` props, including `args.title`, stay as they are.
  */
 
 import fs from "node:fs";
 import path from "node:path";
 
+import { parse } from "@babel/parser";
 import { glob } from "glob";
 
 import { logInfo } from "../shared/logger/log.ts";
@@ -19,9 +20,6 @@ import { settings } from "../shared/settings.ts";
 
 /** Title inside `<Meta title="…" />`. */
 const FIRST_META_SELF_CLOSE = /<Meta\b[\s\S]*?\/>/;
-
-/** Co-located `const STORY_TITLE = "…"` used by `meta.title`. */
-const STORY_TITLE_CONST_REGEX = /(const STORY_TITLE\s*=\s*(?:\r?\n\s*)?)(["'])([^"']+)\2/;
 
 const GLOB_IGNORE = [
   "**/node_modules/**",
@@ -68,23 +66,6 @@ const WORKSPACE_DIRS = settings.storybook?.workspaceDirs ?? [
 const PACKAGE_ROOTS = settings.storybook?.roots ?? {};
 const EXCLUDED_SEGMENTS = settings.storybook?.exclude ?? [];
 
-interface StringTitle {
-  end: number;
-  kind: "string";
-  quote: string;
-  value: string;
-  valueEnd: number;
-  valueStart: number;
-}
-
-interface RefTitle {
-  end: number;
-  kind: "ref";
-  name: string;
-}
-
-type TitleHit = RefTitle | StringTitle;
-
 function walkUpFindStorybookPackage(startDir: string): string | null {
   let dir = path.resolve(startDir);
   for (;;) {
@@ -114,14 +95,6 @@ function resolveMonorepoRoot(fromDir: string): string | null {
     dir = parent;
   }
   return null;
-}
-
-function isIdentStart(char: string): boolean {
-  return /[A-Za-z_$]/.test(char);
-}
-
-function isIdentPart(char: string): boolean {
-  return /[A-Za-z0-9_$]/.test(char);
 }
 
 function splitWords(segment: string): string[] {
@@ -214,196 +187,97 @@ function relativeTitlePath(absFilePath: string, root: string, monorepoRoot: stri
   return path.relative(root, abs).replaceAll("\\", "/");
 }
 
-function consumeComment(content: string, index: number): number {
-  if (content.startsWith("//", index)) {
-    const next = content.indexOf("\n", index + 2);
-    return next === -1 ? content.length : next + 1;
+type Program = ReturnType<typeof parse>["program"];
+type MetaValue = Extract<
+  Program["body"][number],
+  { type: "ExportDefaultDeclaration" }
+>["declaration"];
+
+function unwrap(input: MetaValue | undefined): MetaValue | undefined {
+  let value = input;
+  while (
+    value?.type === "TSSatisfiesExpression" ||
+    value?.type === "TSAsExpression" ||
+    value?.type === "TSTypeAssertion"
+  ) {
+    value = value.expression;
   }
-  if (content.startsWith("/*", index)) {
-    const next = content.indexOf("*/", index + 2);
-    return next === -1 ? content.length : next + 2;
-  }
-  return index;
+  return value ?? undefined;
 }
 
-function consumeString(content: string, index: number): number {
-  const quote = content[index];
-  if (quote !== "'" && quote !== '"' && quote !== "`") return index;
-  let cursor = index + 1;
-  while (cursor < content.length) {
-    const char = content[cursor] ?? "";
-    if (char === "\\") {
-      cursor += 2;
-      continue;
+function readMeta(content: string, file: string) {
+  const { program } = parse(content, {
+    plugins: file.endsWith(".ts") ? ["typescript"] : ["typescript", "jsx"],
+    sourceFilename: file,
+    sourceType: "module",
+  });
+  const constants = new Map<string, MetaValue>();
+  for (const statement of program.body) {
+    const declaration =
+      statement.type === "ExportNamedDeclaration" ? statement.declaration : statement;
+    if (declaration?.type !== "VariableDeclaration" || declaration.kind !== "const") continue;
+    for (const { id, init } of declaration.declarations) {
+      if (id.type === "Identifier" && init) constants.set(id.name, init);
     }
-    if (char === quote) return cursor + 1;
-    cursor += 1;
   }
-  return content.length;
-}
-
-function skipWhitespace(content: string, index: number): number {
-  let cursor = index;
-  while (/\s/.test(content[cursor] ?? "")) cursor += 1;
-  return cursor;
-}
-
-function readIdentifier(content: string, index: number): { end: number; name: string } | null {
-  if (!isIdentStart(content[index] ?? "")) return null;
-  let cursor = index + 1;
-  while (isIdentPart(content[cursor] ?? "")) cursor += 1;
-  return { end: cursor, name: content.slice(index, cursor) };
-}
-
-function readTitleValue(content: string, index: number): TitleHit | null {
-  const quote = content[index];
-  if (quote === "'" || quote === '"') {
-    let cursor = index + 1;
-    let value = "";
-    while (cursor < content.length) {
-      const char = content[cursor] ?? "";
-      if (char === "\\") {
-        value += content[cursor + 1] ?? "";
-        cursor += 2;
-        continue;
-      }
-      if (char === quote) {
-        return {
-          end: cursor + 1,
-          kind: "string",
-          quote,
-          value,
-          valueEnd: cursor,
-          valueStart: index + 1,
-        };
-      }
-      value += char;
-      cursor += 1;
-    }
-    return null;
-  }
-  const ident = readIdentifier(content, index);
-  return ident ? { end: ident.end, kind: "ref", name: ident.name } : null;
-}
-
-interface MetaScan {
-  bracket: number;
-  cursor: number;
-  depth: number;
-  paren: number;
-  title: TitleHit | null;
-}
-
-function skipTrivia(content: string, state: MetaScan): boolean {
-  const commentEnd = consumeComment(content, state.cursor);
-  if (commentEnd !== state.cursor) {
-    state.cursor = commentEnd;
-    return true;
-  }
-  const stringEnd = consumeString(content, state.cursor);
-  if (stringEnd === state.cursor) return false;
-  state.cursor = stringEnd;
-  return true;
-}
-
-function trackEnclosure(state: MetaScan, char: string): boolean {
-  if (char === "{") state.depth += 1;
-  else if (char === "}") state.depth -= 1;
-  else if (char === "[") state.bracket += 1;
-  else if (char === "]") state.bracket -= 1;
-  else if (char === "(") state.paren += 1;
-  else if (char === ")") state.paren -= 1;
-  else return false;
-  state.cursor += 1;
-  return true;
-}
-
-function readTopLevelTitle(content: string, state: MetaScan): boolean {
-  if (state.depth !== 1 || state.bracket !== 0 || state.paren !== 0) return false;
-  const ident = readIdentifier(content, state.cursor);
-  if (!ident) return false;
-  state.cursor = ident.end;
-  if (ident.name !== "title" || state.title) return true;
-  const colon = skipWhitespace(content, state.cursor);
-  if (content[colon] !== ":") return true;
-  const value = readTitleValue(content, skipWhitespace(content, colon + 1));
-  if (!value) return true;
-  state.title = value;
-  state.cursor = value.end;
-  return true;
-}
-
-function walkMeta(content: string, open: number): { title: TitleHit | null } | null {
-  const state: MetaScan = { bracket: 0, cursor: open, depth: 0, paren: 0, title: null };
-  while (state.cursor < content.length) {
-    if (skipTrivia(content, state)) continue;
-    const char = content[state.cursor] ?? "";
-    if (char === "}" && state.depth === 1) return { title: state.title };
-    if (trackEnclosure(state, char)) continue;
-    if (readTopLevelTitle(content, state)) continue;
-    state.cursor += 1;
-  }
-  return null;
-}
-
-function inspectMeta(content: string): { title: TitleHit | null } | null {
-  const match =
-    /\bconst\s+meta\b[^=]*=\s*\{/.exec(content) ?? /\bexport\s+default\s*\{/.exec(content);
-  if (!match) return null;
-  return walkMeta(content, match.index + match[0].length - 1);
-}
-
-function escapeTitle(value: string, quote: string): string {
-  return value.replaceAll("\\", "\\\\").replaceAll(quote, `\\${quote}`);
-}
-
-function replaceStoryTitleConstant(
-  content: string,
-  expectedTitle: string,
-): { next: string; previousTitle: string | null } {
-  const match = content.match(STORY_TITLE_CONST_REGEX);
-  const prefix = match?.[1] ?? "";
-  const quote = match?.[2];
-  const currentTitle = match?.[3] ?? "";
-  if (!quote) return { next: content, previousTitle: null };
-  if (currentTitle === expectedTitle) return { next: content, previousTitle: currentTitle };
+  const exported = program.body.find((statement) => statement.type === "ExportDefaultDeclaration");
+  const meta = unwrap(exported ? exported.declaration : constants.get("meta"));
   return {
-    next: content.replace(
-      STORY_TITLE_CONST_REGEX,
-      `${prefix}${quote}${escapeTitle(expectedTitle, quote)}${quote}`,
-    ),
-    previousTitle: currentTitle,
+    constants,
+    object: meta?.type === "Identifier" ? unwrap(constants.get(meta.name)) : meta,
   };
 }
 
-/** Replace the top-level CSF meta title, leaving nested `title` props untouched. */
+function insertTitle(
+  content: string,
+  object: Extract<MetaValue, { type: "ObjectExpression" }>,
+  title: string,
+) {
+  const start = object.start! + 1;
+  const after = content.slice(start);
+  const newline = after.match(/^[ \t]*(\r?\n)([ \t]*)/);
+  const property = `title: ${JSON.stringify(title)}`;
+  if (newline) {
+    const indent = object.properties.length ? newline[2] : `${newline[2]}  `;
+    return `${content.slice(0, start)}${newline[1]}${indent}${property},${after}`;
+  }
+  return `${content.slice(0, start)} ${property}${object.properties.length ? "," : " "}${after}`;
+}
+
+/** Only edit the exported metadata, never args, JSX or unrelated title constants. */
 export function rewriteStoryTitle(
   content: string,
   expectedTitle: string,
+  file = "story.tsx",
 ): { next: string; previousTitle: string | null } {
-  const meta = inspectMeta(content);
-  if (!meta?.title) return { next: content, previousTitle: null };
-  let next = content;
-  let previousTitle: string | null = null;
-  if (meta.title.kind === "string" && meta.title.value !== expectedTitle) {
-    previousTitle = meta.title.value;
-    next =
-      content.slice(0, meta.title.valueStart) +
-      escapeTitle(expectedTitle, meta.title.quote) +
-      content.slice(meta.title.valueEnd);
-  } else if (meta.title.kind === "string") {
-    previousTitle = meta.title.value;
-  } else if (meta.title.kind === "ref" && meta.title.name === "STORY_TITLE") {
-    previousTitle = content.match(STORY_TITLE_CONST_REGEX)?.[3] ?? null;
-  } else {
-    return { next: content, previousTitle: null };
+  const unchanged = { next: content, previousTitle: null };
+  const { object, constants } = readMeta(content, file);
+  if (object?.type !== "ObjectExpression") return unchanged;
+  const property = object.properties.find(
+    (item) =>
+      item.type !== "SpreadElement" &&
+      !item.computed &&
+      ((item.key.type === "Identifier" && item.key.name === "title") ||
+        (item.key.type === "StringLiteral" && item.key.value === "title")),
+  );
+  if (!property) {
+    // A spread or computed key could override an inserted title.
+    if (object.properties.some((item) => item.type === "SpreadElement" || item.computed))
+      return unchanged;
+    return { next: insertTitle(content, object, expectedTitle), previousTitle: null };
   }
-
-  if (STORY_TITLE_CONST_REGEX.test(next)) {
-    const updated = replaceStoryTitleConstant(next, expectedTitle);
-    next = updated.next;
-    previousTitle ??= updated.previousTitle;
-  }
+  if (property.type !== "ObjectProperty") return unchanged;
+  const value = property.value;
+  const literal =
+    value.type === "Identifier" && value.name === "STORY_TITLE"
+      ? unwrap(constants.get(value.name))
+      : value;
+  if (literal?.type !== "StringLiteral") return unchanged;
+  const previousTitle = literal.value;
+  if (previousTitle === expectedTitle) return { next: content, previousTitle };
+  const quote = content[literal.start!]!;
+  const escaped = expectedTitle.replaceAll("\\", "\\\\").replaceAll(quote, `\\${quote}`);
+  const next = content.slice(0, literal.start! + 1) + escaped + content.slice(literal.end! - 1);
   return { next, previousTitle };
 }
 
@@ -464,7 +338,7 @@ function updateStoryFile(
   const relativePath = relativeTitlePath(filePath, root, monorepoRoot);
   const expectedTitle = pathToMetaTitle(relativePath);
   const content = fs.readFileSync(filePath, "utf8");
-  const { next, previousTitle } = rewriteStoryTitle(content, expectedTitle);
+  const { next, previousTitle } = rewriteStoryTitle(content, expectedTitle, relativePath);
   if (next !== content && !dryRun) fs.writeFileSync(filePath, next, "utf8");
   return { modified: next !== content, new: expectedTitle, old: previousTitle, relativePath };
 }
@@ -513,6 +387,11 @@ function rewriteFiles(
       continue;
     }
     const result = update(file);
+    if (!result.modified && result.old === null) {
+      counts.excluded += 1;
+      logInfo(`Skipped unsupported title: ${result.relativePath}`);
+      continue;
+    }
     if (!result.modified) {
       counts.upToDate += 1;
       continue;
@@ -523,9 +402,14 @@ function rewriteFiles(
   return counts;
 }
 
-function logRewriteSummary(label: string, total: number, counts: RewriteCounts): void {
+function logRewriteSummary(
+  label: string,
+  total: number,
+  counts: RewriteCounts,
+  dryRun: boolean,
+): void {
   logInfo(
-    `📊 ${label}: ${total - counts.excluded} file(s) checked (${counts.excluded} skipped); ${counts.modified} updated; ${counts.upToDate} already matched.`,
+    `📊 ${label}: ${total - counts.excluded} file(s) checked (${counts.excluded} skipped); ${counts.modified} ${dryRun ? "would change" : "updated"}; ${counts.upToDate} already matched.`,
   );
 }
 
@@ -551,11 +435,11 @@ export async function runRewriteMdTitles(options: RewriteMdxTitlesOptions = {}):
   const stories = rewriteFiles(storyFiles, verbose, (file) =>
     updateStoryFile(file, root, monorepoRoot, dryRun),
   );
-  logRewriteSummary("MDX", mdxFiles.length, mdx);
-  logRewriteSummary("Stories (CSF)", storyFiles.length, stories);
+  logRewriteSummary("MDX", mdxFiles.length, mdx, dryRun);
+  logRewriteSummary("Stories (CSF)", storyFiles.length, stories, dryRun);
   const modified = mdx.modified + stories.modified;
   if (modified === 0) logInfo("✅ No files needed changes.");
-  else logInfo(`✅ Updated ${modified} file(s) total.`);
+  else logInfo(`✅ ${dryRun ? "Would update" : "Updated"} ${modified} file(s) total.`);
   if (modified > 0 && dryRun) logInfo("💡 Run without --dry-run to apply.");
   logInfo(`${"=".repeat(60)}\n`);
   return 0;

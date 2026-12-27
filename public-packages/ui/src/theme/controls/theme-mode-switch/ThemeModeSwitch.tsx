@@ -2,7 +2,8 @@
 
 import { Monitor, Moon, Sun } from "lucide-react";
 
-import { SegmentedControl } from "../../../actions/segmented-control";
+import { ToggleGroup } from "../../../actions/toggle-group";
+import { useUiText } from "../../../layout/locale";
 import { cn } from "../../../styles/cn";
 
 export type ThemeMode = "system" | "dark" | "light";
@@ -32,13 +33,15 @@ export function ThemeModeSwitch({
   className,
   labels,
 }: ThemeModeSwitchProps) {
+  const uiText = useUiText("themeModeSwitch");
+
   return (
-    <SegmentedControl
-      aria-label={labels?.group ?? "Theme"}
+    <ToggleGroup
+      aria-label={labels?.group ?? uiText("theme", "Theme")}
       className={cn(
-        "gap-xs border-0 bg-transparent p-xs",
-        "[&>button]:size-9 [&>button]:flex-none [&>button]:rounded-lg [&>button]:border-border [&>button]:bg-background [&>button]:px-0",
-        "[&>button[aria-pressed=true]]:border-primary [&>button[aria-pressed=true]]:bg-primary [&>button[aria-pressed=true]]:text-primary-foreground",
+        "gap-xs border-0 bg-transparent p-xs shadow-none",
+        "[&>button]:size-9 [&>button]:flex-none [&>button]:rounded-lg [&>button]:border-0 [&>button]:px-0 [&>button]:shadow-none [&>button:focus-visible]:outline-solid",
+        "[&>button[aria-pressed=true]]:bg-primary [&>button[aria-pressed=true]]:text-primary-foreground",
         "[&>button[aria-pressed=true]]:after:absolute [&>button[aria-pressed=true]]:after:-bottom-(--spacing-xs) [&>button[aria-pressed=true]]:after:h-0.5 [&>button[aria-pressed=true]]:after:w-3.5 [&>button[aria-pressed=true]]:after:rounded-full [&>button[aria-pressed=true]]:after:bg-foreground",
         className,
       )}
@@ -49,12 +52,13 @@ export function ThemeModeSwitch({
         label: (
           <>
             <Icon aria-hidden="true" className="size-4" />
-            <span className="sr-only">{labels?.[mode] ?? label}</span>
+            <span className="sr-only">{labels?.[mode] ?? uiText(mode, label)}</span>
           </>
         ),
         value: mode,
       }))}
-      presentation="toggle-group"
+      presentation="buttons"
+      type="required"
       value={value}
     />
   );

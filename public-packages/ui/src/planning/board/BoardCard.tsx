@@ -1,17 +1,16 @@
+"use client";
+
 import { ArrowRightLeft, MessageSquare, Paperclip } from "lucide-react";
 
 import { Button } from "../../actions/button";
 import { Avatar } from "../../feedback/avatar";
-import { Badge } from "../../feedback/badge";
 import { Progress } from "../../feedback/progress";
+import { Tag } from "../../feedback/tag";
 import { Checkbox } from "../../forms/checkbox";
 import { Label } from "../../forms/label";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "../../overlays/dropdown-menu";
+import { useUiText } from "../../layout/locale";
+import { FloatingPanel } from "../../overlays/floating-panel";
+import { MenuItem } from "../../overlays/menu-item";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 import { BoardMove } from "./BoardControls";
@@ -77,11 +76,13 @@ export function BoardCard({
   layout = "standard",
   state = "default",
 }: BoardCardProps) {
+  const uiText = useUiText("boardCard");
+
   const compact = layout === "compact";
   const canMove = onMove && moveTargets.some((target) => target.id !== currentColumnId);
   const moving = state === "moving";
   const detailed = layout === "detailed";
-  const badges = (
+  const tags = (
     <div className="flex min-w-0 flex-wrap gap-xs">
       <CardLabels labels={labels} />
     </div>
@@ -124,38 +125,40 @@ export function BoardCard({
           state={state}
           title={title}
         >
-          {badges}
+          {tags}
         </BoardMove>
       ) : (
         (labels.length > 0 || canMove) && (
           <div className="relative z-10 flex items-center justify-between gap-s">
-            {badges}
+            {tags}
             {canMove && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
+              <FloatingPanel
+                align="end"
+                label={uiText("move", "Move to")}
+                mode="menu"
+                trigger={
                   <Button
-                    aria-label={`Move ${title}`}
+                    aria-label={uiText("moveTitle", "Move {title}", { title })}
                     disabled={moving}
                     size="icon-sm"
-                    title="Move card"
+                    tooltip={uiText("moveCard", "Move card")}
                     type="button"
                     variant="ghost"
                   >
                     <ArrowRightLeft aria-hidden />
                   </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" label="Move to">
-                  {moveTargets.map((target) => (
-                    <DropdownMenuItem
-                      disabled={target.id === currentColumnId}
-                      key={target.id}
-                      onSelect={() => onMove(target.id)}
-                    >
-                      {target.title}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+                }
+              >
+                {moveTargets.map((target) => (
+                  <MenuItem
+                    disabled={target.id === currentColumnId}
+                    key={target.id}
+                    onSelect={() => onMove(target.id)}
+                  >
+                    {target.title}
+                  </MenuItem>
+                ))}
+              </FloatingPanel>
             )}
           </div>
         )
@@ -205,6 +208,8 @@ function CardChecklist({
   checklist = [],
   onChecklistChange,
 }: Pick<BoardCardProps, "due" | "title" | "checklist" | "onChecklistChange">) {
+  const uiText = useUiText("boardCard");
+
   const completed = checklist.filter((item) => item.checked).length;
   return (
     <>
@@ -213,7 +218,7 @@ function CardChecklist({
           {due && <span>{due}</span>}
           {checklist.length > 0 && (
             <span aria-live="polite" className="tabular-nums">
-              {completed}/{checklist.length} complete
+              {completed}/{checklist.length} {uiText("complete", "complete")}
             </span>
           )}
         </div>
@@ -221,7 +226,7 @@ function CardChecklist({
       {checklist.length > 0 && (
         <Progress
           className="pointer-events-none w-full"
-          label={`${title} checklist`}
+          label={uiText("titleChecklist", "{title} checklist", { title })}
           value={(completed * 100) / checklist.length}
         />
       )}
@@ -250,13 +255,12 @@ function CardChecklist({
 
 function CardLabels({ labels }: { labels: readonly string[] }) {
   return labels.map((label, i) => (
-    <Badge
-      className="h-auto min-h-5.5 max-w-full whitespace-normal wrap-anywhere"
+    <Tag
+      className="h-auto min-h-5.5 whitespace-normal"
       key={label}
-      variant={i ? "secondary" : "default"}
-    >
-      {label}
-    </Badge>
+      label={label}
+      variant={i ? "neutral" : "brand"}
+    />
   ));
 }
 
@@ -265,12 +269,14 @@ function CardActivity({
   attachmentCount,
   commentCount,
 }: Pick<BoardCardProps, "assignee" | "attachmentCount" | "commentCount">) {
+  const uiText = useUiText("boardCard");
+
   return (
     (assignee || attachmentCount !== undefined || commentCount !== undefined) && (
       <div className="flex flex-wrap items-center gap-s">
         {assignee && (
           <Avatar
-            aria-label={`Assigned to ${assignee.name}`}
+            aria-label={uiText("assignedName", "Assigned to {name}", { name: assignee.name })}
             className="shadow-sm"
             initials={assignee.initials}
             role="img"

@@ -579,7 +579,7 @@ const additional = [];
 const extraIds = new Set();
 const structure = {
   CollectionGrid: "collection-grid",
-  "Compatibility / SectionHeader": "section-header",
+  "Compatibility / SectionHeader": "section-heading",
   ContentGroup: "content-group",
   Section: "section",
   SectionBackground: "section-background",
@@ -587,7 +587,7 @@ const structure = {
   SectionContent: "section-content",
   SectionFooter: "section-footer",
   SectionHeading: "section-heading",
-  SplitLayout: "split-layout",
+  SectionSplitLayout: "split-layout",
 };
 const examples = [
   ["Media / Speaker", "Speaker grid"],

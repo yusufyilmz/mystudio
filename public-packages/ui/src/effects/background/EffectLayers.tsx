@@ -1,25 +1,21 @@
 import "./background.css";
 
-import type { ReactNode } from "react";
-
 import { LoginOrbitArtwork } from "../../icons";
 import { OrbitArtwork } from "../../icons/OrbitArtwork";
-import { layerBase } from "../../layout/background/styles";
-import type { BackgroundEffect, BackgroundImage } from "../../layout/background/types";
 import { cn } from "../../styles/cn";
+import type { BackgroundEffect, BackgroundImage } from "../../theme/variables/background";
 import { FoldEffect } from "./FoldEffect";
 import { HaloEffect } from "./HaloEffect";
+import { layerBase } from "./layers";
 import { Orbit } from "./Orbit";
 
 /** Light and texture drawn by theme `effects/backgrounds.css`, keyed on `data-background-effect`. */
 export function EffectLayer({
   as: Element = "div",
   effect,
-  orbitIcon,
 }: {
   as?: "div" | "span";
-  effect: BackgroundEffect;
-  orbitIcon?: ReactNode;
+  effect: Exclude<BackgroundEffect, "none">;
 }) {
   return (
     <Element
@@ -39,7 +35,7 @@ export function EffectLayer({
         />
       ) : null} */}
       {effect === "orbit" ? <Orbit variant="page" /> : null}
-      {effect === "orbit-beam" ? <Orbit icon={orbitIcon} variant="beam" /> : null}
+      {effect === "orbit-beam" ? <Orbit variant="beam" /> : null}
     </Element>
   );
 }

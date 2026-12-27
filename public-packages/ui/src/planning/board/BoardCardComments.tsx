@@ -1,6 +1,9 @@
+"use client";
+
 import { Plus, Reply } from "lucide-react";
 
 import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { Comments, type CommentsProps } from "../../socials/comment";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
@@ -29,6 +32,8 @@ export function BoardCardComments({
   onReplyToComment,
   ...thread
 }: BoardCardCommentsProps) {
+  const uiText = useUiText("boardCardComments");
+
   const summary =
     state === "ready" &&
     comments === undefined &&
@@ -42,7 +47,9 @@ export function BoardCardComments({
       {summary ? (
         <div className="flex flex-col gap-s rounded-xl border border-border bg-card p-md text-card-foreground shadow-sm">
           <Typography as="h3" variant="h6">
-            {count === 1 ? "1 comment" : `${count ?? 0} comments`}
+            {count === 1
+              ? "1 comment"
+              : uiText("countComments", "{count} comments", { count: count ?? 0 })}
           </Typography>
           {latestComment && (
             <Typography as="p" color="muted" variant="small">{`“${latestComment}”`}</Typography>
@@ -56,7 +63,7 @@ export function BoardCardComments({
               variant="outline"
             >
               <Reply aria-hidden />
-              Reply
+              {uiText("reply", "Reply")}
             </Button>
           )}
         </div>
@@ -72,7 +79,7 @@ export function BoardCardComments({
       {state === "empty" && onAddComment && !thread.onSubmit && (
         <Button className="mt-s" onClick={onAddComment} size="sm" type="button">
           <Plus aria-hidden />
-          Add comment
+          {uiText("addComment", "Add comment")}
         </Button>
       )}
     </div>

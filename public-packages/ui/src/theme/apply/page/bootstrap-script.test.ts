@@ -31,6 +31,13 @@ describe("theme bootstrap script", () => {
     vi.unstubAllGlobals();
   });
 
+  it("applies named background choices before first paint and skips invalid layers", () => {
+    save("host:theme", 3, { "bg-blur": "sm", blur: "soft", effect: "orbs", pattern: "invalid" });
+    run();
+    expect(root().dataset).toMatchObject({ bgBlur: "sm", blur: "soft", effect: "orbs" });
+    expect(root().dataset.pattern).toBeUndefined();
+  });
+
   it("selects a saved portfolio theme by attribute and leaves its values to CSS", () => {
     run({ accountTheme: { themePreferences: { "portfolio-theme": "paper" } } });
 

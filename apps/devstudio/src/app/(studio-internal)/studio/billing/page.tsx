@@ -4,8 +4,8 @@ import { requireConfirmedUser } from "@mystudio/services/auth";
 import { createClient as createServerClient } from "@mystudio/services/auth/server";
 import { PageBanner } from "@mystudio/ui/page-banner";
 
-import { BillingSettings } from "@/components/billing/BillingSettings";
 import { env } from "@/env";
+import { BillingSettings } from "@/features/billing/BillingSettings";
 
 import { assignBillingProfileAction, readBillingSummaryAction } from "./account-actions";
 import { readBillingProfileAction } from "./actions";
@@ -28,6 +28,7 @@ export default async function BillingPage({
         <PageBanner
           description="Review your plan and usage. Pro adds optional visitor chat and private editing proposals."
           eyebrow="Account and billing"
+          sticky
           title="Subscription settings"
         />
       }

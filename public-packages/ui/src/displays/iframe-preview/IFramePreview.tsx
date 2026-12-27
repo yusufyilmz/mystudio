@@ -8,6 +8,7 @@ import { buttonVariants } from "../../actions/button";
 import { Spinner } from "../../feedback/spinner";
 import { Label } from "../../forms/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../forms/select";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 
@@ -26,9 +27,15 @@ const safeUrl = /^(https?:\/\/|\/(?![/\\])|about:blank$)/i;
 export function IFramePreview({
   url,
   scale = 1,
-  invalidMessage = "Enter a website URL to preview it.",
+  invalidMessage: invalidMessageProp,
   className,
 }: IFramePreviewProps) {
+  const uiText = useUiText("iFramePreview");
+  const invalidMessage =
+    invalidMessageProp === undefined
+      ? uiText("invalidMessage", "Enter a website URL to preview it.")
+      : invalidMessageProp;
+
   if (!safeUrl.test(url)) {
     return (
       <Typography
@@ -58,6 +65,8 @@ function IFrameContent({
   scale,
   className,
 }: Required<Pick<IFramePreviewProps, "url" | "scale">> & { className?: string }) {
+  const uiText = useUiText("iFramePreview");
+
   const [zoom, setZoom] = useState(scale);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const attachFrame = useCallback((frame: HTMLIFrameElement | null) => {
@@ -92,7 +101,7 @@ function IFrameContent({
           src={url}
           style={frameStyle}
           tabIndex={-1}
-          title="Website preview"
+          title={uiText("websitePreview", "Website preview")}
         />
       )}
     </IFramePreviewSurface>
@@ -116,6 +125,8 @@ export function IFramePreviewSurface({
   url: string;
   zoom: number;
 }) {
+  const uiText = useUiText("iFramePreview");
+
   const selectId = useId();
   const levels = [...new Set([0.5, 0.75, 1, scale])].sort((a, b) => a - b);
 
@@ -131,13 +142,13 @@ export function IFramePreviewSurface({
       <div className="flex flex-wrap items-center justify-between gap-sm border-b border-border p-s">
         <div className="flex items-center gap-xs text-sm text-muted-foreground">
           <Label htmlFor={selectId} unstyled>
-            Zoom
+            {uiText("zoom", "Zoom")}
           </Label>
           <Select onValueChange={(value) => onZoomChange(Number(value))} value={String(zoom)}>
             <SelectTrigger className="text-foreground" id={selectId}>
               <SelectValue />
             </SelectTrigger>
-            <SelectContent aria-label="Zoom">
+            <SelectContent aria-label={uiText("zoom", "Zoom")}>
               {levels.map((level) => (
                 <SelectItem key={level} value={String(level)}>
                   {Math.round(level * 100)}%
@@ -147,12 +158,12 @@ export function IFramePreviewSurface({
           </Select>
         </div>
         <a
-          className={buttonVariants({ size: "default", variant: "outline" })}
+          className={buttonVariants({ size: "md", variant: "outline" })}
           href={url}
           rel="noopener noreferrer"
           target="_blank"
         >
-          Open website preview
+          {uiText("openWebsitePreview", "Open website preview")}
           <ExternalLink aria-hidden="true" />
         </a>
       </div>
@@ -170,14 +181,17 @@ export function IFramePreviewSurface({
               <span aria-hidden="true" className="text-primary">
                 <Spinner />
               </span>
-              <span>Loading website…</span>
+              <span>{uiText("loadingWebsite", "Loading website…")}</span>
             </>
           )}
           {status === "error" && (
             <>
               <CircleAlert aria-hidden="true" className="size-5 text-destructive-text" />
               <span className="max-w-64">
-                Unable to load this preview. Open the website to view it.
+                {uiText(
+                  "unableLoadPreviewOpen",
+                  "Unable to load this preview. Open the website to view it.",
+                )}
               </span>
             </>
           )}

@@ -4,6 +4,8 @@ import { useContext } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { Background } from "../../../layout/background";
+import { ThemeScopeProvider } from "../theme-scope";
 import { ThemeProvider, type ThemeProviderProps } from "./ThemeProvider";
 import { ThemeContext } from "./theme-context";
 import { createThemeStore } from "./theme-store";
@@ -66,6 +68,71 @@ describe("ThemeProvider", () => {
     vi.restoreAllMocks();
   });
 
+  it("applies background defaults to descendants and lets a scope override only its own choices", () => {
+    render(
+      <ThemeProvider
+        background={{ effect: "aurora", fill: "card" }}
+        defaultMode="light"
+        store={store}
+      >
+        <Background data-testid="page" />
+        <ThemeScopeProvider background={{ effect: "mesh" }}>
+          <Background data-testid="preview" />
+          <Background data-testid="plain" effect="none" fill="muted" />
+        </ThemeScopeProvider>
+        <ThemeScopeProvider isolated>
+          <Background data-testid="isolated" />
+        </ThemeScopeProvider>
+      </ThemeProvider>,
+    );
+    expect(screen.getByTestId("page").dataset).toMatchObject({ effect: "aurora", fill: "card" });
+    expect(screen.getByTestId("preview").dataset).toMatchObject({ effect: "mesh", fill: "card" });
+    expect(screen.getByTestId("plain").dataset.fill).toBe("muted");
+    expect(screen.getByTestId("plain").querySelector('[data-layer="effect"]')).toBeNull();
+    expect(screen.getByTestId("isolated").dataset.fill).toBe("default");
+    expect(screen.getByTestId("isolated").dataset.effect).toBeUndefined();
+    expect(store.getState().themePreferences).toEqual({});
+  });
+
+  it("keeps background choices separate from theme controls and restores defaults on reset", () => {
+    saved({ animation: "none", "bg-animation": "float", effect: "mesh", gradient: "subtle" });
+    const { rerender } = render(
+      <ThemeProvider
+        background={{ effect: "aurora", gradient: "ocean" }}
+        defaultMode="light"
+        store={store}
+      >
+        <Controls />
+        <Background data-testid="page" />
+      </ThemeProvider>,
+    );
+    const page = screen.getByTestId("page");
+    expect(root().dataset).toMatchObject({
+      animation: "none",
+      bgAnimation: "float",
+      bgGradient: "ocean",
+      effect: "mesh",
+      gradient: "subtle",
+    });
+    expect(page.dataset.effect).toBe("mesh");
+    expect(page.querySelector('[data-layer="animation"]')).toBeTruthy();
+    choose({ "bg-gradient": "sky", effect: "invalid" });
+    expect(root().dataset.effect).toBe("aurora");
+    expect(root().dataset.bgGradient).toBe("sky");
+    expect(page.dataset.effect).toBe("aurora");
+    fireEvent.click(screen.getByText("reset"));
+    expect(root().dataset.bgGradient).toBe("ocean");
+    expect(root().dataset.bgAnimation).toBeUndefined();
+    expect(page.querySelector('[data-layer="animation"]')).toBeNull();
+    rerender(
+      <ThemeProvider defaultMode="light" store={store}>
+        <Background />
+      </ThemeProvider>,
+    );
+    expect(root().dataset.effect).toBeUndefined();
+    expect(root().dataset.bgGradient).toBeUndefined();
+  });
+
   it("writes saved choices, aliases, scale and companion color to the root", () => {
     mount();
 
@@ -95,6 +162,15 @@ describe("ThemeProvider", () => {
     expect(root().dataset.iconColor).toBe("inherit");
     expect(root().style.getPropertyValue("--scale-factor")).toBe("");
     expect(root().style.getPropertyValue("--companion-accent")).toBe("");
+  });
+
+  it("restores the original background attributes when the provider unmounts", () => {
+    root().dataset.effect = "orbs";
+    const { unmount } = mount({ background: { effect: "mesh", image: "rings" } });
+    expect(root().dataset.effect).toBe("mesh");
+    unmount();
+    expect(root().dataset.effect).toBe("orbs");
+    expect(root().dataset.image).toBeUndefined();
   });
 
   it("restores a server value recorded by the bootstrap script", () => {

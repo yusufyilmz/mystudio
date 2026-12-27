@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
+import { expect, within } from "storybook/test";
 
 import { exampleFooter, turkishLayout } from "../../__mocks__/layout.fixtures";
 import { StoryGallery } from "../../__mocks__/StoryGallery";
 import { Button } from "../../actions/button";
+import { LanguageSelector } from "../../navigation/language-selector";
 import { Link } from "../../navigation/link";
 import { PageFooter } from "./index";
 
@@ -64,11 +65,45 @@ export const Platform: Story = {
   },
 };
 
+export const WithPreferences: Story = {
+  args: {
+    appearance: true,
+    language: (
+      <LanguageSelector
+        defaultValue="en"
+        options={[
+          { code: "EN", label: "English", value: "en" },
+          { code: "TR", label: "Türkçe", value: "tr" },
+        ]}
+        presentation="compact"
+        variant="ghost"
+      />
+    ),
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const portal = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: /English/ }));
+    await userEvent.click(await portal.findByRole("menuitemradio", { name: /Türkçe/ }));
+    await expect(await canvas.findByRole("button", { name: /Türkçe/ })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: /Türkçe/ }));
+    await userEvent.click(await portal.findByRole("menuitemradio", { name: /English/ }));
+    await expect(await canvas.findByRole("button", { name: /English/ })).toBeVisible();
+  },
+};
+
 export const AllVariants: Story = {
   parameters: { layout: "padded" },
   render: () => (
     <StoryGallery
-      stories={{ CustomSettings, Default, default: meta, Platform, Turkish, WithAction }}
+      stories={{
+        CustomSettings,
+        Default,
+        default: meta,
+        Platform,
+        Turkish,
+        WithAction,
+        WithPreferences,
+      }}
       wide
     />
   ),

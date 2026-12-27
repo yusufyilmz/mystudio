@@ -24,6 +24,7 @@ const section = {
 const meta = {
   args: { section },
   component: DashboardSection,
+  title: "UI/Sections/Productivity/Dashboard Section",
 } satisfies Meta<typeof DashboardSection>;
 export default meta;
 type Story = StoryObj<typeof meta>;

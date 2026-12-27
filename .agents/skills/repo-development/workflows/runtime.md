@@ -16,9 +16,9 @@ State lives with the feature that owns it. Trace the consuming screen to that ow
 | Mobile breakpoint (`useIsMobile`) | `@mystudio/ui/is-mobile` |
 | Theme provider, theme store and account sync | `@mystudio/ui/theme/providers` |
 | Theme storage key | Each app: Studio `src/stores`, MyDevPortfolio `src/stores/theme` |
-| Panel text and hidden settings | `AppearanceConfigProvider` from `@mystudio/ui/appearance` |
+| Panel text and hidden settings | Pass `locale` and `messages` to `PageProviders` for panel text. Pass `hidden` to `AppearanceOptions` |
 | Studio publication actions | `apps/devstudio/src/providers/portfolios/portfolio-actions-context.ts` |
-| Studio request details | `apps/devstudio/src/components/page-shell/studio-request-context.ts` |
+| Studio request details | `apps/devstudio/src/providers/requests/request-context.ts` |
 
 Put generic state that other projects need in a public package. Keep app-only state in the app. The `isMobile` helper in `@internal/utils` checks the browser user agent and cannot track resizing. For chat, distinguish message state from [Assistant](assistant.md) model replies.
 

@@ -8,16 +8,20 @@ const mocks = vi.hoisted(() => ({
   list: vi.fn(),
   locale: vi.fn(),
 }));
-vi.mock("@internal/lib/services/managed-portfolios", () => ({
+vi.mock(import("@internal/lib/services/managed-portfolios"), () => ({
   requirePortfolioAdmin: mocks.admin,
 }));
-vi.mock("@/lib/boards/get-config", () => ({ trelloConfig: mocks.config }));
-vi.mock("@/lib/i18n/get-interface-locale", () => ({ getInterfaceLocale: mocks.locale }));
-vi.mock("@internal/trello/service", () => ({
-  TrelloService: class {
-    boardService = { getBoards: mocks.list };
-  },
-}));
+vi.mock(import("@/lib/boards/get-config"), () => ({ trelloConfig: mocks.config }));
+vi.mock(import("@/lib/i18n/get-interface-locale"), () => ({ getInterfaceLocale: mocks.locale }));
+vi.mock(
+  import("@internal/trello/service"),
+  () =>
+    ({
+      TrelloService: class {
+        boardService = { getBoards: mocks.list };
+      },
+    }) as any,
+);
 
 import TrelloBoardsPage from "./page";
 

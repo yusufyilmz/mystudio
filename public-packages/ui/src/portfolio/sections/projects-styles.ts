@@ -5,8 +5,7 @@ export const projectFormStyles = {
 } as const;
 
 export const projectItemStyles = {
-  element1:
-    "project-card h-full overflow-hidden text-card-foreground [&_.reveal-heading_.work-media]:mb-md [&_.reveal-heading_.work-media_img]:aspect-video [&_.reveal-heading_.work-media_img]:object-cover [&_.reveal-heading_h3]:text-xl [&_.reveal-heading_h3]:tracking-tight",
+  element1: "project-card h-full",
   element2: "reveal-subtitle mt-xs text-sm text-muted-foreground",
   element3:
     "reveal-description [font-size:13px] [line-height:1.8] [color:var(--muted-foreground)] [white-space:pre-line]",

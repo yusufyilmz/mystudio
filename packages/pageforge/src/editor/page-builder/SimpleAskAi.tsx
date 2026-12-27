@@ -6,8 +6,8 @@ import { useMessages } from "@internal/config/i18n/react";
 import type { PageForgeSectionDraft } from "@internal/types/page";
 import { AssistantProposal } from "@mystudio/ui/assistant-proposal";
 import { Button } from "@mystudio/ui/button";
+import { Input } from "@mystudio/ui/input";
 import { SelectField, SelectItem } from "@mystudio/ui/select";
-import { TextField } from "@mystudio/ui/text-field";
 
 import { blockTexts } from "../../document/sections/copy-fields";
 import type { SectionAssistant } from "../section-builder/SectionProposalReview";
@@ -233,7 +233,7 @@ export function SimpleAskAi({ assistant, revision, section, field = "title", onA
 
   return (
     <section aria-label={t.title} className="grid min-w-0 gap-sm text-sm" data-ask-ai="">
-      <TextField
+      <Input
         disabled={pending}
         helperText={t.usage}
         label={t.prompt}

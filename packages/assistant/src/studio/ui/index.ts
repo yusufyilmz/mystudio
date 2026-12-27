@@ -11,4 +11,5 @@ export {
   useAssistantActions,
 } from "./AssistantActions";
 export { StudioChat } from "./StudioChat";
+export { StudioChatDraftProvider, useHasStudioChatDraft } from "./StudioChatDraft";
 export type { ProfileActionResult, ProfileSaveInput } from "./types";

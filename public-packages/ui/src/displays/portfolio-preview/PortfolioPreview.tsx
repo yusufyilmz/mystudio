@@ -2,6 +2,7 @@
 
 import "./portfolio-preview.css";
 
+import { useUiText } from "../../layout/locale";
 import { useThemePreview } from "../../theme/preview/PreviewTheme";
 import { previewChromeClass, previewDotsClass } from "../../theme/preview/preview-styles";
 import { SitePreview } from "../site-preview";
@@ -24,13 +25,20 @@ function initialsOf(name: string) {
 export function PortfolioPreview({
   address,
   projects,
-  caption = "Your story, two ways",
+  caption: captionProp,
   controls = true,
-  name = "Your name",
-  defaultView = "Portfolio",
+  name: nameProp,
+  defaultView: defaultViewProp,
   themeOverride,
   anchorId = "preview",
 }: PortfolioPreviewProps) {
+  const uiText = useUiText("portfolioPreview");
+  const caption =
+    captionProp === undefined ? uiText("caption", "Your story, two ways") : captionProp;
+  const name = nameProp === undefined ? uiText("name", "Your name") : nameProp;
+  const defaultView =
+    defaultViewProp === undefined ? uiText("defaultView", "Portfolio") : defaultViewProp;
+
   const { accent, setAccent, setTheme, theme: localTheme } = useThemePreview();
   const theme = themeOverride ?? localTheme;
   return (

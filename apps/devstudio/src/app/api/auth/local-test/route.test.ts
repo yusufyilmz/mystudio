@@ -5,12 +5,16 @@ const mocks = vi.hoisted(() => ({
   signIn: vi.fn(),
   signOut: vi.fn(),
 }));
-vi.mock("@mystudio/services/auth/server", () => ({
-  createClient: async () => ({
-    auth: { signInWithPassword: mocks.signIn, signOut: mocks.signOut },
-  }),
-}));
-vi.mock("@/lib/auth/get-auth", () => ({ requireWorkspace: mocks.requireWorkspace }));
+vi.mock(
+  import("@mystudio/services/auth/server"),
+  () =>
+    ({
+      createClient: async () => ({
+        auth: { signInWithPassword: mocks.signIn, signOut: mocks.signOut },
+      }),
+    }) as any,
+);
+vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: mocks.requireWorkspace }));
 
 import { POST } from "./route";
 
@@ -79,4 +83,4 @@ describe("local test login", () => {
 });
 
 // Keep per-test configuration mutable; production schemas are validated separately.
-vi.mock("../../../../env", () => ({ env: process.env }));
+vi.mock(import("../../../../env"), () => ({ env: process.env }));

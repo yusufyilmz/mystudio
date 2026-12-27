@@ -15,6 +15,7 @@ const meta = {
   component: PageProviders,
   parameters: { layout: "padded" },
   tags: ["autodocs"],
+  title: "UI/Layout/Page Shell/Page Providers",
 } satisfies Meta<typeof PageProviders>;
 
 export default meta;
@@ -24,12 +25,9 @@ export const Default: Story = {};
 
 export const TranslatedAppearance: Story = {
   args: {
-    appearanceLabels: {
-      locale: "tr",
-      search: "Görünümde ara",
-      searchPlaceholder: "Ayarlarda ara…",
-    },
     children: <AppearanceOptions />,
+    locale: "tr",
+    messages: { appearance: { search: "Görünümde ara", searchPlaceholder: "Ayarlarda ara…" } },
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByPlaceholderText("Ayarlarda ara…")).toBeVisible();

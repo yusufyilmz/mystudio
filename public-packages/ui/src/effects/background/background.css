@@ -81,7 +81,7 @@
 }
 
 /* Artwork recipes also respect the nearest decorative motion preference. */
-[data-slot="background"] > [data-background-image]::before {
+:is([data-slot="background"], [data-slot="card"]) > [data-background-image]::before {
   animation-duration: calc(var(--background-image-duration) * var(--motion-decor, 1));
 }
 

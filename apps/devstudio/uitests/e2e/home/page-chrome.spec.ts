@@ -18,6 +18,21 @@ async function expectFrame(page: Page, context: "public" | "studio" | null) {
   else await expect(header, page.url()).toHaveCount(0);
 }
 
+test("header search filters the lazy section library and closes in Turkish", async ({ page }) => {
+  await page.goto("/tr");
+  const header = page.getByRole("banner").first();
+  const search = header.getByRole("button", { name: "Bölüm örneklerini filtrele" });
+  await search.click();
+  const field = header.getByRole("searchbox");
+  await field.fill("timeline");
+  await field.press("Enter");
+  const library = page.locator("#section-library");
+  await expect(library.getByRole("searchbox")).toHaveValue("timeline");
+  await expect(library.getByRole("searchbox")).toBeInViewport();
+  await expect(library.getByRole("button", { name: /Timeline Show the journey/ })).toBeVisible();
+  await expect(search).toHaveAttribute("aria-expanded", "false");
+});
+
 test("the header follows the URL across client navigation", async ({ page }) => {
   await page.goto("/");
   await expectFrame(page, "public");
@@ -49,7 +64,7 @@ test("each URL gets its own frame on a full load", async ({ page }) => {
     await expectFrame(page, "public");
     await expect(page.getByRole("contentinfo")).toHaveCount(1);
   }
-  for (const url of ["/portfolios/examples/maya-chen", "/?chat=preview"]) {
+  for (const url of ["/portfolios/examples/maya-chen", "/?chat=preview", "/tr?chat=preview"]) {
     await page.goto(url);
     await expectFrame(page, null);
   }
@@ -104,7 +119,7 @@ test("Studio URLs get the Studio header and route handlers still answer", async 
     await expectFrame(page, null);
   }
 
-  // The slots must also change without a reload, from the catch-all to a more specific folder.
+  // The frame must also change when opening chat without a reload.
   await page.goto("/studio/account");
   for (const [url, frame] of [
     ["/studio/chat", null],
@@ -119,4 +134,27 @@ test("Studio URLs get the Studio header and route handlers still answer", async 
   }
   for (const url of ["/robots.txt", "/sitemap.xml", "/portfolios/examples/maya-chen/cv.pdf"])
     expect((await page.request.get(url)).status(), url).toBe(200);
+});
+
+test("Studio links keep the document across account and billing", async ({
+  page,
+  context,
+  request,
+}) => {
+  const owner = await seedFixtureOwner(request, "starter");
+  await signInAs(context, owner);
+  await page.goto("/studio");
+  await page.evaluate(() => Object.assign(window, { sameDocument: true }));
+  for (const href of ["/studio/account", "/studio", "/studio/billing"]) {
+    if (href === "/studio") {
+      const menu = page.getByRole("button", { name: "Studio navigation" });
+      if (await menu.isVisible()) await menu.click();
+      await page.getByRole("link", { exact: true, name: "Workspace" }).first().click();
+    } else await page.locator(`main a[href="${href}"]:visible`).first().click();
+    await expect(page).toHaveURL(href);
+    expect(await page.evaluate(() => "sameDocument" in window)).toBe(true);
+  }
+  await page.locator('footer a[href="/studio"]:visible').first().click();
+  await expect(page).toHaveURL("/studio");
+  expect(await page.evaluate(() => "sameDocument" in window)).toBe(true);
 });

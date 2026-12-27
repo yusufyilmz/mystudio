@@ -76,7 +76,7 @@ export function AppearanceControls({
                 onClick={() => setPreviewMode(mode)}
                 size="sm"
                 type="button"
-                variant={previewMode === mode ? "default" : "outline"}
+                variant={previewMode === mode ? "primary" : "outline"}
               >
                 Preview {mode}
               </Button>

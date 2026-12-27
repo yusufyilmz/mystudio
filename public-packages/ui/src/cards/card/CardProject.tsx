@@ -1,3 +1,5 @@
+"use client";
+
 import { Children, type ReactNode } from "react";
 
 import { buttonVariants } from "../../actions/button";
@@ -10,6 +12,7 @@ import {
   CarouselStatus,
 } from "../../collections/carousel";
 import { Avatar } from "../../feedback/avatar";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 import { Card } from "./Card";
@@ -54,6 +57,8 @@ const frameClass = "aspect-video w-full overflow-hidden [&>*]:size-full [&_img]:
 const controlClass = "absolute top-1/2 -translate-y-1/2 rounded-full bg-card/90";
 
 function ProjectMedia({ images, media }: { images: ReactNode[]; media: CardProjectMedia }) {
+  const uiText = useUiText("cardProject");
+
   if (media === "none" || images.length === 0) return null;
   if (media === "single") {
     return (
@@ -63,7 +68,12 @@ function ProjectMedia({ images, media }: { images: ReactNode[]; media: CardProje
     );
   }
   return (
-    <Carousel aria-label="Project images" className="gap-0" data-media={media} tabIndex={0}>
+    <Carousel
+      aria-label={uiText("projectImages", "Project images")}
+      className="gap-0"
+      data-media={media}
+      tabIndex={0}
+    >
       <div className="relative">
         <CarouselContent className="ml-0">
           {Children.map(images, (image) => (
@@ -91,10 +101,8 @@ function ProjectActions({ links }: { links: { href: string; label: string; prima
       {links.map((link) => (
         <a
           className={buttonVariants({
-            appearance: "classic",
             size: "sm",
-            // `default` is the compact filled type, so both links share one height.
-            variant: link.primary ? "default" : "outline",
+            variant: link.primary ? "primary" : "outline",
           })}
           href={link.href}
           key={link.label}
@@ -113,7 +121,7 @@ function ProjectActions({ links }: { links: { href: string; label: string; prima
 export function CardProject({
   avatars = [],
   caseStudyHref,
-  caseStudyLabel = "Read case study",
+  caseStudyLabel: caseStudyLabelProp,
   children,
   className,
   description,
@@ -121,7 +129,7 @@ export function CardProject({
   images = [],
   media = "none",
   projectHref,
-  projectLabel = "View project",
+  projectLabel: projectLabelProp,
   showCaseStudy = true,
   showDescription = true,
   showProjectLink = true,
@@ -130,6 +138,14 @@ export function CardProject({
   title,
   ...props
 }: CardProjectProps) {
+  const uiText = useUiText("cardProject");
+  const caseStudyLabel =
+    caseStudyLabelProp === undefined
+      ? uiText("caseStudyLabel", "Read case study")
+      : caseStudyLabelProp;
+  const projectLabel =
+    projectLabelProp === undefined ? uiText("projectLabel", "View project") : projectLabelProp;
+
   const links = [
     showCaseStudy && caseStudyHref
       ? { href: caseStudyHref, label: caseStudyLabel, primary: false }

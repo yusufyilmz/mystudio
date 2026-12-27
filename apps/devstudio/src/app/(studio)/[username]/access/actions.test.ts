@@ -6,15 +6,24 @@ const mocks = vi.hoisted(() => ({
   unlock: vi.fn(),
 }));
 
-vi.mock("next/headers", () => ({
-  cookies: async () => ({ set: mocks.cookieSet }),
-  headers: async () => new Headers(Object.fromEntries(mocks.headers)),
+vi.mock(
+  import("next/headers"),
+  () =>
+    ({
+      cookies: async () => ({ set: mocks.cookieSet }),
+      headers: async () => new Headers(Object.fromEntries(mocks.headers)),
+    }) as any,
+);
+vi.mock(import("@internal/lib/services/portfolio-unlock"), () => ({
+  unlockPortfolio: mocks.unlock,
 }));
-vi.mock("@internal/lib/services/portfolio-unlock", () => ({ unlockPortfolio: mocks.unlock }));
-vi.mock("@/lib/pageforge/portfolios/public/get-access-session", () => ({
+vi.mock(import("@/lib/pageforge/portfolios/public/get-access-session"), () => ({
   portfolioAccessConfiguration: vi.fn(),
 }));
-vi.mock("@/env", () => ({ env: { NODE_ENV: "production", VERCEL_ENV: "production" } }));
+vi.mock(
+  import("@/env"),
+  () => ({ env: { NODE_ENV: "production", VERCEL_ENV: "production" } }) as any,
+);
 
 import { unlockPortfolioAction } from "./actions";
 

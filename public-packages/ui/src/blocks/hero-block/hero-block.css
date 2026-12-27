@@ -1,3 +1,8 @@
+.hero-block-heading > div {
+  gap: var(--spacing-s);
+  margin-top: 0;
+}
+
 .section-hero-block[data-alignment="center"] > div:first-child {
   justify-items: center;
   text-align: center;
@@ -7,11 +12,60 @@
   text-align: right;
 }
 
+/* Let the surrounding hero grid position the copy and size the cinematic title. */
+.hero-block-heading {
+  display: contents;
+  container-type: normal;
+}
+
+.hero-block-heading > :is(h1, h2) {
+  max-inline-size: 20ch;
+  font-size: var(--text-3xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.08;
+  letter-spacing: var(--tracking-tight);
+  text-wrap: balance;
+
+  @media (min-width: 40rem) {
+    font-size: var(--text-4xl);
+  }
+
+  @media (min-width: 64rem) {
+    font-size: var(--text-5xl);
+  }
+}
+
+.section-hero-block[data-section-layout="hero-cinematic"] .hero-block-heading {
+  & > :is(h1, h2) {
+    max-inline-size: 18rem;
+    font-size: var(--text-4xl);
+    line-height: 1.1;
+
+    @container (min-width: 33rem) {
+      font-size: 3.75rem;
+      line-height: 1.06;
+    }
+
+    @container (min-width: 38rem) {
+      font-size: 5.5rem;
+      line-height: 1;
+    }
+
+    @container (min-width: 48rem) {
+      max-inline-size: 25ch;
+    }
+  }
+
+  & > div {
+    gap: var(--spacing-sm) 1.625rem;
+  }
+}
+
 .section-hero-block[data-section-layout="hero-centered"] {
   container-type: inline-size;
 }
 
-.section-hero-block[data-section-layout="hero-centered"] > div:first-child > :is(h1, h2) {
+.section-hero-block[data-section-layout="hero-centered"] .hero-block-heading :is(h1, h2) {
   max-inline-size: 24ch;
   font-size: clamp(2.25rem, 8cqi, 5.5rem);
 }

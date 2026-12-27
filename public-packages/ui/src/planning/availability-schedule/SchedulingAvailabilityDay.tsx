@@ -1,9 +1,12 @@
+"use client";
+
 import type { ReactNode } from "react";
 
 import { Plus } from "lucide-react";
 
 import { Button } from "../../actions/button";
 import { Switch } from "../../forms/switch";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 
 export type SchedulingAvailabilityDayLayout = "wide" | "compact";
@@ -32,11 +35,18 @@ export function SchedulingAvailabilityDay({
   enabled,
   onEnabledChange,
   children,
-  unavailableLabel = "Unavailable",
+  unavailableLabel: unavailableLabelProp,
   onAddWindow,
-  addLabel = "Add hours",
+  addLabel: addLabelProp,
   className,
 }: SchedulingAvailabilityDayProps) {
+  const uiText = useUiText("schedulingAvailabilityDay");
+  const unavailableLabel =
+    unavailableLabelProp === undefined
+      ? uiText("unavailableLabel", "Unavailable")
+      : unavailableLabelProp;
+  const addLabel = addLabelProp === undefined ? uiText("addLabel", "Add hours") : addLabelProp;
+
   const isEnabled = enabled ?? state !== "unavailable";
 
   const isWide = layout === "wide";
@@ -67,7 +77,7 @@ export function SchedulingAvailabilityDay({
       <div className={cn("flex flex-col gap-sm", isWide && "@xl:flex-row @xl:items-start")}>
         <div className={cn("flex min-h-10 shrink-0 items-center gap-sm", isWide && "@xl:w-39.5")}>
           <Switch
-            aria-label={`Available on ${day}`}
+            aria-label={uiText("availableDay", "Available on {day}", { day })}
             checked={isEnabled}
             onCheckedChange={(checked) => onEnabledChange?.(checked)}
           />

@@ -1,0 +1,1 @@
+export { SectionWithHeading } from "./SectionWithHeading";

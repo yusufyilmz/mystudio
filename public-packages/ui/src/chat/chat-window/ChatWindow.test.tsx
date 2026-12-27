@@ -18,6 +18,17 @@ const starters = [
 describe("ChatWindow", () => {
   afterEach(cleanup);
 
+  it.each([
+    ["studio", "Studio"],
+    ["portfolio", "Portfolio"],
+  ] as const)("shows the %s context as a non-interactive tag", (context, label) => {
+    const composer = { onChange: vi.fn(), onSubmit: vi.fn(), value: "" };
+    render(<ChatWindow composer={composer} context={context} title="Welcome" />);
+    const tag = screen.getByText(label).closest('[data-slot="tag"]');
+    expect(tag?.querySelector('[data-slot="assistant-glyph"]')).toBeTruthy();
+    expect(tag?.querySelector("button")).toBeNull();
+  });
+
   it("draws the orbit backdrop behind the chat", () => {
     const composer = { onChange: vi.fn(), onSubmit: vi.fn(), value: "" };
     const { container } = render(<ChatWindow composer={composer} title="Welcome" />);

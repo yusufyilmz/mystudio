@@ -5,7 +5,7 @@ import { cn } from "cn";
 import { Card } from "../../cards/card";
 import { Avatar } from "../../feedback/avatar";
 import { SectionFrame, sectionFrameProseClassName } from "../../section/section-frame";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { getNameInitials } from "../../utils/initials";
 import { SectionItemContent } from "../content/SectionItemContent";
 import { SectionItems } from "../content/SectionItems";

@@ -1,16 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ assign: vi.fn(), summary: vi.fn(), user: vi.fn() }));
-vi.mock("@mystudio/services/auth", async (original) => ({
+vi.mock(import("@mystudio/services/auth"), async (original) => ({
   ...(await original<typeof import("@mystudio/services/auth")>()),
   requireConfirmedUser: mocks.user,
 }));
-vi.mock("./repository", () => ({
-  BillingRepository: class {
-    summary = mocks.summary;
-    assign = mocks.assign;
-  },
-}));
+vi.mock(
+  import("./repository"),
+  () =>
+    ({
+      BillingRepository: class {
+        summary = mocks.summary;
+        assign = mocks.assign;
+      },
+    }) as any,
+);
 
 import { AuthAccessError } from "@mystudio/services/auth";
 

@@ -17,7 +17,7 @@ import { Media } from "@mystudio/ui/media";
 import { Section } from "@mystudio/ui/section";
 import { SectionBackground } from "@mystudio/ui/section-background";
 import { SectionContent } from "@mystudio/ui/section-content";
-import { SectionHeader } from "@mystudio/ui/section-header";
+import { SectionHeading } from "@mystudio/ui/section-heading";
 import { ThemeScopeProvider } from "@mystudio/ui/theme/providers";
 
 const legacyServices = {
@@ -92,11 +92,11 @@ function ServicesPreview({ composition }: { composition: PageForgeSectionComposi
   return (
     <Section
       aria-labelledby={header?.title ? headingId : undefined}
-      background={<SectionBackground className="h-full" surface="muted" />}
+      background={<SectionBackground className="h-full" fill="muted" />}
       cover={image && cover ? <Media imageUrl={image} title={cover.alt} /> : undefined}
       header={
         header?.title ? (
-          <SectionHeader
+          <SectionHeading
             description={header.description}
             eyebrow="What I do"
             id={headingId}

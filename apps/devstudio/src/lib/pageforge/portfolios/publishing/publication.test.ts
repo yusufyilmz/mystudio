@@ -10,19 +10,23 @@ const mocks = vi.hoisted(() => ({
   rpc: vi.fn(),
   workspace: vi.fn(),
 }));
-vi.mock("@/lib/auth/get-auth", () => ({ requireWorkspace: mocks.workspace }));
-vi.mock("@internal/lib/services/managed-portfolios", () => ({
+vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: mocks.workspace }));
+vi.mock(import("@internal/lib/services/managed-portfolios"), () => ({
   managedPortfolioWorkspace: mocks.managed,
 }));
 
-vi.mock("@supabase/supabase-js", () => ({
-  createClient: () => ({ rpc: mocks.reserve }),
-}));
-vi.mock("@internal/lib/services/portfolio-password", () => ({
+vi.mock(
+  import("@supabase/supabase-js"),
+  () =>
+    ({
+      createClient: () => ({ rpc: mocks.reserve }),
+    }) as any,
+);
+vi.mock(import("@internal/lib/services/portfolio-password"), () => ({
   accessAttemptBucket: () => "bucket",
   hashPortfolioPassword: mocks.hash,
 }));
-vi.mock("@/lib/pageforge/portfolios/public/get-access-session", () => ({
+vi.mock(import("@/lib/pageforge/portfolios/public/get-access-session"), () => ({
   portfolioAccessConfiguration: () => ({ secret: "test", url: "https://example.test" }),
 }));
 

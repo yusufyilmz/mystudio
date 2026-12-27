@@ -1,4 +1,7 @@
+"use client";
+
 import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { previewMonoClass } from "../../theme/preview/preview-styles";
 import {
   type PortfolioAccentId,
@@ -31,14 +34,16 @@ export function DemoControls({
   onThemeChange: (theme: PortfolioTheme) => void;
   theme: PortfolioTheme;
 }) {
+  const uiText = useUiText("demoControls");
+
   return (
     <div className="mt-[17px] flex flex-wrap items-center gap-[11px] text-[10px] text-muted-foreground">
-      <span>Try an accent</span>
+      <span>{uiText("tryAccent", "Try an accent")}</span>
       <fieldset className={`${group} max-w-full flex-[1_1_12rem]`}>
-        <legend className="sr-only">Preview accent color</legend>
+        <legend className="sr-only">{uiText("previewAccentColor", "Preview accent color")}</legend>
         {portfolioAccentIds.map((item) => (
           <Button
-            aria-label={`Preview in ${item}`}
+            aria-label={uiText("previewItem", "Preview in {item}", { item })}
             aria-pressed={accent === item}
             className={swatchClass}
             data-preview-palette={item}
@@ -54,10 +59,10 @@ export function DemoControls({
         ))}
       </fieldset>
       <fieldset className={group}>
-        <legend className="sr-only">Preview theme</legend>
+        <legend className="sr-only">{uiText("previewTheme", "Preview theme")}</legend>
         {portfolioThemes.map((item) => (
           <Button
-            aria-label={`Preview the ${item.name} theme`}
+            aria-label={uiText("previewNameTheme", "Preview the {name} theme", { name: item.name })}
             aria-pressed={theme === item.id}
             className={swatchClass}
             data-portfolio-theme={item.id}
@@ -72,7 +77,9 @@ export function DemoControls({
           </Button>
         ))}
       </fieldset>
-      <span className={`ml-auto text-[8px] ${previewMonoClass}`}>Illustrative preview</span>
+      <span className={`ml-auto text-[8px] ${previewMonoClass}`}>
+        {uiText("illustrativePreview", "Illustrative preview")}
+      </span>
     </div>
   );
 }

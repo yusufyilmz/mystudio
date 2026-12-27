@@ -11,7 +11,7 @@ function Example() {
   return (
     <Tooltip delayDuration={0}>
       <TooltipTrigger asChild>
-        <Button aria-label="Save for later" size="icon" variant="outline">
+        <Button aria-label="Save for later" size="icon-md" variant="outline">
           <span aria-hidden>S</span>
         </Button>
       </TooltipTrigger>

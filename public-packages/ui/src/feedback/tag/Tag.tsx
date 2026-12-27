@@ -1,32 +1,33 @@
+"use client";
+
 import type { ComponentProps, ReactNode } from "react";
 
 import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 
 import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
+import { pillBase, smallPill } from "../pill-styles";
 
-export const tagVariants = cva(
-  "inline-flex max-w-full items-center gap-s rounded-full border font-medium whitespace-nowrap shadow-sm",
-  {
-    defaultVariants: { size: "s", variant: "neutral" },
-    variants: {
-      size: {
-        l: "h-8.5 px-sm text-sm leading-5",
-        m: "h-6.5 px-s text-xs leading-4",
-        s: "h-5.5 px-1.5 text-xs leading-4",
-      },
-      variant: {
-        brand: "border-primary bg-primary/10 text-foreground",
-        danger: "border-destructive bg-destructive/10 text-foreground",
-        info: "border-status-info bg-status-info/10 text-foreground",
-        neutral: "border-border bg-muted text-foreground",
-        success: "border-status-success bg-status-success/10 text-foreground",
-        warning: "border-warning bg-warning/10 text-foreground",
-      },
+export const tagVariants = cva([pillBase, "gap-s shadow-sm"], {
+  defaultVariants: { size: "s", variant: "neutral" },
+  variants: {
+    size: {
+      l: "h-8.5 px-sm text-sm leading-5",
+      m: "h-6.5 px-s text-xs leading-4",
+      s: smallPill,
+    },
+    variant: {
+      brand: "border-primary bg-primary/10 text-foreground",
+      danger: "border-destructive bg-destructive/10 text-foreground",
+      info: "border-status-info bg-status-info/10 text-foreground",
+      neutral: "border-border bg-muted text-foreground",
+      success: "border-status-success bg-status-success/10 text-foreground",
+      warning: "border-warning bg-warning/10 text-foreground",
     },
   },
-);
+});
 
 export type TagVariants = VariantProps<typeof tagVariants>;
 
@@ -50,6 +51,20 @@ export type TagProps = Omit<ComponentProps<"span">, "children"> &
     shiny?: boolean;
   };
 
+function resolveVariant(
+  chip: boolean,
+  selected: boolean | undefined,
+  variant: TagProps["variant"],
+) {
+  if (chip) return variant ?? (selected ? "brand" : "neutral");
+  return variant === undefined ? "neutral" : variant;
+}
+
+// A single action focuses the entire pill. When removal is available each action needs its own outline.
+const actionFocus =
+  "focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring";
+const actionBase = "cursor-pointer rounded-full [box-shadow:none]";
+
 /** A short label for a category, skill or attribute. Colour always comes with its text. */
 export function Tag({
   className,
@@ -61,11 +76,13 @@ export function Tag({
   focused = false,
   selected = presentation === "chip" ? true : undefined,
   shiny = false,
-  size = presentation === "chip" ? "m" : "s",
-  variant = presentation === "chip" && selected ? "brand" : "neutral",
+  size,
+  variant: requestedVariant,
   ...props
 }: TagProps) {
+  const uiText = useUiText("tag");
   const chip = presentation === "chip";
+  const variant = resolveVariant(chip, selected, requestedVariant);
   const content = <span className="min-w-0 wrap-anywhere">{label}</span>;
 
   return (
@@ -74,7 +91,10 @@ export function Tag({
         tagVariants({ size: chip ? (size ?? "m") : size, variant }),
         chip && "h-6 text-xs leading-4",
         "has-[button]:min-h-6",
-        focused && "ring-2 ring-ring ring-offset-2 ring-offset-background",
+        focused && "-outline-offset-1 outline-2 outline-solid outline-ring",
+        onClick &&
+          !onRemove &&
+          "has-[:focus-visible]:-outline-offset-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-ring",
         selected === false && "bg-transparent",
         selected === false && (variant === "neutral" || variant == null) && "text-muted-foreground",
         selected !== undefined && "transition-colors motion-duration-fast",
@@ -92,7 +112,11 @@ export function Tag({
       {onClick ? (
         <Button
           aria-pressed={selected}
-          className="min-h-6 min-w-6 cursor-pointer rounded-full px-1 focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring"
+          className={cn(
+            actionBase,
+            "min-h-6 min-w-6 px-1",
+            onRemove ? actionFocus : "focus-visible:outline-none",
+          )}
           onClick={onClick}
           type="button"
           unstyled
@@ -104,8 +128,13 @@ export function Tag({
       )}
       {onRemove ? (
         <Button
-          aria-label={removeLabel ?? `Remove ${typeof label === "string" ? label : "tag"}`}
-          className="-me-1 grid size-6 shrink-0 cursor-pointer place-items-center rounded-full focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring"
+          aria-label={
+            removeLabel ??
+            uiText("removeLabel", "Remove {label}", {
+              label: typeof label === "string" ? label : uiText("tag", "tag"),
+            })
+          }
+          className={cn(actionBase, actionFocus, "-me-1 grid size-6 shrink-0 place-items-center")}
           onClick={onRemove}
           type="button"
           unstyled

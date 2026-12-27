@@ -25,10 +25,10 @@ import {
   Trash2,
   Type,
 } from "@mystudio/ui/icons";
+import { Input } from "@mystudio/ui/input";
 import { Slider } from "@mystudio/ui/slider";
 import { MoveButtons } from "@mystudio/ui/sortable-list";
 import { Switch } from "@mystudio/ui/switch";
-import { TextField } from "@mystudio/ui/text-field";
 
 import { pageEditor as model, sectionName } from "../../document/pages/editor";
 import {
@@ -110,7 +110,7 @@ function ColumnWidth({
             key={value}
             onClick={() => setWidth(value)}
             size="sm"
-            variant={width === value ? "default" : "outline"}
+            variant={width === value ? "primary" : "outline"}
           >
             {value} / {100 - value}
           </Button>
@@ -140,7 +140,7 @@ function ColumnWidth({
                 if (!selected) change({ changes: { pinSlotId }, rowId: row.id, type: "layout" });
               }}
               size="sm"
-              variant={selected ? "default" : "outline"}
+              variant={selected ? "primary" : "outline"}
             >
               {label}
             </Button>
@@ -407,12 +407,11 @@ export function PagePanels({
                               : "Right column"}
                         </Button>
                         <Button
-                          aria-label={`Add to row ${i + 1}, column ${j + 1}`}
                           onClick={() =>
                             selectPanel("add", { rowId: row.id, side: "inside", slotId: slot.id })
                           }
-                          presentation="icon"
-                          size="sm"
+                          size="icon-sm"
+                          tooltip={`Add to row ${i + 1}, column ${j + 1}`}
                           variant="ghost"
                         >
                           <Plus />
@@ -451,20 +450,17 @@ export function PagePanels({
                                 />
                               )}
                               <Button
-                                aria-label={t.copySection}
                                 onClick={() => duplicate(p.id)}
-                                presentation="icon"
-                                size="sm"
-                                title={t.copySection}
+                                size="icon-sm"
+                                tooltip={t.copySection}
                                 variant="ghost"
                               >
                                 <Copy />
                               </Button>
                               <Button
-                                aria-label="Delete section"
                                 onClick={() => change((d) => removeSection(d, section.id))}
-                                presentation="icon"
-                                size="sm"
+                                size="icon-sm"
+                                tooltip="Delete section"
                                 variant="ghost"
                               >
                                 <Trash2 />
@@ -530,7 +526,7 @@ export function PagePanels({
         </fieldset>
       ) : panel === "page" ? (
         <>
-          <TextField
+          <Input
             label="Page title"
             labelClassName="font-normal"
             onChange={(event) =>

@@ -13,6 +13,7 @@ const meta = {
   beforeEach: () => window.sessionStorage.removeItem("pageforge.start.story"),
   component: CreateSiteScreen,
   parameters: { layout: "fullscreen" },
+  title: "PageForge/Templates/Create Site Screen",
 } satisfies Meta<typeof CreateSiteScreen>;
 
 export default meta;

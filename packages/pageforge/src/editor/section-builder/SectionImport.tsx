@@ -6,7 +6,7 @@ import { useMessages } from "@internal/config/i18n/react";
 import type { PageForgeAsset, PageForgeSectionDraft } from "@internal/types/page";
 import { Button } from "@mystudio/ui/button";
 import { ArrowLeft, Plus } from "@mystudio/ui/icons";
-import { TextField } from "@mystudio/ui/text-field";
+import { Input } from "@mystudio/ui/input";
 
 import { sectionReferences } from "../../document/sections/identity";
 import { importSection } from "../../document/sections/import-section";
@@ -150,7 +150,7 @@ export function SectionImport({ assets, onAdd, onCancel, preview }: Props) {
           )}
         </div>
       </details>
-      <TextField
+      <Input
         className="min-w-0 font-mono text-sm"
         error={invalid ? labels.invalid : undefined}
         label={labels.source}

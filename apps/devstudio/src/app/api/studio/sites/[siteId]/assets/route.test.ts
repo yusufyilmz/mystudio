@@ -6,23 +6,29 @@ const mocks = vi.hoisted(() => ({
   review: vi.fn<() => Promise<object | null>>(async () => ({})),
   upload: vi.fn(async () => "40000000-0000-4000-8000-000000000009"),
 }));
-vi.mock("@mystudio/services/auth", () => ({
+vi.mock(import("@mystudio/services/auth"), () => ({
   AuthAccessError: class extends Error {},
   sameOrigin: (request: Request) => request.headers.get("origin") === "https://studio.test",
 }));
-vi.mock("@/lib/pageforge/access/builder-access", () => ({ isPageForgeEnabled: () => true }));
-vi.mock("@internal/lib/services/pageforge-releases", () => ({
-  getPageForgeReleases: async () => ({
-    review: mocks.review,
-    uploadAsset: mocks.upload,
-    uploadMotion: mocks.motion,
-  }),
+vi.mock(import("@/lib/pageforge/access/builder-access"), () => ({
+  isPageForgeEnabled: () => true,
 }));
-vi.mock("@/lib/pageforge/media/motion-rendition", () => ({
+vi.mock(
+  import("@internal/lib/services/pageforge-releases"),
+  () =>
+    ({
+      getPageForgeReleases: async () => ({
+        review: mocks.review,
+        uploadAsset: mocks.upload,
+        uploadMotion: mocks.motion,
+      }),
+    }) as any,
+);
+vi.mock(import("@/lib/pageforge/media/motion-rendition"), () => ({
   MotionUnavailableError: class extends Error {},
   makePageForgeMotion: mocks.prepare,
 }));
-vi.mock("@/lib/pageforge/media/image-rendition", () => ({
+vi.mock(import("@/lib/pageforge/media/image-rendition"), () => ({
   makePageForgeRendition: async () => "encoded",
   pageForgeImageLimit: 2_000_000,
 }));
@@ -64,7 +70,9 @@ describe("site image uploads", () => {
   it("redirects form uploads back to site images", async () => {
     const response = await POST(request(), { params });
     expect(response.status).toBe(303);
-    expect(response.headers.get("location")).toContain(`/studio/sites/${siteId}?media=uploaded`);
+    expect(response.headers.get("location")).toContain(
+      `/studio/sites/${siteId}/images?media=uploaded`,
+    );
   });
 
   it("answers the page editor with the new image id as JSON", async () => {

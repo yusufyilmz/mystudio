@@ -3,8 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { profile, projectPublicProfile } from "@internal/types";
 
 const mocks = vi.hoisted(() => ({ cookie: vi.fn(), rpc: vi.fn() }));
-vi.mock("next/headers", () => ({ cookies: async () => ({ get: mocks.cookie }) }));
-vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ rpc: mocks.rpc }) }));
+vi.mock(import("next/headers"), () => ({ cookies: async () => ({ get: mocks.cookie }) }) as any);
+vi.mock(
+  import("@supabase/supabase-js"),
+  () => ({ createClient: () => ({ rpc: mocks.rpc }) }) as any,
+);
 
 import { issuePortfolioGrant } from "@internal/lib/services/portfolio-password";
 
@@ -57,4 +60,4 @@ describe("protected snapshot reads", () => {
 });
 
 // Keep per-test configuration mutable; production schemas are validated separately.
-vi.mock("@/env", () => ({ env: process.env }));
+vi.mock(import("@/env"), () => ({ env: process.env }));

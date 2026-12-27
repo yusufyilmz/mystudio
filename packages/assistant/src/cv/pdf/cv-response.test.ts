@@ -2,9 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 
 import { profile } from "@internal/types";
 
-vi.mock("./render", () => ({
-  renderCv: async () => new Uint8Array([37, 80, 68, 70]),
-}));
+vi.mock(
+  import("./render"),
+  () =>
+    ({
+      renderCv: async () => new Uint8Array([37, 80, 68, 70]),
+    }) as any,
+);
 
 import { createCvResponse } from "./cv-response";
 

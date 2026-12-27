@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PageForgePersistenceError } from "@internal/lib/services/pageforge-drafts";
 
-import { journalDesign } from "@/components/pageforge/page-builder/DesignBuilder.fixtures";
+import { journalDesign } from "@/features/pageforge/page-builder/DesignBuilder.fixtures";
 
 import { saveDesign } from "./save-design";
 
@@ -13,10 +13,17 @@ const mocks = vi.hoisted(() => ({
   readPage: vi.fn(),
   saveBuilderRecord: vi.fn(),
 }));
-vi.mock("../access/builder-access", () => ({ requirePageForgeBuilder: async () => mocks }));
-vi.mock("@internal/lib/services/pageforge-releases", () => ({
-  getPageForgeReleases: async () => mocks,
-}));
+vi.mock(
+  import("../access/builder-access"),
+  () => ({ requirePageForgeBuilder: async () => mocks }) as any,
+);
+vi.mock(
+  import("@internal/lib/services/pageforge-releases"),
+  () =>
+    ({
+      getPageForgeReleases: async () => mocks,
+    }) as any,
+);
 
 const { siteId, pageId, snapshot } = journalDesign;
 const latest = {

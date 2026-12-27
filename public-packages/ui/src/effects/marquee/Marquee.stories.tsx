@@ -4,13 +4,12 @@ import { useArgs, useState } from "storybook/preview-api";
 import { expect } from "storybook/test";
 
 import { StoryGallery } from "../../__mocks__/StoryGallery";
-import { SegmentedControl } from "../../actions/segmented-control";
+import { ToggleGroup } from "../../actions/toggle-group";
 import { Card } from "../../cards/card/Card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../forms/select";
 import { RosetteArtwork } from "../../icons/Artwork";
-import { backgroundGradients, backgroundSurfaces } from "../../layout/background/styles";
 import { Section } from "../../section/section";
-import { surfaceMaterials } from "../surface";
+import { backgroundFills, backgroundGradients, backgroundSurfaces } from "../background";
 import { Marquee } from "./Marquee";
 import type { MarqueeProps } from "./types";
 
@@ -48,9 +47,9 @@ const meta = {
     duration: { control: { max: 60, min: 6, step: 1, type: "range" } },
     fadeEdges: { control: "boolean" },
     gradient: { control: "select", options: backgroundGradients },
-    material: { control: "select", options: surfaceMaterials },
+    material: { control: "select", options: backgroundSurfaces },
     shadow: { control: "select", options: shadows },
-    surface: { control: "select", options: backgroundSurfaces },
+    surface: { control: "select", options: backgroundFills },
     variant: { control: "inline-radio", options: variants.map(({ value }) => value) },
   },
   component: Marquee,
@@ -164,26 +163,27 @@ export const Default: Story = {
         <div className="flex flex-wrap items-end gap-sm">
           <div className="grid gap-xs">
             <span className="text-xs font-medium text-muted-foreground">Preset</span>
-            <SegmentedControl
+            <ToggleGroup
               aria-label="Marquee preset"
               className="[&_button]:px-2"
               onValueChange={(value) =>
                 updateArgs({ variant: variants.find((item) => item.value === value)?.value })
               }
               options={[...variants]}
+              type="required"
               value={args.variant}
             />
           </div>
           <AppearanceSelect
             label="Surface"
             onChange={(surface) => updateArgs({ surface })}
-            options={backgroundSurfaces}
+            options={backgroundFills}
             value={args.surface}
           />
           <AppearanceSelect
             label="Material"
             onChange={(material) => updateArgs({ material })}
-            options={surfaceMaterials}
+            options={backgroundSurfaces}
             value={args.material}
           />
           <AppearanceSelect
@@ -200,7 +200,7 @@ export const Default: Story = {
           />
           <div className="grid gap-xs">
             <span className="text-xs font-medium text-muted-foreground">Placement</span>
-            <SegmentedControl
+            <ToggleGroup
               aria-label="Marquee placement"
               className="[&_button]:px-2"
               onValueChange={setPlacement}
@@ -208,12 +208,13 @@ export const Default: Story = {
                 { label: "After intro", value: "intro" },
                 { label: "After work", value: "work" },
               ]}
+              type="required"
               value={placement}
             />
           </div>
           <div className="grid gap-xs">
             <span className="text-xs font-medium text-muted-foreground">Direction</span>
-            <SegmentedControl
+            <ToggleGroup
               aria-label="Marquee direction"
               onValueChange={(value) =>
                 updateArgs({ direction: value === "left" ? "left" : "right" })
@@ -238,6 +239,7 @@ export const Default: Story = {
                   value: "right",
                 },
               ]}
+              type="required"
               value={args.direction}
             />
           </div>

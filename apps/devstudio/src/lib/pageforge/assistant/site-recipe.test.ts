@@ -12,28 +12,45 @@ const mocks = vi.hoisted(() => ({
   usage: vi.fn(),
   workspace: vi.fn(),
 }));
-vi.mock("@/env", () => ({ env: { SUPABASE_SERVICE_ROLE_KEY: "local-recipe-test" } }));
-vi.mock("@/lib/auth/get-auth", () => ({ requireWorkspace: mocks.workspace }));
-vi.mock("../access/builder-access", () => ({
-  requirePageForgeBuilder: async () => ({
-    applyTemplate: mocks.apply,
-    readSite: mocks.site,
-    usage: mocks.usage,
-  }),
+vi.mock(
+  import("@/env"),
+  () => ({ env: { SUPABASE_SERVICE_ROLE_KEY: "local-recipe-test" } }) as any,
+);
+vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: mocks.workspace }));
+vi.mock(
+  import("../access/builder-access"),
+  () =>
+    ({
+      requirePageForgeBuilder: async () => ({
+        applyTemplate: mocks.apply,
+        readSite: mocks.site,
+        usage: mocks.usage,
+      }),
+    }) as any,
+);
+vi.mock(import("@internal/lib/services/rate-limits"), () => ({
+  allowStudioAssistant: async () => true,
 }));
-vi.mock("@internal/lib/services/rate-limits", () => ({ allowStudioAssistant: async () => true }));
-vi.mock("@/lib/billing/server", () => ({
-  createPremiumUsage: () => ({
-    cancel: vi.fn(),
-    finish: vi.fn(async () => undefined),
-    reserve: mocks.bill,
-  }),
-  premiumAiConfigured: () => true,
-}));
-vi.mock("@internal/assistant/pageforge-recipe", () => ({
-  generatePageForgeRecipe: mocks.recipe,
-  pageRecipeBriefLimit: 4000,
-}));
+vi.mock(
+  import("@/lib/billing/server"),
+  () =>
+    ({
+      createPremiumUsage: () => ({
+        cancel: vi.fn(),
+        finish: vi.fn(async () => undefined),
+        reserve: mocks.bill,
+      }),
+      premiumAiConfigured: () => true,
+    }) as any,
+);
+vi.mock(
+  import("@internal/assistant/pageforge-recipe"),
+  () =>
+    ({
+      generatePageForgeRecipe: mocks.recipe,
+      pageRecipeBriefLimit: 4000,
+    }) as any,
+);
 
 const owner = crypto.randomUUID();
 const input = { brief: "Mira Sato draws maps.", requestId: crypto.randomUUID() };

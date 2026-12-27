@@ -1,6 +1,6 @@
 import { Media } from "../../displays/media";
 import { Section } from "../../section/section";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { CollectionFrame } from "../CollectionFrame";
 import { SectionItems } from "../content/SectionItems";
 import { isSectionImage } from "../content/section-image";

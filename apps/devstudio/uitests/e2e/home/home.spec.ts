@@ -37,7 +37,7 @@ test("landing styles retain their pre-migration desktop and mobile metrics", asy
 test("the homepage shows six studio feature cards with expandable details", async ({ page }) => {
   await page.goto("/");
   const features = page.locator("#features");
-  const cards = features.locator('[data-backdrop="accent"]');
+  const cards = features.locator('[data-slot="reveal-card"]');
   await expect(cards).toHaveCount(6);
   await expect(
     features.getByRole("heading", { name: "Create a site that feels like you." }),
@@ -128,13 +128,14 @@ test("Platform defaults to dark and an explicit light choice survives navigation
     "background-image",
     /radial-gradient/,
   );
-  await expect(page.locator('[data-background-effect="milky-way"]')).toHaveCount(0);
+  // The chat preview owns its own orbit artwork.
+  await expect(
+    page.locator('[data-background-effect="milky-way"]:not([data-slot="chat-window"] *)'),
+  ).toHaveCount(0);
 
-  await page.getByRole("link", { exact: true, name: "Sign in" }).first().click();
-  await expect(page).toHaveURL("/login");
+  await page.goto("/login");
   await expect(root).toHaveAttribute("data-theme", "platform");
   await expect(root).toHaveAttribute("data-mode", "dark");
-  await expect(page.getByRole("main")).toHaveClass(/auth-login/);
   await expect(page.getByRole("button", { name: "Open studio →" })).toHaveCSS(
     "background-color",
     "rgb(118, 224, 235)",
@@ -164,10 +165,34 @@ test("Platform appearance clears when navigating to a portfolio example and retu
   await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
 });
 
+test("the expanded FAQ keeps its full width on hover and tap", async ({ page, isMobile }) => {
+  await page.goto("/#questions");
+  const card = page.locator('#questions [data-slot="reveal-card"]').first();
+  await card.evaluate((node) => node.scrollIntoView({ behavior: "instant", block: "center" }));
+  if (isMobile) await card.getByRole("button").tap();
+  else await card.hover();
+  await expect(card).toHaveAttribute("data-state", "expanded");
+  await expect
+    .poll(() =>
+      card.evaluate((node, touch) => {
+        const { left, right, top } = node.getBoundingClientRect();
+        if (touch) return left > 0 && right < innerWidth;
+        const column = node.closest("section")?.getBoundingClientRect();
+        // The fixed section rail can sit above the card. Check the stack inside its lifted edge.
+        return (
+          column &&
+          right > column.right + 2 &&
+          document.elementsFromPoint(right - 2, top + 36).includes(node)
+        );
+      }, isMobile),
+    )
+    .toBe(true);
+});
+
 test("FAQs expand and the layout fits the viewport", async ({ page }) => {
   await page.goto("/");
   const question = page.getByRole("button", {
-    name: /details for Is my site public as soon as I sign up\?/,
+    name: "Is my site public as soon as I sign up?",
   });
   await question.click();
   await expect(question).toHaveAttribute("aria-expanded", "true");
@@ -241,9 +266,18 @@ test("homepage effects preserve the backdrop and controls in reduced motion", as
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(heroTitle).toHaveCSS("animation-name", "none");
   await expect(light).toBeAttached();
-  const card = page.locator('#features [data-backdrop="accent"]').first();
+});
+
+test("feature cards preserve accent glow and controls in reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const card = page.locator('#features [data-slot="reveal-card"]').first();
   await expect(card).toHaveCSS("border-inline-start-width", "3px");
   await expect(card).toHaveCSS("background-image", /linear-gradient/);
+  await expect(card.locator('[data-layer="gradient"]')).toHaveCSS(
+    "background-image",
+    /radial-gradient/,
+  );
   const details = card.getByRole("button", {
     name: /details for Create a site that feels like you/,
   });
@@ -251,4 +285,59 @@ test("homepage effects preserve the backdrop and controls in reduced motion", as
   await expect(details).toHaveAttribute("aria-expanded", "true");
   await details.press("Escape");
   await expect(details).toHaveAttribute("aria-expanded", "false");
+});
+
+test.describe("Login over the homepage", () => {
+  test.use({ locale: "tr-TR" });
+
+  test("keeps the English homepage language and refresh opens the full page", async ({ page }) => {
+    const root = page.locator("html");
+    await page.goto("/");
+    const opener = page.getByRole("link", { exact: true, name: "Sign in" }).first();
+    await opener.click();
+    await expect(page).toHaveURL("/login");
+    await expect(root).toHaveAttribute("data-theme", "platform");
+    await expect(root).toHaveAttribute("data-mode", "dark");
+    const dialog = page.getByRole("dialog", { name: "Sign in" });
+    await expect(dialog.getByLabel("Email", { exact: true })).toBeVisible();
+    await expect(dialog.locator(".login-layout .auth-login")).toBeVisible();
+    const artwork = dialog.locator('.login-visual img[src*="portfolio-orbit.webp"]');
+    await expect(artwork).toHaveAttribute("alt", "");
+    const width = page.viewportSize()?.width ?? 0;
+    if (width >= 900) {
+      expect(await dialog.evaluate((node) => node.clientWidth)).toBeGreaterThan(800);
+    }
+    if (width > 760) {
+      await expect(artwork).toBeVisible();
+    } else {
+      await expect(artwork).toBeHidden();
+    }
+    await expect(dialog.getByRole("heading", { level: 2, name: /Welcome to your/ })).toBeVisible();
+    await expect(dialog.getByRole("link", { name: "Privacy Policy" })).toBeVisible();
+    expect(
+      await dialog.locator(".login-page").evaluate((node) => {
+        const viewport = node.parentElement!;
+        return viewport.scrollWidth <= viewport.clientWidth;
+      }),
+    ).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL("/");
+    await expect(opener).toBeFocused();
+    await opener.click();
+    await expect(dialog).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.locator(".login-layout .auth-login")).toBeVisible();
+    await expect(page.locator(".login-visual")).toHaveCount(1);
+  });
+});
+
+test("the Turkish sign-in dialog closes back to the Turkish homepage", async ({ page }) => {
+  await page.goto("/tr");
+  await page.getByRole("link", { exact: true, name: "Giriş yap" }).first().click();
+  const dialog = page.getByRole("dialog", { name: "Giriş yap" });
+  await expect(dialog.getByLabel("E-posta", { exact: true })).toBeVisible();
+  await dialog.getByRole("button", { name: "Kapat" }).click();
+  await expect(page).toHaveURL("/tr");
+  await expect(dialog).toHaveCount(0);
 });

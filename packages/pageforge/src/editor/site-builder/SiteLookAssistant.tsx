@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useMessages } from "@internal/config/i18n/react";
 import type { PageForgeSectionTheme as Theme } from "@internal/types/page";
 import { Button } from "@mystudio/ui/button";
-import { TextField } from "@mystudio/ui/text-field";
+import { Input } from "@mystudio/ui/input";
 import { ThemeScopeProvider } from "@mystudio/ui/theme/providers";
 
 import type { PageForgeLookId } from "../../catalog/templates/looks";
@@ -116,7 +116,7 @@ export function SiteLookAssistant({ actions, theme, onSaved }: Props) {
     <section aria-label={text.title} className="grid gap-sm">
       <h3 className="font-semibold">{text.title}</h3>
       <p className="text-sm text-muted-foreground">{text.help}</p>
-      <TextField
+      <Input
         disabled={busy}
         label={text.prompt}
         maxLength={500}

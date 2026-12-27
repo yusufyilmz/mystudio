@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 
 import type { PageResources, PortfolioProfile, SectionRendererId } from "@internal/types";
+import type { BackgroundOptions, ForegroundOptions } from "@mystudio/ui/background";
 import { EngineerLayout } from "@mystudio/ui/portfolio-layouts";
 import {
   AboutMeSection,
@@ -44,6 +45,12 @@ export function EngineerPage({
   featured = false,
   heroVariant,
   chat,
+  background = {
+    effect: "fold",
+  },
+  foreground = {
+    scrollProgress: "bottom",
+  },
 }: {
   arrange?: ArrangePortfolioSections;
   customSection?: PortfolioCustomRenderer;
@@ -56,6 +63,8 @@ export function EngineerPage({
   featured?: boolean;
   heroVariant?: ComponentProps<typeof SummarySection>["variant"];
   chat?: ReactNode;
+  background?: BackgroundOptions;
+  foreground?: ForegroundOptions;
 }) {
   const { experiences, projects, skills, educations } = resources;
   const chrome = getPortfolioChrome(profile);
@@ -86,13 +95,15 @@ export function EngineerPage({
   return (
     <EngineerLayout
       {...chrome}
+      background={background}
       chat={extras ? chat : undefined}
       cta={{ href: "/login", label: text.createCv }}
       featured={featured}
+      foreground={foreground}
       links={sectionLinks}
       ownerLink={ownerLink}
       profile={profile}
-      scrollSectionIds={extras ? engineerSectionIds : undefined}
+      sectionIds={extras ? engineerSectionIds : undefined}
       summary={<SummarySection featured={featured} profile={profile} variant={heroVariant} />}
     >
       <RegisteredSections

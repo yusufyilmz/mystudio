@@ -5,6 +5,7 @@ import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 
 export type CardContentLayout = "overlay" | "split" | "stacked";
+type ContentPlacement = CardContentLayout | "embedded";
 export type CardContentSize = "sm" | "md" | "lg" | "xl";
 export type CardContentTone = "semantic" | "media";
 export type CardContentTreatment =
@@ -16,7 +17,9 @@ export type CardContentTreatment =
 export type CardContentOverlay = "none" | "light" | "medium" | "heavy" | "gradient";
 
 export type CardContentProps = Omit<ComponentProps<"article">, "title"> & {
-  /** Figma `layout`: copy over the media, beside it, or below it. */
+  /** Let the parent card arrange stacked media and copy without another surface. */
+  embedded?: boolean;
+  /** Place copy over, beside or below the media. */
   layout?: CardContentLayout;
   /** Figma `size`: padding and title scale. */
   size?: CardContentSize;
@@ -28,6 +31,10 @@ export type CardContentProps = Omit<ComponentProps<"article">, "title"> & {
   overlay?: CardContentOverlay;
   /** Figma `Media` slot. */
   media?: ReactNode;
+  /** Alternate decorative media shown on fine-pointer hover or keyboard focus. */
+  hoverMedia?: ReactNode;
+  /** Zoom a single image. Enabled by default for linked overlay cards. */
+  zoomMedia?: boolean;
   title?: ReactNode;
   /** Figma `Description`. */
   description?: ReactNode;
@@ -69,11 +76,15 @@ const scrimClasses: Record<Exclude<CardContentOverlay, "none">, string> = {
 };
 
 function CardContentMedia({
+  hoverMedia,
+  zoomMedia,
   layout,
   media,
   overlay,
 }: {
-  layout: CardContentLayout;
+  hoverMedia?: ReactNode;
+  zoomMedia: boolean;
+  layout: ContentPlacement;
   media: ReactNode;
   overlay: CardContentOverlay;
 }) {
@@ -81,13 +92,35 @@ function CardContentMedia({
     <div
       className={cn(
         "overflow-hidden",
-        layout === "overlay" && "absolute inset-0",
+        layout === "overlay" ? "absolute inset-0" : "relative",
         layout === "split" && "w-2/5 shrink-0",
         layout === "stacked" && "aspect-video w-full",
+        layout === "embedded" && "min-w-0 rounded-lg",
       )}
       data-slot="card-content-media"
     >
-      {media}
+      {zoomMedia && !hoverMedia ? (
+        <div
+          className={cn(
+            layout === "overlay" && "absolute inset-0",
+            "motion-safe:transition-transform motion-safe:duration-[calc(var(--transition-medium)*var(--motion-scale,1))] motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover/content:[scale:calc(1_+_0.03*var(--motion-scale,1))] motion-safe:group-has-focus-visible/content:[scale:calc(1_+_0.03*var(--motion-scale,1))]",
+          )}
+        >
+          {media}
+        </div>
+      ) : (
+        media
+      )}
+      {hoverMedia ? (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-0 motion-safe:transition-opacity motion-safe:duration-[calc(var(--transition-medium)*var(--motion-scale,1))] [@media(hover:hover)_and_(pointer:fine)]:group-hover/content:opacity-100 group-has-focus-visible/content:opacity-100"
+          data-slot="card-content-hover-media"
+          inert
+        >
+          {hoverMedia}
+        </div>
+      ) : null}
       {layout === "overlay" && overlay !== "none" ? (
         <span
           aria-hidden
@@ -146,6 +179,61 @@ function CardContentByline({
   );
 }
 
+function CardContentCopy({
+  children,
+  description,
+  layout,
+  muted,
+  size,
+  title,
+}: Pick<CardContentProps, "children" | "description" | "title"> & {
+  layout: ContentPlacement;
+  muted: string;
+  size: CardContentSize;
+}) {
+  return (
+    <div className={cn("flex flex-col gap-s", layout === "overlay" && "mt-auto")}>
+      {title ? (
+        <Typography
+          as="h3"
+          className={cn("font-semibold tracking-tight", sizeClasses[size].title)}
+          variant="inherit"
+        >
+          {title}
+        </Typography>
+      ) : null}
+      {description ? (
+        <Typography
+          as="p"
+          className={cn(
+            size === "sm" ? "text-xs leading-4" : "text-sm leading-4.5",
+            layout === "embedded" && "leading-relaxed",
+            muted,
+          )}
+          variant="inherit"
+        >
+          {description}
+        </Typography>
+      ) : null}
+      {children}
+    </div>
+  );
+}
+
+function contentClasses(
+  layout: ContentPlacement,
+  size: CardContentSize,
+  treatment: CardContentTreatment,
+) {
+  if (layout === "embedded") return "contents";
+  return cn(
+    "group relative flex min-w-0 overflow-hidden rounded-xl border text-card-foreground",
+    layout === "split" ? "flex-row" : "flex-col",
+    layout === "overlay" && sizeClasses[size].height,
+    treatmentClasses[treatment],
+  );
+}
+
 /**
  * Media-led content card. `layout` decides whether the copy sits over the media, beside it or
  * below it. The scrim keeps overlay copy readable, and the copy is always in the DOM, so no
@@ -155,7 +243,9 @@ export function CardContent({
   author,
   className,
   description,
+  embedded = false,
   href,
+  hoverMedia,
   layout = "stacked",
   media,
   metadata,
@@ -167,9 +257,13 @@ export function CardContent({
   tone = "semantic",
   title,
   treatment = "default-empty",
+  zoomMedia = Boolean(href) && layout === "overlay",
   children,
   ...props
 }: CardContentProps) {
+  const placement = embedded && layout === "stacked" ? "embedded" : layout;
+  const Root = placement === "embedded" ? "section" : "article";
+  const bylineLast = placement === "split" || placement === "embedded";
   const sizing = sizeClasses[size];
   const overMedia = layout === "overlay" && overlay !== "none" && Boolean(media);
   const colors = copyTone(overMedia, treatment);
@@ -186,52 +280,31 @@ export function CardContent({
     <div
       className={cn(
         "flex min-w-0 flex-1 flex-col",
-        sizing.padding,
-        layout === "stacked" ? "gap-md" : "gap-s",
+        placement !== "embedded" && sizing.padding,
+        placement === "stacked" ? "gap-md" : "gap-s",
         layout === "overlay" && "relative",
         tone === "media" && !overMedia ? "text-foreground" : colors.strong,
       )}
       data-slot="card-content-text"
     >
-      {layout === "split" ? null : byline}
-      <div className={cn("flex flex-col gap-s", layout === "overlay" && "mt-auto")}>
-        {title ? (
-          <Typography
-            as="h3"
-            className={cn("font-semibold tracking-tight", sizing.title)}
-            variant="inherit"
-          >
-            {title}
-          </Typography>
-        ) : null}
-        {showDescription && description ? (
-          <Typography
-            as="p"
-            className={cn(
-              size === "sm" ? "text-xs leading-4" : "text-sm leading-4.5",
-              colors.muted,
-            )}
-            variant="inherit"
-          >
-            {description}
-          </Typography>
-        ) : null}
+      {bylineLast ? null : byline}
+      <CardContentCopy
+        description={showDescription ? description : undefined}
+        layout={placement}
+        muted={colors.muted}
+        size={size}
+        title={title}
+      >
         {children}
-      </div>
-      {layout === "split" ? byline : null}
+      </CardContentCopy>
+      {bylineLast ? byline : null}
     </div>
   );
 
   return (
-    <article
-      className={cn(
-        "group relative flex min-w-0 overflow-hidden rounded-xl border text-card-foreground",
-        layout === "overlay" && ["flex-col", sizing.height],
-        layout === "split" && "flex-row",
-        layout === "stacked" && "flex-col",
-        treatmentClasses[treatment],
-        className,
-      )}
+    <Root
+      className={cn("group/content", contentClasses(placement, size, treatment), className)}
+      data-embedded={placement === "embedded" || undefined}
       data-layout={layout}
       data-overlay={overlay}
       data-size={size}
@@ -240,7 +313,15 @@ export function CardContent({
       data-treatment={treatment}
       {...props}
     >
-      {media ? <CardContentMedia layout={layout} media={media} overlay={overlay} /> : null}
+      {media ? (
+        <CardContentMedia
+          hoverMedia={hoverMedia}
+          layout={placement}
+          media={media}
+          overlay={overlay}
+          zoomMedia={zoomMedia}
+        />
+      ) : null}
       {text}
       {href ? (
         <a
@@ -250,6 +331,6 @@ export function CardContent({
           <span className="sr-only">{title}</span>
         </a>
       ) : null}
-    </article>
+    </Root>
   );
 }

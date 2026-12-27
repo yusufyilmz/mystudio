@@ -1,9 +1,9 @@
 import { getPageForgeReleases } from "@internal/lib/services/pageforge-releases";
 import { ForgetStart } from "@internal/pageforge/templates/ui";
 
-import { DesignBuilder } from "@/components/pageforge/page-builder/DesignBuilder";
-import { DraftUnavailable } from "@/components/pageforge/page-builder/DraftUnavailable";
-import { PageBuilder } from "@/components/pageforge/page-builder/PageBuilder";
+import { DesignBuilder } from "@/features/pageforge/page-builder/DesignBuilder";
+import { DraftUnavailable } from "@/features/pageforge/page-builder/DraftUnavailable";
+import { PageBuilder } from "@/features/pageforge/page-builder/PageBuilder";
 import { premiumAiConfigured } from "@/lib/billing/server";
 import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
 import { photoDescriptionsEnabled } from "@/lib/pageforge/assistant/photo-description";

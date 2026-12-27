@@ -1,8 +1,11 @@
+"use client";
+
 import "./portfolio-preview.css";
 
 import Image from "next/image";
 
 import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { previewMonoClass } from "../../theme/preview/preview-styles";
 import type { PortfolioPreviewProject } from "./types";
 
@@ -18,6 +21,8 @@ export function DemoSite({
   onOpenCv: () => void;
   projects: readonly PortfolioPreviewProject[];
 }) {
+  const uiText = useUiText("demoSite");
+
   return (
     <div className="@container/portfolio-demo px-[28px] pt-[20px] pb-[18px] max-[1001px]:px-[21px] max-[761px]:px-[28px] max-[381px]:px-[20px]">
       <div className="flex items-center justify-between">
@@ -26,7 +31,7 @@ export function DemoSite({
           <span className="text-primary">.</span>
         </strong>
         <span className="text-[8px] text-muted-foreground">
-          About&nbsp;&nbsp; Work&nbsp;&nbsp; Contact
+          {uiText("aboutWorkContact", "About   Work   Contact")}
         </span>
       </div>
       <div className="portfolio-demo-intro relative pt-[36px] pb-[24px]">
@@ -39,19 +44,19 @@ export function DemoSite({
         <p
           className={`mb-[8px] text-[8px] tracking-[0.13em] text-muted-foreground ${previewMonoClass}`}
         >
-          HELLO, I’M
+          {uiText("helloIm", "HELLO, I’M")}
         </p>
         <h2 className="themed-frame-title mx-0 mt-0 mb-[10px] text-[39px] leading-[1.2] font-medium tracking-[-2px] max-[1001px]:text-[34px] max-[761px]:text-[39px]">
           {name}
           <span className="text-primary">.</span>
         </h2>
         <p className="my-[7px] text-[10px] max-[1001px]:max-w-[185px] max-[381px]:text-[9px]">
-          Developer. Designer. A little of both.
+          {uiText("developerDesignerLittleBoth", "Developer. Designer. A little of both.")}
         </p>
         <p className="text-[9px] leading-[1.8] text-muted-foreground">
-          A few words about what you do,
+          {uiText("fewWordsAboutWhat", "A few words about what you do,")}
           <br />
-          and what makes it yours.
+          {uiText("whatMakesYours", "and what makes it yours.")}
         </p>
         <Button
           className="flex items-center gap-[25px] rounded-[6px] border-0 bg-primary px-[12px] py-[8px] text-[9px] font-semibold text-card"
@@ -59,13 +64,14 @@ export function DemoSite({
           type="button"
           unstyled
         >
-          Preview your CV <span aria-hidden="true">↗</span>
+          {uiText("previewCv", "Preview your CV")}
+          <span aria-hidden="true">↗</span>
         </Button>
       </div>
       <div
         className={`flex justify-between border-t border-border py-[13px] text-[7px] tracking-[0.1em] text-muted-foreground ${previewMonoClass}`}
       >
-        <span>SELECTED WORK</span>
+        <span>{uiText("selectedWork", "SELECTED WORK")}</span>
         <span>01 / 02</span>
       </div>
       <div className="grid grid-cols-[1fr_1fr] gap-[12px]">
@@ -87,7 +93,7 @@ export function DemoSite({
         ))}
       </div>
       <div className="mt-[21px] flex justify-between border-t border-border pt-[12px] text-[7px] text-muted-foreground">
-        <span>Built around you.</span>
+        <span>{uiText("builtAround", "Built around you.")}</span>
         <span>GitHub&nbsp; / &nbsp;LinkedIn</span>
       </div>
     </div>

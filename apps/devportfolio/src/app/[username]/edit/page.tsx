@@ -1,10 +1,9 @@
-import { OwnerEditor } from "@/components/editor/OwnerEditor";
+import { saveProfileAction } from "@/actions/editor/actions";
 import { env } from "@/env/index";
+import { OwnerEditor } from "@/features/portfolio/editor/OwnerEditor";
 import { ownerDraft } from "@/lib/editor/owner-draft";
 import { getLocale } from "@/utils/locale";
 import { publicLinks } from "@/utils/origins";
-
-import { saveProfileAction } from "./actions";
 
 export const metadata = { robots: { follow: false, index: false }, title: "Edit portfolio" };
 

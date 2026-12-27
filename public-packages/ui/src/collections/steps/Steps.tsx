@@ -1,26 +1,66 @@
 import { Button } from "../../actions/button";
+import { ScrollMotion } from "../../effects/scroll/ScrollMotion";
 import { cn } from "../../styles/cn";
 import { Timeline } from "../timeline";
-import type { StepsProps } from "./types";
+import type { StepItem, StepsProps } from "./types";
 
-function connector(index: number, current?: number) {
-  if (index === current) return "before:bg-linear-to-b before:from-primary before:to-border";
+function connector(index: number, current: number | undefined, horizontal: boolean) {
+  if (index === current) {
+    return cn(
+      "before:from-primary before:to-border",
+      horizontal ? "before:bg-linear-to-r rtl:before:bg-linear-to-l" : "before:bg-linear-to-b",
+    );
+  }
   return current !== undefined && index < current ? "before:bg-primary" : "before:bg-border";
 }
 
-/** A vertical sequence with numbered or illustrated markers and an optional navigator. */
-export function Steps({ items, current, onStepChange, className, ...props }: StepsProps) {
+function StepLabel({ title, description }: Pick<StepItem, "title" | "description">) {
+  return (
+    <span className="my-auto block min-w-0 wrap-anywhere">
+      {title}
+      {description && (
+        <span className="mt-1 block text-xs font-normal text-muted-foreground">{description}</span>
+      )}
+    </span>
+  );
+}
+
+/** A sequence with numbered or illustrated markers and an optional navigator. */
+export function Steps({
+  items,
+  current,
+  direction = "vertical",
+  onStepChange,
+  className,
+  scrollVariant = "staggered",
+  ...props
+}: StepsProps) {
   if (!items.length) return null;
+  const horizontal = direction === "horizontal";
+  const motion = onStepChange ? false : scrollVariant;
+  const rowLayout = horizontal
+    ? "flex-col items-center text-center"
+    : "@max-[6rem]/steps:flex-col @max-[6rem]/steps:items-center @max-[6rem]/steps:gap-1 @max-[6rem]/steps:text-center @max-[6rem]/steps:text-xs";
+  const itemLayout = horizontal
+    ? "flex-1 min-w-28 before:start-[calc(50%+1.5rem)] before:top-[21px] before:z-10 before:h-0.5 before:w-[calc(100%-3rem)]"
+    : "min-w-0 grow pb-1 last:grow-0 last:pb-0 before:start-[19px] before:top-10 before:-bottom-1 before:w-0.5 @max-[6rem]/steps:before:hidden";
 
   return (
-    <Timeline {...props} className={cn("@container/steps", className)} data-slot="steps">
+    <Timeline
+      {...props}
+      className={cn("@container/steps", horizontal && "flex-row overflow-x-auto", className)}
+      data-direction={direction}
+      data-slot="steps"
+    >
       {items.map(({ id, title, description, content, icon, controls, disabled }, index) => {
         const active = index === current;
         const row = cn(
           "relative flex min-h-11 w-full items-start gap-s rounded-lg px-1 py-1.5 text-start text-sm font-medium text-muted-foreground",
-          "@max-[6rem]/steps:flex-col @max-[6rem]/steps:items-center @max-[6rem]/steps:gap-1 @max-[6rem]/steps:text-center @max-[6rem]/steps:text-xs",
+          rowLayout,
           active && "font-semibold text-foreground",
         );
+        const label = <StepLabel description={description} title={title} />;
+        const body = onStepChange ? label : (content ?? label);
         const rowContent = (
           <>
             <span
@@ -34,17 +74,12 @@ export function Steps({ items, current, onStepChange, className, ...props }: Ste
             >
               {icon ?? index + 1}
             </span>
-            {!onStepChange && content != null ? (
-              content
+            {!motion ? (
+              body
             ) : (
-              <span className="my-auto min-w-0 wrap-anywhere">
-                {title}
-                {description && (
-                  <span className="mt-1 block text-xs font-normal text-muted-foreground">
-                    {description}
-                  </span>
-                )}
-              </span>
+              <ScrollMotion className="my-auto min-w-0" index={index} variant={motion}>
+                {body}
+              </ScrollMotion>
             )}
           </>
         );
@@ -53,8 +88,9 @@ export function Steps({ items, current, onStepChange, className, ...props }: Ste
           <li
             aria-current={active && !onStepChange ? "step" : undefined}
             className={cn(
-              "relative min-w-0 grow pb-1 last:grow-0 last:pb-0 before:absolute before:start-[19px] before:top-10 before:-bottom-1 before:w-0.5 before:rounded-full last:before:hidden @max-[6rem]/steps:before:hidden",
-              connector(index, current),
+              "relative before:pointer-events-none before:absolute before:rounded-full last:before:hidden",
+              itemLayout,
+              connector(index, current, horizontal),
             )}
             key={id}
           >
@@ -70,7 +106,7 @@ export function Steps({ items, current, onStepChange, className, ...props }: Ste
                 disabled={disabled}
                 onClick={() => onStepChange(index)}
                 type="button"
-                variant="unstyled"
+                unstyled
               >
                 {rowContent}
               </Button>

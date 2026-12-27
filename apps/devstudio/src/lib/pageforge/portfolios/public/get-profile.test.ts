@@ -7,16 +7,16 @@ const mocks = vi.hoisted(() => ({
   redirect: vi.fn(),
   resolve: vi.fn(),
 }));
-vi.mock("@internal/lib/services/published-profile", () => ({
+vi.mock(import("@internal/lib/services/published-profile"), () => ({
   readPortfolioAccessStatus: mocks.gate,
   readPublicProfile: vi.fn(),
   readPublicProfileByUsername: mocks.read,
   resolvePublishedUsername: mocks.resolve,
 }));
-vi.mock("@/lib/pageforge/portfolios/public/get-access-session", () => ({
+vi.mock(import("@/lib/pageforge/portfolios/public/get-access-session"), () => ({
   readProtectedProfile: mocks.protectedRead,
 }));
-vi.mock("next/navigation", () => ({
+vi.mock(import("next/navigation"), () => ({
   notFound: () => {
     throw new Error("not-found");
   },

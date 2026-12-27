@@ -18,7 +18,7 @@ import { Lightbox } from "../../displays/lightbox";
 import { SiteMockup } from "../../displays/site-mockup";
 import { cn } from "../../styles/cn";
 import { previewMonoClass } from "../../theme/preview/preview-styles";
-import type { ShowcaseItem, ShowcaseLabels } from "./types";
+import type { ShowcaseBlockProps, ShowcaseItem, ShowcaseLabels } from "./types";
 
 const captionMeta =
   "font-[family-name:var(--font-geist-mono,ui-monospace),monospace] text-[10px] leading-[1.6] font-medium tracking-[0.13em] text-muted-foreground uppercase";
@@ -31,12 +31,10 @@ const dotClass =
  * touch; every slide opens the same lightbox with its destination when one exists.
  */
 export function ShowcaseCarousel({
+  bleed = false,
   items,
   labels,
-}: {
-  items: readonly ShowcaseItem[];
-  labels: ShowcaseLabels;
-}) {
+}: Pick<ShowcaseBlockProps, "bleed" | "items" | "labels">) {
   const [api, setApi] = useState<CarouselApi>();
   const [selected, setSelected] = useState(0);
   const [active, setActive] = useState<number | null>(null);
@@ -55,8 +53,13 @@ export function ShowcaseCarousel({
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[20px]">
-      <Carousel autoplay="glide" opts={{ align: "start" }} setApi={setApi}>
-        <CarouselContent>
+      <Carousel
+        autoplay="glide"
+        className={bleed ? "showcase-bleed" : undefined}
+        opts={{ align: bleed ? "center" : "start" }}
+        setApi={setApi}
+      >
+        <CarouselContent className={bleed ? "ml-0" : undefined}>
           {items.map((item, index) => (
             <CarouselItem className="basis-[88%] md:basis-[72%]" key={item.id}>
               <ShowcaseSlide
@@ -72,11 +75,11 @@ export function ShowcaseCarousel({
       </Carousel>
       <div className="flex items-center justify-center gap-[12px] max-[761px]:[&>button]:hidden">
         <Button
-          aria-label={labels.previous}
           disabled={!api?.canScrollPrev()}
           onClick={() => api?.scrollPrev()}
-          presentation="icon"
-          variant="outline"
+          size="icon-lg"
+          tooltip={labels.previous}
+          variant="ghost"
         >
           <ArrowLeft aria-hidden="true" />
         </Button>
@@ -104,11 +107,11 @@ export function ShowcaseCarousel({
           {selected + 1} / {items.length}
         </span>
         <Button
-          aria-label={labels.next}
           disabled={!api?.canScrollNext()}
           onClick={() => api?.scrollNext()}
-          presentation="icon"
-          variant="outline"
+          size="icon-lg"
+          tooltip={labels.next}
+          variant="ghost"
         >
           <ArrowRight aria-hidden="true" />
         </Button>

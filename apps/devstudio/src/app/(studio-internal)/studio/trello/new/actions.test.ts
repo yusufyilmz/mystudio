@@ -7,16 +7,20 @@ const mocks = vi.hoisted(() => ({
   revalidate: vi.fn(),
 }));
 
-vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate }));
-vi.mock("@internal/lib/services/managed-portfolios", () => ({
+vi.mock(import("next/cache"), () => ({ revalidatePath: mocks.revalidate }));
+vi.mock(import("@internal/lib/services/managed-portfolios"), () => ({
   requirePortfolioAdmin: mocks.guard,
 }));
-vi.mock("@/lib/boards/get-config", () => ({ trelloConfig: mocks.config }));
-vi.mock("@internal/trello/service", () => ({
-  TrelloService: class {
-    boardService = { createBoard: mocks.create };
-  },
-}));
+vi.mock(import("@/lib/boards/get-config"), () => ({ trelloConfig: mocks.config }));
+vi.mock(
+  import("@internal/trello/service"),
+  () =>
+    ({
+      TrelloService: class {
+        boardService = { createBoard: mocks.create };
+      },
+    }) as any,
+);
 
 import { createTrelloBoard } from "./actions";
 

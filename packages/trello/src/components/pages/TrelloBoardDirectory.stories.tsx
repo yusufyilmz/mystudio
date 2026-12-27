@@ -7,12 +7,14 @@ const meta = {
   args: { boards: [], createHref: "/studio/trello/new" },
   component: TrelloBoardDirectory,
   id: "trello-src-components-pages-trelloboarddirectory",
+  title: "Trello/Pages/Trello Board Directory",
 } satisfies Meta<typeof TrelloBoardDirectory>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Empty: Story = {
   play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { level: 3, name: "No open boards" })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Create board" })).toHaveAttribute(
       "href",
       "/studio/trello/new",

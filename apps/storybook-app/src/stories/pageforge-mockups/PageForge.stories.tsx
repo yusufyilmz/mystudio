@@ -746,6 +746,8 @@ export const FloatingTools: Story = {
     const original = bounds();
     for (const name of tools) {
       await click(name);
+      await expect(tool(name)).toHaveAttribute("data-slot", "menu-item");
+      await expect(tool(name)).toHaveAttribute("data-active", "true");
       await expect(tool(name)).toHaveAttribute("aria-expanded", "true");
       const transitions = canvas.getByRole("main").getAnimations({ subtree: true });
       await Promise.all(
@@ -779,6 +781,8 @@ export const FloatingTools: Story = {
     await expect(tool("Design")).toHaveAttribute("aria-expanded", "false");
     await expect(tool("Section")).toHaveAttribute("aria-expanded", "true");
     await userEvent.click(canvas.getByRole("tab", { name: "Customize" }));
+    // The close button's focus tooltip handles Escape until its exit animation ends.
+    await waitFor(() => expect(screen.queryByRole("tooltip")).not.toBeInTheDocument());
     await userEvent.keyboard("{Escape}");
     await expect(tool("Section")).toHaveFocus();
     await click("Section");

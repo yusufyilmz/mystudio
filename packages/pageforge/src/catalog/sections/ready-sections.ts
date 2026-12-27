@@ -44,7 +44,7 @@ function questions(): Page {
           layout: "accordion",
         },
       ],
-      header: { title: "Good to know", variant: "display-sm" },
+      header: { size: "lg", title: "Good to know" },
     },
   );
   return kit.page("Questions");

@@ -6,7 +6,7 @@ import { Alert } from "@mystudio/ui/alert";
 import { Button } from "@mystudio/ui/button";
 import { cn } from "@mystudio/ui/cn";
 import { Flex } from "@mystudio/ui/flex";
-import { TextField } from "@mystudio/ui/text-field";
+import { Input } from "@mystudio/ui/input";
 import { Typography } from "@mystudio/ui/typography";
 
 import { trelloActions, trelloSelectors, useTrelloStore } from "../../stores/trello-store";
@@ -48,7 +48,7 @@ interface ErrorAlertProps {
 const ErrorAlert: FC<ErrorAlertProps> = ({ error, onClose }) => (
   <Flex align="center" className="mx-4 mb-2" gap="sm">
     <Alert title={error} variant="destructive" />
-    <Button aria-label="Dismiss error" onClick={onClose} size="sm" type="button" variant="outline">
+    <Button aria-label="Dismiss error" onClick={onClose} size="icon-sm" type="button">
       ✕
     </Button>
   </Flex>
@@ -87,7 +87,7 @@ const EmptyBoardState: FC<EmptyBoardStateProps> = ({ showActions, onAddList }) =
       </Typography>
     </Flex>
     {showActions && (
-      <Button onClick={onAddList} type="button" variant="default">
+      <Button onClick={onAddList} type="button" variant="primary">
         Create your first list
       </Button>
     )}
@@ -117,7 +117,7 @@ const AddListColumn: FC<AddListColumnProps> = ({
     {isAddingList ? (
       <div className="bg-card border-border rounded-lg border p-3 shadow-sm">
         <Flex direction="column" gap="sm">
-          <TextField
+          <Input
             autoFocus
             onChange={(event) => onNameChange(event.target.value)}
             onKeyDown={(event) => {
@@ -251,7 +251,7 @@ export const TrelloBoard: FC<TrelloBoardProps> = ({
             <Flex align="center" justify="between" wrap>
               <Flex align="center" className="min-w-0 flex-1" gap="lg" wrap>
                 {isEditingTitle ? (
-                  <TextField
+                  <Input
                     autoFocus
                     className="min-w-[300px] text-2xl font-bold"
                     onBlur={() => handleUpdateTitle()}
@@ -272,7 +272,7 @@ export const TrelloBoard: FC<TrelloBoardProps> = ({
                     onClick={() => showActions && setIsEditingTitle(true)}
                     title={showActions ? "Click to edit board name" : undefined}
                     type="button"
-                    variant="unstyled"
+                    unstyled
                   >
                     <Heading className="m-0 text-2xl text-white" level={1}>
                       {board.name}

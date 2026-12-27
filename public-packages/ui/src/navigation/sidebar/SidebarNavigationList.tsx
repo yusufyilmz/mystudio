@@ -6,11 +6,8 @@ import { useContext } from "react";
 import { Ellipsis } from "lucide-react";
 
 import { Button } from "../../actions/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "../../overlays/dropdown-menu";
+import { useUiText } from "../../layout/locale";
+import { FloatingPanel } from "../../overlays/floating-panel";
 import { cn } from "../../styles/cn";
 import { navigationMenuShadow } from "../menu-styles";
 import { SidebarCollapsedContext } from "./collapsed-context";
@@ -43,28 +40,28 @@ export type SidebarNavigationListProps = SidebarNavigationListOptions &
   );
 
 function ItemMenu({ name, children }: { name: string; children: ReactNode }) {
+  const uiText = useUiText("sidebarNavigationList");
+
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
+    <FloatingPanel
+      align="start"
+      aria-label={uiText("actionsName", "Actions for {name}", { name })}
+      className={cn("rounded-lg", navigationMenuShadow)}
+      mode="menu"
+      side="right"
+      trigger={
         <Button
-          aria-label={`More actions for ${name}`}
           className="[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/row:opacity-100 [@media(hover:hover)]:group-focus-within/row:opacity-100 [@media(hover:hover)]:data-[state=open]:opacity-100"
-          presentation="icon"
-          size="sm"
+          size="icon-sm"
+          tooltip={uiText("moreActionsName", "More actions for {name}", { name })}
           variant="ghost"
         >
           <Ellipsis aria-hidden="true" />
         </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="start"
-        aria-label={`Actions for ${name}`}
-        className={cn("rounded-lg", navigationMenuShadow)}
-        side="right"
-      >
-        {children}
-      </DropdownMenuContent>
-    </DropdownMenu>
+      }
+    >
+      {children}
+    </FloatingPanel>
   );
 }
 
@@ -77,8 +74,13 @@ export function SidebarNavigationList({
   className,
   ...root
 }: SidebarNavigationListProps) {
+  const uiText = useUiText("sidebarNavigationList");
+
   const collapsed = useContext(SidebarCollapsedContext);
-  const rowClassName = !collapsed && density === "comfortable" ? "h-10" : undefined;
+  const rowClassName = cn(
+    !collapsed && density === "comfortable" && "h-10",
+    !collapsed && "group-data-[variant=container]/sidebar:h-11",
+  );
 
   const rows = (
     <>
@@ -108,7 +110,7 @@ export function SidebarNavigationList({
             className={rowClassName}
             href={more.href}
             icon={<Ellipsis aria-hidden="true" />}
-            label={more.label ?? "More"}
+            label={more.label ?? uiText("more", "More")}
             linkAs={linkAs}
             onClick={more.onSelect}
           />
@@ -117,7 +119,7 @@ export function SidebarNavigationList({
     </>
   );
 
-  const listClassName = "flex flex-col gap-xs";
+  const listClassName = "flex flex-col gap-xs group-data-[variant=container]/sidebar:gap-s";
   if (root.as === "ul") {
     const { as: _as, label: _label, ...props } = root;
     return (
@@ -136,7 +138,7 @@ export function SidebarNavigationList({
   return (
     <section
       aria-label={label}
-      className={cn("flex flex-col gap-xs", className)}
+      className={cn(listClassName, className)}
       data-density={density}
       data-slot="sidebar-navigation-list"
       {...props}
@@ -145,6 +147,7 @@ export function SidebarNavigationList({
         <div
           className={cn(
             "flex min-h-7 items-center px-s text-xs leading-4 font-medium text-muted-foreground",
+            "group-data-[variant=container]/sidebar:min-h-0 group-data-[variant=container]/sidebar:px-0 group-data-[variant=container]/sidebar:uppercase",
             collapsed && "sr-only",
           )}
         >

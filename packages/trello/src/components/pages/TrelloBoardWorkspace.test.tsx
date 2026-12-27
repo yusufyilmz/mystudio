@@ -2,6 +2,22 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { TrelloBoard, TrelloCard, TrelloList } from "../../types";
+import { TrelloCardDialog } from "./TrelloCardDialog";
+
+const prefetch = vi.hoisted(() => vi.fn());
+vi.mock(import("next/link"), async (importOriginal) => {
+  const original = await importOriginal<typeof import("next/link")>();
+  return {
+    ...original,
+    default: (props: React.ComponentProps<typeof original.default>) => {
+      prefetch(props.href, props.prefetch);
+      return <original.default {...props} />;
+    },
+  } as any;
+});
+const replace = vi.hoisted(() => vi.fn());
+vi.mock(import("next/navigation"), () => ({ useRouter: () => ({ replace }) }) as any);
+
 import { TrelloBoardWorkspace } from "./TrelloBoardWorkspace";
 
 const board: TrelloBoard = {
@@ -38,7 +54,7 @@ const card: TrelloCard = {
 describe("Trello workspace", () => {
   afterEach(cleanup);
 
-  it("opens a card from its button, loads comments and sends edited details", async () => {
+  it("renders a linked card with comments and sends edited details", async () => {
     const action = vi.fn().mockResolvedValue({ ok: true });
     const readComments = vi.fn().mockResolvedValue({
       comments: [
@@ -46,26 +62,40 @@ describe("Trello workspace", () => {
       ],
     });
     render(
-      <TrelloBoardWorkspace
+      <TrelloCardDialog
         action={action}
-        board={board}
-        cards={[card]}
+        card={card}
+        closeHref="/board"
+        comments={await readComments()}
         lists={lists}
-        readComments={readComments}
+        reload={readComments}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: card.name }));
     expect(await screen.findByText("Ready for review")).toBeTruthy();
     expect(screen.getByRole("combobox", { name: "Move to list" })).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Publish release notes" } });
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/board"));
     expect(action).toHaveBeenCalledWith({
       cardId: card.id,
       desc: "",
       name: "Publish release notes",
       type: "editCard",
     });
+  });
+
+  it("disables prefetch for every visible card", () => {
+    const cards = [card, { ...card, id: "second", name: "Second" }];
+    render(
+      <TrelloBoardWorkspace
+        action={vi.fn()}
+        board={board}
+        cards={cards}
+        cardsHref="/board/cards"
+        lists={lists}
+      />,
+    );
+    for (const { id } of cards) expect(prefetch).toHaveBeenCalledWith(`/board/cards/${id}`, false);
   });
 
   it("moves the dragged card to the destination column", async () => {
@@ -75,9 +105,12 @@ describe("Trello workspace", () => {
         action={action}
         board={board}
         cards={[card]}
+        cardsHref="/board/cards"
         lists={lists}
-        readComments={vi.fn()}
       />,
+    );
+    expect(screen.getByRole("link", { name: card.name }).getAttribute("href")).toBe(
+      "/board/cards/card",
     );
     fireEvent.drop(screen.getByRole("heading", { name: "Done" }), {
       dataTransfer: { getData: () => card.id },

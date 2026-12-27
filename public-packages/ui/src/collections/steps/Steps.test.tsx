@@ -17,12 +17,28 @@ describe("Steps", () => {
   it("renders a read-only sequence with numbered fallbacks and decorative icons", () => {
     render(<Steps aria-label="Appearance" current={1} items={items} />);
     const list = screen.getByRole("list", { name: "Appearance" });
+    expect(list.getAttribute("data-direction")).toBe("vertical");
     const rows = within(list).getAllByRole("listitem");
     expect(rows).toHaveLength(3);
     expect(rows[0]?.textContent).toContain("1ThemeChoose a preset");
     expect(rows[1]?.getAttribute("aria-current")).toBe("step");
     expect(screen.getByText("palette").closest('[aria-hidden="true"]')).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("staggers read-only content without animating markers or navigation", () => {
+    const { container, rerender } = render(<Steps items={items} />);
+    const bodies = container.querySelectorAll<HTMLElement>('ol > li [data-reveal="rise"]');
+    expect(bodies).toHaveLength(3);
+    expect(bodies[2]?.style.getPropertyValue("--stagger-index")).toBe("2");
+    expect(screen.getByText("palette").closest("[data-reveal]")).toBeNull();
+    rerender(<Steps items={items} scrollVariant={["sweep", "parallax"]} />);
+    expect(container.querySelectorAll('[data-reveal="sweep"] [data-parallax]')).toHaveLength(3);
+    rerender(<Steps items={items} scrollVariant={false} />);
+    expect(container.querySelector("[data-reveal],[data-parallax],[hidden]")).toBeNull();
+    rerender(<Steps items={items} onStepChange={vi.fn()} scrollVariant="sweep" />);
+    expect(container.querySelector("[data-reveal],[data-parallax],[hidden]")).toBeNull();
+    expect(screen.getAllByRole("button")).toHaveLength(3);
   });
 
   it("requests a step change and follows the controlled selection", () => {

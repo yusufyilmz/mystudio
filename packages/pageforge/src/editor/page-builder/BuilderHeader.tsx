@@ -46,20 +46,20 @@ export function BuilderHeader({
         {separate ? "Section design" : "Page design"} · {pageTitle}
       </h1>
       <Button
-        aria-label="Undo"
         disabled={busy || !(unfinished || steps.past.length)}
         onClick={() => step("undo")}
-        presentation="icon"
-        variant="outline"
+        size="icon-lg"
+        tooltip="Undo"
+        variant="ghost"
       >
         <Undo2 />
       </Button>
       <Button
-        aria-label="Redo"
         disabled={busy || !steps.future.length}
         onClick={() => step("redo")}
-        presentation="icon"
-        variant="outline"
+        size="icon-lg"
+        tooltip="Redo"
+        variant="ghost"
       >
         <Redo2 />
       </Button>

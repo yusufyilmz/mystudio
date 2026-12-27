@@ -1,5 +1,7 @@
 "use client";
 
+import { useUiText } from "../../layout/locale";
+
 type WritingOptions = {
   field: "summary" | "projects" | "experiences";
   itemId?: string;
@@ -31,36 +33,48 @@ export function AssistantTools({
   onToneChange,
   onLengthChange,
 }: AssistantToolsProps) {
+  const uiText = useUiText("assistantTools");
+
   return (
     <fieldset
       className="grid min-w-0 gap-s rounded-xl border bg-card p-md text-card-foreground sm:grid-cols-2"
       disabled={disabled}
     >
-      <legend className="px-xs text-base font-semibold">Assistant task</legend>
+      <legend className="px-xs text-base font-semibold">
+        {uiText("assistantTask", "Assistant task")}
+      </legend>
       <SelectField
-        label="What do you want help with?"
+        label={uiText("whatDoWantHelp", "What do you want help with?")}
         onValueChange={(value) => onKindChange(value as AssistantToolsProps["kind"])}
         value={kind}
       >
-        <SelectItem value="edit">General editing</SelectItem>
-        <SelectItem value="writing">Improve selected writing</SelectItem>
-        <SelectItem value="feedback">Review portfolio quality</SelectItem>
+        <SelectItem value="edit">{uiText("generalEditing", "General editing")}</SelectItem>
+        <SelectItem value="writing">
+          {uiText("improveSelectedWriting", "Improve selected writing")}
+        </SelectItem>
+        <SelectItem value="feedback">
+          {uiText("reviewPortfolioQuality", "Review portfolio quality")}
+        </SelectItem>
       </SelectField>
       {kind === "writing" && (
         <>
           <SelectField
-            label="Source field"
+            label={uiText("sourceField", "Source field")}
             onValueChange={(field) => onFieldChange(field as WritingOptions["field"])}
             value={writing.field}
           >
-            <SelectItem value="summary">Summary</SelectItem>
-            <SelectItem value="projects">Project description</SelectItem>
-            <SelectItem value="experiences">Experience bullets</SelectItem>
+            <SelectItem value="summary">{uiText("summary", "Summary")}</SelectItem>
+            <SelectItem value="projects">
+              {uiText("projectDescription", "Project description")}
+            </SelectItem>
+            <SelectItem value="experiences">
+              {uiText("experienceBullets", "Experience bullets")}
+            </SelectItem>
           </SelectField>
           {writing.field !== "summary" && (
             <SelectField
-              emptyLabel="Select an item"
-              label="Source item"
+              emptyLabel={uiText("selectItem", "Select an item")}
+              label={uiText("sourceItem", "Source item")}
               onValueChange={(itemId) => onItemChange(itemId)}
               value={writing.itemId ?? ""}
             >
@@ -72,33 +86,37 @@ export function AssistantTools({
             </SelectField>
           )}
           <SelectField
-            label="Writing tone"
+            label={uiText("writingTone", "Writing tone")}
             onValueChange={(tone) => onToneChange(tone as WritingOptions["tone"])}
             value={writing.tone}
           >
-            <SelectItem value="professional">Professional</SelectItem>
-            <SelectItem value="friendly">Friendly</SelectItem>
-            <SelectItem value="direct">Direct</SelectItem>
+            <SelectItem value="professional">{uiText("professional", "Professional")}</SelectItem>
+            <SelectItem value="friendly">{uiText("friendly", "Friendly")}</SelectItem>
+            <SelectItem value="direct">{uiText("direct", "Direct")}</SelectItem>
           </SelectField>
           <SelectField
-            label="Writing length"
+            label={uiText("writingLength", "Writing length")}
             onValueChange={(length) => onLengthChange(length as WritingOptions["length"])}
             value={writing.length}
           >
-            <SelectItem value="concise">Concise</SelectItem>
-            <SelectItem value="standard">Standard</SelectItem>
-            <SelectItem value="detailed">Detailed</SelectItem>
+            <SelectItem value="concise">{uiText("concise", "Concise")}</SelectItem>
+            <SelectItem value="standard">{uiText("standard", "Standard")}</SelectItem>
+            <SelectItem value="detailed">{uiText("detailed", "Detailed")}</SelectItem>
           </SelectField>
           <p>
-            Only the selected source text is sent for rewriting. Verify that the alternative
-            preserves every fact before accepting.
+            {uiText(
+              "writingHelp",
+              "Only the selected source text is sent for rewriting. Verify that the alternative preserves every fact before accepting.",
+            )}
           </p>
         </>
       )}
       {kind === "feedback" && (
         <p>
-          Assess supplied content by section. Missing facts become recommendations requiring your
-          input, never invented achievements. Analysis does not change your draft.
+          {uiText(
+            "reviewHelp",
+            "Assess supplied content by section. Missing facts become recommendations requiring your input, never invented achievements. Analysis does not change your draft.",
+          )}
         </p>
       )}
     </fieldset>

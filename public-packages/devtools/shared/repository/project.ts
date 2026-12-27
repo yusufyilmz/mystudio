@@ -31,3 +31,9 @@ export function hostDirectory() {
   }
   return dirname(manifest);
 }
+
+/** The database can be shared while the host still owns its environment file. */
+export function supabaseDirectory() {
+  const workdir = settings.supabase?.workdir;
+  return workdir === undefined ? hostDirectory() : projectPath(repoRoot, workdir);
+}

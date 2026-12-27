@@ -10,10 +10,10 @@ const mocks = vi.hoisted(() => ({
   workspace: vi.fn(),
 }));
 
-vi.mock("@/lib/auth/get-auth", () => ({ requireWorkspace: mocks.workspace }));
-vi.mock("@internal/lib/services/rate-limits", () => ({ allowStudioAssistant: mocks.rate }));
-vi.mock("@internal/assistant/jobs", () => ({ proposeInterviewPrep: mocks.prep }));
-vi.mock("@/lib/billing/server", () => {
+vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: mocks.workspace }));
+vi.mock(import("@internal/lib/services/rate-limits"), () => ({ allowStudioAssistant: mocks.rate }));
+vi.mock(import("@internal/assistant/jobs"), () => ({ proposeInterviewPrep: mocks.prep }));
+vi.mock(import("@/lib/billing/server"), () => {
   return {
     createPremiumUsage: () => ({
       cancel: mocks.cancel,
@@ -21,7 +21,7 @@ vi.mock("@/lib/billing/server", () => {
       reserve: mocks.reserve,
     }),
     premiumAiConfigured: () => Boolean(process.env.OPENAI_API_KEY),
-  };
+  } as any;
 });
 
 import { ProfileAccessError } from "@internal/lib/services/profile";

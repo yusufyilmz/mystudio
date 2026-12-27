@@ -1,7 +1,10 @@
+"use client";
+
 import type { ReactNode } from "react";
 
 import { Button } from "../../actions/button";
 import { Badge } from "../../feedback/badge";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 
@@ -27,6 +30,8 @@ export function PreviewFrame({
   onOpenPreview,
   className,
 }: PreviewFrameProps) {
+  const uiText = useUiText("previewFrame");
+
   return (
     <div
       className={cn(
@@ -48,7 +53,7 @@ export function PreviewFrame({
           {address}
         </span>
         <Badge variant={mode === "draft" ? "outline" : "secondary"}>
-          {mode === "draft" ? "Private draft" : "Live"}
+          {mode === "draft" ? uiText("privateDraft", "Private draft") : uiText("live", "Live")}
         </Badge>
       </div>
       <div className="@container grid min-w-0 content-start gap-sm bg-background p-sm">
@@ -64,7 +69,7 @@ export function PreviewFrame({
           )}
           {onOpenPreview && (
             <Button onClick={onOpenPreview} size="sm" type="button" variant="outline">
-              Open preview
+              {uiText("openPreview", "Open preview")}
             </Button>
           )}
         </footer>

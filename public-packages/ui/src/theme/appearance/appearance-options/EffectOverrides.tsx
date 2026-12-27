@@ -11,13 +11,13 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "../../../collections/accordion";
-import { useAppearanceText } from "../../providers/labels/appearance-config-context";
 import {
   appearanceLabel,
   type EffectVariable,
   effectOptions,
   isAppearanceValue,
 } from "../../variables";
+import { useAppearanceText } from "../appearance-text";
 import type { ControlledAppearanceOptionsProps } from "./ControlledAppearanceOptions";
 import { matchingEffects } from "./search";
 
@@ -179,7 +179,7 @@ export function EffectOverrides({
                             if (event.pointerType === "mouse") playSpring(event.currentTarget);
                           }}
                           type="button"
-                          variant="unstyled"
+                          unstyled
                         >
                           <EffectPreview effect={key} value={value} />
                           <span className="appearance-label">{valueName(key, value)}</span>

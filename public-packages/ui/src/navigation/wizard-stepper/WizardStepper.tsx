@@ -1,3 +1,6 @@
+"use client";
+
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 
@@ -74,10 +77,13 @@ export function WizardStepper({
   current,
   error = false,
   errorMessage,
-  label = "Progress",
+  label: labelProp,
   steps,
   viewport = "desktop",
 }: WizardStepperProps) {
+  const uiText = useUiText("wizardStepper");
+  const label = labelProp === undefined ? uiText("progress", "Progress") : labelProp;
+
   return (
     <nav
       aria-label={label}
@@ -111,7 +117,12 @@ export function WizardStepper({
         role={error ? "alert" : undefined}
         variant="inherit"
       >
-        {error && errorMessage ? errorMessage : `Step ${current} of ${steps.length}`}
+        {error && errorMessage
+          ? errorMessage
+          : uiText("stepStepCount", "Step {step} of {count}", {
+              count: steps.length,
+              step: current,
+            })}
       </Typography>
     </nav>
   );

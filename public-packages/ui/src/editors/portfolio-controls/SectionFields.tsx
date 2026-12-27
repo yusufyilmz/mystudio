@@ -1,5 +1,6 @@
 "use client";
 
+import { useUiText } from "../../layout/locale";
 import { EditorField } from "./PortfolioFields";
 import { editorPanelStyles } from "./styles";
 import type { EditorFieldProps } from "./types";
@@ -19,11 +20,16 @@ export type SectionFieldsProps =
     } & Coordinates);
 
 export function SectionFields(props: SectionFieldsProps) {
+  const uiText = useUiText("sectionFields");
+
   switch (props.variant) {
     case "pull-quote":
       return (
         <p className="text-sm text-muted-foreground">
-          Add the passage first and use the second item for the pull quote.
+          {uiText(
+            "addPassageFirstUse",
+            "Add the passage first and use the second item for the pull quote.",
+          )}
         </p>
       );
     case "caption":
@@ -31,49 +37,75 @@ export function SectionFields(props: SectionFieldsProps) {
         <EditorField
           {...props.caption}
           hint="Appears below the first item’s cover image."
-          label="Featured work caption"
+          label={uiText("featuredWorkCaption", "Featured work caption")}
         />
       );
     case "certifications":
       return (
         <fieldset className={editorPanelStyles.panel}>
-          <legend className={editorPanelStyles.legend}>Certification and license details</legend>
+          <legend className={editorPanelStyles.legend}>
+            {uiText("certificationLicenseDetails", "Certification and license details")}
+          </legend>
           <p className={editorPanelStyles.description}>
-            Enter each issuer in Item details, the issue date in Date or period, and optional
-            credential references in Features or bullet points.
+            {uiText(
+              "credentialHelp",
+              "Enter each issuer in Item details, the issue date in Date or period, and optional credential references in Features or bullet points.",
+            )}
           </p>
           {props.entries.map(({ id, title, ...field }) => (
-            <EditorField {...field} key={id} label={`Expiry or renewal for ${title}`} />
+            <EditorField
+              {...field}
+              key={id}
+              label={uiText("expiryOrRenewalTitle", "Expiry or renewal for {title}", { title })}
+            />
           ))}
         </fieldset>
       );
     case "coordinates":
       return (
         <>
-          <EditorField {...props.latitude} label="Latitude" type="number" />
-          <EditorField {...props.longitude} label="Longitude" type="number" />
+          <EditorField {...props.latitude} label={uiText("latitude", "Latitude")} type="number" />
+          <EditorField
+            {...props.longitude}
+            label={uiText("longitude", "Longitude")}
+            type="number"
+          />
         </>
       );
     case "location-hours":
       return (
         <fieldset className={editorPanelStyles.panel}>
-          <legend className={editorPanelStyles.legend}>Location and opening hours</legend>
+          <legend className={editorPanelStyles.legend}>
+            {uiText("locationOpeningHours", "Location and opening hours")}
+          </legend>
           <p className={editorPanelStyles.description}>
-            Put the location name and address in the first item. Use each remaining item for a day
-            or range of days and its hours.
+            {uiText(
+              "openingHoursHelp",
+              "Put the location name and address in the first item. Use each remaining item for a day or range of days and its hours.",
+            )}
           </p>
           <SectionFields
             latitude={props.latitude}
             longitude={props.longitude}
             variant="coordinates"
           />
-          <EditorField {...props.directions} label="Directions link" type="url" />
+          <EditorField
+            {...props.directions}
+            label={uiText("directionsLink", "Directions link")}
+            type="url"
+          />
           {props.location && (
             <>
-              <EditorField {...props.location.label} label="Map label" />
-              <EditorField {...props.location.note} label="Location note" />
-              <EditorField {...props.location.timeZone} label="Time zone" />
-              <EditorField {...props.location.hoursNote} label="Opening hours note" />
+              <EditorField {...props.location.label} label={uiText("mapLabel", "Map label")} />
+              <EditorField
+                {...props.location.note}
+                label={uiText("locationNote", "Location note")}
+              />
+              <EditorField {...props.location.timeZone} label={uiText("timeZone", "Time zone")} />
+              <EditorField
+                {...props.location.hoursNote}
+                label={uiText("openingHoursNote", "Opening hours note")}
+              />
             </>
           )}
         </fieldset>

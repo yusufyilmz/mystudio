@@ -14,11 +14,11 @@ export const SocialLinks = ({ profile }: SocialLinksOptions) => {
           <TooltipTrigger asChild>
             <Button
               aria-label="LinkedIn"
-              className="size-10 rounded-full p-0 [&_svg]:size-6"
+              className="rounded-full [&_svg]:size-6"
               href={profile.linkedin}
               rel="noopener noreferrer"
+              size="icon-xl"
               target="_blank"
-              variant="outline"
             >
               <SocialIcon kind="linkedin" />
             </Button>
@@ -32,11 +32,11 @@ export const SocialLinks = ({ profile }: SocialLinksOptions) => {
           <TooltipTrigger asChild>
             <Button
               aria-label={text.email}
-              className="size-10 rounded-full p-0 [&_svg]:size-6"
+              className="rounded-full [&_svg]:size-6"
               href={`mailto:${profile.email}`}
               rel="noopener noreferrer"
+              size="icon-xl"
               target="_blank"
-              variant="outline"
             >
               <SocialIcon kind="email" />
             </Button>
@@ -50,11 +50,11 @@ export const SocialLinks = ({ profile }: SocialLinksOptions) => {
           <TooltipTrigger asChild>
             <Button
               aria-label="GitHub"
-              className="size-10 rounded-full p-0 [&_svg]:size-6"
+              className="rounded-full [&_svg]:size-6"
               href={profile.github}
               rel="noopener noreferrer"
+              size="icon-xl"
               target="_blank"
-              variant="outline"
             >
               <SocialIcon kind="github" />
             </Button>
@@ -67,11 +67,11 @@ export const SocialLinks = ({ profile }: SocialLinksOptions) => {
           <TooltipTrigger asChild>
             <Button
               aria-label={text.phone}
-              className="size-10 rounded-full p-0 [&_svg]:size-6"
+              className="rounded-full [&_svg]:size-6"
               href={`tel:${profile.phone.replaceAll(" ", "")}`}
               rel="noopener noreferrer"
+              size="icon-xl"
               target="_blank"
-              variant="outline"
             >
               <SocialIcon kind="phone" />
             </Button>

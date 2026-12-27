@@ -4,7 +4,7 @@ import { Mail, MapPin } from "lucide-react";
 
 import { Card } from "../../cards/card";
 import { Section } from "../../section/section";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { CollectionFrame } from "../CollectionFrame";
 import { SectionItemContent } from "../content/SectionItemContent";
 import { SectionItems } from "../content/SectionItems";

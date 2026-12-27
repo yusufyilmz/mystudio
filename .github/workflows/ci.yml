@@ -234,12 +234,13 @@ jobs:
         run: pnpm test:e2e:devportfolio
       - name: Retain fixture screenshots
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mydevportfolio-browser
           path: apps/devportfolio/test-results/**/*.png
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 3
 
   browser-studio:
     # Switched off for now. Restore the condition to run Studio browser and visual tests:

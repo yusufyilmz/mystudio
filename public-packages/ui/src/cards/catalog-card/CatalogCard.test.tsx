@@ -22,6 +22,28 @@ describe("CatalogItemCard", () => {
     expect(screen.getByText("Flexible layout")).toBeTruthy();
   });
 
+  it("uses CardContent for both previews and the copy in a single article", () => {
+    render(
+      <CatalogItemCard
+        hoverMedia={<span>Inside</span>}
+        kind="template"
+        media={<span>Cover</span>}
+        primaryAction={{ href: "/start", icon: <svg data-testid="start" />, label: "Start" }}
+        summary="A guide to the coast."
+        title="Atlas"
+      />,
+    );
+    const card = screen.getByRole("article");
+    const content = card.querySelector("[data-slot=card-content]");
+    expect(content?.contains(screen.getByText("Cover"))).toBe(true);
+    expect(content?.contains(screen.getByRole("heading", { name: "Atlas" }))).toBe(true);
+    expect(content?.contains(screen.getByText("A guide to the coast."))).toBe(true);
+    expect(screen.getByText("Inside").closest("[inert]")?.getAttribute("aria-hidden")).toBe("true");
+    const link = screen.getByRole("link", { name: "Start" });
+    expect(link.contains(screen.getByTestId("start"))).toBe(true);
+    expect(link.getAttribute("data-variant")).toBe("ghost");
+  });
+
   it("marks the state on the root and labels selected and unavailable", () => {
     const { rerender, container } = render(
       <CatalogItemCard kind="app" state="selected" title="A" />,
@@ -29,13 +51,51 @@ describe("CatalogItemCard", () => {
     const root = container.querySelector("[data-slot='catalog-item-card']");
     expect(root?.getAttribute("data-state")).toBe("selected");
     expect(root?.classList.contains("shadow-md")).toBe(true);
-    expect(root?.classList.contains("border-2")).toBe(true);
+    expect(root?.getAttribute("data-border-effect")).toBe("gradient");
     expect(screen.getByText("Selected")).toBeTruthy();
 
     rerender(<CatalogItemCard kind="app" state="unavailable" title="A" />);
     expect(root?.classList.contains("shadow-md")).toBe(true);
-    expect(root?.classList.contains("border-2")).toBe(false);
+    expect(root?.hasAttribute("data-border-effect")).toBe(false);
     expect(screen.getByText("Unavailable")).toBeTruthy();
+  });
+
+  it("keeps the card static and removes preview effects when unavailable", () => {
+    const { rerender } = render(
+      <CatalogItemCard
+        kind="page"
+        media={<span>Home</span>}
+        state="selected"
+        title="Atlas"
+        zoomMedia
+      />,
+    );
+    const root = screen.getByRole("article");
+    expect(root.hasAttribute("data-hover")).toBe(false);
+    expect(
+      screen
+        .getByText("Home")
+        .parentElement?.classList.contains("motion-safe:transition-transform"),
+    ).toBe(true);
+    expect(root.querySelector("[data-layer=gradient]")).toBeTruthy();
+    expect(root.querySelector("[data-lighting=accent]")).toBeTruthy();
+    rerender(
+      <CatalogItemCard
+        hoverMedia={<span>Inside</span>}
+        kind="page"
+        media={<span>Home</span>}
+        primaryAction={{ href: "/start", label: "Start" }}
+        state="unavailable"
+        title="Atlas"
+        zoomMedia
+      />,
+    );
+    expect(root.querySelector("[data-lighting=accent]")).toBeNull();
+    expect(root.querySelector("[data-layer=gradient]")).toBeNull();
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.getByRole("button", { name: "Start" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.queryByText("Inside")).toBeNull();
+    expect(screen.getByText("Home").parentElement?.dataset.slot).toBe("card-content-media");
   });
 
   it("disables click actions when unavailable", () => {
@@ -64,8 +124,15 @@ describe("CatalogItemCard", () => {
         title="A"
       />,
     );
-    expect(screen.getByRole("link", { name: "Edit" }).getAttribute("href")).toBe("/edit");
-    fireEvent.click(screen.getByRole("button", { name: "Preview" }));
+    const edit = screen.getByRole("link", { name: "Edit" });
+    expect(edit.getAttribute("href")).toBe("/edit");
+    expect(edit.textContent).toBe("Edit");
+    expect(edit.getAttribute("data-variant")).toBe("outline");
+    const preview = screen.getByRole("button", { name: "Preview" });
+    expect(preview.getAttribute("data-variant")).toBe("ghost");
+    expect(preview.textContent).toBe("");
+    expect(preview.querySelector("svg")).toBeTruthy();
+    fireEvent.click(preview);
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 });

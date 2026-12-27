@@ -13,6 +13,7 @@ import { Alert } from "../../feedback/alert";
 import { DecorativeIcon } from "../../icons/DecorativeIcon";
 import { GoogleIcon } from "../../icons/GoogleIcon";
 import { Background } from "../../layout/background";
+import { useUiText } from "../../layout/locale";
 import { Separator } from "../../layout/separator";
 import { cn } from "../../styles/cn";
 import { Eyebrow } from "../../typography/eyebrow";
@@ -64,10 +65,9 @@ function GoogleSignInButton({
   const { pending } = useFormStatus();
   return (
     <Button
-      appearance="glass"
       className="min-h-10 w-full"
       disabled={busy || pending}
-      motion="lift"
+      hoverEffect="lift"
       type="submit"
       variant="outline"
     >
@@ -139,6 +139,106 @@ function BrandedLogin({
   );
 }
 
+function LoginHeading({
+  description,
+  dialog,
+  eyebrow,
+  showHeading,
+  title,
+}: {
+  description: ReactNode;
+  dialog: boolean;
+  eyebrow: string;
+  showHeading: boolean;
+  title: ReactNode;
+}) {
+  const Heading = dialog ? "h2" : "h1";
+  return (
+    <div className={showHeading ? "grid gap-xs" : "sr-only"}>
+      <Eyebrow className={cn("text-xs tracking-[0.08em]", dialog && "pe-10")}>{eyebrow}</Eyebrow>
+      <Heading className="font-heading text-[clamp(1.75rem,2.5vw,2rem)] leading-[1.15] tracking-[-0.025em] wrap-anywhere">
+        {title}
+      </Heading>
+      <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">{description}</p>
+    </div>
+  );
+}
+
+function LoginCard({
+  backHref,
+  backLabel,
+  backgroundMotion,
+  branded,
+  children,
+  contentId,
+}: {
+  backHref?: string;
+  backLabel: string;
+  backgroundMotion?: "static" | "float";
+  branded: boolean;
+  children: ReactNode;
+  contentId: string;
+}) {
+  return (
+    <Card
+      borderEffect="beam"
+      className={cn(
+        "auth-login grid w-full min-w-0 content-start gap-md rounded-2xl p-lg text-card-foreground shadow-sm",
+        backgroundMotion && "relative isolate overflow-hidden",
+        !branded && "mx-auto my-lg max-w-md",
+      )}
+      id={contentId}
+      layout="custom"
+      surface="frosted"
+    >
+      {backgroundMotion && (
+        <Background
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10"
+          data-login-background={backgroundMotion}
+          effect="orbs"
+          fill="transparent"
+          radius="none"
+        />
+      )}
+      {children}
+      {backHref && (
+        <Button className="w-fit" href={backHref} variant="ghost">
+          {backLabel}
+        </Button>
+      )}
+    </Card>
+  );
+}
+
+function useLoginPanelText() {
+  const uiText = useUiText("loginPanel");
+  const eyebrow = uiText("eyebrow", "WELCOME BACK");
+  const submitLabel = uiText("submitLabel", "Sign in");
+
+  const backLabel = uiText("backLabel", "← Back");
+  const copy = {
+    ...loginLabels,
+    access: uiText("access", loginLabels.access),
+    email: uiText("email", loginLabels.email),
+    failure: uiText("failure", loginLabels.failure),
+    google: uiText("google", loginLabels.google),
+    hidePassword: uiText("hidePassword", loginLabels.hidePassword),
+    invalidEmail: uiText("invalidEmail", loginLabels.invalidEmail),
+    invalidEmailHint: uiText("invalidEmailHint", loginLabels.invalidEmailHint),
+    localFailure: uiText("localFailure", loginLabels.localFailure),
+    localLogin: uiText("localLogin", loginLabels.localLogin),
+    localNotice: uiText("localNotice", loginLabels.localNotice),
+    orEmail: uiText("orEmail", loginLabels.orEmail),
+    password: uiText("password", loginLabels.password),
+    showPassword: uiText("showPassword", loginLabels.showPassword),
+    signingIn: uiText("signingIn", loginLabels.signingIn),
+    visualDescription: uiText("visualDescription", loginLabels.visualDescription),
+    visualTitle: uiText("visualTitle", loginLabels.visualTitle),
+  };
+  return { backLabel, copy, eyebrow, submitLabel };
+}
+
 export function LoginPanel({
   initialError = "",
   labels,
@@ -147,11 +247,9 @@ export function LoginPanel({
   successPath,
   title,
   description,
-  eyebrow = "WELCOME BACK",
-  submitLabel = "Sign in",
   backHref = "/",
-  backLabel = "← Back",
   contentId = "auth-content",
+  layout = "page",
   brand,
   brandActions,
   showBrandRow = true,
@@ -162,6 +260,7 @@ export function LoginPanel({
   notice,
   showHeading = true,
   showProviderIcon = true,
+  ...textOverrides
 }: {
   initialError?: string;
   labels?: Partial<typeof loginLabels>;
@@ -175,6 +274,7 @@ export function LoginPanel({
   backHref?: string;
   backLabel?: string;
   contentId?: string;
+  layout?: "page" | "dialog";
   brand?: string;
   brandActions?: ReactNode;
   /** Turn off when the host already shows its brand in a page header. */
@@ -189,7 +289,13 @@ export function LoginPanel({
   showHeading?: boolean;
   showProviderIcon?: boolean;
 }) {
-  const copy = { ...loginLabels, ...labels };
+  const defaults = useLoginPanelText();
+  const {
+    eyebrow = defaults.eyebrow,
+    submitLabel = defaults.submitLabel,
+    backLabel = defaults.backLabel,
+  } = textOverrides;
+  const copy = { ...defaults.copy, ...labels };
   const [submitError, showError] = useState<string>();
   const error = submitError ?? initialError;
   const [busy, setBusy] = useState(false);
@@ -197,35 +303,16 @@ export function LoginPanel({
   const [emailIssue, setEmailIssue] = useState(false);
   const [rejected, setRejected] = useState(false);
   const emailError = `${contentId}-${emailErrorId}`;
-  const panel = (
-    <Card
-      borderEffect="beam"
-      className={cn(
-        "auth-login grid w-full min-w-0 content-start gap-md rounded-2xl p-lg text-card-foreground shadow-sm",
-        backgroundMotion && "relative isolate overflow-hidden",
-        !brand && "mx-auto my-lg max-w-md",
-      )}
-      id={contentId}
-      layout="custom"
-      material="frosted"
-    >
-      {backgroundMotion && (
-        <Background
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10"
-          data-login-background={backgroundMotion}
-          effect="orbs"
-          radius="none"
-          surface="transparent"
-        />
-      )}
-      <div className={showHeading ? "grid gap-xs" : "sr-only"}>
-        <Eyebrow className="text-xs tracking-[0.08em]">{eyebrow}</Eyebrow>
-        <h1 className="font-heading text-[clamp(1.75rem,2.5vw,2rem)] leading-[1.15] tracking-[-0.025em] wrap-anywhere">
-          {title}
-        </h1>
-        <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">{description}</p>
-      </div>
+  const dialog = layout === "dialog";
+  const form = (
+    <>
+      <LoginHeading
+        description={description}
+        dialog={dialog}
+        eyebrow={eyebrow}
+        showHeading={showHeading}
+        title={title}
+      />
       {googleAction && (
         <form
           action={googleAction}
@@ -324,11 +411,10 @@ export function LoginPanel({
             />
           </Label>
           <Button
-            aria-label={showPassword ? copy.hidePassword : copy.showPassword}
             className="absolute end-1 bottom-1"
             onClick={() => setShowPassword(!showPassword)}
-            presentation="icon"
-            size="sm"
+            size="icon-sm"
+            tooltip={showPassword ? copy.hidePassword : copy.showPassword}
             type="button"
             variant="ghost"
           >
@@ -336,10 +422,10 @@ export function LoginPanel({
           </Button>
         </div>
         <Button
-          appearance="aurora"
           className="min-h-10 w-full"
           disabled={busy}
-          motion="sweep"
+          effect="aurora"
+          hoverEffect="sweep"
           type="submit"
         >
           <DecorativeIcon className="rtl:-scale-x-100" icon={LogIn} />
@@ -352,10 +438,9 @@ export function LoginPanel({
       {localTestEndpoint && (
         <div className="local-test-login grid gap-xs">
           <Button
-            appearance="glass"
             className="min-h-10 w-full"
             disabled={busy}
-            motion="lift"
+            hoverEffect="lift"
             onClick={async () => {
               showError("");
               setRejected(false);
@@ -381,13 +466,30 @@ export function LoginPanel({
           <p className="text-xs text-muted-foreground">{copy.localNotice}</p>
         </div>
       )}
-      <Button className="w-fit" href={backHref} variant="text">
-        {backLabel}
-      </Button>
-    </Card>
+    </>
   );
-
   const footnote = notice && <div className="mx-auto mt-md max-w-2xl text-center">{notice}</div>;
+
+  if (dialog && !(brand && visual)) {
+    return (
+      <div className="auth-login min-w-0" id={contentId}>
+        <div className="grid gap-md">{form}</div>
+        {footnote}
+      </div>
+    );
+  }
+
+  const panel = (
+    <LoginCard
+      backgroundMotion={backgroundMotion}
+      backHref={dialog ? undefined : backHref}
+      backLabel={backLabel}
+      branded={Boolean(brand)}
+      contentId={contentId}
+    >
+      {form}
+    </LoginCard>
+  );
 
   if (!brand) {
     return (

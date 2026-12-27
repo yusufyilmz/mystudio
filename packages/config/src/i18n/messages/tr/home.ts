@@ -195,8 +195,6 @@ export const homeTr: HomeMessages = {
     navQuestions: "Sorular",
     signIn: "Giriş yap",
     switchLanguage: "Dili değiştir",
-    switchToDark: "Koyu temaya geç",
-    switchToLight: "Açık temaya geç",
   },
   homeHeroSection: {
     createPage: "Sayfa oluştur",

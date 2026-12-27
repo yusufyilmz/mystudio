@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { AccountStatus } from "../../components/billing/AccountOverview";
 import { billingResponseSchema, profileStatusSchema } from "../../lib/billing/premium-status";
-import type { BillingSummaryRead, ProfileStatusRead } from "../../types/billing/types";
+import type {
+  AccountStatus,
+  BillingSummaryRead,
+  ProfileStatusRead,
+} from "../../types/billing/types";
 
 export function useAccountStatus(readProfile: ProfileStatusRead, readSummary: BillingSummaryRead) {
   const [data, setData] = useState<AccountStatus | null>(null);

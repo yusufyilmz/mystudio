@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Header } from "./Header";
 
@@ -34,13 +34,13 @@ describe("Header", () => {
     expect(banner.className).toContain("min-h-[3.75rem]");
   });
 
-  it("supports portfolio navigation and a menu trigger together on tablet", () => {
+  it("shows portfolio navigation alongside settings on tablet", () => {
     render(
       <Header
-        actions={<button type="button">Open menu</button>}
         context="portfolio"
         leading="Portfolio"
         navigation={<nav aria-label="Sections">About</nav>}
+        settings={<button type="button">Appearance</button>}
         viewport="tablet"
       />,
     );
@@ -49,12 +49,51 @@ describe("Header", () => {
     expect(banner.dataset.context).toBe("portfolio");
     expect(banner.dataset.viewport).toBe("tablet");
     expect(screen.getByRole("navigation", { name: "Sections" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Open menu" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Appearance" })).toBeTruthy();
   });
 
-  it("renders search beside navigation", () => {
-    render(<Header search={<input aria-label="Search" />} />);
-    expect(screen.getByRole("textbox", { name: "Search" })).toBeTruthy();
+  it("leaves search out unless a callback is provided", () => {
+    render(<Header actions={<button type="button">Custom action</button>} />);
+    expect(screen.queryByRole("button", { name: "Search" })).toBeNull();
+    expect(screen.queryByRole("searchbox", { hidden: true })).toBeNull();
+    expect(screen.getByRole("button", { name: "Custom action" })).toBeTruthy();
+  });
+
+  it("opens the shared field with onSearch alone and submits the query once", () => {
+    const onSearch = vi.fn();
+    render(<Header onSearch={onSearch} />);
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    const field = screen.getByRole<HTMLInputElement>("searchbox", { name: "Search" });
+    expect(field.closest('[data-slot="search-bar"]')).toBeTruthy();
+    fireEvent.change(field, { target: { value: "Design system" } });
+    expect(onSearch).not.toHaveBeenCalled();
+    if (!field.form) throw new Error("Missing search form");
+    fireEvent.submit(field.form);
+    expect(onSearch).toHaveBeenCalledExactlyOnceWith("Design system");
+  });
+
+  it("expands search before the actions and restores focus without losing the query", () => {
+    render(
+      <Header
+        actions={<button type="button">Messages</button>}
+        onSearch={vi.fn()}
+        searchLabels={{ close: "Aramayı kapat", search: "İlan ara" }}
+      />,
+    );
+    const toggle = screen.getByRole("button", { expanded: false, name: "İlan ara" });
+    expect(screen.getAllByRole("button")[0]).toBe(toggle);
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    fireEvent.click(toggle);
+    const field = screen.getByRole("searchbox", { name: "İlan ara" });
+    expect(document.activeElement).toBe(field);
+    fireEvent.change(field, { target: { value: "saat" } });
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    expect(document.activeElement).toBe(toggle);
+    fireEvent.click(toggle);
+    expect(screen.getByDisplayValue("saat")).toBe(field);
+    fireEvent.click(screen.getByRole("button", { expanded: true, name: "Aramayı kapat" }));
+    expect(screen.queryByRole("searchbox")).toBeNull();
   });
 
   it("lets the caller override tablet padding and gap", () => {

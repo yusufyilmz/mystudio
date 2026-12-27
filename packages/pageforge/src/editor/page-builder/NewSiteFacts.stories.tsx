@@ -11,6 +11,7 @@ const meta = {
     return () => forgetNewSiteFacts("story-new-site");
   },
   component: NewSiteFacts,
+  title: "PageForge/Page Builder/New Site Facts",
 } satisfies Meta<typeof NewSiteFacts>;
 
 export default meta;

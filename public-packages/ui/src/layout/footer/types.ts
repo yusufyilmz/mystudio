@@ -1,8 +1,14 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { ElementType, HTMLAttributes, ReactNode } from "react";
 
 export type FooterViewport = "desktop" | "mobile" | "responsive";
 
-export type FooterLink = { id?: string; href: string; label: ReactNode; external?: boolean };
+export type FooterLink = {
+  linkAs?: ElementType;
+  id?: string;
+  href: string;
+  label: ReactNode;
+  external?: boolean;
+};
 
 export type FooterLinkGroup = {
   title: string;

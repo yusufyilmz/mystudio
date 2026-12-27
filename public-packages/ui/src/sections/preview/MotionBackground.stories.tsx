@@ -23,6 +23,7 @@ const meta = {
       </a>
     </div>
   ),
+  title: "UI/Sections/Preview/Motion Background",
 } satisfies Meta<typeof MotionBackground>;
 export default meta;
 type Story = StoryObj<typeof meta>;

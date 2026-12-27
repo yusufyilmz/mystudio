@@ -1,7 +1,7 @@
 import { cn } from "cn";
 
 import { SectionFrame } from "../../section/section-frame";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import type { SectionProps } from "../types";
 
 export function HeadingSection(props: SectionProps) {
@@ -19,15 +19,15 @@ export function HeadingSection(props: SectionProps) {
       heading={
         <SectionHeading
           className={cn(
-            "before:mb-xs before:h-0.5 before:w-14 before:rounded-full before:bg-primary @min-[40rem]:[&_[data-heading-variant]]:text-6xl",
+            "before:mb-xs before:h-0.5 before:w-14 before:rounded-full before:bg-primary @min-[40rem]:[&_[data-heading-size]]:text-6xl",
             alignment === "center" && "before:justify-self-center [&_p]:mx-auto",
             alignment === "right" && "before:justify-self-end [&_p]:ms-auto",
           )}
           description={section.options?.description}
           id={`${section.id}-heading`}
           level={2}
+          size="lg"
           title={section.title}
-          variant="display"
         />
       }
       id={section.id}

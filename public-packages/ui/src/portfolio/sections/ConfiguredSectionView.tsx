@@ -1,4 +1,5 @@
 import { Media } from "../../displays/media";
+import { UiText } from "../../layout/locale";
 import { Section } from "../../section/section";
 import { SectionCollection } from "../../section/section-collection";
 import type { SectionItem } from "../../section/types";
@@ -146,7 +147,9 @@ export function ConfiguredSectionView({
       content: (
         <p>
           {educationPlaceholders.institution}{" "}
-          <span className="text-muted-foreground">(example)</span>
+          <span className="text-muted-foreground">
+            <UiText english="(example)" group="configuredSectionView" message="example" />
+          </span>
         </p>
       ),
       id: "education-example",

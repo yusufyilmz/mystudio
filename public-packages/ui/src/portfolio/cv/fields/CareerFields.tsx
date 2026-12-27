@@ -1,4 +1,5 @@
 "use client";
+
 import { CollectionEditor } from "../../../editors/portfolio-controls/CollectionEditor";
 import { EditorField, LinesField } from "../../../editors/portfolio-controls/PortfolioFields";
 import { fieldVisibilityStyles } from "../../../editors/portfolio-controls/styles";
@@ -6,6 +7,7 @@ import type { CollectionEditorProps } from "../../../editors/portfolio-controls/
 import { Checkbox } from "../../../forms/checkbox";
 import { Label } from "../../../forms/label";
 import { SelectField, SelectItem } from "../../../forms/select";
+import { useUiText } from "../../../layout/locale";
 import { educationPlaceholders } from "../../sections/education-placeholders";
 
 type CareerFieldsProps<T extends { id: string }> = Pick<
@@ -24,53 +26,55 @@ export function ExperienceFields<
     achievements: string[];
   },
 >(props: CareerFieldsProps<T>) {
+  const uiText = useUiText("careerFields");
+
   return (
     <CollectionEditor<T>
       collapsible
       {...props}
       getSummary={(item) =>
-        `${item.position} · ${item.start.slice(0, 7)} — ${item.end?.slice(0, 7) || "Present"}`
+        `${item.position} · ${item.start.slice(0, 7)} — ${item.end?.slice(0, 7) || uiText("present", "Present")}`
       }
       getTitle={(item) => item.company}
       render={(item, change) => (
         <>
           <EditorField
-            label="Company"
+            label={uiText("company", "Company")}
             onChange={(company) => change({ ...item, company })}
             value={item.company}
           />
           <EditorField
-            label="Company URL"
+            label={uiText("companyUrl", "Company URL")}
             onChange={(companyUrl) => change({ ...item, companyUrl })}
             type="url"
             value={item.companyUrl}
           />
           <EditorField
-            label="Role"
+            label={uiText("role", "Role")}
             onChange={(position) => change({ ...item, position })}
             value={item.position}
           />
           <EditorField
-            label="Start date"
+            label={uiText("startDate", "Start date")}
             onChange={(start) => change({ ...item, start })}
             type="date"
             value={item.start}
           />
           <EditorField
             hint="Leave blank for your current role."
-            label="End date"
+            label={uiText("endDate", "End date")}
             onChange={(end) => change({ ...item, end: end || null })}
             type="date"
             value={item.end ?? ""}
           />
           <LinesField
-            label="Achievements"
+            label={uiText("achievements", "Achievements")}
             onChange={(achievements) => change({ ...item, achievements })}
             value={item.achievements}
           />
         </>
       )}
-      title="Experience"
+      title={uiText("experience", "Experience")}
     />
   );
 }
@@ -92,6 +96,8 @@ export function ProjectFields<
   experiences,
   ...props
 }: CareerFieldsProps<T> & { experiences: readonly { id: string; company: string }[] }) {
+  const uiText = useUiText("careerFields");
+
   return (
     <CollectionEditor<T>
       collapsible
@@ -101,18 +107,18 @@ export function ProjectFields<
       render={(item, change) => (
         <>
           <EditorField
-            label="Project name"
+            label={uiText("projectName", "Project name")}
             onChange={(name) => change({ ...item, name })}
             value={item.name}
           />
           <EditorField
-            label="Company or client"
+            label={uiText("companyOrClient", "Company or client")}
             onChange={(company) => change({ ...item, company })}
             value={item.company}
           />
           <SelectField
-            emptyLabel="Personal / independent"
-            label="Related experience"
+            emptyLabel={uiText("personalIndependent", "Personal / independent")}
+            label={uiText("relatedExperience", "Related experience")}
             onValueChange={(experienceId) =>
               change({ ...item, experienceId: experienceId || null })
             }
@@ -125,32 +131,32 @@ export function ProjectFields<
             ))}
           </SelectField>
           <EditorField
-            label="Live URL"
+            label={uiText("liveUrl", "Live URL")}
             onChange={(url) => change({ ...item, url: url || null })}
             type="url"
             value={item.url ?? ""}
           />
           <EditorField
             hint="Optional public image URL for the Designer layout. Use an image you have permission to share."
-            label="Project cover image URL"
+            label={uiText("projectCoverImageUrl", "Project cover image URL")}
             onChange={(coverImage) => change({ ...item, coverImage: coverImage || null })}
             type="url"
             value={item.coverImage ?? ""}
           />
           <EditorField
-            label="Source code URL"
+            label={uiText("sourceCodeUrl", "Source code URL")}
             onChange={(sourceUrl) => change({ ...item, sourceUrl: sourceUrl || null })}
             type="url"
             value={item.sourceUrl ?? ""}
           />
           <EditorField
-            label="Description"
+            label={uiText("description", "Description")}
             multiline
             onChange={(description) => change({ ...item, description })}
             value={item.description}
           />
           <LinesField
-            label="Technologies"
+            label={uiText("technologies", "Technologies")}
             onChange={(skills) => change({ ...item, skills })}
             value={item.skills}
           />
@@ -159,11 +165,11 @@ export function ProjectFields<
               checked={item.public}
               onCheckedChange={(checked) => change({ ...item, public: checked === true })}
             />
-            Show in the public projects section
+            {uiText("showPublicProjectsSection", "Show in the public projects section")}
           </Label>
         </>
       )}
-      title="Projects"
+      title={uiText("projects", "Projects")}
     />
   );
 }
@@ -179,6 +185,8 @@ export function EducationFields<
     end: string;
   },
 >(props: CareerFieldsProps<T>) {
+  const uiText = useUiText("careerFields");
+
   return (
     <CollectionEditor<T>
       collapsible
@@ -188,45 +196,45 @@ export function EducationFields<
       render={(item, change) => (
         <>
           <EditorField
-            label="Institution"
+            label={uiText("institution", "Institution")}
             onChange={(institution) => change({ ...item, institution })}
             placeholder={educationPlaceholders.institution}
             value={item.institution}
           />
           <EditorField
-            label="Institution URL"
+            label={uiText("institutionUrl", "Institution URL")}
             onChange={(url) => change({ ...item, url })}
             placeholder={educationPlaceholders.url}
             type="url"
             value={item.url === "https://" ? "" : item.url}
           />
           <EditorField
-            label="Degree"
+            label={uiText("degree", "Degree")}
             onChange={(degree) => change({ ...item, degree })}
             placeholder={educationPlaceholders.degree}
             value={item.degree}
           />
           <EditorField
-            label="Field of study"
+            label={uiText("fieldStudy", "Field of study")}
             onChange={(field) => change({ ...item, field })}
             placeholder={educationPlaceholders.field}
             value={item.field}
           />
           <EditorField
-            label="Start date"
+            label={uiText("startDate", "Start date")}
             onChange={(start) => change({ ...item, start })}
             type="date"
             value={item.start}
           />
           <EditorField
-            label="End date"
+            label={uiText("endDate", "End date")}
             onChange={(end) => change({ ...item, end })}
             type="date"
             value={item.end}
           />
         </>
       )}
-      title="Education"
+      title={uiText("education", "Education")}
     />
   );
 }
@@ -234,6 +242,8 @@ export function EducationFields<
 export function LanguageFields<T extends { id: string; language: string; proficiency: string }>(
   props: CareerFieldsProps<T>,
 ) {
+  const uiText = useUiText("careerFields");
+
   return (
     <CollectionEditor<T>
       {...props}
@@ -241,18 +251,18 @@ export function LanguageFields<T extends { id: string; language: string; profici
       render={(item, change) => (
         <>
           <EditorField
-            label="Language"
+            label={uiText("language", "Language")}
             onChange={(language) => change({ ...item, language })}
             value={item.language}
           />
           <EditorField
-            label="Proficiency"
+            label={uiText("proficiency", "Proficiency")}
             onChange={(proficiency) => change({ ...item, proficiency })}
             value={item.proficiency}
           />
         </>
       )}
-      title="Languages"
+      title={uiText("languages", "Languages")}
     />
   );
 }

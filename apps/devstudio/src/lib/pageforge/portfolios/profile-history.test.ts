@@ -8,8 +8,8 @@ const mocks = vi.hoisted(() => ({
   managed: vi.fn(),
   workspace: vi.fn(),
 }));
-vi.mock("@/lib/auth/get-auth", () => ({ requireWorkspace: mocks.workspace }));
-vi.mock("@internal/lib/services/managed-portfolios", () => ({
+vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: mocks.workspace }));
+vi.mock(import("@internal/lib/services/managed-portfolios"), () => ({
   managedPortfolioWorkspace: mocks.managed,
 }));
 

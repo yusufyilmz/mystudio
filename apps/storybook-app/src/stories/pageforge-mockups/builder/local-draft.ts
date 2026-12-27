@@ -5,8 +5,8 @@ import {
   pageForgeSectionLayoutSchema,
 } from "@internal/types/page";
 import { localStorageBase } from "@mystudio/services/storage";
-import type { PreviewAppearance } from "@mystudio/ui/preview-toolbar";
 import { type AppearanceKey, cleanThemePreferences } from "@mystudio/ui/theme/appearance";
+import type { PreviewAppearance } from "@mystudio/ui/toolbar";
 
 import { allocate, type Sheet, slots } from "./fixtures";
 import { type Group, type Item, library, locate, type Page } from "./page-model";

@@ -1,3 +1,11 @@
+import type { BillingSummary } from "@/lib/billing/premium-status";
+
+export type AccountStatus = {
+  billing: BillingSummary;
+  aiConfigured: boolean;
+  profile: { id: string; isPublic: boolean };
+};
+
 export type BillingRequest = (input: string, init?: RequestInit) => Promise<Response>;
 
 export const defaultBillingRequest: BillingRequest = (input, init) => fetch(input, init);

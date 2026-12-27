@@ -85,7 +85,7 @@ function button(item: Action, host: Host) {
     className: "h-auto min-h-11 max-w-full shrink whitespace-normal wrap-anywhere",
     "data-studio-button": item.kind === "studio-button" || undefined,
     size: item.size,
-    variant: item.style ?? (item.kind === "studio-button" ? "primary" : "default"),
+    variant: item.style,
   };
   if (item.disabled)
     return (
@@ -174,10 +174,10 @@ export function heading(header: Body["header"], id: string, host: Host) {
       id={id}
       layout={header.layout}
       level={header.level ?? 2}
+      size={header.size}
       stat={header.stat}
       textEffect={header.textEffect}
       title={header.title}
-      variant={header.variant}
     />
   );
 }

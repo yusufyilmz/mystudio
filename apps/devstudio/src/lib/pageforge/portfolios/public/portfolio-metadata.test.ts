@@ -127,4 +127,4 @@ describe("PortfolioSeo", () => {
 });
 
 // Keep per-test configuration mutable; production schemas are validated separately.
-vi.mock("@/env", () => ({ env: process.env }));
+vi.mock(import("@/env"), () => ({ env: process.env }));

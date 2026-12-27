@@ -69,9 +69,9 @@ Use the repository [skill map](../../AGENTS.md#skill-map) to choose a skill for 
 
 ### Placement
 
-- Keep Next.js entry points and route-bound Server Actions in `apps/devstudio/src/app`. Pass fetched data, navigation and actions into screens. Group screens by domain under `src/components`, server bindings under `src/lib`, shared server actions under `src/actions`, and colocate tests. Use `src/components` for page shells and menus, `src/i18n` for locale helpers, `src/styles` for global CSS and fonts, and `src/lib` across app features. Cache server-confirmed display fields with `useUserStorageSync` from Studio’s `src/stores/account/user-store.ts`.
+- Keep Next.js entry points and route-bound Server Actions in `apps/devstudio/src/app`. Pass fetched data, navigation and actions into screens. Group screens by domain under `src/features`, server bindings under `src/lib`, shared server actions under `src/actions`, and colocate tests. Use `src/components` for page shells and menus, `src/i18n` for locale helpers, `src/styles` for global CSS and fonts, and `src/lib` across app features. Cache server-confirmed display fields with `useUserStorageSync` from Studio’s `src/stores/account/user-store.ts`.
 - Keep app-specific plans, storage and actions in Studio’s `src/lib/billing`. `@internal/lib` owns Studio quota policies. Use `@internal/lib/services/calendar` with Studio calendar service bindings.
-- Keep homepage sections, preview data and styles in `apps/devstudio/src/components/platform/home`.
+- Keep homepage sections, preview data and styles in `apps/devstudio/src/features/platform/home`.
 - Check `isPlaceholderUsername()` before linking public profiles with a default `cv-<uuid>` username. Match homepage and README claims to the [feature inventory](../../docs/features.md), including setup requirements. Keep both `packages/config/src/i18n/messages/{en,tr}/home.ts` FAQs aligned with visible feature cards.
 - Compare light, dark and one alternate theme with the [live site](https://mydevstudio.vercel.app/) when changing Studio visuals.
 
@@ -85,13 +85,13 @@ Read [product direction](../../.agents/skills/repo-product-direction/SKILL.md) f
 | Studio Pages | `studio` | `StudioPage`, `StudioHeader`, `StudioNavigation` | Signed-in site management, builders, Calendar, Assistant and account settings, including `/[username]/edit`. |
 | Site Pages | `site` | `SitePage`, `SiteLayout`, `SiteNavigation` | User-created portfolios, shops, blogs and CVs. Sites may be public, private, password-protected or unpublished. |
 
-Keep App and Workspace within Studio. The root layout renders `AppLayout`, which adds the providers and the shared `PageLayout` with the page's one `<main>`; pages never write another. The `@header` and `@footer` slots mirror the route groups, one `page.tsx` per URL that has a header or footer. Studio URLs get them from `studio/[...path]`, and `[...rest]` draws nothing. Studio screens render `StudioPage` from `@mystudio/ui/studio`; pass `background` there or to `PageMain` for a page background. Keep shared components independent of these domains. Never call `notFound()` in `apps/devstudio/src/app/layout.tsx`. Return `null` from the layout lookup and let the route page call it. Next 16 tags this error as `NEXT_HTTP_ERROR_FALLBACK;404`.
+Keep App and Workspace within Studio. The root layout uses `AppLayout` for providers and one `PageShell` document. Route layouts use `RouteFrame` for the only `<main>`, header and footer. Keep published sites, standalone chat and previews free of app navigation. The editor has a header only. Keep the `@auth` and `@chat` overlays in their own slots. Studio screens render `StudioPage` from `@mystudio/ui/studio`; pass `background` there or to `PageMain` for a page background. Keep shared components independent of these domains. Never call `notFound()` in `apps/devstudio/src/app/layout.tsx`. Return `null` from the layout lookup and let the route page call it. Next 16 tags this error as `NEXT_HTTP_ERROR_FALLBACK;404`.
 
 ### Environment and Database
 
 Studio binds `@internal/config/env` in `apps/devstudio/src/env/index.ts`. Update the owning schema and environment example together. Studio uses `packages/config/src/env/index.ts`. See [environment configuration](../../docs/conventions.md#environment-configuration).
 
-Studio owns the Supabase configuration and migrations for all apps. Add migrations under `apps/devstudio/supabase/migrations` and run the [app-specific local helpers](../../README.md#local-database-commands) from the root.
+All apps share the Supabase configuration and migrations at the repository root. Add migrations under `supabase/migrations` and run the [local database commands](../../README.md#local-database-commands) from the root.
 
 <!-- mystudio:agents.md:end id=conventions -->
 

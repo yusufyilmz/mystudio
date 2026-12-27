@@ -4,6 +4,7 @@ import { useContext } from "react";
 
 import { Media } from "../../displays/media";
 import { getSocialWork } from "../../displays/media/social-work";
+import { useUiText } from "../../layout/locale";
 import { getPortfolioCopy } from "../../portfolio/languages";
 import { safeLink as isWebLink } from "../../utils/safe-link";
 import { presenterStyles } from "../styles";
@@ -12,6 +13,8 @@ import { PreviewEmbed } from "./PreviewEmbed";
 import { PassiveSectionPreview } from "./passive-section-preview";
 
 export function ItemMedia({ item, video, language }: ItemMediaOptions) {
+  const uiText = useUiText("itemMedia");
+
   const text = getPortfolioCopy(language);
   const passive = useContext(PassiveSectionPreview);
   const work = getSocialWork(item.url);
@@ -28,7 +31,7 @@ export function ItemMedia({ item, video, language }: ItemMediaOptions) {
       <track
         default
         kind="captions"
-        label="Captions"
+        label={uiText("captions", "Captions")}
         src={item.captionsUrl && isWebLink(item.captionsUrl) ? item.captionsUrl : undefined}
       />
     </video>

@@ -1,6 +1,11 @@
 import { z } from "zod";
 
-import { appearanceOptions, themePreferenceAliases } from "@mystudio/ui/theme/appearance";
+import {
+  appearanceOptions,
+  borderEffects,
+  cleanThemePreferences,
+  themePreferenceAliases,
+} from "@mystudio/ui/theme/appearance";
 
 export const pageForgeDeviceVisibilitySchema = z.strictObject({
   desktop: z.boolean().optional(),
@@ -21,11 +26,18 @@ const fields = Object.fromEntries<z.ZodEnum>(
       z.enum([...choices, ...Object.keys(themePreferenceAliases[key] ?? {})]),
     ]),
 ) as { [K in keyof Options]: z.ZodEnum<{ [V in Options[K][number]]: V }> };
-export const pageForgeSectionThemeSchema = z.strictObject(fields).partial();
+// Normalize saved surface and theme borders before validating the current choices.
+const borderEffect = z.preprocess(
+  (value) => cleanThemePreferences({ "bg-border": value })["bg-border"] ?? value,
+  z.enum(borderEffects),
+);
+export const pageForgeSectionThemeSchema = z
+  .strictObject({ ...fields, "bg-border": borderEffect })
+  .partial();
 export type PageForgeSectionTheme = z.output<typeof pageForgeSectionThemeSchema>;
 
 const surface = {
-  borderEffect: z.enum(["none", "gradient", "beam", "reflective", "shine"]),
+  borderEffect,
   composition: z.enum([
     "none",
     "editorial",
@@ -55,6 +67,23 @@ const surface = {
     "fold",
     "halo",
   ]),
+  gradient: z.enum([
+    "cosmic",
+    "primary",
+    "secondary",
+    "accent",
+    "accent-glow",
+    "rainbow",
+    "sunset",
+    "ocean",
+    "forest",
+    "fire",
+    "ice",
+    "earth",
+    "sky",
+    "platform",
+  ]),
+  hoverEffect: z.enum(["none", "glow", "tilt", "glow-and-tilt", "spotlight"]),
   lighting: z.enum(["none", "ambient", "directional", "accent", "edge"]),
   material: z.enum([
     "none",
@@ -106,21 +135,6 @@ export const pageForgeSectionBackgroundSchema = z
     dots: z.union([
       z.enum(["fine", "wide"]),
       z.strictObject({ ...tuning, radius: size, size }).partial(),
-    ]),
-    gradient: z.enum([
-      "cosmic",
-      "primary",
-      "secondary",
-      "accent",
-      "rainbow",
-      "sunset",
-      "ocean",
-      "forest",
-      "fire",
-      "ice",
-      "earth",
-      "sky",
-      "platform",
     ]),
     grid: z.union([
       z.enum(["regular", "wide"]),
@@ -200,10 +214,10 @@ export const pageForgeSectionCardSchema = z
     accentSize: z.number().positive().max(32),
     allowOverflow: z.boolean(),
     appearance: z.enum(["default", "header", "muted", "none", "subtle"]),
+    // Read older cards. The editor writes gradient instead.
     backdrop: z.enum(["none", "accent"]),
     fontStyle: z.enum(["normal", "italic"]),
     fullWidth: z.boolean(),
-    hoverEffect: z.enum(["none", "glow", "tilt", "glow-and-tilt"]),
     interaction: z.enum(["lift", "static"]),
     layout: z.enum(["stack", "plain", "custom"]),
     motion: z.enum(["none", "pulse", "entrance", "fade-in", "float"]),

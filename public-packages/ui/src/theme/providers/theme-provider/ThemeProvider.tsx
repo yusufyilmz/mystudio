@@ -1,6 +1,8 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+
+import { LucideProvider } from "lucide-react";
 
 import {
   type AppearanceRestore,
@@ -8,9 +10,17 @@ import {
   applyRoutePortfolioTheme,
   readAppearanceRestore,
   resolveAppearanceMode,
+  restoreBackgroundAttributes,
 } from "../../apply/page/apply-theme";
-import type { AppearanceMode, AppearanceValue } from "../../variables";
-import { cleanThemePreferences } from "../../variables";
+import {
+  type AppearanceMode,
+  type AppearanceValue,
+  backgroundPreferences,
+  cleanThemePreferences,
+  type ThemeBackground,
+  themeBackground,
+} from "../../variables";
+import { BackgroundContext } from "../background-context";
 import { type ResolvedTheme, ThemeContext } from "./theme-context";
 import type { ThemeStore } from "./theme-store";
 import { useThemeSettings } from "./useThemeStore";
@@ -19,6 +29,8 @@ export type ThemeProviderProps = {
   /** The app's store, from `createThemeStore`. */
   store: ThemeStore;
   accent?: AppearanceValue<"accent">;
+  /** Named defaults for Background. Saved choices override individual settings. */
+  background?: ThemeBackground;
   /** A chosen brand without a chosen theme removes `data-theme`, so the brand colors apply. */
   brandReplacesTheme?: boolean;
   children: ReactNode;
@@ -27,6 +39,8 @@ export type ThemeProviderProps = {
   defaultMode: AppearanceMode;
   /** `false` turns pointer effects, such as the mouse glow, off until the visitor allows them. */
   defaultPointerEffects?: boolean;
+  /** Default size and stroke of every icon. An icon's own props still win. */
+  icons?: Omit<ComponentProps<typeof LucideProvider>, "children">;
   portfolioTheme?: string;
   /** The mode that resetting the appearance chooses. */
   resetMode?: AppearanceMode;
@@ -36,17 +50,25 @@ export type ThemeProviderProps = {
 export function ThemeProvider({
   store,
   accent,
+  background,
   brandReplacesTheme,
   children,
   defaultIconColor = "inherit",
   defaultTheme,
   defaultMode,
   defaultPointerEffects,
+  icons,
   portfolioTheme,
   resetMode = "system",
 }: ThemeProviderProps) {
   const [mode, setMode] = useState<ResolvedTheme>(defaultMode === "light" ? "light" : "dark");
   const { activeMode, themePreferences } = useThemeSettings(store);
+  const defaults = useMemo(() => backgroundPreferences(background), [background]);
+  const values = useMemo(() => cleanThemePreferences(themePreferences), [themePreferences]);
+  const resolvedBackground = useMemo(
+    () => themeBackground({ ...defaults, ...values }),
+    [defaults, values],
+  );
   const restoreRef = useRef<AppearanceRestore | null>(null);
   useEffect(() => {
     store.hydrate();
@@ -65,7 +87,7 @@ export function ThemeProvider({
           iconColor: defaultIconColor,
           mode: resolved,
           pointerEffects: defaultPointerEffects,
-          preferences: themePreferences,
+          preferences: { ...defaults, ...cleanThemePreferences(themePreferences) },
           theme: defaultTheme,
         },
         restore,
@@ -82,12 +104,14 @@ export function ThemeProvider({
     window.addEventListener("storage", syncTabs);
     return () => {
       unsubscribe();
+      restoreBackgroundAttributes(root, restore);
       media.removeEventListener("change", apply);
       window.removeEventListener("storage", syncTabs);
     };
   }, [
     store,
     accent,
+    defaults,
     brandReplacesTheme,
     defaultIconColor,
     defaultTheme,
@@ -99,6 +123,7 @@ export function ThemeProvider({
   return (
     <ThemeContext.Provider
       value={{
+        defaultMode,
         mode,
         preferences: {
           activeMode,
@@ -109,12 +134,16 @@ export function ThemeProvider({
             store.setState({
               themePreferences: change(cleanThemePreferences(store.getState().themePreferences)),
             }),
-          values: cleanThemePreferences(themePreferences),
+          values,
         },
         toggle,
       }}
     >
-      {children}
+      <LucideProvider nonScalingStroke {...icons}>
+        <BackgroundContext.Provider value={resolvedBackground}>
+          {children}
+        </BackgroundContext.Provider>
+      </LucideProvider>
     </ThemeContext.Provider>
   );
 }

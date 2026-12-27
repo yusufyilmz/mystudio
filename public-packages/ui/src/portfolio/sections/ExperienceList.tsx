@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 
 import { FolderStack } from "../../collections/folder-stack";
+import { useUiText } from "../../layout/locale";
 import { getPortfolioCopy } from "../languages";
 import { createExperienceFolder } from "./ExperienceItem";
 import { compareExperienceDates } from "./experience-order";
@@ -13,6 +14,8 @@ export function ExperienceList({
   direction = "vertical",
   language = "en",
 }: ExperienceListProps) {
+  const uiText = useUiText("experienceList");
+
   const entries = useMemo(
     () =>
       [...experiences]
@@ -25,7 +28,7 @@ export function ExperienceList({
     <FolderStack
       direction={direction}
       entries={entries}
-      label="Experience folders"
+      label={uiText("experienceFolders", "Experience folders")}
       resetLabel={getPortfolioCopy(language).resetExperienceOrder}
     />
   );

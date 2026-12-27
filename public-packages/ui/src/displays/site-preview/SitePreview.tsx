@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 
+import { useUiText } from "../../layout/locale";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../navigation/tabs";
 import { cn } from "../../styles/cn";
 import type { SitePreviewProps, SitePreviewView } from "./types";
@@ -27,6 +28,8 @@ export function SitePreview({
   frameProps,
   classNames,
 }: SitePreviewProps) {
+  const uiText = useUiText("sitePreview");
+
   const cvTab = useRef<HTMLButtonElement>(null);
   const pendingView = useRef<SitePreviewView | undefined>(undefined);
   const panels = {
@@ -57,7 +60,7 @@ export function SitePreview({
     >
       <div className={classNames?.toolbar ?? "mb-sm flex items-center justify-between gap-xs"}>
         <TabsList
-          aria-label="Example views"
+          aria-label={uiText("exampleViews", "Example views")}
           className={
             classNames?.tabs ??
             "gap-1 rounded-lg border border-border p-1 group-data-[orientation=horizontal]/tabs:h-[42px]"
@@ -73,7 +76,7 @@ export function SitePreview({
               ref={value === "cv" ? cvTab : undefined}
               value={value}
             >
-              {label}
+              {uiText(value, label)}
             </TabsTrigger>
           ))}
         </TabsList>

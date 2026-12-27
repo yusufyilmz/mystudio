@@ -80,3 +80,36 @@ export const LongMessage: Story = {
     </div>
   ),
 };
+
+export const WithSender: Story = {
+  args: {
+    children: "Of course. We can work from your existing experience.",
+    sender: "Alex",
+    status: "online",
+    time: "10:24 AM",
+  },
+};
+
+export const Sent: Story = {
+  args: {
+    children: "Could you help me polish my summary?",
+    delivery: "read",
+    sender: "You",
+    time: "10:23 AM",
+    variant: "sent",
+  },
+};
+
+export const Conversation: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Alex")).toBeVisible();
+    await expect(canvas.getByText("online")).toBeVisible();
+    await expect(canvas.getByText("read")).toBeVisible();
+  },
+  render: (args) => (
+    <div className="flex w-full max-w-md flex-col gap-6">
+      <ChatBubble {...args} {...Sent.args} />
+      <ChatBubble {...args} {...WithSender.args} arriving />
+    </div>
+  ),
+};

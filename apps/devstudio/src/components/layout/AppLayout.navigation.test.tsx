@@ -8,46 +8,42 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppLayout } from "./AppLayout";
 
 const pathname = vi.hoisted(() => vi.fn<() => string>());
-vi.mock("next/navigation", () => ({ usePathname: pathname }));
-vi.mock("@mystudio/ui/page-shell", () => ({
-  PageLayout: ({
-    bodyClassName,
-    children,
-    navigator,
-  }: {
-    bodyClassName?: string;
-    children: ReactNode;
-    navigator?: unknown;
-  }) => (
-    <div className={bodyClassName} data-navigator={Boolean(navigator)} data-testid="document-shell">
+vi.mock(import("next/navigation"), () => ({ usePathname: pathname }));
+vi.mock(import("@mystudio/ui/page-shell"), () => ({
+  PageShell: ({ bodyClassName, children }: { bodyClassName?: string; children: ReactNode }) => (
+    <div className={bodyClassName} data-testid="document-shell">
       {children}
     </div>
   ),
 }));
-vi.mock("@/providers/page/PageProviders", () => ({
-  PageProviders: ({
-    children,
-    defaultMode,
-    defaultTheme,
-    locale,
-  }: {
-    children: ReactNode;
-    defaultMode: string;
-    defaultTheme?: string;
-    locale?: string;
-  }) => (
-    <div>
-      <span
-        data-locale={locale}
-        data-testid="page-providers"
-        data-theme={defaultTheme ?? undefined}
-      >
-        {defaultMode}
-      </span>
-      {children}
-    </div>
-  ),
-}));
+vi.mock(
+  import("@/providers/page/PageProviders"),
+  () =>
+    ({
+      PageProviders: ({
+        children,
+        defaultMode,
+        defaultTheme,
+        locale,
+      }: {
+        children: ReactNode;
+        defaultMode: string;
+        defaultTheme?: string;
+        locale?: string;
+      }) => (
+        <div>
+          <span
+            data-locale={locale}
+            data-testid="page-providers"
+            data-theme={defaultTheme ?? undefined}
+          >
+            {defaultMode}
+          </span>
+          {children}
+        </div>
+      ),
+    }) as any,
+);
 
 describe("AppLayout", () => {
   afterEach(cleanup);
@@ -68,7 +64,6 @@ describe("AppLayout", () => {
     pathname.mockReturnValue("/ada");
     const { rerender } = render(shell());
     expect(screen.getByTestId("page-providers").textContent).toBe("system");
-    expect(screen.getByTestId("document-shell").dataset.navigator).toBe("true");
     expect(screen.getByTestId("page-providers").dataset.locale).toBe("tr");
     for (const [path, mode] of [
       ["/studio", "dark"],

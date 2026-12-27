@@ -4,7 +4,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 
 import { StoryGallery } from "../../../__mocks__/StoryGallery";
-import { SegmentedControl } from "../../../actions/segmented-control";
+import { ToggleGroup } from "../../../actions/toggle-group";
+import { Background } from "../../../layout/background";
 import { Eyebrow } from "../../../typography/eyebrow";
 import { Body2, Heading3 } from "../../../typography/typography";
 import { type AppearanceValue, appearanceOptions, interfaceThemePresets } from "../../variables";
@@ -33,7 +34,7 @@ const meta = {
   component: ThemeScopeProvider,
   parameters: { layout: "padded" },
   tags: ["autodocs"],
-  title: "UI/Theme/Apply/Scope/Theme Scope",
+  title: "UI/Theme/Providers/Theme Scope/Theme Scope Provider",
 } satisfies Meta<typeof ThemeScopeProvider>;
 
 export default meta;
@@ -77,6 +78,32 @@ export const Default: Story = {
   render: (args) => (
     <ThemeScopeProvider {...args}>
       <Sample label="One scope" />
+    </ThemeScopeProvider>
+  ),
+};
+
+export const BackgroundOverrides: Story = {
+  play: async ({ canvasElement }) => {
+    const scope = canvasElement.querySelector('[data-effect="orbs"]');
+    await expect(scope).toHaveAttribute("data-fill", "card");
+    await expect(scope?.querySelector('[data-layer="effect"]')).toHaveAttribute(
+      "data-background-effect",
+      "orbs",
+    );
+    await expect(canvasElement.querySelectorAll('[data-layer="effect"]')).toHaveLength(2);
+  },
+  render: () => (
+    <ThemeScopeProvider
+      background={{ effect: "aurora", fill: "card" }}
+      className="grid gap-md sm:grid-cols-3"
+    >
+      <Background className="min-h-56 p-lg">Inherited aurora</Background>
+      <ThemeScopeProvider background={{ dots: "fine", effect: "orbs" }}>
+        <Background className="h-full min-h-56 p-lg">Scoped orbs and dots</Background>
+      </ThemeScopeProvider>
+      <Background className="min-h-56 p-lg" effect="none">
+        Artwork off
+      </Background>
     </ThemeScopeProvider>
   ),
 };
@@ -157,7 +184,7 @@ function ShadowComparison() {
   const [strength, setStrength] = useState("soft");
   return (
     <div className="grid max-w-5xl gap-md">
-      <SegmentedControl
+      <ToggleGroup
         aria-label="Shadow strength"
         className="justify-self-center"
         onValueChange={setStrength}
@@ -165,6 +192,7 @@ function ShadowComparison() {
           label: value.charAt(0).toUpperCase() + value.slice(1),
           value,
         }))}
+        type="required"
         value={strength}
       />
       <div className="grid md:grid-cols-2" data-shadow={strength}>

@@ -82,9 +82,8 @@ export function SimpleSections({
                   aria-label={`${toggle} ${row.label}`}
                   disabled={disabled}
                   onClick={() => setVisible(row.id, !row.visible)}
-                  presentation="icon"
-                  size="sm"
-                  title={toggle}
+                  size="icon-sm"
+                  tooltip={toggle}
                   variant="ghost"
                 >
                   {row.visible ? <Eye /> : <EyeOff />}

@@ -7,6 +7,7 @@ import { FileText } from "lucide-react";
 import { Checkbox } from "../../forms/checkbox";
 import { Input } from "../../forms/input";
 import { Label } from "../../forms/label";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 
 export type SourcePickerOption<Id extends string = string> = {
@@ -42,7 +43,7 @@ const sourceChoice =
 /** Choose original content or reuse all or selected items from a saved source. */
 export function SourcePicker<Id extends string>({
   className,
-  emptyMessage = "No saved items yet. Add an item or write your own content.",
+  emptyMessage: emptyMessageProp,
   itemIds,
   items = [],
   note,
@@ -51,12 +52,22 @@ export function SourcePicker<Id extends string>({
   options,
   showHeading = false,
   source,
-  title = "Content source",
+  title: titleProp,
 }: SourcePickerProps<Id>) {
+  const uiText = useUiText("sourcePicker");
+  const emptyMessage =
+    emptyMessageProp === undefined
+      ? uiText("emptyMessage", "No saved items yet. Add an item or write your own content.")
+      : emptyMessageProp;
+  const title = titleProp === undefined ? uiText("contentSource", "Content source") : titleProp;
+
   const name = useId();
   if (!options.length) return null;
 
-  const choices = [{ icon: <FileText />, id: undefined, label: "Own content" }, ...options];
+  const choices = [
+    { icon: <FileText />, id: undefined, label: uiText("ownContent", "Own content") },
+    ...options,
+  ];
 
   return (
     <fieldset
@@ -102,6 +113,8 @@ function SourceItems({
 }: Pick<SourcePickerProps, "emptyMessage" | "itemIds" | "note" | "onItemIdsChange"> & {
   items: readonly SourcePickerItem[];
 }) {
+  const uiText = useUiText("sourcePicker");
+
   function selectItem(id: string, checked: boolean) {
     const selected = itemIds ?? items.map((item) => item.id);
     onItemIdsChange(checked ? [...selected, id] : selected.filter((itemId) => itemId !== id));
@@ -114,7 +127,7 @@ function SourceItems({
           checked={itemIds === undefined}
           onCheckedChange={(checked) => onItemIdsChange(checked === true ? undefined : [])}
         />
-        <span>All current and future items</span>
+        <span>{uiText("allCurrentFutureItems", "All current and future items")}</span>
       </Label>
       {items.map(({ id, thumbnail, title }) => (
         <Label

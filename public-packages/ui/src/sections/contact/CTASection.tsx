@@ -48,13 +48,13 @@ export function CTASection(props: SectionProps) {
                     endIcon={<ArrowUpRight />}
                     href={item.url}
                     key={item.id}
-                    variant={index === 0 ? "default" : "outline"}
+                    variant={index === 0 ? "primary" : "outline"}
                   >
                     {item.title}
                   </Button>
                 ))
               ) : actionUrl && isWebLink(actionUrl) ? (
-                <Button endIcon={<ArrowUpRight />} href={actionUrl} variant="default">
+                <Button endIcon={<ArrowUpRight />} href={actionUrl} variant="primary">
                   {getPortfolioCopy(language).exploreWork}
                 </Button>
               ) : null}

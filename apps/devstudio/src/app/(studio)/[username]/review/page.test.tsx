@@ -2,11 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ pending: vi.fn(), username: vi.fn() }));
 
-vi.mock("@/lib/reviews/get-service", () => ({
+vi.mock(import("@/lib/reviews/get-service"), () => ({
   getModeratedPortfolioUsername: mocks.username,
   loadPendingPortfolioReviews: mocks.pending,
 }));
-vi.mock("next/navigation", () => ({
+vi.mock(import("next/navigation"), () => ({
   notFound: () => {
     throw new Error("Not found");
   },
@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({
     throw new Error(`Redirect: ${path}`);
   },
 }));
-vi.mock("@/actions/chat/actions", () => ({ handleSubmitReviewAction: vi.fn() }));
+vi.mock(import("@/actions/chat/actions"), () => ({ handleSubmitReviewAction: vi.fn() }));
 
 import ReviewsRedirect from "@/app/(studio-internal)/studio/reviews/page";
 

@@ -9,7 +9,7 @@ import type {
 import { pageForgeSectionBlocks } from "@internal/types/page";
 import { Button } from "@mystudio/ui/button";
 import { Eye, EyeOff } from "@mystudio/ui/icons";
-import { TextField } from "@mystudio/ui/text-field";
+import { Input } from "@mystudio/ui/input";
 
 import { Choice, StylePicker } from "../shared/DesignFields";
 import { BindingFields } from "./BindingFields";
@@ -43,7 +43,7 @@ function TextOptions({
       <CountdownFields key={node.id} node={node} refresh={refresh} />
       {node.inquiry && (
         <>
-          <TextField
+          <Input
             label={inquiryLabels.inquiryRecipient}
             onChange={(event) => {
               const value = event.currentTarget.value;
@@ -61,7 +61,7 @@ function TextOptions({
           )}
         </>
       )}
-      <TextField
+      <Input
         label="Subheading"
         onChange={(event) => {
           node.heading = event.currentTarget.value || undefined;
@@ -107,7 +107,7 @@ function CopyFields({
   return (
     <>
       {"title" in body && (
-        <TextField
+        <Input
           label={semantic?.[0] ?? a.title}
           onChange={(event) => {
             body.title = event.currentTarget.value;
@@ -117,7 +117,7 @@ function CopyFields({
         />
       )}
       {node.kind === "service" && (
-        <TextField
+        <Input
           label={a.description}
           onChange={(event) => {
             node.item.meta = event.currentTarget.value;
@@ -127,7 +127,7 @@ function CopyFields({
         />
       )}
       {(node.kind === "service" || node.kind === "card" || node.kind === "text") && (
-        <TextField
+        <Input
           className="block w-full rounded-md border bg-background p-sm"
           label={semantic?.[2] ?? t.body}
           onChange={(e) => {
@@ -144,7 +144,7 @@ function CopyFields({
       )}
       {node.kind === "service" && <ServiceDetailsField node={node} refresh={refresh} />}
       {node.kind === "card" && (
-        <TextField
+        <Input
           label={semantic?.[1] ?? a.description}
           onChange={(event) => {
             node.description = event.currentTarget.value;
@@ -189,6 +189,7 @@ export function NodeFields({
       {(node.kind === "card" || node.kind === "service") && (
         <>
           <SurfaceFields
+            featured={node.kind === "service" && node.item.highlight}
             kind="card"
             value={node.card}
             write={(value) => {
@@ -241,7 +242,7 @@ export function NodeFields({
               refresh();
             }}
           />
-          <TextField
+          <Input
             label={t.video}
             onChange={(event) => {
               node.youtubeId = event.currentTarget.value;
@@ -321,7 +322,7 @@ function ListFields({
       {node.kind === "faq" &&
         node.items.map((item, index) => (
           <div key={item.id}>
-            <TextField
+            <Input
               label="Question"
               onChange={(event) => {
                 item.question = event.currentTarget.value;
@@ -329,7 +330,7 @@ function ListFields({
               }}
               value={item.question}
             />
-            <TextField
+            <Input
               label="Answer"
               onChange={(event) => {
                 item.answer = event.currentTarget.value;

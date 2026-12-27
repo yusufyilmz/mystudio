@@ -7,12 +7,23 @@ import { expect, fn } from "storybook/test";
 import { figmaDesign } from "../../__mocks__/figma-design";
 import { VariantGallery } from "../../__mocks__/VariantGallery";
 import { Button } from "../../actions/button";
-import { ChatContextBadge } from "../chat-context-badge";
+import { Tag } from "../../feedback/tag";
+import { AssistantGlyph } from "../../icons";
 import { ChatInput, type ChatInputProps } from "./ChatInput";
 
 const meta = {
   args: {
-    badge: <ChatContextBadge />,
+    badge: (
+      <Tag
+        label={
+          <span className="flex items-center gap-1.5">
+            <AssistantGlyph />
+            Studio
+          </span>
+        }
+        size="m"
+      />
+    ),
     hint: (
       <>
         <kbd>Enter</kbd> to send

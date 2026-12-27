@@ -4,11 +4,17 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import Page from "./page";
 
-vi.mock("@/lib/pageforge/access/builder-access", () => ({
-  requirePageForgeBuilder: async () => ({}),
+vi.mock(
+  import("@/lib/pageforge/access/builder-access"),
+  () =>
+    ({
+      requirePageForgeBuilder: async () => ({}),
+    }) as any,
+);
+vi.mock(import("@/lib/i18n/get-interface-locale"), () => ({
+  getInterfaceLocale: async () => "en",
 }));
-vi.mock("@/lib/i18n/get-interface-locale", () => ({ getInterfaceLocale: async () => "en" }));
-vi.mock("../actions", () => ({ applyStarter: vi.fn() }));
+vi.mock(import("../actions"), () => ({ applyStarter: vi.fn() }));
 
 describe("Studio templates", () => {
   afterEach(cleanup);

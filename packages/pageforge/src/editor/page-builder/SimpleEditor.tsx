@@ -49,7 +49,7 @@ export function SimpleEditor({
               className="flex-1"
               key={value}
               onClick={() => setTab(value)}
-              variant={tab === value ? "default" : "outline"}
+              variant={tab === value ? "primary" : "outline"}
             >
               {t[value]}
             </Button>

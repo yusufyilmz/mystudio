@@ -4,7 +4,7 @@ import { getMessages } from "@internal/config/i18n";
 import { defaultAppearanceLabels } from "@mystudio/ui/appearance";
 import { appearanceOptions, effectGroups } from "@mystudio/ui/theme/appearance";
 
-const { names: english, locale: _locale, ...copy } = getMessages("en").appearance;
+const { names: english, ...copy } = getMessages("en").appearance;
 const turkish: Record<string, string> = getMessages("tr").appearance.names;
 
 /** Numbers, CSS values and Tailwind sizes read the same in every language. */

@@ -15,6 +15,7 @@ const meta = {
   },
   component: AddPageScreen,
   parameters: { layout: "fullscreen" },
+  title: "PageForge/Templates/Add Page Screen",
 } satisfies Meta<typeof AddPageScreen>;
 
 export default meta;

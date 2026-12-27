@@ -1,8 +1,11 @@
+"use client";
+
 import type { ComponentProps } from "react";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 
 export type PaginationProps = Omit<ComponentProps<"nav">, "onChange"> & {
@@ -38,11 +41,17 @@ export function Pagination({
   pageCount,
   onPageChange,
   viewport = "wide",
-  previousLabel = "Previous",
-  nextLabel = "Next",
-  "aria-label": ariaLabel = "Pagination",
+  previousLabel: previousLabelProp,
+  nextLabel: nextLabelProp,
+  "aria-label": ariaLabelProp,
   ...props
 }: PaginationProps) {
+  const uiText = useUiText("pagination");
+  const previousLabel =
+    previousLabelProp === undefined ? uiText("previous", "Previous") : previousLabelProp;
+  const nextLabel = nextLabelProp === undefined ? uiText("next", "Next") : nextLabelProp;
+  const ariaLabel = ariaLabelProp === undefined ? uiText("label", "Pagination") : ariaLabelProp;
+
   const last = Math.max(1, pageCount);
   const current = Math.min(Math.max(1, page), last);
   const goTo = (target: number) => {
@@ -71,17 +80,17 @@ export function Pagination({
 
       {viewport === "narrow" ? (
         <span aria-live="polite" className="px-s text-sm text-muted-foreground">
-          Page {current} of {last}
+          {uiText("summary", "Page {current} of {count}", { count: last, current })}
         </span>
       ) : (
         pageItems(current, last).map((item) =>
           typeof item === "number" ? (
             <Button
               aria-current={item === current ? "page" : undefined}
-              className="size-8"
+              className="size-8 px-0"
               key={item}
               onClick={() => goTo(item)}
-              size="icon-sm"
+              size="sm"
               variant={item === current ? "outline" : "ghost"}
             >
               {item}

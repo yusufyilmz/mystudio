@@ -17,7 +17,7 @@ const meta = {
       url: "https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1336-6590",
     },
   },
-  title: "UI/Theme/Appearance/Pickers/Portfolio Theme Picker",
+  title: "UI/Theme/Pickers/Theme Picker",
 } satisfies Meta<typeof ThemePicker>;
 export default meta;
 type Story = StoryObj<typeof meta>;

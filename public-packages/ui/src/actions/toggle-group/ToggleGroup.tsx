@@ -1,18 +1,89 @@
 "use client";
 
+import { useState } from "react";
+
 import { ToggleGroup as Primitive } from "radix-ui";
 
 import { cn } from "../../styles/cn";
 import { toggleBase } from "../toggle/styles";
-import type { ToggleGroupItemProps, ToggleGroupProps } from "./types";
+import { RadioChoices } from "./RadioChoices";
+import type {
+  RequiredToggleGroupProps,
+  ToggleButtonsProps,
+  ToggleGroupItemProps,
+  ToggleGroupProps,
+} from "./types";
 
-/** Single groups allow clearing the active option. Multiple groups toggle independently. */
-export function ToggleGroup({
+/** Single allows clearing, multiple toggles independently, and required keeps one option selected. */
+export function ToggleGroup(props: ToggleGroupProps) {
+  return props.type === "required" ? <RequiredChoices {...props} /> : <ToggleButtons {...props} />;
+}
+function RequiredChoices({
+  type: _type,
+  presentation = "segmented",
+  "data-slot": slot = "toggle-group",
+  options,
+  defaultValue,
+  value,
+  onValueChange,
+  ...props
+}: RequiredToggleGroupProps) {
+  const [internal, setInternal] = useState(defaultValue ?? options[0]?.value);
+  const selected = value ?? internal;
+
+  const select = (next: string) => {
+    if (props.disabled || next === selected) return;
+    if (value === undefined) setInternal(next);
+    onValueChange?.(next);
+  };
+
+  if (presentation === "buttons") {
+    // Multiple mode keeps pressed-button semantics. Only the newest choice stays selected.
+    return (
+      <ToggleButtons
+        aria-label={props["aria-label"]}
+        className={props.className}
+        data-slot={slot}
+        disabled={props.disabled}
+        onValueChange={(values) => {
+          const next = values.at(-1);
+          if (next !== undefined) select(next);
+        }}
+        orientation="horizontal"
+        role="group"
+        type="multiple"
+        value={selected === undefined ? [] : [selected]}
+      >
+        {options.map((option) => (
+          <ToggleGroupItem
+            data-selected={option.value === selected || undefined}
+            disabled={option.disabled}
+            key={option.value}
+            value={option.value}
+          >
+            {option.label}
+          </ToggleGroupItem>
+        ))}
+      </ToggleButtons>
+    );
+  }
+  return (
+    <RadioChoices
+      data-slot={slot}
+      options={options}
+      select={select}
+      value={selected ?? ""}
+      {...props}
+    />
+  );
+}
+
+function ToggleButtons({
   className,
   size = "default",
   variant = "default",
   ...props
-}: ToggleGroupProps) {
+}: ToggleButtonsProps) {
   return (
     <Primitive.Root
       className={cn(

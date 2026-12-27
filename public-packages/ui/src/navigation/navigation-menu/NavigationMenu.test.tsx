@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { NavigationMenu } from "./NavigationMenu";
-import { NavigationMenuNavbarItem } from "./NavigationMenuNavbarItem";
+import { NavigationMenuItem } from "./NavigationMenuItem";
 import { NavigationMenuPanel } from "./NavigationMenuPanel";
 
 describe("NavigationMenu", () => {
@@ -12,11 +12,11 @@ describe("NavigationMenu", () => {
   it("labels the menu and opens a panel from its item", () => {
     render(
       <NavigationMenu aria-label="Main">
-        <NavigationMenuNavbarItem label="Explore" showChevron value="explore">
+        <NavigationMenuItem label="Explore" showChevron value="explore">
           <NavigationMenuPanel>
             <p>Templates and pages</p>
           </NavigationMenuPanel>
-        </NavigationMenuNavbarItem>
+        </NavigationMenuItem>
       </NavigationMenu>,
     );
 
@@ -27,17 +27,21 @@ describe("NavigationMenu", () => {
     fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false, pointerType: "mouse" });
     fireEvent.click(trigger);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(trigger.getAttribute("data-state")).toBe("open");
+    expect(trigger.getAttribute("data-slot")).toBe("navigation-menu-navbar-item");
+    expect(trigger.querySelector("button")).toBeNull();
+    expect(screen.queryByRole("menubar")).toBeNull();
     expect(screen.getByText("Templates and pages")).toBeTruthy();
   });
 
   it("drops an inline panel below the bar instead of widening the row", () => {
     render(
       <NavigationMenu aria-label="Main" viewport={false}>
-        <NavigationMenuNavbarItem label="Explore" value="explore">
+        <NavigationMenuItem label="Explore" value="explore">
           <NavigationMenuPanel>
             <p>Templates and pages</p>
           </NavigationMenuPanel>
-        </NavigationMenuNavbarItem>
+        </NavigationMenuItem>
       </NavigationMenu>,
     );
 

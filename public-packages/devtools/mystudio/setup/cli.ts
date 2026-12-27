@@ -6,7 +6,7 @@ import { Command, Option } from "commander";
 
 import { projectManifest, run, runScript, scriptManager } from "../../shared/cli/run.ts";
 import { createConsoleUI } from "../../shared/logger/console-ui.ts";
-import { hostDirectory } from "../../shared/repository/project.ts";
+import { hostDirectory, supabaseDirectory } from "../../shared/repository/project.ts";
 import { repoRoot } from "../../shared/repository/repository.ts";
 
 const log = createConsoleUI("setup");
@@ -21,7 +21,7 @@ type SetupOptions = {
 };
 
 function localSupabaseDefaults() {
-  const result = spawnSync("supabase", ["status", "-o", "json", "--workdir", hostDirectory()], {
+  const result = spawnSync("supabase", ["status", "-o", "json", "--workdir", supabaseDirectory()], {
     cwd: repoRoot,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
@@ -84,7 +84,7 @@ function script(name: string) {
 }
 
 function supabaseReady() {
-  const result = spawnSync("supabase", ["status", "--workdir", hostDirectory()], {
+  const result = spawnSync("supabase", ["status", "--workdir", supabaseDirectory()], {
     cwd: repoRoot,
     stdio: "ignore",
   });

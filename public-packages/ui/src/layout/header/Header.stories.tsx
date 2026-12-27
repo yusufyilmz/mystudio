@@ -11,30 +11,28 @@ import {
   Paintbrush,
   Palette,
   PenLine,
-  Search,
   Sparkles,
   User,
 } from "lucide-react";
-import { expect, screen, waitFor } from "storybook/test";
+import { expect, fn, screen, waitFor } from "storybook/test";
 
 import { VariantGallery } from "../../__mocks__/VariantGallery";
 import { Button } from "../../actions/button";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { Brand } from "../../navigation/brand";
 import { LanguageSelector } from "../../navigation/language-selector";
 import { MobileMenu } from "../../navigation/mobile-menu";
 import {
-  MenuItems,
-  type MenuItemsItem,
   NavigationMenu,
-  NavigationMenuDestination,
-  NavigationMenuNavbarItem,
+  NavigationMenuItem,
+  NavigationMenuLink,
   NavigationMenuPanel,
 } from "../../navigation/navigation-menu";
 import { UserMenuTrigger } from "../../navigation/profile-menu";
-import { SearchBar } from "../../navigation/search-bar";
-import { Header } from "./Header";
+import { Menubar, type MenubarEntry } from "../../overlays/menubar";
+import { Header, type HeaderProps } from "./Header";
 
-const publicLinks: MenuItemsItem[] = [
+const publicLinks: MenubarEntry[] = [
   { active: true, href: "#examples", label: "Examples" },
   { href: "#start", label: "Start" },
   { href: "#studio", label: "Studio" },
@@ -43,7 +41,7 @@ const publicLinks: MenuItemsItem[] = [
   { href: "#questions", label: "Questions" },
 ];
 
-const portfolioLinks: MenuItemsItem[] = [
+const portfolioLinks: MenubarEntry[] = [
   { href: "#about", label: "About me" },
   { href: "#experience", label: "Professional Experience" },
   { active: true, href: "#projects", label: "Projects & Contributions" },
@@ -51,7 +49,7 @@ const portfolioLinks: MenuItemsItem[] = [
 ];
 
 const appearance = (
-  <Button aria-label="Customise appearance" className="rounded-lg" presentation="icon">
+  <Button className="rounded-lg" size="icon-lg" tooltip="Customise appearance" variant="ghost">
     <Palette aria-hidden="true" />
   </Button>
 );
@@ -69,7 +67,7 @@ function LinkButton({ children }: { children: ReactNode }) {
 function AlertButton({ children, label }: { children: ReactNode; label: string }) {
   return (
     <span className="relative inline-flex">
-      <Button aria-label={label} presentation="icon" variant="ghost">
+      <Button size="icon-lg" tooltip={label} variant="ghost">
         {children}
       </Button>
       <span
@@ -80,11 +78,11 @@ function AlertButton({ children, label }: { children: ReactNode; label: string }
   );
 }
 
-function MenuTrigger({ items, title }: { items: MenuItemsItem[]; title: string }) {
+function MenuTrigger({ items, title }: { items: MenubarEntry[]; title: string }) {
   const [open, setOpen] = useState(false);
   return (
     <MobileMenu label="Open menu" onOpenChange={setOpen} open={open} title={title}>
-      <MenuItems aria-label={title} items={items} layout="vertical" />
+      <Menubar aria-label={title} items={items} layout="vertical" />
     </MobileMenu>
   );
 }
@@ -105,28 +103,28 @@ const anchor = (title: string) => `#${title.toLowerCase()}`;
 /** Public links: Examples and Studio open a panel on hover, the rest are plain items. */
 const publicNavigation = (
   <NavigationMenu aria-label="Primary">
-    <NavigationMenuNavbarItem active label="Examples" showChevron value="examples">
+    <NavigationMenuItem active label="Examples" showChevron value="examples">
       <NavigationMenuPanel>
         <div className="flex w-[20rem] flex-col gap-xs">
           {examples.map((item) => (
-            <NavigationMenuDestination {...item} href={anchor(item.title)} key={item.title} />
+            <NavigationMenuLink {...item} href={anchor(item.title)} key={item.title} />
           ))}
         </div>
       </NavigationMenuPanel>
-    </NavigationMenuNavbarItem>
-    <NavigationMenuNavbarItem label="Start" value="start" />
-    <NavigationMenuNavbarItem label="Studio" showChevron value="studio">
+    </NavigationMenuItem>
+    <NavigationMenuItem label="Start" value="start" />
+    <NavigationMenuItem label="Studio" showChevron value="studio">
       <NavigationMenuPanel>
         <div className="grid w-[36rem] grid-cols-2 gap-xs">
           {studio.map((item) => (
-            <NavigationMenuDestination {...item} href={anchor(item.title)} key={item.title} />
+            <NavigationMenuLink {...item} href={anchor(item.title)} key={item.title} />
           ))}
         </div>
       </NavigationMenuPanel>
-    </NavigationMenuNavbarItem>
-    <NavigationMenuNavbarItem label="Themes" value="themes" />
-    <NavigationMenuNavbarItem label="Sections" value="sections" />
-    <NavigationMenuNavbarItem label="Questions" value="questions" />
+    </NavigationMenuItem>
+    <NavigationMenuItem label="Themes" value="themes" />
+    <NavigationMenuItem label="Sections" value="sections" />
+    <NavigationMenuItem label="Questions" value="questions" />
   </NavigationMenu>
 );
 
@@ -139,6 +137,7 @@ const meta = {
     settings: (
       <>
         <LanguageSelector
+          className="@max-[46rem]:hidden"
           defaultValue="en"
           options={[
             { code: "EN", label: "English", value: "en" },
@@ -159,29 +158,47 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The public site moves navigation into the menu when the full set of links no longer fits. */
+function PublicHeader(args: HeaderProps) {
+  const mobile = useIsMobile();
+  return (
+    <div className="@container">
+      {mobile ? (
+        <Header
+          actions={args.actions}
+          leading={
+            <>
+              <MenuTrigger items={publicLinks} title="Menu" />
+              <Brand className="@sm:hidden" href="#" kind="mark" label="mystudio home" />
+              <div className="hidden @sm:block">{args.leading}</div>
+            </>
+          }
+          settings={appearance}
+          viewport="compact"
+        />
+      ) : (
+        <Header
+          {...args}
+          className="@max-[50rem]:[&_.navigation-menu-item]:px-xs"
+          leading={
+            <>
+              <Brand className="@4xl:hidden" href="#" kind="mark" label="mystudio home" />
+              <div className="hidden @4xl:block">{args.leading}</div>
+            </>
+          }
+        />
+      )}
+    </div>
+  );
+}
+
+/** The public site moves navigation into the menu on phones. */
 export const Default: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: "Sign in" })).toHaveClass("shadow-sm");
   },
   render: (args) => (
-    <div className="@container min-h-96">
-      <div className="hidden @5xl:block">
-        <Header {...args} />
-      </div>
-      <Header
-        actions={args.actions}
-        className="@5xl:hidden"
-        leading={
-          <>
-            <MenuTrigger items={publicLinks} title="Menu" />
-            <Brand className="@sm:hidden" href="#" kind="mark" label="mystudio home" />
-            <div className="hidden @sm:block">{args.leading}</div>
-          </>
-        }
-        settings={appearance}
-        viewport="compact"
-      />
+    <div className="min-h-96">
+      <PublicHeader {...args} />
     </div>
   ),
 };
@@ -201,9 +218,15 @@ export const OpenMenu: Story = {
   },
 };
 
-/** Signed-in Studio: search, messages, notifications and the account menu. */
+const studioSearch = {
+  onSearch: fn(),
+  searchLabels: { close: "Close search", search: "Search Studio" },
+};
+
+/** Search expands to the left of the Studio controls. */
 export const Studio: Story = {
   args: {
+    ...studioSearch,
     actions: (
       <>
         <AlertButton label="Messages">
@@ -212,15 +235,78 @@ export const Studio: Story = {
         <AlertButton label="Notifications">
           <Bell aria-hidden="true" />
         </AlertButton>
-        <UserMenuTrigger initials="AR" name="Alex Rivera" subtitle="Pro plan" />
+        <UserMenuTrigger
+          className="@max-2xl/header:hidden"
+          initials="AR"
+          name="Alex Rivera"
+          subtitle="Pro plan"
+        />
+        <UserMenuTrigger
+          className="@2xl/header:hidden"
+          initials="AR"
+          layout="compact"
+          name="Alex Rivera"
+        />
       </>
     ),
+    className: "max-sm:px-s max-sm:[&_[data-slot=separator]]:hidden",
     context: "studio",
+    leading: (
+      <Brand className="@max-2xl/header:[&>span]:hidden @max-[17rem]/header:hidden" href="#" />
+    ),
     navigation: undefined,
-    search: <SearchBar aria-label="Search Studio" placeholder="Design system" />,
     settings: appearance,
   },
 };
+
+export const ExpandedSearch: Story = {
+  args: Studio.args,
+  play: async ({ args, canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: "Search Studio" });
+    await userEvent.click(trigger);
+    const field = canvas.getByRole("searchbox", { name: "Search Studio" });
+    await expect(field).toHaveFocus();
+    await userEvent.keyboard("Design system");
+    await expect(args.onSearch).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onSearch).toHaveBeenCalledExactlyOnceWith("Design system");
+    await userEvent.keyboard("{Escape}");
+    await expect(trigger).toHaveFocus();
+    await expect(canvas.queryByRole("searchbox")).toBeNull();
+    await userEvent.click(trigger);
+    await expect(field).toHaveValue("Design system");
+  },
+};
+
+function MobileStudioHeader() {
+  return (
+    <Header
+      {...studioSearch}
+      actions={
+        <>
+          <AlertButton label="Notifications">
+            <Bell aria-hidden="true" />
+          </AlertButton>
+          <UserMenuTrigger initials="AR" layout="compact" name="Alex Rivera" />
+        </>
+      }
+      context="studio"
+      leading={
+        <>
+          <MenuTrigger items={publicLinks} title="Studio" />
+          <Brand
+            className="@max-[17rem]/header:hidden"
+            href="#"
+            kind="mark"
+            label="mystudio home"
+          />
+        </>
+      }
+      settings={appearance}
+      viewport="mobile"
+    />
+  );
+}
 
 /** A portfolio: initials, section links and a link to build your own CV. */
 export const Portfolio: Story = {
@@ -228,7 +314,7 @@ export const Portfolio: Story = {
     actions: <LinkButton>Create your CV</LinkButton>,
     context: "portfolio",
     leading: <Brand href="#" initials="YY." kind="portfolio" />,
-    navigation: <MenuItems aria-label="Portfolio sections" items={portfolioLinks} />,
+    navigation: <Menubar aria-label="Portfolio sections" items={portfolioLinks} />,
     settings: appearance,
   },
 };
@@ -236,15 +322,14 @@ export const Portfolio: Story = {
 export const PortfolioTablet: Story = {
   args: {
     ...Portfolio.args,
-    actions: <MenuTrigger items={portfolioLinks} title="Sections" />,
+    actions: undefined,
     className: "min-h-[78px] w-full gap-md px-lg",
-    settings: undefined,
     viewport: "tablet",
   },
-  play: async ({ canvas, userEvent }) => {
+  globals: { viewport: { value: "tablet" } },
+  play: async ({ canvas }) => {
     await expect(canvas.getByRole("navigation", { name: "Portfolio sections" })).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Open menu" }));
-    await waitFor(() => expect(screen.getByRole("dialog", { name: "Sections" })).toBeVisible());
+    await expect(canvas.queryByRole("button", { name: "Open menu" })).toBeNull();
   },
 };
 
@@ -273,28 +358,7 @@ export const Mobile: Story = {
         settings={appearance}
         viewport="mobile"
       />
-      <Header
-        actions={
-          <>
-            <Button aria-label="Search Studio" presentation="icon" variant="ghost">
-              <Search aria-hidden="true" />
-            </Button>
-            <AlertButton label="Notifications">
-              <Bell aria-hidden="true" />
-            </AlertButton>
-            <UserMenuTrigger initials="AR" layout="compact" name="Alex Rivera" />
-          </>
-        }
-        context="studio"
-        leading={
-          <>
-            <MenuTrigger items={publicLinks} title="Studio" />
-            <Brand href="#" kind="mark" label="mystudio home" />
-          </>
-        }
-        settings={appearance}
-        viewport="mobile"
-      />
+      <MobileStudioHeader />
       <Header
         actions={<LinkButton>Create your CV</LinkButton>}
         context="portfolio"
@@ -383,18 +447,80 @@ export const StickyElevation: Story = {
   render: () => <StickyElevationExample />,
 };
 
+/** Keep both columns within the menu when the Storybook sidebar narrows the preview. */
+export const StudioMenu: Story = {
+  globals: { viewport: { value: "narrowDesktop" } },
+  parameters: {
+    viewport: {
+      options: {
+        narrowDesktop: { name: "Narrow desktop", styles: { height: "443px", width: "952px" } },
+      },
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.hover(canvas.getByRole("button", { name: "Studio" }));
+    const first = await canvas.findByRole("link", { name: /Templates/ });
+    const panel = first.closest('[data-slot="navigation-menu-panel"]');
+    if (!panel) throw new Error("Missing Studio panel");
+    await waitFor(() => expect(panel.scrollWidth).toBeLessThanOrEqual(panel.clientWidth));
+    const questions = canvas.getByRole("button", { name: "Questions" });
+    const signIn = canvas.getByRole("button", { name: "Sign in" });
+    expect(questions.getBoundingClientRect().right).toBeLessThanOrEqual(
+      signIn.getBoundingClientRect().left,
+    );
+  },
+  render: (args) => (
+    <div className="w-full max-w-[53.5rem] min-h-96">
+      <PublicHeader {...args} />
+    </div>
+  ),
+};
+
 export const AllVariants: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.queryByRole("button", { name: "Studio" });
+    if (!trigger) return;
+    const active = canvas.getByRole("button", { name: "Examples" });
+    const fontScale = Number.parseFloat(getComputedStyle(trigger).getPropertyValue("--text-scale"));
+    await expect(Number.parseFloat(getComputedStyle(trigger).fontSize)).toBeCloseTo(14 * fontScale);
+    await expect(getComputedStyle(trigger).fontWeight).toBe("500");
+    await expect(getComputedStyle(active).fontWeight).toBe("600");
+    for (const link of canvas.getAllByRole("link", { current: "page" })) {
+      await expect(getComputedStyle(link).fontSize).toBe(getComputedStyle(active).fontSize);
+      await expect(getComputedStyle(link).backgroundImage).toBe(
+        getComputedStyle(active).backgroundImage,
+      );
+    }
+    await userEvent.hover(trigger);
+    const first = await canvas.findByRole("link", { name: /Templates/ });
+    const panel = first.closest('[data-slot="navigation-menu-panel"]');
+    if (!panel) throw new Error("Missing Studio panel");
+    // A visible link can still be covered by the next floating header.
+    await waitFor(() => {
+      expect(panel.scrollWidth).toBeLessThanOrEqual(panel.clientWidth);
+      const links = panel.querySelectorAll("a");
+      expect(links).toHaveLength(studio.length);
+      for (const link of links) {
+        const { right, top, height } = link.getBoundingClientRect();
+        const hit = link.ownerDocument.elementFromPoint(right - 8, top + height / 2);
+        expect(link.contains(hit)).toBe(true);
+      }
+    });
+    await userEvent.unhover(trigger);
+    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"));
+  },
   render: (args) => (
     <VariantGallery
       variants={[
         [
           "Public · desktop",
           <section aria-label="Public desktop header" key="Public · desktop">
-            <Header
+            <PublicHeader
               {...args}
               settings={
                 <>
                   <LanguageSelector
+                    className="@max-[46rem]:hidden"
                     defaultValue="en"
                     options={[
                       { code: "EN", label: "EN · English", value: "en" },
@@ -415,6 +541,12 @@ export const AllVariants: Story = {
           </section>,
         ],
         [
+          "Studio · mobile",
+          <section aria-label="Studio mobile header" className="max-w-sm" key="Studio · mobile">
+            <MobileStudioHeader />
+          </section>,
+        ],
+        [
           "Portfolio · desktop",
           <section aria-label="Portfolio desktop header" key="Portfolio · desktop">
             <Header {...args} {...Portfolio.args} />
@@ -430,9 +562,7 @@ export const AllVariants: Story = {
             <Header
               {...args}
               {...PortfolioTablet.args}
-              navigation={
-                <MenuItems aria-label="Portfolio tablet sections" items={portfolioLinks} />
-              }
+              navigation={<Menubar aria-label="Portfolio tablet sections" items={portfolioLinks} />}
             />
           </section>,
         ],

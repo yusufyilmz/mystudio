@@ -88,9 +88,9 @@ Master	Name	Component	Variant
 2540:1385	CollectionGrid	2540:1386	Columns=2
 2540:1385	CollectionGrid	2540:1395	Columns=1
 2540:1385	CollectionGrid	2540:1404	Columns=4
-2542:1390	SplitLayout	2542:1391	Layout=Aside-left
-2542:1390	SplitLayout	2542:1421	Layout=Aside-right
-2542:1390	SplitLayout	2542:1451	Layout=Stacked
+2542:1390	SectionSplitLayout	2542:1391	Layout=Aside-left
+2542:1390	SectionSplitLayout	2542:1421	Layout=Aside-right
+2542:1390	SectionSplitLayout	2542:1451	Layout=Stacked
 117:336	_Section content	117:336	MyStudio / _Section content
 117:410	SectionFrame	117:338	surface=plain, width=contained
 117:410	SectionFrame	117:346	surface=plain, width=reading

@@ -7,10 +7,10 @@ import { cn } from "cn";
 import { Card } from "../../cards/card";
 import { Media } from "../../displays/media";
 import { getSocialWork } from "../../displays/media/social-work";
-import { Chip } from "../../feedback/chip";
+import { Tag } from "../../feedback/tag";
 import { Section } from "../../section/section";
-import { SectionHeading } from "../../section/section-heading";
 import { Eyebrow } from "../../typography/eyebrow";
+import { SectionHeading } from "../../typography/section-heading";
 import { safeLink as isWebLink } from "../../utils/safe-link";
 import { isSectionImage } from "../content/section-image";
 import type { SectionProps } from "../types";
@@ -171,8 +171,8 @@ function IssueIndex({ section }: { section: EditorialSection }) {
           id={`${section.id}-heading`}
           layout="responsive"
           level={2}
+          size="lg"
           title={section.title}
-          variant="display-sm"
         />
         {section.options?.description && (
           <p className="m-0 text-base text-muted-foreground">{section.options.description}</p>
@@ -238,18 +238,24 @@ function StoryArchive({
         id={`${section.id}-heading`}
         layout="responsive"
         level={2}
+        size="lg"
         title={section.title}
-        variant="display-sm"
       />
       {filters.length > 0 && (
         <fieldset className="m-0 flex min-w-0 flex-wrap gap-s border-0 p-0">
           <legend className="sr-only">{labels.filter}</legend>
-          <Chip label={labels.all} onClick={() => setSelected(null)} selected={active === null} />
+          <Tag
+            label={labels.all}
+            onClick={() => setSelected(null)}
+            presentation="chip"
+            selected={active === null}
+          />
           {filters.map((category) => (
-            <Chip
+            <Tag
               key={category}
               label={category}
               onClick={() => setSelected(category)}
+              presentation="chip"
               selected={active === category}
             />
           ))}

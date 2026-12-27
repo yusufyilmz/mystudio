@@ -4,7 +4,7 @@ import { useId } from "react";
 import { Button } from "../../actions/button";
 import { Card } from "../../cards/card";
 import { Badge } from "../../feedback/badge";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import type { JobActions, JobTrackerGroups, JobTrackerLabels } from "./types";
 
 const lanes = [
@@ -51,7 +51,7 @@ export function JobTracker({ text, groups, busy, statuses, onStatusChange }: Pro
                   {rows.map(({ id: jobId, listing }) => (
                     <li className="min-w-0" key={jobId}>
                       <Card
-                        accent={key === "interview" ? "left" : "off"}
+                        borderAccent={key === "interview" ? "left" : undefined}
                         className="grid min-w-0 gap-xs p-md wrap-anywhere"
                         layout="plain"
                         type={surface}

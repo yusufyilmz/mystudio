@@ -1,5 +1,7 @@
 export const sitesPath = "/studio/sites";
 export const sitePath = (siteId: string) => `${sitesPath}/${siteId}`;
+export const siteImagesPath = (siteId: string) => `${sitePath(siteId)}/images`;
+export const siteSettingsPath = (siteId: string) => `${sitePath(siteId)}/settings`;
 export const pagePath = (siteId: string, pageId: string) => `${sitePath(siteId)}/pages/${pageId}`;
 export const audiencePath = (siteId: string, pageId: string) =>
   `${pagePath(siteId, pageId)}/audience`;
@@ -25,11 +27,9 @@ export function collectionsPath(
   entry?: string,
   result?: string,
 ) {
-  const params = new URLSearchParams();
-  if (collection) params.set("collection", collection);
-  if (entry) params.set("entry", entry);
-  if (result) params.set("result", result);
-  return `${sitePath(siteId)}/collections${params.size ? `?${params}` : ""}`;
+  const base = `${sitePath(siteId)}/collections`;
+  const path = [base, collection, entry].filter(Boolean).join("/");
+  return result ? `${path}?${new URLSearchParams({ result })}` : path;
 }
 
 export function siteAssistantPath(siteId: string, pageId?: string) {

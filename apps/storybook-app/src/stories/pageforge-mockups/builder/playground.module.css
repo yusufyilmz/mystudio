@@ -424,10 +424,10 @@
 .paper[data-phone="true"] .slot + .slot {
   border-top: 1px solid var(--border);
 }
-.builder[data-editor="true"][data-editing="true"] .stage .bar [data-slot="segmented-control"] {
+.builder[data-editor="true"][data-editing="true"] .stage .bar [data-slot="toggle-group"] {
   background: var(--background);
 }
-.rail [data-slot="segmented-item"] {
+.rail [data-slot="toggle-group-item"] {
   flex: auto;
 }
 .builder[data-editor="true"] .frame[data-selected="true"] {
@@ -788,7 +788,7 @@ fieldset.selectionActions {
   .tray .bar {
     gap: 0;
   }
-  .tray [data-slot="segmented-item"] {
+  .tray [data-slot="toggle-group-item"] {
     padding-inline: var(--spacing-s);
   }
 }
@@ -866,8 +866,6 @@ fieldset.selectionActions {
   font-size: 0.77rem;
   font-weight: 550;
   line-height: 1.15;
-  color: var(--muted-foreground);
-  background: transparent;
   border-radius: var(--radius-lg);
   box-shadow: none;
 }
@@ -877,7 +875,7 @@ fieldset.selectionActions {
   color: var(--foreground);
   stroke-width: 1.8;
 }
-.dock .tool[data-tool="insert"] {
+.dock .tool[data-tool="insert"][aria-expanded="false"] {
   color: var(--primary);
   background: color-mix(in srgb, var(--primary) 9%, transparent);
 }
@@ -885,14 +883,9 @@ fieldset.selectionActions {
   color: inherit;
   stroke-width: 2.2;
 }
-.dock .tool:is(:hover, :focus-visible) {
+.dock .tool[aria-expanded="false"]:is(:hover, :focus-visible) {
   color: var(--primary);
   background: color-mix(in srgb, var(--primary) 14%, transparent);
-}
-.dock .tool[aria-expanded="true"] {
-  color: var(--primary-foreground);
-  background: var(--primary);
-  box-shadow: var(--shadow-sm);
 }
 .dock .tool:is(:hover, :focus-visible, [aria-expanded="true"]) svg {
   color: inherit;
@@ -992,7 +985,7 @@ fieldset.selectionActions {
   right: 3rem;
   width: auto;
 }
-.drawer .tray [data-slot="segmented-item"] {
+.drawer .tray [data-slot="toggle-group-item"] {
   flex: auto;
 }
 .drawer .tray .strip {

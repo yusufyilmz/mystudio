@@ -6,7 +6,6 @@ export { ReleaseForm } from "./ReleaseForm";
 export { ReportPageForgeSite } from "./ReportSite";
 export { ReviewDraft } from "./ReviewDraft";
 export { SiteBuilder, type SiteBuilderProps } from "./SiteBuilder";
-export { FormError, SiteEditor } from "./SiteEditor";
+export { FormError, SiteEditor, SiteSettings } from "./SiteEditor";
 export { SiteImages } from "./SiteImages";
 export type { SiteLookActions } from "./SiteLookAssistant";
-export { SiteMode } from "./SiteTools";

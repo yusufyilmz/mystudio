@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { profile } from "@internal/types";
 
 const mocks = vi.hoisted(() => ({ limit: vi.fn(), read: vi.fn() }));
-vi.mock("@internal/lib/services/published-profile", () => ({
+vi.mock(import("@internal/lib/services/published-profile"), () => ({
   readPublicProfileByUsername: mocks.read,
 }));
-vi.mock("@internal/lib/services/rate-limits", () => ({ allowPortfolioChat: mocks.limit }));
+vi.mock(import("@internal/lib/services/rate-limits"), () => ({ allowPortfolioChat: mocks.limit }));
 
 import { createMainPortfolioChat } from "./main-portfolio-chat";
 
@@ -95,4 +95,4 @@ describe("PortfolioChatAccess", () => {
 });
 
 // Keep per-test configuration mutable; production schemas are validated separately.
-vi.mock("@internal/config/env", () => ({ env: process.env }));
+vi.mock(import("@internal/config/env"), () => ({ env: process.env }) as any);

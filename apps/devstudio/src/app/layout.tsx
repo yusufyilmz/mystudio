@@ -7,9 +7,8 @@ import { cache } from "react";
 
 import { StudioCompanion } from "@internal/assistant/companion/ui";
 import { urls } from "@internal/config";
-import { getMessages } from "@internal/config/i18n";
 
-import { AccountPreferences } from "@/components/account/AccountPreferences";
+import { AccountPreferences } from "@/components/layout/AccountPreferences";
 import { readAccountPreferences } from "@/lib/account/account-preferences-data";
 import { readAccountTheme } from "@/lib/account/account-theme";
 import { readWorkspaceSnapshot } from "@/lib/auth/get-auth";
@@ -89,15 +88,7 @@ function isCustomDomain(authority: string | null) {
   return Boolean(hostname && !isHostedPageForgeHost(hostname));
 }
 
-export default async function RootLayout({
-  children,
-  footer,
-  header,
-}: {
-  children: React.ReactNode;
-  footer: React.ReactNode;
-  header: React.ReactNode;
-}) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const requestHeaders = await headers();
   const path = requestHeaders.get("x-profile-path") ?? "/";
   const customDomain = isCustomDomain(requestHeaders.get("host"));
@@ -139,11 +130,8 @@ export default async function RootLayout({
       defaultMode={defaultMode}
       defaultTheme={defaultTheme}
       documentLanguage={pageForge?.documentLanguage ?? documentLanguage}
-      footer={footer}
-      header={header}
       locale={interfaceLocale}
       portfolioTheme={portfolioTheme}
-      skipLabel={getMessages(interfaceLocale).home.homePage.skipToContent}
       structuredData={pageForge ? undefined : structuredData}
     >
       {!pageForge && <AccountPreferences initial={initialPreferences} />}

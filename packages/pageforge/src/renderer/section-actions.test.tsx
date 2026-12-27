@@ -77,13 +77,13 @@ describe("Authored section regions", () => {
         arrangement: "stack",
         layout: "responsive",
         level: 3,
+        size: "lg",
         title: "Open day",
-        variant: "display-lg",
       },
     });
     const h = getByRole("heading", { level: 3, name: "Open day" });
     expect(h.closest('[data-heading-layout="responsive"]')).toBeTruthy();
-    expect(h.getAttribute("data-heading-variant")).toBe("display-lg");
+    expect(h.getAttribute("data-heading-size")).toBe("lg");
     const btn = getByRole("link", { name: "Visit" });
     expect(btn.getAttribute("data-variant")).toBe("outline");
     expect(btn.getAttribute("data-size")).toBe("lg");

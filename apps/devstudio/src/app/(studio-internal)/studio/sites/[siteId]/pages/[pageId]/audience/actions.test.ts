@@ -5,13 +5,17 @@ import { PageForgePersistenceError } from "@internal/lib/services/pageforge-draf
 import { savePageAudience } from "./actions";
 
 const { authorize, setAudience } = vi.hoisted(() => ({ authorize: vi.fn(), setAudience: vi.fn() }));
-vi.mock("@/lib/pageforge/access/builder-access", () => ({
+vi.mock(import("@/lib/pageforge/access/builder-access"), () => ({
   requirePageForgeBuilder: authorize,
 }));
-vi.mock("@internal/lib/services/pageforge-releases", () => ({
-  getPageForgeReleases: async () => ({ setAudience }),
-}));
-vi.mock("next/navigation", () => ({
+vi.mock(
+  import("@internal/lib/services/pageforge-releases"),
+  () =>
+    ({
+      getPageForgeReleases: async () => ({ setAudience }),
+    }) as any,
+);
+vi.mock(import("next/navigation"), () => ({
   notFound: () => {
     throw new Error("not found");
   },

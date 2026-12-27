@@ -6,10 +6,10 @@ import { AuthAccessError } from "@mystudio/services/auth";
 import { POST } from "./route";
 
 const mocks = vi.hoisted(() => ({ enabled: vi.fn(), generate: vi.fn() }));
-vi.mock("@/lib/pageforge/access/builder-access", () => ({
+vi.mock(import("@/lib/pageforge/access/builder-access"), () => ({
   isPageForgeEnabled: mocks.enabled,
 }));
-vi.mock("@/lib/pageforge/assistant/assistant", () => ({
+vi.mock(import("@/lib/pageforge/assistant/assistant"), () => ({
   generatePageForgeProposal: mocks.generate,
 }));
 

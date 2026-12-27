@@ -1,6 +1,11 @@
 import type { ComponentPropsWithoutRef } from "react";
 
-import type { AppearanceValue, SavedAppearance } from "../../variables";
+import type {
+  AppearanceValue,
+  AppearanceValues,
+  SavedAppearance,
+  ThemeBackground,
+} from "../../variables";
 
 export type ThemeScopeMode = "light" | "dark";
 export type ThemeScopeBrand = AppearanceValue<"brand">;
@@ -13,7 +18,7 @@ export type ThemeScopeValue = {
   mode?: ThemeScopeMode;
   theme?: AppearanceValue<"theme">;
   brand?: ThemeScopeBrand;
-  appearance: ThemeScopeAppearance;
+  appearance: AppearanceValues;
 };
 
 export type ThemeScopeProps = ComponentPropsWithoutRef<"div"> & {
@@ -26,4 +31,6 @@ export type ThemeScopeProps = ComponentPropsWithoutRef<"div"> & {
   brand?: ThemeScopeBrand;
   /** Overrides the inherited appearance key by key. Remove a key to reset it. */
   appearance?: ThemeScopeAppearance;
+  /** Overrides named background settings in this scope and its portals. */
+  background?: ThemeBackground;
 };

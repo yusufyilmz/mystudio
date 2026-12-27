@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest";
 
+import { borderEffects } from "./effect-presets";
 import { cleanThemePreferences } from "./preferences";
 
 describe("cleanThemePreferences", () => {
+  it("offers only distinct edges and upgrades saved background borders", () => {
+    expect(borderEffects).toEqual(["none", "gradient", "beam", "shine", "luminous"]);
+    expect(cleanThemePreferences({ "bg-border": "reflective" })).toEqual({
+      "bg-border": "gradient",
+    });
+    expect(cleanThemePreferences({ "bg-border": "shimmer" })).toEqual({ "bg-border": "beam" });
+  });
+
   it("keeps listed effect values and rejects arbitrary CSS and invalid units", () => {
     const saved = {
       "effect-allow-motion": "0",

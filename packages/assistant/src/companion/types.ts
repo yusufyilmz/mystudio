@@ -1,4 +1,6 @@
-import type { AgentAvatarAgent } from "@mystudio/ui/agent-avatar";
+import type { ElementType } from "react";
+
+import type { AgentAvatarAgent } from "@mystudio/ui/agent-companion";
 
 export type AgentNotice = {
   id: string;
@@ -21,6 +23,7 @@ export type CompanionFeed = (
 export type AgentActivity = "idle" | "listening" | "thinking" | "writing" | "happy" | "error";
 
 export type AgentCompanionProps = {
+  linkAs?: ElementType;
   activity?: AgentActivity;
   agent: AgentAvatarAgent;
   className?: string;

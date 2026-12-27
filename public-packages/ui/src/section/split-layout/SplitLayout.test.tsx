@@ -1,41 +1,76 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { SplitLayout } from "./SplitLayout";
+import { research } from "../SectionViews.fixtures";
+import { SectionSplitLayout } from "./index";
 
-describe("SplitLayout", () => {
+describe("SectionSplitLayout", () => {
   afterEach(cleanup);
 
-  it("keeps the aside before the content in reading order", () => {
+  it("uses the collection label for the heading and section name", () => {
+    render(<SectionSplitLayout {...research} sectionId="work" />);
+    const section = screen.getByRole("region", { name: research.label });
+    const heading = within(section).getByRole("heading", { level: 2, name: research.label });
+    expect(section.tagName).toBe("SECTION");
+    expect(section.id).toBe("work");
+    expect(section.getAttribute("aria-labelledby")).toBe(heading.id);
+    expect(section.dataset.splitLayout).toBe("aside-left");
+    const list = within(section).getByRole("list");
+    const cards = within(list).getAllByRole("article");
+    expect(cards).toHaveLength(research.items.length);
+    for (const [index, item] of research.items.entries()) {
+      const article = cards[index];
+      if (!article) throw new Error(`Missing card for ${item.title}`);
+      const card = within(article);
+      expect(card.getByRole("heading", { level: 3, name: item.title })).toBeTruthy();
+      expect(card.getByText(item.content)).toBeTruthy();
+    }
+  });
+
+  it.each(["aside-left", "aside-right"] as const)(
+    "pins only the %s heading on wide screens",
+    (layout) => {
+      const { rerender } = render(<SectionSplitLayout {...research} layout={layout} />);
+      const heading = screen.getByRole("heading", { level: 2 });
+      expect(heading.closest(".md\\:sticky")).toBeNull();
+      rerender(<SectionSplitLayout {...research} layout={layout} stickyHeader />);
+      expect(heading.closest(".md\\:sticky")).toBeTruthy();
+      expect(screen.getByRole("list").closest(".md\\:sticky")).toBeNull();
+      rerender(<SectionSplitLayout {...research} layout="stacked" stickyHeader />);
+      expect(heading.closest(".md\\:sticky")).toBeNull();
+    },
+  );
+
+  it("supports a page title without changing the section label", () => {
+    render(<SectionSplitLayout {...research} heading={{ level: 1 }} sectionId="legal" />);
+    const section = screen.getByRole("region", { name: research.label });
+    const title = within(section).getByRole("heading", { level: 1 });
+    expect(title.id).toBe("legal-heading");
+    expect(section.getAttribute("aria-labelledby")).toBe(title.id);
+  });
+
+  it("keeps the right-hand heading first in reading order", () => {
+    render(<SectionSplitLayout {...research} layout="aside-right" />);
+    const heading = screen.getByRole("heading", { level: 2 });
+    const list = screen.getByRole("list");
+    expect(heading.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("labels sections independently without requiring section IDs", () => {
     render(
-      <SplitLayout aside={<h2>Work</h2>}>
-        <p>Case studies</p>
-      </SplitLayout>,
+      <>
+        <SectionSplitLayout {...research} />
+        <SectionSplitLayout {...research} label="Results" layout="stacked" />
+      </>,
     );
-    const aside = screen.getByRole("heading", { name: "Work" });
-    const content = screen.getByText("Case studies");
-    expect(aside.compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const first = screen.getByRole("region", { name: research.label });
+    const second = screen.getByRole("region", { name: "Results" });
+    expect(first.getAttribute("aria-labelledby")).not.toBe(second.getAttribute("aria-labelledby"));
   });
 
-  it("moves the aside to the end column visually for aside-right", () => {
-    const { container } = render(
-      <SplitLayout aside={<h2>Work</h2>} layout="aside-right">
-        <p>Case studies</p>
-      </SplitLayout>,
-    );
-    const root = container.firstElementChild as HTMLElement;
-    expect(root.dataset.layout).toBe("aside-right");
-    expect(container.querySelector("[data-slot='aside']")?.className).toContain("md:order-2");
-    expect(container.querySelector("[data-slot='content']")?.className).toContain("md:order-1");
-  });
-
-  it("uses a flex column for the stacked layout", () => {
-    const { container } = render(
-      <SplitLayout layout="stacked">
-        <p>Only content</p>
-      </SplitLayout>,
-    );
-    expect((container.firstElementChild as HTMLElement).className).toContain("flex-col");
+  it("renders no section for an empty collection", () => {
+    const { container } = render(<SectionSplitLayout items={[]} label="Work" />);
+    expect(container.firstChild).toBeNull();
   });
 });

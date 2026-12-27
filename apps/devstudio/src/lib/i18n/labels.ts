@@ -4,12 +4,10 @@ import { getPortfolioCopy } from "@internal/types";
 type LayoutAction = { href: string; signedIn: boolean };
 
 function sharedLayout(locale: Locale, action: LayoutAction) {
-  const { home, legal, chat } = getMessages(locale);
-  const { hide, show, settings } = chat.companion;
+  const { home, legal } = getMessages(locale);
   const href = locale === "tr" ? "/tr" : "/";
   const homeFooter = home.homeFooter;
   return {
-    companionLabels: { hide, settings, show },
     footerGroups: [
       {
         links: [
@@ -76,14 +74,13 @@ export function platformLayoutLabels(locale: Locale, homeAction?: LayoutAction) 
 }
 
 export function studioLayoutLabels(locale: Locale, links: { href: string; label: string }[]) {
-  const { home, studio } = getMessages(locale);
-  const { switchToDark, switchToLight } = home.homeHeader;
+  const { studio } = getMessages(locale);
   const workspace = { href: "/studio", signedIn: true };
   const layout = sharedLayout(locale, workspace);
   const copy = studio.shell;
   return {
     ...layout,
-    labels: { ...copy, switchToDark, switchToLight },
+    labels: copy,
     links: [
       { href: workspace.href, label: copy.workspace },
       ...links,

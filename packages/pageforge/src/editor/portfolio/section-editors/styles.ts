@@ -9,13 +9,13 @@ export const customSectionsEditorStyles = {
   element1: buttonVariants({ variant: "primary" }),
   element2: editorPanel,
   element3: editorActions,
-  element4: buttonVariants({ variant: "subtle" }),
+  element4: buttonVariants({ variant: "outline" }),
   element5: "danger-button bg-transparent text-xs text-destructive shadow-none",
 } as const;
 
 export const sectionOrderEditorStyles = {
   element1: editorPanel,
-  element2: buttonVariants({ variant: "subtle" }),
+  element2: buttonVariants({ variant: "outline" }),
 } as const;
 
 export const sectionSettingsEditorStyles = {
@@ -28,8 +28,8 @@ export const sectionSettingsEditorStyles = {
 export const sectionTemplatesEditorStyles = {
   element1: `${editorPanel} template-library grid grid-cols-[minmax(0,1fr)] gap-md [&_input[type=file]]:max-w-full`,
   element2: editorActions,
-  element3: buttonVariants({ variant: "subtle" }),
-  element4: buttonVariants({ variant: "subtle" }),
+  element3: buttonVariants({ variant: "outline" }),
+  element4: buttonVariants({ variant: "outline" }),
   element5:
     "template-library-list m-0 grid list-none gap-sm p-0 [&>li]:flex [&>li]:min-w-0 [&>li]:flex-wrap [&>li]:items-center [&>li]:gap-s [&>li]:rounded-lg [&>li]:border [&>li]:border-border/75 [&>li]:p-sm",
   element6: editorPanel,

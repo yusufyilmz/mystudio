@@ -4,6 +4,7 @@ import { type AppearanceValues, isAppearanceKey, isAppearanceValue } from "./opt
 /** Retired names that saved choices may still hold, and what each means now. */
 export const themePreferenceAliases: Record<string, Record<string, string>> = {
   animation: { base: "smooth", elastic: "bouncy" },
+  "bg-border": { reflective: "gradient", shimmer: "beam" },
   border: { moderate: "base" },
   radius: { circle: "pill", moderate: "base", none: "square" },
   shadow: { deep: "strong", subtle: "soft" },

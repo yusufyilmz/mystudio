@@ -21,7 +21,7 @@
   max-inline-size: none;
 }
 
-.contact-inquiry-layout [data-heading-variant] {
+.contact-inquiry-layout [data-heading-size] {
   font-size: clamp(2rem, 6cqi, 2.75rem);
 }
 

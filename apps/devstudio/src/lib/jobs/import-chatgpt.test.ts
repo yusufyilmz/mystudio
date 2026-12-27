@@ -43,39 +43,43 @@ function rememberMatch(row: StoredRow) {
   return { error: null };
 }
 
-vi.mock("@/lib/jobs/get-config", () => ({
+vi.mock(import("@/lib/jobs/get-config"), () => ({
   jobStorageSettings: () => ({ serviceRoleKey: "test-placeholder", url: "https://example.test" }),
 }));
 
-vi.mock("@supabase/supabase-js", () => ({
-  createClient: () => ({
-    from: (table: string) => ({
-      insert: async (row: { job_count: number; new_count: number; user_id: string }) => {
-        mocks.tables.push(table);
-        mocks.reports.push(row);
-        return { error: null };
-      },
-      select: () => ({
-        eq: (_column: string, userId: string) => ({
-          in: (_field: string, keys: string[]) => ({
-            data: keys
-              .filter((key) => mocks.matches.get(userId)?.has(key))
-              .map((listing_id) => ({ listing_id })),
-            error: null,
+vi.mock(
+  import("@supabase/supabase-js"),
+  () =>
+    ({
+      createClient: () => ({
+        from: (table: string) => ({
+          insert: async (row: { job_count: number; new_count: number; user_id: string }) => {
+            mocks.tables.push(table);
+            mocks.reports.push(row);
+            return { error: null };
+          },
+          select: () => ({
+            eq: (_column: string, userId: string) => ({
+              in: (_field: string, keys: string[]) => ({
+                data: keys
+                  .filter((key) => mocks.matches.get(userId)?.has(key))
+                  .map((listing_id) => ({ listing_id })),
+                error: null,
+              }),
+            }),
           }),
+          upsert: async (row: StoredRow) => {
+            mocks.tables.push(table);
+            if (table === "job_listings" && row.listing) {
+              mocks.listings.push({ listing: row.listing, user_id: row.user_id });
+            }
+            if (table === "job_matches") return rememberMatch(row);
+            return { error: null };
+          },
         }),
       }),
-      upsert: async (row: StoredRow) => {
-        mocks.tables.push(table);
-        if (table === "job_listings" && row.listing) {
-          mocks.listings.push({ listing: row.listing, user_id: row.user_id });
-        }
-        if (table === "job_matches") return rememberMatch(row);
-        return { error: null };
-      },
-    }),
-  }),
-}));
+    }) as any,
+);
 
 import { importChatgptResearch } from "./import-chatgpt";
 

@@ -17,6 +17,7 @@ const meta = {
     },
   },
   component: InlineTextEditor,
+  title: "PageForge/Page Builder/Inline Text Editor",
 } satisfies Meta<typeof InlineTextEditor>;
 export default meta;
 type Story = StoryObj<typeof meta>;

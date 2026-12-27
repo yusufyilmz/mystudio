@@ -11,9 +11,9 @@ import type {
 } from "@internal/types/page";
 import { Button } from "@mystudio/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@mystudio/ui/dialog";
+import { Input } from "@mystudio/ui/input";
 import { SelectField, SelectItem } from "@mystudio/ui/select";
 import { Switch } from "@mystudio/ui/switch";
-import { TextField } from "@mystudio/ui/text-field";
 
 import { sectionFromBlock, sectionName } from "../../document/pages/editor";
 import { createSection } from "../../document/sections/documents";
@@ -189,7 +189,7 @@ function Source({
           ))}
         </SelectField>
       )}
-      <TextField
+      <Input
         disabled={pending}
         label={t.name}
         maxLength={120}

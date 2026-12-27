@@ -2,7 +2,7 @@ import { cn } from "cn";
 
 import { Separator } from "../../layout/separator";
 import { SectionFrame } from "../../section/section-frame";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { SectionItemContent } from "../content/SectionItemContent";
 import { SectionItemsFrame } from "../content/SectionItems";
 import type { SectionProps } from "../types";
@@ -44,12 +44,12 @@ function ReadingText({ language, section }: SectionProps) {
       >
         <div className="grid min-w-0 content-start gap-md">
           <SectionHeading
-            className="@min-[40rem]:[&_[data-heading-variant]]:text-6xl"
+            className="@min-[40rem]:[&_[data-heading-size]]:text-6xl"
             description={section.options?.description}
             id={headingId}
             level={2}
+            size="lg"
             title={section.title}
-            variant="display"
           />
           {!pullQuote && readingItems.length > 0 && (
             <Separator

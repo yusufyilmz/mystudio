@@ -43,12 +43,12 @@ export function SectionFrame({
       }
       className={cn(
         "section-frame my-0 grid min-w-0",
-        heading ? "gap-lg @min-[64rem]:gap-xl" : undefined,
+        heading ? "gap-lg @5xl:gap-xl" : undefined,
         width === "reading" && "mx-auto w-full max-w-prose",
         width === "bleed" && "w-full",
-        band && "px-md py-(--spacing-2xl) @min-[64rem]:px-xl @min-[64rem]:py-(--spacing-3xl)",
+        band && "px-md py-(--spacing-2xl) @5xl:px-xl @5xl:py-(--spacing-3xl)",
         surface === "muted" && "bg-muted",
-        surface === "card" && "rounded-xl border border-border bg-card p-md @min-[64rem]:p-lg",
+        surface === "card" && "rounded-xl border border-border bg-card p-md @5xl:p-lg",
         className,
       )}
       data-section-context={context}
@@ -59,7 +59,7 @@ export function SectionFrame({
       data-section-width={width}
       header={heading}
       id={id}
-      layout="custom"
+      layout={width === "landing" ? "landing" : "custom"}
     >
       <SectionContent className="section-content block">{children}</SectionContent>
     </Section>

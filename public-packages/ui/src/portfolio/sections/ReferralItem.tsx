@@ -1,11 +1,16 @@
+"use client";
+
 import { Quote } from "lucide-react";
 
 import { Card } from "../../cards/card";
+import { useUiText } from "../../layout/locale";
 import { referralItemStyles } from "./referrals-styles";
 import type { ReferralItemProps } from "./referrals-types";
 
 export function ReferralItem({ referral, children }: ReferralItemProps) {
-  const name = referral.name || "Anonymous";
+  const uiText = useUiText("referralItem");
+
+  const name = referral.name || uiText("anonymous", "Anonymous");
 
   return (
     <Card asChild className={referralItemStyles.card} interaction="static" layout="plain">

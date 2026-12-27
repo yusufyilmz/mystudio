@@ -26,7 +26,7 @@ export const legacyButtonTemplate = {
   render(instance: figma.InstanceHandle, iconLabel?: string) {
     const { renderProp } = figma.helpers.react;
     const variant = instance.getEnum("Type", {
-      default: "default",
+      default: "primary",
       destructive: "destructive",
       ghost: "ghost",
       link: "link",
@@ -34,10 +34,11 @@ export const legacyButtonTemplate = {
       secondary: "secondary",
     });
     const size = instance.getEnum("size", {
-      default: "default",
-      icon: "icon",
+      default: "md",
+      icon: "icon-md",
       "icon-control": "icon-control",
       "icon-lg": "icon-lg",
+      "icon-md": "icon-md",
       "icon-sm": "icon-sm",
       "icon-xs": "icon-xs",
       lg: "lg",
@@ -51,13 +52,13 @@ export const legacyButtonTemplate = {
     const iconSwap =
       iconOnly || instance.getBoolean("Show icon") ? instance.getInstanceSwap("Icon") : undefined;
     const iconInstance = iconControl
-      ? instance.findInstance(variant === "default" ? "Token icon / onPrimary" : "Token icon / ink")
+      ? instance.findInstance(variant === "primary" ? "Token icon / onPrimary" : "Token icon / ink")
       : iconSwap;
     const accessibleName = iconLabel && (!label || label === "Button") ? iconLabel : label;
     const glyph = renderGlyph(iconInstance, !!iconOnly);
 
     return {
-      example: figma.code`<Button${renderProp("presentation", iconControl ? "icon" : undefined)}${renderProp("variant", variant)}${renderProp("size", iconControl ? undefined : size)}${renderProp("disabled", disabled)}${renderProp("aria-label", iconOnly ? accessibleName : undefined)}>${glyph.example}${iconOnly ? "" : label}</Button>`,
+      example: figma.code`<Button${renderProp("variant", iconControl ? "ghost" : variant)}${renderProp("size", iconControl ? "icon-lg" : size)}${renderProp("disabled", disabled)}${renderProp("aria-label", iconOnly ? accessibleName : undefined)}>${glyph.example}${iconOnly ? "" : label}</Button>`,
       imports: ['import { Button } from "@mystudio/ui/button";', ...glyph.imports],
       metadata: { nestable: true },
     };

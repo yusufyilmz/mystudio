@@ -1,10 +1,12 @@
 "use client";
+
 import { useId } from "react";
 
 import { Button } from "../../actions/button";
 import { Input as LibraryInput } from "../../forms/input";
 import { Label as LibraryLabel } from "../../forms/label";
 import { SelectField, SelectItem } from "../../forms/select";
+import { useUiText } from "../../layout/locale";
 import type { CreatePortfolioFormProps } from "./types";
 
 export function CreatePortfolioForm<Id extends string>({
@@ -24,22 +26,28 @@ export function CreatePortfolioForm<Id extends string>({
   busy,
   error,
 }: CreatePortfolioFormProps<Id>) {
+  const uiText = useUiText("createPortfolioForm");
+
   const layoutId = useId();
   return (
     <section className="editor-card mb-[18px] rounded-[14px] border border-border bg-card p-7 max-[767px]:p-[18px]">
-      <h2>Create a temporary portfolio</h2>
+      <h2>{uiText("createTemporaryPortfolio", "Create a temporary portfolio")}</h2>
       <p>
-        Create a private portfolio without a separate login. You manage it until it is transferred
-        to a confirmed account.
+        {uiText(
+          "description",
+          "Create a private portfolio without a separate login. You manage it until it is transferred to a confirmed account.",
+        )}
       </p>
       <form onSubmit={onSubmit}>
         <fieldset
           className="mt-6 grid min-w-0 gap-4 border-0 p-0 [&_input]:max-w-full "
           disabled={busy}
         >
-          <legend className="sr-only">New managed portfolio</legend>
+          <legend className="sr-only">
+            {uiText("newManagedPortfolio", "New managed portfolio")}
+          </legend>
           <LibraryLabel className="editor-field flex min-w-0 flex-col gap-[9px] text-xs text-muted-foreground [&_small]:text-[10px] [&_small]:leading-normal [&_small]:opacity-80">
-            Import portfolio JSON
+            {uiText("importPortfolioJson", "Import portfolio JSON")}
             <LibraryInput
               accept=".json,application/json"
               onChange={(event) => onImport(event.target.files?.[0])}
@@ -48,11 +56,15 @@ export function CreatePortfolioForm<Id extends string>({
           </LibraryLabel>
           {importedName !== undefined && (
             <p role="status">
-              Imported {importedName}. Existing project images and links will be preserved.
+              {uiText("imported", "Imported")} {importedName}
+              {uiText(
+                "existingProjectImagesLinks",
+                ". Existing project images and links will be preserved.",
+              )}
             </p>
           )}
           <LibraryLabel className="editor-field flex min-w-0 flex-col gap-[9px] text-xs text-muted-foreground [&_small]:text-[10px] [&_small]:leading-normal [&_small]:opacity-80">
-            Name
+            {uiText("name", "Name")}
             <LibraryInput
               maxLength={200}
               onChange={(event) => onNameChange(event.target.value)}
@@ -61,7 +73,7 @@ export function CreatePortfolioForm<Id extends string>({
             />
           </LibraryLabel>
           <LibraryLabel className="editor-field flex min-w-0 flex-col gap-[9px] text-xs text-muted-foreground [&_small]:text-[10px] [&_small]:leading-normal [&_small]:opacity-80">
-            Username
+            {uiText("username", "Username")}
             <LibraryInput
               maxLength={50}
               minLength={3}
@@ -72,7 +84,7 @@ export function CreatePortfolioForm<Id extends string>({
             />
           </LibraryLabel>
           <LibraryLabel className="editor-field flex min-w-0 flex-col gap-[9px] text-xs text-muted-foreground [&_small]:text-[10px] [&_small]:leading-normal [&_small]:opacity-80">
-            Contact email
+            {uiText("contactEmail", "Contact email")}
             <LibraryInput
               onChange={(event) => onEmailChange(event.target.value)}
               type="email"
@@ -80,7 +92,9 @@ export function CreatePortfolioForm<Id extends string>({
             />
           </LibraryLabel>
           <div className="editor-field flex min-w-0 flex-col gap-[9px] text-xs text-muted-foreground">
-            <LibraryLabel htmlFor={layoutId}>Portfolio layout</LibraryLabel>
+            <LibraryLabel htmlFor={layoutId}>
+              {uiText("portfolioLayout", "Portfolio layout")}
+            </LibraryLabel>
             <SelectField
               className="w-full"
               disabled={busy}
@@ -99,13 +113,19 @@ export function CreatePortfolioForm<Id extends string>({
             </SelectField>
           </div>
           <p>
-            New portfolios are private. A missing email uses pending@example.com until you replace
-            it. Review imported contact details before publishing.
+            {uiText(
+              "privacyHelp",
+              "New portfolios are private. A missing email uses pending@example.com until you replace it. Review imported contact details before publishing.",
+            )}
           </p>
-          <Button type="submit">{busy ? "Creating…" : "Create private portfolio"}</Button>
+          <Button type="submit">
+            {busy
+              ? uiText("creating", "Creating…")
+              : uiText("createPrivatePortfolio", "Create private portfolio")}
+          </Button>
           {importedName !== undefined && (
-            <Button onClick={onClearImport} type="button" variant="subtle">
-              Clear imported content
+            <Button onClick={onClearImport} type="button" variant="outline">
+              {uiText("clearImportedContent", "Clear imported content")}
             </Button>
           )}
         </fieldset>

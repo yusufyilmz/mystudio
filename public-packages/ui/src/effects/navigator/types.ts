@@ -10,6 +10,8 @@ export type NavigatorDiscovery = {
 };
 
 export type NavigatorProps = NavigatorDiscovery & {
+  /** Edge of the viewport for the rail. Defaults to the right. */
+  position?: "left" | "right";
   /** Entries to list. Each `id` is the id of an element on the page. */
   items?: NavigatorEntry[];
   /** Accessible name of the rail. */

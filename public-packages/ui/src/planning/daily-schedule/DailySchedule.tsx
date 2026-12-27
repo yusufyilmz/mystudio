@@ -1,12 +1,15 @@
+"use client";
+
 import type { ComponentProps, ReactNode } from "react";
 
-import { Plus } from "lucide-react";
+import { CalendarDays, Plus } from "lucide-react";
 
 import { Button } from "../../actions/button";
 import { Card } from "../../cards/card";
+import { useUiText } from "../../layout/locale";
+import { ViewState } from "../../layout/page-variants/ViewState";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
-import { PlanningEmpty } from "../PlanningEmpty";
 import { SchedulingActivityRow, type SchedulingActivityRowState } from "./SchedulingActivityRow";
 
 export type DailyScheduleActivity = {
@@ -46,11 +49,11 @@ export type DailyScheduleProps = Omit<ComponentProps<"section">, "children"> & {
  */
 export function DailySchedule({
   activities,
-  addLabel = "Add task",
+  addLabel: addLabelProp,
   className,
   date,
-  emptyLabel = "Add an activity to start your daily plan.",
-  emptyTitle = "Nothing scheduled",
+  emptyLabel: emptyLabelProp,
+  emptyTitle: emptyTitleProp,
   layout = "wide",
   onAddActivity,
   onOpenActivity,
@@ -58,6 +61,15 @@ export function DailySchedule({
   title,
   ...props
 }: DailyScheduleProps) {
+  const uiText = useUiText("dailySchedule");
+  const addLabel = addLabelProp === undefined ? uiText("addLabel", "Add task") : addLabelProp;
+  const emptyLabel =
+    emptyLabelProp === undefined
+      ? uiText("emptyLabel", "Add an activity to start your daily plan.")
+      : emptyLabelProp;
+  const emptyTitle =
+    emptyTitleProp === undefined ? uiText("emptyTitle", "Nothing scheduled") : emptyTitleProp;
+
   const empty = activities.length === 0;
   return (
     <section className={className} data-layout={layout} data-slot="daily-schedule" {...props}>
@@ -84,11 +96,15 @@ export function DailySchedule({
           ) : null}
         </header>
         {empty ? (
-          <PlanningEmpty
-            actionLabel={addLabel}
+          <ViewState
+            actions={
+              onAddActivity ? <Button onClick={onAddActivity}>{addLabel}</Button> : undefined
+            }
             description={emptyLabel}
-            onAction={onAddActivity}
+            icon={<CalendarDays />}
+            layout="stack"
             title={emptyTitle}
+            type="ghost"
           />
         ) : (
           <ul className="flex flex-col divide-y divide-border">

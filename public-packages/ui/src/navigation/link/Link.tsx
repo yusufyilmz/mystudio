@@ -1,19 +1,17 @@
-import NextLink from "next/link";
-
 import { ArrowUpRight } from "lucide-react";
 
 import { DecorativeIcon } from "../../icons/DecorativeIcon";
+import { linkUnderline } from "../../styles/accent-line";
 import { cn } from "../../styles/cn";
+import { externalDestination } from "./destination";
+import { RouterLink } from "./RouterLink";
 import type { LinkProps, LinkVariant } from "./types";
 
 const linkVariants = {
-  default: "text-primary underline decoration-current/55 hover:decoration-current",
-  muted:
-    "text-muted-foreground underline decoration-current/55 hover:text-foreground hover:decoration-current",
-  plain: "text-foreground no-underline hover:text-primary hover:underline",
+  default: "text-primary hover:text-foreground",
+  muted: "text-muted-foreground hover:text-foreground",
+  plain: "bg-size-[0%_2px] text-foreground hover:bg-size-[100%_2px] hover:text-primary",
 } satisfies Record<LinkVariant, string>;
-
-const externalDestination = /^(?:[a-z][a-z\d+.-]*:|[/\\]{2})/i;
 
 /** Match the surrounding text size and use Next.js navigation for local routes. */
 export function Link({
@@ -33,22 +31,18 @@ export function Link({
 }: LinkProps) {
   const destination = href.trim();
   const external = externalDestination.test(destination);
-  const native =
-    external || destination.startsWith("#") || (download != null && download !== false);
   const linkProps = {
     ...props,
     className: cn(
-      "rounded-xs underline-offset-4 outline-none transition-colors motion-duration-fast motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+      linkUnderline,
+      "rounded-xs box-decoration-clone outline-none transition-colors motion-duration-fast motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring",
       linkVariants[variant],
       className,
     ),
     "data-slot": "link",
     download,
     href: destination,
-    rel:
-      target?.toLowerCase() === "_blank"
-        ? [...new Set([...(rel?.match(/\S+/g) ?? []), "noopener", "noreferrer"])].join(" ")
-        : rel,
+    rel,
     target,
   };
   const content = (
@@ -69,11 +63,9 @@ export function Link({
     </>
   );
 
-  return native ? (
-    <a {...linkProps}>{content}</a>
-  ) : (
-    <NextLink {...linkProps} prefetch={prefetch} replace={replace} scroll={scroll}>
+  return (
+    <RouterLink {...linkProps} prefetch={prefetch} replace={replace} scroll={scroll}>
       {content}
-    </NextLink>
+    </RouterLink>
   );
 }

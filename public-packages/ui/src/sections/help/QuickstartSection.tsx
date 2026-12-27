@@ -1,5 +1,5 @@
 import { Section } from "../../section/section";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { CollectionFrame } from "../CollectionFrame";
 import { SectionItemContent } from "../content/SectionItemContent";
 import { SectionItems } from "../content/SectionItems";
@@ -29,12 +29,12 @@ function TerminalSteps({ section, language }: SectionProps) {
       layout="custom"
     >
       <SectionHeading
-        className="mb-lg @min-[40rem]/quickstart:[&_[data-heading-variant]]:text-6xl"
+        className="mb-lg @min-[40rem]/quickstart:[&_[data-heading-size]]:text-6xl"
         description={section.options?.description}
         id={headingId}
         level={2}
+        size="lg"
         title={section.title}
-        variant="display"
       />
       {section.items.length > 0 && (
         // biome-ignore lint/a11y/noRedundantRoles: Retain ordered list semantics in Safari when markers are hidden.

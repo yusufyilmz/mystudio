@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
 
 import { MetricCard } from "../../cards/metric-card";
+import type { StepsProps } from "../../collections/steps";
 import { Timeline, TimelineItem } from "../../collections/timeline";
 import { CodeBlock } from "../../displays/code/CodeBlock";
 import { KeyValue } from "../../displays/key-value";
+import { ScrollMotion, type ScrollVariant } from "../../effects/scroll/ScrollMotion";
+import { cn } from "../../styles/cn";
 import { type Milestone, ResponsiveMilestones } from "./ResponsiveMilestones";
 import { type PreviewDevice, visibilityClasses } from "./visibility";
 
@@ -91,20 +94,32 @@ export function semanticCopy(
 type OrderedProps = {
   children: ReactNode[];
   device?: PreviewDevice;
+  direction?: StepsProps["direction"];
   label: string;
   layout: "steps" | "timeline";
   nodes: readonly Milestone[];
+  scrollVariant?: ScrollVariant;
 };
 
 // Keep the full editable card under its own list marker. CSS numbering skips hidden entries.
-export function OrderedCards({ children, device, label, layout, nodes }: OrderedProps) {
+export function OrderedCards({
+  children,
+  device,
+  direction = "vertical",
+  label,
+  layout,
+  nodes,
+  scrollVariant = "staggered",
+}: OrderedProps) {
   // A copied card can carry the original flag. Expose one current step at most.
   const marked = nodes.filter((node) => node.current);
   const current = marked[0];
   if (!device && layout === "timeline" && marked.length > 1 && current?.visibility) {
     return (
       <Timeline aria-label={label} data-renderer={layout}>
-        <ResponsiveMilestones milestones={nodes}>{children}</ResponsiveMilestones>
+        <ResponsiveMilestones milestones={nodes} scrollVariant={scrollVariant}>
+          {children}
+        </ResponsiveMilestones>
       </Timeline>
     );
   }
@@ -113,10 +128,16 @@ export function OrderedCards({ children, device, label, layout, nodes }: Ordered
       aria-label={label}
       className={
         layout === "steps"
-          ? "grid list-decimal gap-(--track-gap) ps-(--spacing-lg) marker:font-semibold marker:text-primary"
+          ? cn(
+              "grid list-decimal gap-(--track-gap) ps-(--spacing-lg) marker:font-semibold marker:text-primary",
+              direction === "horizontal" &&
+                "grid-flow-col auto-cols-[minmax(12rem,1fr)] items-start overflow-x-auto",
+            )
           : undefined
       }
+      data-direction={layout === "steps" ? direction : undefined}
       data-renderer={layout}
+      scrollVariant={scrollVariant}
     >
       {nodes.map(({ id, visibility }, index) => {
         const className = visibilityClasses(device, visibility);
@@ -126,7 +147,13 @@ export function OrderedCards({ children, device, label, layout, nodes }: Ordered
           </TimelineItem>
         ) : (
           <li className={className} key={id}>
-            {children[index]}
+            {scrollVariant ? (
+              <ScrollMotion index={index} variant={scrollVariant}>
+                {children[index]}
+              </ScrollMotion>
+            ) : (
+              children[index]
+            )}
           </li>
         );
       })}

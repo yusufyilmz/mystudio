@@ -5,7 +5,8 @@ import { ArrowUpRight } from "lucide-react";
 import { Button as StudioButton } from "../../actions/button";
 import { Card } from "../../cards/card";
 import { Media as WorkMedia } from "../../displays/media";
-import { PortfolioSection as Section } from "../../section/portfolio-section";
+import { portfolioSplitClass } from "../../section/section/landing-styles";
+import { SectionWithHeading } from "../../section/section-with-heading";
 import { cn } from "../../styles/cn";
 import { safeLink as isWebLink } from "../../utils/safe-link";
 import { getPortfolioCopy } from "../languages";
@@ -94,27 +95,39 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   const [featured, ...otherProjects] = projects;
   const remaining = layout === "featured" ? otherProjects : projects;
   return (
-    <Section
-      className="@container"
-      eyebrow=""
-      sectionId="projects"
-      subtitle={description ?? text.projectsSubtitle}
-      title={title ?? text.projects}
+    <SectionWithHeading
+      className={cn("portfolio-section", portfolioSplitClass)}
+      headingProps={{
+        className: "section-heading md:bg-transparent md:py-0",
+        description: description ?? text.projectsSubtitle,
+        eyebrow: text.navProjects,
+        size: "lg",
+        sticky: true,
+        title: title ?? text.projects,
+      }}
+      id="projects"
+      separator={false}
+      width="bleed"
     >
-      {layout === "featured" && featured && (
-        <FeaturedProject actionLabel={projectActionLabel ?? text.viewProject} project={featured} />
-      )}
-      {layout === "index" ? (
-        <ProjectIndex projects={projects} />
-      ) : (
-        <ul className="m-0 grid min-w-0 list-none items-start gap-lg p-0 @2xl:grid-cols-2">
-          {remaining.map((project) => (
-            <li className="min-w-0 only:col-span-full only:max-w-3xl" key={project.id}>
-              <ProjectItem language={language} project={project} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </Section>
+      <div className="@container min-w-0 min-[761px]:mt-lg">
+        {layout === "featured" && featured && (
+          <FeaturedProject
+            actionLabel={projectActionLabel ?? text.viewProject}
+            project={featured}
+          />
+        )}
+        {layout === "index" ? (
+          <ProjectIndex projects={projects} />
+        ) : (
+          <ul className="m-0 grid min-w-0 list-none items-start gap-lg p-0 @2xl:grid-cols-2">
+            {remaining.map((project) => (
+              <li className="min-w-0 only:col-span-full only:max-w-3xl" key={project.id}>
+                <ProjectItem language={language} project={project} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </SectionWithHeading>
   );
 };

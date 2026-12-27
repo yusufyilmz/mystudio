@@ -1,8 +1,12 @@
-import type { ElementType, ReactNode } from "react";
+import type { ElementType, ReactElement, ReactNode } from "react";
 
+import type { ProfileMenuProps } from "../../navigation/profile-menu";
+import type { ThemeSettingsToggleOptions } from "../../theme/controls/theme-settings-toggle";
 import type { HeaderProps } from "./Header";
 
 export type PageHeaderLink = {
+  /** Optional host router for this destination, including in the phone drawer. */
+  linkAs?: ElementType;
   href: string;
   label: string;
   /**
@@ -18,23 +22,49 @@ export type PageHeaderMenuGroup = {
   links: readonly PageHeaderLink[];
 };
 
-export type PageHeaderProps = Pick<HeaderProps, "actions" | "context" | "search" | "settings"> & {
+/** A direct destination or a named dropdown of destinations. */
+export type PageHeaderItem =
+  | PageHeaderLink
+  | {
+      label: string;
+      /** Used for the default panel, current page detection and the phone drawer. */
+      links: readonly PageHeaderLink[];
+      /** A custom NavigationMenuPanel, for example columns of links and a featured card. */
+      panel?: ReactNode;
+    };
+
+export type PageHeaderNavigation = {
+  /** Names the navigation and titles the phone drawer. */
+  label: string;
+  items: readonly PageHeaderItem[];
+  position?: HeaderProps["navigationPosition"];
+  /** Underlined final link with a trailing arrow. Included in the default phone drawer. */
+  action?: PageHeaderLink & { icon?: ReactNode };
+  /** The drawer uses the same label and items unless overridden here. */
+  mobile?: {
+    label?: string;
+    closeLabel?: string;
+    groups?: readonly PageHeaderMenuGroup[];
+  };
+};
+
+export type PageHeaderProps = Pick<
+  HeaderProps,
+  "actions" | "context" | "onSearch" | "searchLabels" | "settings"
+> & {
+  /** The host's session state. Defaults to signed out. */
+  signedIn?: boolean;
+  /** Link for guests. Omit it on the sign-in page. */
+  signIn?: Omit<PageHeaderLink, "current">;
+  /** Profile dropdown options or the host's own menu for signed-in members. */
+  profileMenu?: ReactElement | Extract<ProfileMenuProps, { presentation?: "dropdown" }> | null;
+  /** Language menu connected to the app's locale and navigation. */
+  language?: ReactElement;
+  /** Show the appearance controls. True uses LocaleProvider messages. */
+  theme?: boolean | ThemeSettingsToggleOptions;
   /** The app's logo or name, usually a link to its home. */
   brand: ReactNode;
-  /** Destinations in the bar on wide screens. */
-  links?: readonly PageHeaderLink[];
-  /** Destinations in the compact menu. Defaults to `links` as one group. */
-  menuGroups?: readonly PageHeaderMenuGroup[];
-  /** Content after the bar's links, such as one highlighted link. Add it to `menuGroups` too. */
-  navigationEnd?: ReactNode;
-  /** Names the navigation and titles the compact menu. */
-  navigationLabel: string;
-  /** Accessible name of the menu button. */
-  menuLabel: string;
-  /** Accessible name of the button that closes the menu. */
-  closeLabel?: string;
-  /** Link component the app passes in, such as a router link. Defaults to a plain anchor. */
-  linkAs?: ElementType;
+  navigation?: PageHeaderNavigation;
   /** Classes for the sticky frame, such as a page width. */
   className?: string;
   /** Classes for the bar inside the frame, such as a surface. */

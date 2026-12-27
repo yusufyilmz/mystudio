@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Search } from "lucide-react";
-import { expect, fn, userEvent } from "storybook/test";
+import { expect, fn } from "storybook/test";
 
 import { VariantGallery } from "../../__mocks__/VariantGallery";
 import { Input } from "./index";
@@ -67,6 +67,58 @@ export const Textarea: Story = {
   },
 };
 
+export const Labelled: Story = {
+  args: {
+    "aria-label": undefined,
+    helperText: "Choose a unique project name.",
+    label: "Project name",
+    onChange: fn(),
+    required: true,
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const field = canvas.getByRole("textbox", { name: "Project name" });
+    await expect(field).toBeRequired();
+    await expect(field).toHaveAccessibleDescription("Choose a unique project name.");
+    await userEvent.click(canvas.getByText("Project name"));
+    await expect(field).toHaveFocus();
+    await userEvent.type(field, "DevHub");
+    await expect(args.onChange).toHaveBeenCalled();
+  },
+};
+
+export const FormDescription: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("textbox", { name: "Project name" })).toHaveAccessibleDescription(
+      "Visible on your public site. Choose a unique project name.",
+    );
+  },
+  render: () => (
+    <>
+      <p id="project-visibility">Visible on your public site.</p>
+      <Input
+        aria-describedby="project-visibility"
+        helperText="Choose a unique project name."
+        label="Project name"
+      />
+    </>
+  ),
+};
+
+export const Multiline: Story = {
+  args: {
+    "aria-label": undefined,
+    label: "Description",
+    placeholder: "Describe your project",
+    textarea: true,
+  },
+  play: async ({ canvas, userEvent }) => {
+    const field = canvas.getByRole("textbox", { name: "Description" });
+    const height = field.clientHeight;
+    await userEvent.type(field, "First line{Enter}Second line");
+    await expect(field.clientHeight).toBeGreaterThan(height);
+  },
+};
+
 export const Variants: Story = {
   render: (args) => (
     <div className="grid w-[310px] gap-s">
@@ -121,7 +173,13 @@ export const SizeStates: Story = {
 };
 
 export const Invalid: Story = {
-  args: { "aria-invalid": true, defaultValue: "Untitled project" },
+  args: {
+    "aria-label": undefined,
+    defaultValue: "Untitled project",
+    error: "Project name is already in use.",
+    helperText: "Choose a unique project name.",
+    label: "Project name",
+  },
   decorators: [
     (Story) => (
       <div className="w-[310px]">
@@ -129,6 +187,12 @@ export const Invalid: Story = {
       </div>
     ),
   ],
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole("textbox", { name: "Project name" });
+    await expect(field).toBeInvalid();
+    await expect(field).toHaveAccessibleDescription("Project name is already in use.");
+    await expect(canvas.getByRole("alert")).toBeVisible();
+  },
 };
 
 export const Disabled: Story = {
@@ -151,7 +215,7 @@ export const Interaction: Story = {
       </div>
     ),
   ],
-  play: async ({ args, canvas }) => {
+  play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "Project name" });
     await userEvent.click(field);
     await expect(field).toHaveFocus();
@@ -169,14 +233,42 @@ export const AllVariants: Story = {
         <div className="grid gap-s" key={label}>
           <Input {...size} aria-label={`${label} empty`} placeholder="Project name" />
           <Input {...size} aria-label={`${label} filled`} defaultValue="DevHub" />
-          <Input {...size} aria-invalid aria-label={`${label} invalid`} defaultValue="Untitled" />
-          <Input {...size} aria-label={`${label} disabled`} disabled placeholder="Unavailable" />
-          <Input {...size} aria-label={`${label} icon`} icon={<Search />} />
           <Input
             {...size}
-            aria-label={`${label} icon end`}
-            icon={<Search />}
-            iconPosition="end"
+            defaultValue="Untitled"
+            error="Name already in use."
+            label="Project name"
+            required
+          />
+          <Input {...size} aria-label={`${label} disabled`} disabled placeholder="Unavailable" />
+          <Input {...size} aria-label={`${label} icon`} icon={<Search />} />
+          <Input {...size} aria-label={`${label} icon end`} icon={<Search />} iconPosition="end" />
+          <Input
+            {...size}
+            helperText="Visible on your public site."
+            label="Description"
+            placeholder="Describe your project"
+            textarea
+          />
+          <Input
+            {...size}
+            defaultValue="A portfolio for independent designers."
+            label="Notes"
+            rows={3}
+            textarea
+          />
+          <Input
+            {...size}
+            defaultValue="Too short"
+            error="Add a longer summary."
+            label="Summary"
+            textarea
+          />
+          <Input
+            {...size}
+            aria-label="Archived description"
+            disabled
+            placeholder="Archived"
             textarea
           />
         </div>,

@@ -1,10 +1,16 @@
 "use client";
 
-import { useMemo } from "react";
+import { useContext, useMemo } from "react";
 
 import { useRootAttribute } from "../../../hooks/useRootAttribute";
 import { cn } from "../../../styles/cn";
-import { cleanThemePreferences, interfaceThemePresets } from "../../variables";
+import {
+  backgroundPreferences,
+  cleanThemePreferences,
+  interfaceThemePresets,
+  themeBackground,
+} from "../../variables";
+import { BackgroundContext } from "../background-context";
 import { themeScopeAttributes } from "./attributes";
 import { ThemeScopeContext, useThemeScopeValue } from "./theme-scope-context";
 import type { ThemeScopeBrand, ThemeScopeMode, ThemeScopeProps } from "./types";
@@ -19,12 +25,14 @@ export function ThemeScopeProvider({
   theme = isolated ? "platform" : undefined,
   brand,
   appearance,
+  background,
   className,
   style,
   children,
   ...props
 }: ThemeScopeProps) {
   const parent = useThemeScopeValue();
+  const inheritedBackground = useContext(BackgroundContext);
   const rootMode = useRootAttribute("data-mode") as ThemeScopeMode | undefined;
   const rootTheme = useRootAttribute("data-theme") as ThemeScopeProps["theme"];
   const rootBrand = useRootAttribute("data-brand") as ThemeScopeBrand | undefined;
@@ -39,7 +47,12 @@ export function ThemeScopeProvider({
   const rootTransition = useRootAttribute("data-transition");
   const value = useMemo(() => {
     const defaults = theme ? interfaceThemePresets[theme] : parent?.appearance;
-    const preferences = { ...defaults, ...cleanThemePreferences(appearance) };
+    const preferences = {
+      ...defaults,
+      ...backgroundPreferences(isolated ? undefined : inheritedBackground),
+      ...cleanThemePreferences(appearance),
+      ...backgroundPreferences(background),
+    };
     // A nested theme cannot opt a visitor back into motion.
     if (parent?.appearance.animation === "none" || rootAnimation === "none")
       preferences.animation = "none";
@@ -47,6 +60,7 @@ export function ThemeScopeProvider({
       preferences.transition = "none";
     return {
       appearance: preferences,
+      background: themeBackground(preferences),
       brand: resolvedBrand,
       isolated: independent,
       mode: resolvedMode,
@@ -59,6 +73,9 @@ export function ThemeScopeProvider({
     resolvedBrand,
     parent,
     appearance,
+    background,
+    inheritedBackground,
+    isolated,
     theme,
     rootAnimation,
     rootTransition,
@@ -77,7 +94,7 @@ export function ThemeScopeProvider({
         )}
         style={{ ...scopeStyle, ...style }}
       >
-        {children}
+        <BackgroundContext.Provider value={value.background}>{children}</BackgroundContext.Provider>
       </div>
     </ThemeScopeContext.Provider>
   );

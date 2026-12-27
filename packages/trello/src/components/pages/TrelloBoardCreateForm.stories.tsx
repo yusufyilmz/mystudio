@@ -14,6 +14,7 @@ const meta = {
     boardsHref: "/studio/trello",
   },
   component: TrelloBoardCreateForm,
+  title: "Trello/Pages/Trello Board Create Form",
 } satisfies Meta<typeof TrelloBoardCreateForm>;
 export default meta;
 type Story = StoryObj<typeof meta>;

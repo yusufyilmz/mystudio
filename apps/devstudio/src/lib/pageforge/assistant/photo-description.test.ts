@@ -11,30 +11,48 @@ const mocks = vi.hoisted(() => ({
   site: vi.fn(),
   workspace: vi.fn(),
 }));
-vi.mock("@/env/index", () => ({ env: mocks.env }));
-vi.mock("@/env", () => ({ env: mocks.env }));
-vi.mock("@/lib/auth/get-auth", () => ({ requireWorkspace: mocks.workspace }));
-vi.mock("../../auth/get-auth", () => ({ requireWorkspace: mocks.workspace }));
-vi.mock("../access/builder-access", () => ({
-  requirePageForgeBuilder: async () => ({ readSite: mocks.site }),
+vi.mock(import("@/env/index"), () => ({ env: mocks.env }) as any);
+vi.mock(import("@/env"), () => ({ env: mocks.env }) as any);
+vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: mocks.workspace }));
+vi.mock(import("../../auth/get-auth"), () => ({ requireWorkspace: mocks.workspace }));
+vi.mock(
+  import("../access/builder-access"),
+  () =>
+    ({
+      requirePageForgeBuilder: async () => ({ readSite: mocks.site }),
+    }) as any,
+);
+vi.mock(
+  import("@internal/lib/services/pageforge-releases"),
+  () =>
+    ({
+      getPageForgeReleases: async () => ({ listAssets: mocks.assets, readDraftAsset: mocks.read }),
+    }) as any,
+);
+vi.mock(import("@internal/lib/services/rate-limits"), () => ({
+  allowStudioAssistant: async () => true,
 }));
-vi.mock("@internal/lib/services/pageforge-releases", () => ({
-  getPageForgeReleases: async () => ({ listAssets: mocks.assets, readDraftAsset: mocks.read }),
-}));
-vi.mock("@internal/lib/services/rate-limits", () => ({ allowStudioAssistant: async () => true }));
-vi.mock("@/lib/billing/server", () => ({
-  createPremiumUsage: () => ({
-    cancel: vi.fn(),
-    finish: vi.fn(async () => undefined),
-    reserve: mocks.bill,
-  }),
-  premiumAiConfigured: () => true,
-}));
-vi.mock("@internal/assistant/pageforge-proposal", () => ({
-  PageForgeProposalModel: class {
-    photo = mocks.photo;
-  },
-}));
+vi.mock(
+  import("@/lib/billing/server"),
+  () =>
+    ({
+      createPremiumUsage: () => ({
+        cancel: vi.fn(),
+        finish: vi.fn(async () => undefined),
+        reserve: mocks.bill,
+      }),
+      premiumAiConfigured: () => true,
+    }) as any,
+);
+vi.mock(
+  import("@internal/assistant/pageforge-proposal"),
+  () =>
+    ({
+      PageForgeProposalModel: class {
+        photo = mocks.photo;
+      },
+    }) as any,
+);
 
 const siteId = crypto.randomUUID();
 const assetId = crypto.randomUUID();

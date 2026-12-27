@@ -92,10 +92,10 @@ function visitPage(
             "Join the kitchen team for a walk through the olive grove and a shared lunch.",
           eyebrow: "Open kitchen · Sunday at noon",
           layout: "responsive",
+          size: "lg",
           title: narrow
             ? "Zeytinlikte bir pazar günü, bahçeden sofraya birlikte hazırladığımız uzun bir öğle yemeği"
             : "Lunch in the olive grove",
-          variant: "display",
         },
         kind: "composition",
         schemaVersion: 2,

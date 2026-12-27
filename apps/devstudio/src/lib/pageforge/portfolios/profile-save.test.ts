@@ -15,15 +15,23 @@ const mocks = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock("@/lib/auth/get-auth", () => ({ requireWorkspace: mocks.workspace }));
-vi.mock("@internal/lib/services/managed-portfolios", () => ({
-  managedPortfolioWorkspace: mocks.managedPortfolioWorkspace,
-  requirePortfolioAdmin: mocks.requirePortfolioAdmin,
-  saveManaged: mocks.saveManaged,
-}));
-vi.mock("@internal/lib/services/published-profile", () => ({
-  readPublicProfile: mocks.readPublicProfile,
-}));
+vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: mocks.workspace }) as any);
+vi.mock(
+  import("@internal/lib/services/managed-portfolios"),
+  () =>
+    ({
+      managedPortfolioWorkspace: mocks.managedPortfolioWorkspace,
+      requirePortfolioAdmin: mocks.requirePortfolioAdmin,
+      saveManaged: mocks.saveManaged,
+    }) as any,
+);
+vi.mock(
+  import("@internal/lib/services/published-profile"),
+  () =>
+    ({
+      readPublicProfile: mocks.readPublicProfile,
+    }) as any,
+);
 
 import {
   ProfileAccessError,

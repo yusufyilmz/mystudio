@@ -2,9 +2,9 @@
 
 import type { PageForgeSection } from "@internal/types";
 import { Button } from "@mystudio/ui/button";
+import { Input } from "@mystudio/ui/input";
 import { Label } from "@mystudio/ui/label";
 import { SelectField, SelectItem } from "@mystudio/ui/select";
-import { TextField } from "@mystudio/ui/text-field";
 
 export type PageForgeMenu = NonNullable<Extract<PageForgeSection, { kind: "text" }>["menu"]>;
 
@@ -75,7 +75,7 @@ function CategoryEditor({
   const setItems = (items: Item[]) => onChange({ ...category, items });
   return (
     <fieldset className="grid gap-sm rounded-lg border border-border p-sm">
-      <TextField
+      <Input
         label="Category name"
         maxLength={120}
         onChange={(event) => onChange({ ...category, name: event.currentTarget.value })}
@@ -117,13 +117,13 @@ function ItemEditor({
 }) {
   return (
     <div className="grid gap-xs rounded-lg border border-border p-xs">
-      <TextField
+      <Input
         label="Item name"
         maxLength={120}
         onChange={(event) => onChange({ ...item, name: event.currentTarget.value })}
         value={item.name}
       />
-      <TextField
+      <Input
         label="Price"
         max={100000}
         min={0}
@@ -137,7 +137,7 @@ function ItemEditor({
         type="number"
         value={item.price ?? ""}
       />
-      <TextField
+      <Input
         label="Dietary label"
         maxLength={120}
         onChange={(event) => onChange({ ...item, dietary: event.currentTarget.value })}

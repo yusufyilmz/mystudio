@@ -1,61 +1,76 @@
 .appearance-launcher {
+  --theme-control-size: 40px;
   position: relative;
   display: flex;
   align-items: center;
 }
-/* Keep chrome controls compact even when preference-driven rem spacing grows. */
+.appearance-launcher[data-expanded] {
+  z-index: 110;
+}
+.appearance-launcher::before {
+  position: absolute;
+  inset: -1px -1px auto;
+  height: calc(100% + 2px);
+  pointer-events: none;
+  content: "";
+  background: var(--popover);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--theme-control-size) / 2 + 1px);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  transition:
+    height 160ms ease,
+    opacity 160ms ease;
+}
+.appearance-launcher[data-expanded]::before {
+  height: calc(400% + 2px);
+  opacity: 1;
+}
 .appearance-launcher .theme-toggle {
-  width: 40px;
-  min-width: 40px;
-  height: 40px;
-  min-height: 40px;
+  position: relative;
+  width: var(--theme-control-size);
+  min-width: var(--theme-control-size);
+  height: var(--theme-control-size);
+  min-height: var(--theme-control-size);
   padding: 0;
+  color: var(--foreground);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
 }
 .appearance-launcher .theme-toggle svg {
   width: 18px;
   height: 18px;
 }
+.appearance-launcher .theme-toggle .theme-system-badge {
+  position: absolute;
+  inset-block-end: 2px;
+  inset-inline-end: 2px;
+  width: 13px;
+  height: 13px;
+  padding: 1px;
+  background: var(--popover);
+  border-radius: 3px;
+}
 .appearance-quick-actions {
   position: absolute;
   inset-block-start: 100%;
-  inset-inline-end: 0;
-  z-index: 110;
+  inset-inline-start: 0;
   display: flex;
-  visibility: hidden;
-  gap: 4px;
-  align-items: center;
-  padding: 4px;
-  pointer-events: none;
-  background: var(--popover);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--foreground) 14%, transparent);
+  flex-direction: column;
   opacity: 0;
   transition: opacity 160ms ease;
-}
-.appearance-launcher .appearance-quick-actions .theme-toggle {
-  width: 32px;
-  min-width: 32px;
-  height: 36px;
-  min-height: 36px;
-  margin: 0;
-  color: var(--foreground);
-  background: transparent;
-  border: 0;
-  border-radius: 8px;
 }
 .appearance-launcher .theme-toggle:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: -2px;
 }
-.appearance-launcher .appearance-quick-actions .theme-toggle:hover {
-  background: color-mix(in srgb, var(--primary) 12%, var(--popover));
+.appearance-launcher .theme-toggle:hover,
+.appearance-launcher .theme-toggle[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--primary) 16%, var(--popover));
 }
-.appearance-launcher:hover .appearance-quick-actions,
-.appearance-launcher:focus-within .appearance-quick-actions,
 .appearance-launcher[data-expanded] .appearance-quick-actions {
-  visibility: visible;
-  pointer-events: auto;
   opacity: 1;
 }
 .portfolio-appearance-dialog {
@@ -80,6 +95,7 @@
   color: var(--muted-foreground);
 }
 @media (prefers-reduced-motion: reduce) {
+  .appearance-launcher::before,
   .appearance-quick-actions {
     transition: none;
   }

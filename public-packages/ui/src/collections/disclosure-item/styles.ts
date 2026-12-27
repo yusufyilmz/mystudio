@@ -9,7 +9,7 @@ export function disclosureFrame(presentation: DisclosureItemPresentation) {
     case "standalone":
       return "rounded-lg border border-border bg-card px-3 text-card-foreground";
     default:
-      return "rounded-lg has-focus-visible:outline-2 has-focus-visible:outline-primary";
+      return "rounded-lg has-focus-visible:outline-2 has-focus-visible:outline-primary-";
   }
 }
 // Align the open chapter copy with its title, independently of the chevron.

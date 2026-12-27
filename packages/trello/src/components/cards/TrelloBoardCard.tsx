@@ -61,9 +61,7 @@ export const TrelloBoardCard: FC<TrelloBoardCardProps> = ({
   return (
     <>
       <Card
-        accent="top"
-        accentGradient={getBoardColor()}
-        accentSize={3}
+        borderAccent={{ gradient: getBoardColor(), position: "top", size: 3 }}
         className="trello-board-card relative min-h-[200px] cursor-pointer overflow-hidden rounded-md"
         layout="custom"
         onClick={handleCardClick}
@@ -85,20 +83,13 @@ export const TrelloBoardCard: FC<TrelloBoardCardProps> = ({
             </Typography>
 
             <Flex gap="xs">
-              <Button
-                aria-label="Edit board"
-                onClick={handleEditClick}
-                presentation="icon"
-                size="sm"
-                variant="ghost"
-              >
+              <Button onClick={handleEditClick} size="icon-sm" tooltip="Edit board" variant="ghost">
                 <SquarePen aria-hidden="true" size={16} />
               </Button>
               <Button
-                aria-label="Delete board"
                 onClick={handleDeleteClick}
-                presentation="icon"
-                size="sm"
+                size="icon-sm"
+                tooltip="Delete board"
                 variant="ghost"
               >
                 <Trash2 aria-hidden="true" size={16} />
@@ -146,7 +137,7 @@ export const TrelloBoardCard: FC<TrelloBoardCardProps> = ({
                     onBoardView(board);
                   }}
                   size="sm"
-                  variant="default"
+                  variant="primary"
                 >
                   View
                 </Button>

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 
 import { VariantGallery } from "../../__mocks__/VariantGallery";
 import { Badge } from "./Badge";
@@ -22,7 +23,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  args: { children: "Published" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Published")).toHaveStyle({ fontWeight: "400" });
+  },
+};
 
 export const Variants: Story = {
   render: () => (

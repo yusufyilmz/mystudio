@@ -1,5 +1,8 @@
+"use client";
+
 import type { ReactNode } from "react";
 
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 
 type Region = "header" | "hero" | "main" | "aside" | "footer";
@@ -9,6 +12,8 @@ export type CompositionLayoutProps = Partial<Record<Region, ReactNode>> & {
 };
 
 export function CompositionLayout({ layout, children, ...regions }: CompositionLayoutProps) {
+  const uiText = useUiText("compositionLayout");
+
   function renderRegion(region: Region) {
     if (!regions[region]) return null;
     return (
@@ -37,7 +42,7 @@ export function CompositionLayout({ layout, children, ...regions }: CompositionL
         <div className="grid min-w-0 content-start gap-xl">{renderRegion("main")}</div>
         {aside && (
           <aside
-            aria-label="Related content"
+            aria-label={uiText("relatedContent", "Related content")}
             className="min-w-0 @min-[48rem]:sticky @min-[48rem]:top-(--spacing-xl) @min-[48rem]:self-start print:static"
           >
             {aside}

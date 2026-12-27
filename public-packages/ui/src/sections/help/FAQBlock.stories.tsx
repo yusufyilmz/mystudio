@@ -29,12 +29,25 @@ export const Stacked: Story = { args: { layout: "faq-stacked" } };
 export const Reversed: Story = { args: { layout: "faq-reversed" } };
 
 export const Landing: Story = {
-  args: { accent: "a few answers.", variant: "landing" },
+  args: {
+    accent: "a few answers.",
+    items: [
+      ...meta.args.items,
+      { content: "Yes, from your dashboard.", id: "edit", title: "Can I edit a published page?" },
+      { content: "Yes, at any time.", id: "hide", title: "Can I unpublish my page?" },
+    ],
+    variant: "landing",
+  },
   parameters: { layout: "fullscreen" },
   play: async ({ canvas, userEvent }) => {
+    const heading = canvas.getByRole("heading", { level: 2 });
+    const eyebrow = canvas.getByText("A FEW GOOD QUESTIONS");
     const toggle = canvas.getByRole("button", { name: /Who can see my work/ });
     await userEvent.click(toggle);
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(
+      heading.getBoundingClientRect().top - eyebrow.getBoundingClientRect().top,
+    ).toBeLessThan(32);
   },
 };
 

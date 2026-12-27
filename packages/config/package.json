@@ -10,7 +10,7 @@
     "./copy": "./src/copy/index.ts",
     "./env": "./src/env/index.ts",
     "./i18n": "./src/i18n/index.ts",
-    "./i18n/react": "./src/i18n/LocaleProvider.tsx"
+    "./i18n/react": "./src/i18n/useMessages.ts"
   },
   "main": "src/index.ts",
   "scripts": {
@@ -26,15 +26,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@mystudio/ui": "workspace:*",
     "@t3-oss/env-nextjs": "catalog:",
-    "react": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@internal/types": "workspace:*",
     "@mystudio/devtools": "workspace:*",
     "@types/node": "catalog:",
-    "@types/react": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

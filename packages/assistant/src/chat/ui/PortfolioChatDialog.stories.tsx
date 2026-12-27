@@ -11,6 +11,7 @@ const meta = {
     send: fn(async () => "Alex works on design systems."),
   },
   component: PortfolioChat,
+  title: "Assistant/Chat/UI/Portfolio Chat Dialog",
 } satisfies Meta<typeof PortfolioChat>;
 export default meta;
 type Story = StoryObj<typeof meta>;

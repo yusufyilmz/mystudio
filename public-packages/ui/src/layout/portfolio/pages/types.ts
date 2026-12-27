@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { HeroSurfaceOptions } from "../../../blocks/hero-surface";
+import type { BackgroundOptions, ForegroundOptions } from "../../background";
 import type { PortfolioChromeProps, PortfolioLink } from "../chrome";
 
 type LayoutProps = Pick<PortfolioChromeProps, "links"> & {
@@ -16,8 +17,10 @@ export type EngineerLayoutProps = LayoutProps & {
   ownerLink?: ReactNode;
   featured?: boolean;
   summary: ReactNode;
-  scrollSectionIds?: readonly string[];
+  sectionIds?: readonly string[];
   chat?: ReactNode;
+  foreground?: ForegroundOptions;
+  background?: BackgroundOptions;
 };
 
 export type PortfolioLayoutProps = LayoutProps & {

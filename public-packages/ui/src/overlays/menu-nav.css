@@ -1,0 +1,78 @@
+@layer components {
+  .navigation-menu-background,
+  .navigation-menu-item {
+    --menu-tab-accent: var(--brand-accent, var(--primary));
+    --menu-tab-tint: var(--card-media-start, var(--muted));
+    box-shadow: none;
+  }
+
+  .navigation-menu-background {
+    background:
+      radial-gradient(
+        108% 108% at 9% -8%,
+        color-mix(in srgb, var(--menu-tab-tint) 34%, transparent),
+        transparent
+      )
+      padding-box,
+      linear-gradient(var(--card), var(--card)) padding-box,
+      linear-gradient(
+        to bottom right,
+        color-mix(in srgb, var(--menu-tab-accent) 32%, var(--card)),
+        color-mix(in srgb, var(--border) 32%, var(--card)) 33% 67%,
+        color-mix(in srgb, var(--primary) 32%, var(--card))
+      )
+      border-box;
+  }
+
+  .navigation-menu-item[data-variant="ghost"]:not(
+    :disabled,
+    [aria-disabled="true"],
+    [data-border-accent]
+  ):is(
+    [aria-current="page"],
+    [data-active="true"],
+    [data-state="open"],
+    [data-state="hover"],
+    [data-state="focus"],
+    :hover,
+    :focus-visible
+  ) {
+    background-image: linear-gradient(90deg, var(--accent), var(--primary));
+    background-repeat: no-repeat;
+    background-position: bottom;
+    background-size: 100% 3px;
+  }
+
+  .navigation-menu-item:is([aria-current="page"], [data-active="true"]) svg {
+    color: var(--menu-tab-accent);
+  }
+
+  .navigation-menu-item[data-slot="sidebar-nav-row"]:is(
+    [aria-current="page"],
+    [data-active="true"]
+  ) {
+    background:
+      linear-gradient(to bottom right, var(--menu-tab-tint), var(--background)) padding-box,
+      linear-gradient(
+        to bottom right,
+        var(--menu-tab-accent),
+        var(--border) 33% 67%,
+        var(--primary)
+      )
+      border-box;
+  }
+
+  /* Winter keeps its light media tint and dark wine accent in dark mode, where neither reads. */
+  [data-mode="dark"][data-theme="winter"] :is(.navigation-menu-background, .navigation-menu-item) {
+    --menu-tab-accent: var(--primary);
+    --menu-tab-tint: var(--muted);
+  }
+
+  /* Forced colors drop the gradients and draw every transparent border, so mark the current tab. */
+  @media (forced-colors: active) {
+    .navigation-menu-item:is([aria-current="page"], [data-active="true"]) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}

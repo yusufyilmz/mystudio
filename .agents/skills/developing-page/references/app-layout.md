@@ -1,6 +1,6 @@
 # Set up the app layout
 
-Read this to create or change an app's root layout: `PageProviders`, `PageLayout`, header, footer and page effects. For what goes into `background`, `surface` and the effect props, read [backgrounds and effects](backgrounds-and-effects.md).
+Read this to create or change an app's root layout: `PageProviders`, `PageLayout`, header, footer and page effects. For what goes into `background` and the effect props, read [backgrounds and effects](backgrounds-and-effects.md).
 
 Confirm that the installed `@mystudio/ui` has these props. A skill can be newer than the package.
 
@@ -9,6 +9,7 @@ Confirm that the installed `@mystudio/ui` has these props. A skill can be newer 
 - [The layers](#the-layers)
 - [PageProviders](#pageproviders)
 - [PageLayout props](#pagelayout-props)
+- [Page states](#page-states)
 - [Header and footer](#header-and-footer)
 - [A complete example](#a-complete-example)
 - [Traps](#traps)
@@ -16,17 +17,19 @@ Confirm that the installed `@mystudio/ui` has these props. A skill can be newer 
 ## The layers
 
 ```text
-app/layout.tsx        server: reads cookies, locale and account, receives header and footer slots
-  PageProviders       the app's own client wrapper: locale and theme store around the shared one
-    PageLayout        html, body, skip link, header, main, footer, effects, notifications
+app/layout.tsx        server: reads cookies, locale and account
+  PageProviders       the app passes locale, messages and the theme store to the shared provider
+    PageLayout        html, body, skip link, header, main, footer, effects
       page.tsx        StudioPage or PageMain with the content
 ```
 
 Render `PageLayout` directly in `app/layout.tsx` when its props come from the server. Add an `AppLayout` client component between them only when the frame needs a hook, such as `usePathname`, or passes a function, such as the navigator's `getFallbackId`.
 
+For route-specific navigation, render `PageProviders` around a root `PageShell` and put one `PageFrame` in the active route layout. Import all three from `@mystudio/ui/page-shell`. `PageShell` owns `html` and `body`. Give `PageFrame` the header, footer, skip label and any controls for that route. `PageMain` sits inside the frame's `main`.
+
 ## PageProviders
 
-`PageProviders` supplies the theme, icon defaults, words for the appearance controls, the companion's saved place and notifications. `PageLayout` must sit inside it, or it cannot show notifications.
+`PageProviders` supplies the theme, locale, translations and notifications. It can also set icon defaults and provide storage for the companion. Its `ToastProvider` shows notifications automatically. Do not add a separate `ToastViewport`.
 
 | Prop | Use |
 | --- | --- |
@@ -35,18 +38,19 @@ Render `PageLayout` directly in `app/layout.tsx` when its props come from the se
 | `defaultTheme` | Theme until the visitor chooses. `null` removes `data-theme`; leaving it out keeps what the document has. |
 | `accent`, `defaultIconColor` | Defaults for those two settings. |
 | `brandReplacesTheme` | A chosen brand without a chosen theme removes `data-theme`, so the brand's colors apply. |
+| `background` | Named defaults for descendant backgrounds. Use `preset` and `border` here. Set `background` on the layout to draw the fixed layer. |
 | `defaultPointerEffects` | `false` hides pointer effects, such as the mouse circle, until the visitor allows them. |
 | `resetMode` | The mode that resetting the appearance returns to. |
 | `portfolioTheme` | A portfolio theme for this route. |
+| `locale`, `messages` | Interface language and its catalog. Omit both to inherit them. Changing the language without a catalog uses English labels. |
 | `icons` | Default `size` and `strokeWidth` of every Lucide icon. |
-| `appearanceLabels` | Translated words for the appearance controls. English when left out. |
-| `companionLayout` | Storage for the companion's position and size. |
+| `companionLayout` | Supply storage for companion position and size only when the app needs it. Omit to inherit host storage. |
 
-Wrap it once per app in a `"use client"` file, because the store cannot cross from the server. Providers that only this app needs go in the same file: the locale goes around `PageProviders`, and data the page reads, such as a request, goes around `children` inside it. Do not add a second `ToastProvider` or `ThemeProvider`.
+Wrap it once per app in a `"use client"` file, because the store cannot cross from the server. Pass `locale` and `messages` directly to `PageProviders`. It includes `LocaleProvider`. Shared controls read `messages.appearance` with English defaults. Put app data such as a request around `children` inside `PageProviders`. Do not add a second `ToastProvider` or `ThemeProvider`.
 
 ## PageLayout props
 
-Only `children` is required. Nothing decorative is drawn until its prop is set.
+Only `children` is required. `PageLayout` uses `PageShell` to render the document and `PageFrame` to render its contents. `PageShell` requires `lang` when used directly. The document settings below are shared except for `theme`, `brand` and `appearance`, which `PageLayout` resolves into document attributes. `embed` keeps the host document and scopes the layout theme to a `div`.
 
 **Document**
 
@@ -62,8 +66,10 @@ Only `children` is required. Nothing decorative is drawn until its prop is set.
 | `bodyClassName` | Classes on `body`, such as font variables. Replaces the default `bg-background text-foreground`. |
 | `style` | Inline styles and `--*` variables on `html`. |
 | `bootScript` | Trusted script that runs before first paint to restore a saved theme. Build it with `themeBootstrapScript` and escape `<`. |
-| `structuredData` | An object for JSON-LD. `PageLayout` escapes it. |
+| `structuredData` | A complete JSON-LD object or array. Include any required `@context`. Pass data directly, without calling `JSON.stringify`. |
 | `embed` | Draws a `div` instead of `html` and `body`, for Storybook and other hosts. `bootScript` and `structuredData` are then not drawn. |
+
+`PageShell` renders `structuredData` once through `JsonLd` with `preserveContext`. It escapes `<` and keeps the supplied context and array structure. For a route that owns its own schema, use `SiteSchema`, `ArticleSchema` or `JsonLd` from `@mystudio/ui/seo` there. Avoid emitting the same data in both places. `PageProviders` handles context for React components and emits no schema.
 
 **Frame**
 
@@ -75,26 +81,83 @@ Only `children` is required. Nothing decorative is drawn until its prop is set.
 | `companion` | A floating helper outside `main`, such as an assistant launcher. |
 | `skipLabel` | Translated words of the skip link. |
 
-**Decoration**
+**Frame effects**
+
+Pass `foreground` as one `ForegroundOptions` object from `@mystudio/ui/page-shell` on `PageLayout` or `PageFrame`. Keep `navigator` and `scrollVariant` alongside it. `PageShell` and `PageMain` also accept `background`.
 
 | Prop | Takes |
 | --- | --- |
-| `background` | `Background` settings as an object, drawn fixed behind every page |
-| `surface` | `{ composition, effect, lighting, material, borderEffect }`, painted on that same backdrop |
-| `scroll` | `{ progress: true, toTop: true, next: { sectionIds } }` |
-| `pointer` | `{ circle: true }` |
+| `background` | `BackgroundOptions` for the fixed backdrop, such as `{ effect: "orbit", surface: "glass", lighting: "ambient" }` |
+| `foreground.scrollProgress` | Show the reading progress bar |
+| `foreground.scrollButton` | An array of section IDs |
+| `foreground.scrollToTop` | Show a return button, or reuse the next button on the last section |
+| `scrollVariant` | Animate direct children of main with `"reveal"`, `"sweep"`, `"staggered"`, `"parallax"` or an array of these |
+| `foreground.pointerCircle` | Show a ring that follows the mouse |
 | `navigator` | `true`, or `{ items, label, getItemLabel, getFallbackId, selector, headingSelector }` |
-| `celebration` | `{ burst, count }` |
+| `foreground.celebration` | `{ burst, count }` with optional `count`. Change `burst` to a new nonzero value to trigger confetti. |
+
+## Page states
+
+Check that the installed UI package exports both components. Use `PageState` for a known state with localized defaults. Use `ViewState` for a custom message that needs its own title, artwork or action.
+
+```tsx
+import { Button } from "@mystudio/ui/button";
+import { PageState } from "@mystudio/ui/page-state";
+import { ViewState } from "@mystudio/ui/view-state";
+
+// Return the preset directly from a missing route.
+<PageState variant="not-found" />;
+<PageState variant="loading" />;
+<ViewState loading layout="stack" title={labels.loading} />;
+
+// Retry one panel without replacing the rest of the page.
+<PageState
+  actions={<Button onClick={retry}>{labels.tryAgain}</Button>}
+  layout="panel"
+  title={labels.activityFailed}
+  variant="load-error"
+/>;
+
+// A custom message below the page heading.
+<ViewState
+  description={labels.checkInbox}
+  effect="aurora"
+  layout="panel"
+  level={2}
+  title={labels.invitationSent}
+  type="glass"
+/>;
+```
+
+| Layout | When to use it | Defaults |
+| --- | --- | --- |
+| `page` | Replaces the route inside a frame. Fills the width and remaining height. | h1, centered heading, cinematic for `not-found` |
+| `standalone` | A screen that needs at least one viewport of height without site navigation. | h1 |
+| `panel` | A compact message in a column or sidebar. | h3, compact heading |
+| `inline` | A row above existing content or inside a list. | h3, compact heading |
+| `stack` | A full-width local message at natural height. The icon, copy and actions stay in a column aligned to the start. | h3, compact heading |
+
+Return a whole-route fallback directly inside the existing frame. Omit the usual `PageMain`, `StudioPage` or `Section` wrapper. The frame supplies the only `main` and skip target. Test a short message with the footer visible and a long translation with reachable actions.
+
+- The loading preset and `ViewState loading` use Card’s skeleton. Keep the localized heading and description visible. Card hides actions until ready. Avoid extra live regions and skeletons.
+- `PageState` needs only `variant`. `loading`, `load-error`, `not-found`, `unavailable`, `no-access` and `session-expired` default to `page`. In Next.js use `loading.tsx`, `error.tsx` and `not-found.tsx` for the matching route cases. Keep access decisions on the server and private details out of messages.
+- `offline` and `no-results` default to `inline`. Keep cached results visible and offer to clear filters for an empty search.
+- For a collection with no items yet, render `<ViewState layout="stack" type="ghost" title={labels.empty} actions={addButton} />` directly. Keep the title and optional description in the feature’s translations. Omit the action if the user cannot add an item.
+- Both components use a static `Card` and `SectionHeading`. Pass `type`, `effect`, `appearance`, `headingSize` and `textEffect` directly. Use `level={2}` below an h1. The visual style does not set the heading rank.
+- Put translations in `messages.ui.pageState` on the locale provider. Keys combine the camelCase variant with `Title`, `Description` or `Eyebrow`, such as `notFoundTitle`. Missing keys use English. Explicit props win. Use `icon={null}` to hide the icon.
+- Supply links and buttons in `actions`. The app owns retry handlers and destinations. `load-error` and `unavailable` announce alerts. Other presets announce status. `<ViewState loading title={labels.loading} />` announces status by default. Other custom messages stay silent unless you set `announcement`. Keep actions outside the live message.
 
 ## Header and footer
 
 Both props take a finished element, so the app decides what is in them.
 
 - **Same on every page:** pass the element from the root layout.
-- **Different by URL:** pass parallel route slots, `app/@header` and `app/@footer`. Give each a `page.tsx` for `/`, a `[...rest]/page.tsx` for every other URL and a `default.tsx` that returns `null`. Without the catch-all, client navigation keeps the old header.
-- **None:** pass nothing, or let the slot return `null`. A slot is always an element, so `main` keeps its one-screen height even when the footer slot draws nothing.
+- **Different by route** — Use `PageShell` inside the root providers and render `PageFrame` in the relevant route layout. Pass the header and footer there. Use the active segment for changes within a layout that stays mounted.
+- **None** — Omit the header and footer props.
 
-`PageHeader` from `@mystudio/ui/header` requires `brand`, `navigationLabel` and `menuLabel`. It also takes `links`, `menuGroups`, `navigationEnd`, `search`, `actions`, `settings` and `linkAs`. `PageFooter` from `@mystudio/ui/footer` requires `brand` and takes `groups`, `description`, `credit`, `action`, `language` and `settings`. Its `variant="platform"` brings MyStudio's own brand and words, so other apps leave it out.
+`PageHeader` from `@mystudio/ui/header` requires `brand`. Pass `navigation` with a `label` and `items` for direct links or dropdowns. A dropdown has a `label`, `links` and an optional `panel` for custom content. The drawer uses the same links unless you set `navigation.mobile.groups`. Set `navigation.position` for alignment and `navigation.action` for the final underlined link. Set `linkAs` on individual links. Pass `onSearch`, `language`, `theme` and `account` directly to PageHeader. For visitors use `account={{ signedIn: false, href: "/login", label: "Sign in" }}`. For members pass `{ signedIn: true, profile }` with ProfileMenu props or `{ signedIn: true, menu }` with an existing menu element. Keep session checks, language saving and sign-out in the app.
+
+`PageFooter` from `@mystudio/ui/footer` requires `brand` and takes `groups`, `description`, `credit`, `action`, `language` and `settings`. Its `variant="platform"` brings MyStudio's own brand and words, so other apps leave it out.
 
 ## A complete example
 
@@ -144,17 +207,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <PageLayout
         background={{ dots: "fine", effect: "aurora" }}
         footer={<PageFooter brand={brand} groups={[{ links, title: "Pages" }]} />}
+        foreground={{ pointerCircle: true, scrollProgress: true, scrollToTop: true }}
         header={
           <PageHeader
             actions={<Button href="/contact">Start a project</Button>}
             brand={brand}
-            links={links}
-            menuLabel="Open menu"
-            navigationLabel="Main navigation"
+            navigation={{ items: links, label: "Main navigation", mobile: { label: "Open menu" } }}
           />
         }
-        pointer={{ circle: true }}
-        scroll={{ progress: true, toTop: true }}
         skipLabel="Skip to content"
         theme="paper"
       >
@@ -169,7 +229,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
 - **Theme in two places.** `PageLayout` writes the server's first paint and `PageProviders` applies the theme after load. Give both the same theme and mode, or the page changes color when it loads.
 - **Saved themes flash.** Without a `bootScript` or a cookie read on the server, a returning visitor sees the default first. The script's `storageKey` and `version` must match the store.
-- **`surface` has two meanings.** `PageLayout`'s `surface` is the effects object. `background.surface` is the fill color, such as `card`.
-- **Values that change after load.** `celebration.burst` needs state, so either the frame is a client component or the page draws `PaperBurst` itself.
+- **Backdrop color and finish.** Use `background.fill` for a color such as `card` and `background.surface` for a finish such as `glass`.
+- **Values that change after load.** `foreground.celebration.burst` needs state, so either the frame is a client component or the page draws `PaperBurst` itself.
 - **The root layout stays mounted.** It does not run again on client navigation. Read the URL with `usePathname` in a client `AppLayout`, or put a decoration for one page in that page.
-- **Do not use `PageShell` for a new app.** It draws the document only, without `main`, skip link, header, footer or notifications.
+- **One frame per page.** Use either `PageLayout` alone or `PageShell` with a nested `PageFrame`. The latter keeps one document across route layouts.

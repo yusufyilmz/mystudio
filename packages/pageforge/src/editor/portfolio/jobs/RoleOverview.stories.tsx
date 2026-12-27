@@ -17,6 +17,7 @@ const meta = {
     text: jobTrackerText,
   },
   component: RoleOverview,
+  title: "PageForge/Portfolio/Jobs/Role Overview",
 } satisfies Meta<typeof RoleOverview>;
 export default meta;
 type Story = StoryObj<typeof meta>;

@@ -18,8 +18,10 @@
       "generate:exports": "Refill the UI and services exports from their folders",
       "lookup": "Add a query to search all repository references",
       "storybook": "Start Storybook on port 6006",
-      "supabase:start": "Start the local Studio database",
+      "supabase:env:dev": "Use the shared hosted dev database in local apps",
+      "supabase:start": "Start the shared local database",
       "supabase:start:full": "Include Supabase Studio",
+      "supabase:users:dev": "Create a confirmed test user on mystudio",
       "test": "Run unit tests, optionally filtered by path",
       "test:affected": "Test what changed since origin/main",
       "test:cli": "Run the devtools tests, which verify leaves out",
@@ -124,6 +126,7 @@
       "components",
       "config",
       "env",
+      "features",
       "fonts",
       "hooks",
       "lib",
@@ -140,6 +143,7 @@
       "components",
       "config",
       "env",
+      "features",
       "fonts",
       "hooks",
       "lib",
@@ -228,6 +232,7 @@
     "directory": "apps/storybook-app",
     "exclude": ["storybook.mdx"],
     "prefixes": {
+      "apps/devportfolio/src/features/": "apps/devportfolio/src/",
       "apps/devstudio/src/features/": "apps/devstudio/src/",
       "apps/devstudio/src/features/pageforge/": "packages/pageforge/src/",
       "apps/devstudio/src/features/portfolios/public/": "packages/pageforge/src/portfolio/",
@@ -260,7 +265,8 @@
     }
   },
   "supabase": {
-    "typesFile": "packages/types/src/supabase/database.generated.ts"
+    "typesFile": "packages/types/src/supabase/database.generated.ts",
+    "workdir": "."
   },
   "uiModels": {
     "files": {

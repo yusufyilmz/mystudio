@@ -3,7 +3,7 @@ import "./about-me-section.css";
 import { Button as StudioButton } from "../../actions/button";
 import { Avatar } from "../../feedback/avatar";
 import { SocialIcon } from "../../icons/SocialIcon";
-import { PortfolioSection as Section } from "../../section/portfolio-section";
+import { SectionWithHeading } from "../../section/section-with-heading";
 import { Typography } from "../../typography/typography";
 import { getNameInitials } from "../../utils/initials";
 import { getPortfolioCopy } from "../languages";
@@ -26,7 +26,17 @@ export const AboutMeSection = ({ profile }: AboutMeSectionOptions) => {
   const name = profile.name.trim();
   const role = profile.title.trim();
   return (
-    <Section eyebrow={text.about} sectionId={id} subtitle={text.aboutSubtitle} title={text.about}>
+    <SectionWithHeading
+      className="portfolio-section"
+      headingProps={{
+        className: "section-heading",
+        description: text.aboutSubtitle,
+        eyebrow: text.about,
+        title: text.about,
+      }}
+      id={id}
+      width="bleed"
+    >
       <div className="about-me-layout">
         <div className="about-me-grid" data-has-monogram={name ? true : undefined}>
           {name && (
@@ -65,6 +75,6 @@ export const AboutMeSection = ({ profile }: AboutMeSectionOptions) => {
           </div>
         </div>
       </div>
-    </Section>
+    </SectionWithHeading>
   );
 };

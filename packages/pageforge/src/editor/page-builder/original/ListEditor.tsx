@@ -8,11 +8,10 @@ import {
 } from "@internal/types";
 import { Button } from "@mystudio/ui/button";
 import { Checkbox } from "@mystudio/ui/checkbox";
+import { Input } from "@mystudio/ui/input";
 import { Label } from "@mystudio/ui/label";
 import { SelectField, SelectItem } from "@mystudio/ui/select";
 import { MoveButtons, moveItem } from "@mystudio/ui/sortable-list";
-import { TextField } from "@mystudio/ui/text-field";
-import { Textarea } from "@mystudio/ui/textarea";
 
 /** Field names change with the variant so owners know what each field shows. */
 const fieldLabels: Record<string, { meta: string; body: string; url: string }> = {
@@ -86,14 +85,14 @@ function ItemEditor({
   return (
     <fieldset className="grid gap-xs rounded-lg border border-border p-sm">
       <legend className="px-xs text-sm text-muted-foreground">Item {position + 1}</legend>
-      <TextField
+      <Input
         label="Title"
         maxLength={120}
         onChange={(event) => onChange({ ...item, title: event.currentTarget.value })}
         required
         value={item.title}
       />
-      <TextField
+      <Input
         label={labels.meta}
         maxLength={pageForgeListLimits.meta}
         onChange={(event) => onChange({ ...item, meta: optional(event.currentTarget.value) })}
@@ -101,13 +100,15 @@ function ItemEditor({
       />
       <Label className="grid gap-xs">
         {labels.body}
-        <Textarea
+        <Input
+          className="min-h-16 max-h-none resize-y"
           maxLength={pageForgeListLimits.body}
           onChange={(event) => onChange({ ...item, body: optional(event.currentTarget.value) })}
+          textarea
           value={item.body ?? ""}
         />
       </Label>
-      <TextField
+      <Input
         label={labels.url}
         maxLength={2000}
         onChange={(event) => onChange({ ...item, url: optional(event.currentTarget.value) })}

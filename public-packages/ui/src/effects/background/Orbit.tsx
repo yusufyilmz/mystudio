@@ -1,7 +1,5 @@
 import "./orbit-rings.css";
 
-import type { ReactNode } from "react";
-
 import { cn } from "../../styles/cn";
 
 const ringDotPositions = [
@@ -21,12 +19,11 @@ type OrbitVariant = "rings" | "page" | "beam";
 
 type OrbitProps = {
   className?: string;
-  icon?: ReactNode;
   variant?: OrbitVariant;
 };
 
 /** Reusable orbit artwork for hero rings, page rings and the beam composition. */
-export function Orbit({ className, icon, variant = "rings" }: OrbitProps) {
+export function Orbit({ className, variant = "rings" }: OrbitProps) {
   if (variant === "rings") {
     return (
       <span
@@ -95,11 +92,6 @@ export function Orbit({ className, icon, variant = "rings" }: OrbitProps) {
           />
         ))}
       </span>
-      {beam && icon && (
-        <span className="absolute inset-0 m-auto grid size-16 place-items-center rounded-2xl border border-primary/40 bg-primary/20 text-brand-accent shadow-lg backdrop-blur-md max-md:hidden [&>svg]:size-6">
-          {icon}
-        </span>
-      )}
     </span>
   );
 }

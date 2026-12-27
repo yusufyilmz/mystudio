@@ -18,7 +18,7 @@ import {
 } from "@internal/types/page";
 import { Button } from "@mystudio/ui/button";
 import { Eye, Lock, PanelRightClose, PanelsTopLeft } from "@mystudio/ui/icons";
-import { PreviewToolbar } from "@mystudio/ui/preview-toolbar";
+import { Toolbar } from "@mystudio/ui/toolbar";
 
 import { insertReadySection } from "../../catalog/sections/ready-sections";
 import type { PageLayoutAssistant } from "../../document/pages/assistant-contract";
@@ -733,7 +733,7 @@ function PageSession({
             <div data-panel-title="">
               <PanelsTopLeft size={16} /> {page.document.title} <small>Private draft</small>
             </div>
-            <PreviewToolbar {...toolbar} />
+            <Toolbar variant="preview" {...toolbar} />
           </div>
           <PreviewViewport
             device={toolbar.device}
@@ -797,9 +797,9 @@ function DesignActions({
         aria-label="Toggle tools"
         aria-pressed={!full}
         onClick={toggle}
-        presentation="icon"
-        title={full ? "Show tools" : "Hide tools"}
-        variant="outline"
+        size="icon-lg"
+        tooltip={full ? "Show tools" : "Hide tools"}
+        variant="ghost"
       >
         <PanelRightClose />
       </Button>

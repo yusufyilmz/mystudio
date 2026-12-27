@@ -4,6 +4,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AgentCompanion } from "./AgentCompanion";
 
+function HostLink(props: React.ComponentProps<"a">) {
+  return <a {...props} data-host="router" />;
+}
+
 describe("AgentCompanion", () => {
   afterEach(cleanup);
 
@@ -28,6 +32,12 @@ describe("AgentCompanion", () => {
     expect(screen.getByRole("button", { name: "Resize companion" })).toBeTruthy();
   });
 
+  it("lets a host route the launcher without changing its link semantics", () => {
+    render(<AgentCompanion href="/chat" linkAs={HostLink} name="Chat" />);
+    const link = screen.getByRole("link", { name: "Chat" });
+    expect(link.dataset.host).toBe("router");
+    expect(link.getAttribute("href")).toBe("/chat");
+  });
   it("names the assistant, opens it when pressed and shows its notice", () => {
     const onOpen = vi.fn();
     const { container } = render(

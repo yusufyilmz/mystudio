@@ -43,6 +43,7 @@ const meta = {
       </div>
     );
   },
+  title: "PageForge/Section Builder/Binding Fields",
 } satisfies Meta<typeof BindingFields>;
 
 export default meta;

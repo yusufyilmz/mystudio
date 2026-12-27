@@ -7,12 +7,12 @@ import type { ReactNode } from "react";
 import { Menu, X } from "lucide-react";
 
 import { Button } from "../../actions/button";
-import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "../../overlays/popover";
+import { useUiText } from "../../layout/locale";
+import { Drawer, DrawerClose, DrawerContent, DrawerTrigger } from "../../overlays/drawer/Drawer";
 import { cn } from "../../styles/cn";
-import { navigationMenuShadow } from "../menu-styles";
 
 export type MobileMenuProps = {
-  /** Edge of the trigger used to position the panel. */
+  /** Opens from the left by default. Use end for a right-hand trigger. Legacy center uses the left. */
   align?: "start" | "center" | "end";
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -22,7 +22,7 @@ export type MobileMenuProps = {
   closeLabel?: string;
   /** Heading shown at the top of the panel. */
   title?: string;
-  /** Menu items, usually MenuItems with the vertical layout. */
+  /** Drawer content, usually a Menubar with items and layout="vertical". */
   children: ReactNode;
   /** Primary action shown under the items, such as "Create CV". */
   footer?: ReactNode;
@@ -30,52 +30,62 @@ export type MobileMenuProps = {
 };
 
 /**
- * A menu button that opens a panel of links on small screens. Escape and outside clicks close it,
- * and focus returns to the trigger.
+ * A mobile navigation drawer. Choosing a link, pressing Escape or tapping the backdrop closes it.
  */
 export function MobileMenu({
-  align = "end",
+  align = "start",
   open,
   onOpenChange,
   label,
-  closeLabel = "Close menu",
-  title = "Menu",
+  closeLabel: closeLabelProp,
+  title: titleProp,
   children,
   footer,
   className,
 }: MobileMenuProps) {
+  const uiText = useUiText("mobileMenu");
+  const closeLabel =
+    closeLabelProp === undefined ? uiText("closeLabel", "Close menu") : closeLabelProp;
+  const title = titleProp === undefined ? uiText("menu", "Menu") : titleProp;
+
+  const direction = align === "end" ? "right" : "left";
   return (
-    <Popover modal onOpenChange={onOpenChange} open={open}>
-      <PopoverTrigger asChild>
-        <Button aria-label={label} className="size-10" presentation="icon" variant="outline">
+    <Drawer direction={direction} onOpenChange={onOpenChange} open={open}>
+      <DrawerTrigger asChild>
+        <Button className="size-10" size="icon-lg" tooltip={label} variant="ghost">
           <Menu aria-hidden="true" />
         </Button>
-      </PopoverTrigger>
-      <PopoverContent
-        align={align}
+      </DrawerTrigger>
+      <DrawerContent
         className={cn(
-          "mobile-menu-presence relative flex max-h-[var(--radix-popover-content-available-height)] w-76 max-w-[calc(100vw-2*var(--spacing-md))] flex-col gap-md overflow-y-auto rounded-2xl border-0 bg-card p-md inset-ring inset-ring-border",
-          navigationMenuShadow,
-          "[&>p:first-child]:flex [&>p:first-child]:min-h-10 [&>p:first-child]:items-center [&>p:first-child]:pe-12 [&>p:first-child]:text-lg [&>p:first-child]:font-semibold",
+          "mobile-menu z-[120] w-80 max-w-[calc(100vw-3rem)] overflow-hidden p-md",
           className,
         )}
-        collisionPadding={16}
+        direction={direction}
+        overlayClassName="z-[120]"
         title={title}
       >
-        <PopoverClose asChild>
+        <DrawerClose asChild>
           <Button
             aria-label={closeLabel}
             className="absolute end-(--spacing-md) top-(--spacing-md) size-10"
-            presentation="icon"
-            size="sm"
-            variant="outline"
+            size="icon-lg"
+            variant="ghost"
           >
             <X aria-hidden="true" />
           </Button>
-        </PopoverClose>
-        {children}
-        {footer ? <div className="flex flex-col gap-s">{footer}</div> : null}
-      </PopoverContent>
-    </Popover>
+        </DrawerClose>
+        <div
+          className="flex flex-col gap-md"
+          onClick={(event) => {
+            if (event.target instanceof Element && event.target.closest("a[href]"))
+              onOpenChange(false);
+          }}
+        >
+          {children}
+          {footer ? <div className="flex flex-col gap-s">{footer}</div> : null}
+        </div>
+      </DrawerContent>
+    </Drawer>
   );
 }

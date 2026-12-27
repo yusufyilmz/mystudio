@@ -236,8 +236,8 @@ function CellActions(props: InspectorProps & { outlined?: boolean }) {
               drag.move(cell.id);
               window.scrollTo({ top: 0 });
             }}
-            presentation="icon"
-            title="Move or swap section"
+            size="icon-lg"
+            tooltip="Move or swap section"
             variant="ghost"
           >
             <Move aria-hidden="true" />
@@ -245,11 +245,10 @@ function CellActions(props: InspectorProps & { outlined?: boolean }) {
         )}
         {!outlined && (
           <Button
-            aria-label="Delete cell"
             disabled={slot.siblings.length === 1}
             onClick={remove}
-            presentation="icon"
-            title="Delete cell"
+            size="icon-lg"
+            tooltip="Delete cell"
             variant="ghost"
           >
             <Trash2 aria-hidden="true" />
@@ -469,31 +468,28 @@ function EditorTop({
         {editing && (
           <>
             <Button
-              aria-label="Undo"
               disabled={!canUndo}
               onClick={() => step("undo")}
-              presentation="icon"
-              title="Undo"
+              size="icon-lg"
+              tooltip="Undo"
               variant="ghost"
             >
               <Undo2 />
             </Button>
             <Button
-              aria-label="Redo"
               disabled={!canRedo}
               onClick={() => step("redo")}
-              presentation="icon"
-              title="Redo"
+              size="icon-lg"
+              tooltip="Redo"
               variant="ghost"
             >
               <Redo2 />
             </Button>
             <Button
-              aria-label="Reset layout"
               className={styles.reset}
               onClick={reset}
-              presentation="icon"
-              title="Reset layout"
+              size="icon-lg"
+              tooltip="Reset layout"
               variant="ghost"
             >
               <RotateCcw />

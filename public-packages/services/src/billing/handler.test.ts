@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ user: vi.fn() }));
-vi.mock("../auth/index.ts", async (original) => ({
+vi.mock(import("../auth/index.ts"), async (original) => ({
   ...(await original<typeof import("../auth/index.ts")>()),
   requireConfirmedUser: mocks.user,
   sameOrigin: (request: Request) => request.headers.get("origin") === "https://example.test",

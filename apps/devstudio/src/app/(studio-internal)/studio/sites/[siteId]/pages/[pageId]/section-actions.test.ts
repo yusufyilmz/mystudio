@@ -16,13 +16,15 @@ const mocks = vi.hoisted(() => ({
   headers: vi.fn(),
   propose: vi.fn(),
 }));
-vi.mock("@/lib/pageforge/assistant/photo-description", () => ({ describePhoto: mocks.describe }));
-vi.mock("@/lib/pageforge/assistant/page-assistant", () => ({
+vi.mock(import("@/lib/pageforge/assistant/photo-description"), () => ({
+  describePhoto: mocks.describe,
+}));
+vi.mock(import("@/lib/pageforge/assistant/page-assistant"), () => ({
   acceptPageLayout: mocks.accept,
   proposePageLayout: mocks.propose,
 }));
-vi.mock("next/headers", () => ({ headers: mocks.headers }));
-vi.mock("@/lib/pageforge/assistant/section-assistant", () => ({
+vi.mock(import("next/headers"), () => ({ headers: mocks.headers }));
+vi.mock(import("@/lib/pageforge/assistant/section-assistant"), () => ({
   acceptSectionCopy: mocks.accept,
   proposeSectionCopy: mocks.propose,
 }));

@@ -12,11 +12,11 @@ import { Media } from "../../displays/media";
 import { Flex } from "../../layout/flex";
 import { Paper } from "../../layout/paper";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../navigation/tabs";
+import { SectionHeading } from "../../typography/section-heading";
 import { CollectionGrid } from "../collection-grid";
 import { SectionBackground } from "../section-background";
 import { SectionContent } from "../section-content";
 import { SectionFooter } from "../section-footer";
-import { SectionHeading } from "../section-heading";
 import { LayoutSurfacePatterns, ResponsiveLayoutReview } from "./LayoutReview.fixtures";
 import { Section } from "./Section";
 
@@ -39,6 +39,56 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const Sticky: Story = {
+  args: {
+    "aria-labelledby": "schedule-heading",
+    children: (
+      <SectionHeading
+        eyebrow="Saturday, 12 June"
+        id="schedule-heading"
+        level={2}
+        size="sm"
+        title="Workshop schedule"
+      />
+    ),
+    className: "border-b border-border bg-card py-md",
+    layout: "compact",
+    sticky: true,
+  },
+  play: async ({ canvas }) => {
+    const schedule = canvas.getByRole("region", { name: "Workshop schedule" });
+    const viewport = schedule.parentElement;
+    if (!viewport) throw new Error("Missing scroll container");
+    const list = canvas.getByRole("list");
+    const top = schedule.getBoundingClientRect().top;
+    const start = list.getBoundingClientRect().top;
+    viewport.scrollTop = 120;
+    await expect(schedule.getBoundingClientRect().top).toBeCloseTo(top);
+    await expect(list.getBoundingClientRect().top).toBeLessThan(start);
+    viewport.scrollTop = 0;
+  },
+  render: (args) => (
+    <div className="mx-auto h-96 max-w-3xl overflow-y-auto rounded-xl border border-border">
+      <Section {...args} />
+      <ol className="divide-y divide-border">
+        {[
+          ["09:00", "Sketch the first idea"],
+          ["10:30", "Prototype the reading room"],
+          ["12:00", "Lunch in the courtyard"],
+          ["13:00", "Test with readers"],
+          ["14:30", "Review the findings"],
+          ["16:00", "Share the final designs"],
+        ].map(([time, title]) => (
+          <li className="flex items-baseline gap-lg p-lg" key={time}>
+            <time className="text-sm text-muted-foreground tabular-nums">{time}</time>
+            <h3 className="font-semibold">{title}</h3>
+          </li>
+        ))}
+      </ol>
+    </div>
+  ),
+};
 
 export const Variants: Story = {
   render: () => (
@@ -109,7 +159,7 @@ export const ComposedSection: Story = {
   render: () => (
     <Section
       aria-labelledby="design-services-heading"
-      background={<SectionBackground className="h-full" surface="muted" />}
+      background={<SectionBackground className="h-full" fill="muted" />}
       cover={
         <Media
           caption="Field notes from a design research project"

@@ -1,49 +1,90 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import { useId } from "react";
 
+import { Separator } from "../../layout/separator";
 import { cn } from "../../styles/cn";
+import { SectionHeading, type SectionHeadingProps } from "../../typography/section-heading";
+import { Section, type SectionLayout } from "../section";
+import { headingDividerClass } from "../section/landing-styles";
+import { SectionItemCard } from "../section-item-card";
+import type { SectionCollectionOptions } from "../types";
 
-export type SplitLayoutVariant = "aside-left" | "aside-right" | "stacked";
+export type SectionSplitLayoutVariant = "aside-left" | "aside-right" | "stacked";
 
-export interface SplitLayoutProps extends HTMLAttributes<HTMLDivElement> {
-  /** Side content such as a SectionHeader. Stays first in reading order on narrow screens. */
-  aside?: ReactNode;
-  /** Main content, usually a SectionContent. */
-  children?: ReactNode;
-  /** `aside-left` and `aside-right` split the width on tablet and up. `stacked` always stacks. */
-  layout?: SplitLayoutVariant;
+export interface SectionSplitLayoutProps extends SectionCollectionOptions {
+  className?: string;
+  heading?: Pick<SectionHeadingProps, "description" | "eyebrow" | "size"> &
+    Partial<Pick<SectionHeadingProps, "level">>;
+  /** Render each item's content directly when it already provides its own card. */
+  itemLayout?: "card" | "custom";
+  /** The heading takes 35% of the column space and stacks first on narrow screens. */
+  layout?: SectionSplitLayoutVariant;
+  listClassName?: string;
+  /** Width and spacing of the outer Section. */
+  sectionLayout?: SectionLayout;
+  /** Keep the heading visible while the adjacent cards scroll. Stacked headings stay in flow. */
+  stickyHeader?: boolean;
 }
 
 const layoutClasses = {
-  "aside-left": "grid grid-cols-1 items-start md:grid-cols-[21.25rem_minmax(0,1fr)] gap-2xl",
-  "aside-right": "grid grid-cols-1 items-start md:grid-cols-[minmax(0,1fr)_21.25rem] gap-2xl",
+  "aside-left":
+    "grid grid-cols-1 items-start gap-lg md:gap-2xl md:grid-cols-[minmax(0,35fr)_minmax(0,65fr)]",
+  "aside-right":
+    "grid grid-cols-1 items-start gap-lg md:gap-2xl md:grid-cols-[minmax(0,65fr)_minmax(0,35fr)]",
   stacked: "flex flex-col gap-lg",
-} satisfies Record<SplitLayoutVariant, string>;
+} satisfies Record<SectionSplitLayoutVariant, string>;
 
-/** Place side content beside main content from tablet width, or stack them. */
-export function SplitLayout({
-  aside,
-  children,
+/** Show a section heading beside a list of cards or above them. */
+export function SectionSplitLayout({
   className,
+  heading,
+  itemLayout = "card",
+  items,
+  label,
   layout = "aside-left",
-  ...props
-}: SplitLayoutProps) {
-  const asideFirst = layout === "aside-right";
+  listClassName,
+  sectionId,
+  sectionLayout = "custom",
+  stickyHeader = false,
+}: SectionSplitLayoutProps) {
+  const id = useId();
+  if (!items.length) return null;
+
+  const headingId = sectionId ? `${sectionId}-heading` : id;
   return (
-    <div
-      {...props}
+    <Section
+      aria-labelledby={headingId}
       className={cn("min-w-0", layoutClasses[layout], className)}
-      data-layout={layout}
+      data-split-layout={layout}
+      header={
+        <SectionHeading
+          {...heading}
+          className={cn(
+            layout !== "stacked" && headingDividerClass,
+            layout === "aside-left" &&
+              "md:after:block after:[inset-inline-end:calc(-1*var(--spacing-sm))]",
+            layout === "aside-right" &&
+              "md:order-last md:after:block after:[inset-inline-start:calc(-1*var(--spacing-sm))]",
+          )}
+          id={headingId}
+          level={heading?.level ?? 2}
+          sticky={stickyHeader && layout !== "stacked"}
+          title={label}
+        />
+      }
+      id={sectionId}
+      layout={sectionLayout}
     >
-      {aside && (
-        <div className={cn("min-w-0", asideFirst && "md:order-2")} data-slot="aside">
-          {aside}
-        </div>
-      )}
-      {children && (
-        <div className={cn("min-w-0", asideFirst && "md:order-1")} data-slot="content">
-          {children}
-        </div>
-      )}
-    </div>
+      <Separator className={layout === "stacked" ? undefined : "md:hidden"} />
+      <ul
+        className={cn("m-0 grid min-w-0 list-none gap-lg p-0", listClassName)}
+        data-slot="content"
+      >
+        {items.map((item) => (
+          <li className="min-w-0 wrap-anywhere" key={item.id}>
+            {itemLayout === "custom" ? item.content : <SectionItemCard item={item} />}
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }

@@ -2,9 +2,9 @@
 
 import { type HTMLAttributes, useCallback, useEffect, useState } from "react";
 
+import { useScroll } from "../../hooks/scroll/useScroll";
 import { useMotionPreference } from "../../motion/useMotionPreference";
 import { cn } from "../../styles/cn";
-import { useScrollWatch } from "../scroll";
 
 export type StatCounterProps = HTMLAttributes<HTMLSpanElement> & {
   value: number;
@@ -45,7 +45,7 @@ export function StatCounter({
     const bottom = scroller?.getBoundingClientRect().bottom ?? window.innerHeight;
     if (anchor.getBoundingClientRect().top <= bottom) setSeen(true);
   }, []);
-  const ref = useScrollWatch<HTMLSpanElement>(read);
+  const ref = useScroll<HTMLSpanElement>(read);
 
   useEffect(() => {
     if (!seen || !decorative) return;

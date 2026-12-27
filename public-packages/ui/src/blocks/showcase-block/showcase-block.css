@@ -1,3 +1,32 @@
+.showcase-bleed {
+  justify-self: center;
+  width: 100cqi;
+}
+
+.showcase-bleed [data-slot="carousel-item"] {
+  max-width: max(54rem, 30%);
+  /* Split the gap evenly so resizing keeps the selected site centered. */
+  padding-inline: calc(var(--spacing-md) / 2);
+}
+
+/* Keep the centered preview clear of the fade, including on narrow screens. */
+.showcase-bleed [data-slot="carousel-content"] {
+  --showcase-fade: 5%;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--showcase-fade),
+    black calc(100% - var(--showcase-fade)),
+    transparent
+  );
+}
+
+@media (min-width: 48rem) {
+  .showcase-bleed [data-slot="carousel-content"] {
+    --showcase-fade: 12%;
+  }
+}
+
 /* The slide lifts when the button covering it is hovered or focused. */
 .showcase-link:hover + .themed-frame,
 .showcase-link:focus-visible + .themed-frame {

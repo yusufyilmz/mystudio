@@ -19,7 +19,7 @@ import { Checkbox } from "@mystudio/ui/checkbox";
 import { Label as LibraryLabel } from "@mystudio/ui/label";
 import { LibraryPicker } from "@mystudio/ui/library-picker";
 import { SectionPreviewSurface } from "@mystudio/ui/section-catalog";
-import { SegmentedControl } from "@mystudio/ui/segmented-control";
+import { ToggleGroup } from "@mystudio/ui/toggle-group";
 
 import { ConfiguredSection } from "../ConfiguredSection";
 import { SectionCatalogPreview } from "../section-catalog/SectionCatalogPreview";
@@ -74,27 +74,29 @@ function SectionLayoutPicker({
     <div className="grid min-w-0 gap-3">
       <fieldset className="flex min-w-0 flex-wrap gap-2 border-0 p-0">
         <legend className="mb-2 text-sm font-semibold">Display style</legend>
-        <SegmentedControl
+        <ToggleGroup
           aria-label="Display style"
           onValueChange={(value) =>
             onSelect(choices.find(({ renderer }) => (renderer ?? "default") === value)?.renderer)
           }
           options={choices.map(({ label, renderer }) => ({ label, value: renderer ?? "default" }))}
-          presentation="toggle-group"
+          presentation="buttons"
+          type="required"
           value={selectedRenderer ?? "default"}
         />
       </fieldset>
       {view && ["cards", "gallery", "list"].includes(view) && (
         <fieldset className="flex flex-wrap gap-2 border-0 p-0">
           <legend className="mb-2 text-sm font-semibold">Arrangement</legend>
-          <SegmentedControl
+          <ToggleGroup
             aria-label="Arrangement"
             onValueChange={(value) => onDirection(value === "column" ? "column" : "row")}
             options={[
               { label: "Row", value: "row" },
               { label: "Column", value: "column" },
             ]}
-            presentation="toggle-group"
+            presentation="buttons"
+            type="required"
             value={selectedDirection}
           />
         </fieldset>

@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 
-import type { PreviewDevice, PreviewZoom } from "@mystudio/ui/preview-toolbar";
+import type { PreviewDevice, PreviewZoom } from "@mystudio/ui/toolbar";
 
 type Props = {
   children: ReactNode;

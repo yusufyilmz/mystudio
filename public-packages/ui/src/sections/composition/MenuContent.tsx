@@ -1,3 +1,6 @@
+"use client";
+
+import { useUiText } from "../../layout/locale";
 export type MenuData = {
   currency: string;
   categories: readonly {
@@ -7,6 +10,8 @@ export type MenuData = {
 };
 
 export function MenuContent({ menu, language }: { menu: MenuData; language?: string }) {
+  const uiText = useUiText("menuContent");
+
   const price = new Intl.NumberFormat(language?.split("-")[0] || "en", {
     currency: menu.currency,
     style: "currency",
@@ -33,7 +38,11 @@ export function MenuContent({ menu, language }: { menu: MenuData; language?: str
                     </small>
                   )}
                 </span>
-                <span>{item.price === undefined ? "Ask for price" : price.format(item.price)}</span>
+                <span>
+                  {item.price === undefined
+                    ? uiText("askPrice", "Ask for price")
+                    : price.format(item.price)}
+                </span>
               </li>
             ))}
           </ul>

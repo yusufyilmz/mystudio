@@ -2,7 +2,7 @@
 
 **Goal:** A new customer gets a good-looking website within five minutes and can change any text, photo or section, by hand or with AI, without help.
 
-**Status:** In progress. The simple editor, Create site, Make it yours and Ask AI for headings are built behind `?editor=simple`. Nothing is committed, and the hosted site, real AI answers and real customers are not checked.
+**Status:** In progress. The clickable [Storybook study](http://localhost:6006/iframe.html?id=studio-pageforge-easy-builder--try-it&viewMode=story) connects Create site, Make it yours, the simple editor and prepared AI suggestions. Five-person testing and real-phone checks are pending. See the checklist for the other open work.
 
 **Scope:** `apps/devstudio` and PageForge. Out: scroll pages until Step 8, separate Studio apps, free code from AI, and anything that publishes by itself.
 
@@ -80,7 +80,7 @@ Covers P5.5 and P5.6. The intro is `section.document.header.description`, shown 
 | --- | --- | --- |
 | `packages/pageforge/src/document/sections/proposals.ts:18-76` | `selection` allows `"section"`, `"header.title"`, a field name or an ID. `matchesSelection` lets `header.title` change only the title | P5.5 |
 | `packages/assistant/src/studio/pageforge-proposal.ts:27-47,205-216` | `headingWire`, and `composition(prompt, heading?, signal?)`, which returns `body: ""` for a heading edit | P5.5 |
-| `apps/devstudio/src/features/pageforge/assistant/section-assistant.ts:32-211` | Input schema, `commands()`, `context()`, propose and accept. `context()` sets the selection to `header.title` at line 124 | P5.5 |
+| `apps/devstudio/src/lib/pageforge/assistant/section-assistant.ts:32-211` | Input schema, `commands()`, `context()`, propose and accept. `context()` sets the selection to `header.title` at line 124 | P5.5 |
 | `packages/pageforge/src/editor/section-builder/SectionProposalReview.tsx:13-30` | The `SectionAssistant` type, shared with the detailed editor | P5.5, P5.6 |
 | `packages/pageforge/src/editor/page-builder/ask-ai.ts:1-38` | `applyHeading`, `collectOptions`, `canUndo` | P5.6 |
 | `packages/pageforge/src/editor/page-builder/SimpleAskAi.tsx:106-250` | Box, three requests, stale check, apply and undo, all for the heading | P5.6 |
@@ -125,12 +125,12 @@ Covers P5.5 and P5.6. The intro is `section.document.header.description`, shown 
 
 ### Checksums
 
-Run `grep -E '^[0-9a-f]{40}  ' .agents/plans/2026-12-24-easy-builder-and-ai.md | shasum -c --quiet`. No output means the line numbers above still hold.
+Run `grep -E '^[0-9a-f]{40}  ' .agents/plans/2026-12-24-easy-builder-and-ai.md | shasum -c --quiet`. These are historical hashes from before the P5 text changes. Later tasks changed the files. Check current lines before editing.
 
 ```text
 197814fca496646093f34b3a5ceed886c8cdc03b  packages/pageforge/src/document/sections/proposals.ts
 9ddb70df980038ed0d912e79ad887f090957f861  packages/assistant/src/studio/pageforge-proposal.ts
-cf2e6b2c29503c266fed570b98e2037bf25fb681  apps/devstudio/src/features/pageforge/assistant/section-assistant.ts
+cf2e6b2c29503c266fed570b98e2037bf25fb681  apps/devstudio/src/lib/pageforge/assistant/section-assistant.ts
 f6c890632d79ad65b1ec45f5acba3b8543c8bbd8  packages/pageforge/src/editor/section-builder/SectionProposalReview.tsx
 90aa80738774bcffd6c4b3d73abe8417984b7b53  packages/pageforge/src/editor/page-builder/ask-ai.ts
 aa198acc81955349185ec3220bcf938a06aea542  packages/pageforge/src/editor/page-builder/SimpleAskAi.tsx
@@ -209,13 +209,17 @@ Add an optional `description` to `selected`. When it is present, the request edi
 - **P5.14 languages.** A translation is its own page linked in `settings.translations`. `sections/copy-fields.ts` lists every editable text with the command that writes it, so layout cannot change. Some list commands replace a whole item, so apply one field at a time and rebuild the list after each.
 - **P5.15 publish check.** The release review holds page metadata only. Drafts are read on the server and checked by rules, with no AI. Search text is not checked because no screen edits it. Contrast is left to the theme palette tests.
 
+### Findings for P1.1
+
+[The study card](https://app.notion.com/p/44031f7bdb5681118cc6e87406ca9eaa) asks for one clickable path through Create site, Make it yours, the simple editor and Now and Suggested. Each already has a React implementation. Their stories run separately and the setup links leave Storybook. Connect the real components in a story using the starter catalog, sample artwork, an in-memory draft and prepared answers. Keep app pages, provider calls and publication out of the study. Automated checks cannot replace the five participants in P1.2.
+
 ## Execution checklist
 
 A task with smaller parts listed under it is ticked when those parts are done.
 
 - [x] **P0.1** Finish or pause the runtime plan and commit the current work.
 - [x] **P0.2** Verify create, edit, publish, update and withdraw on the deployed site.
-- [ ] **P1.1** Make the chosen Figma screens clickable in Storybook. PFG-168
+- [x] **P1.1** Make the chosen Figma screens clickable in Storybook. PFG-168
 - [ ] **P1.2** Watch five people use it and record the result. PFG-168
 - [x] **P2.1** Edit text and replace photos on the page. PFG-169
 - [x] **P2.2** Edit sections without leaving the page. PFG-170
@@ -291,3 +295,4 @@ A task with smaller parts listed under it is ticked when those parts are done.
 | P5.14 | ?editor=simple: line-by-line review, then a linked draft copy with the same layout; 726 devstudio+config tests, 8 stories, typechecks pass. No live AI call or manual check |
 | P5.13 | behind PAGEFORGE_AI_PHOTOS (off): typed and AI photo descriptions in the simple panel; switch, ownership, UI and action tests, 3 story files, typechecks pass. No live AI call or manual check |
 | P5.3 | P5.12 to P5.15 done behind their switches; tests and typechecks pass. No live AI call or manual check |
+| P1.1 | 26 Dec. Try it and Edit and undo are indexed in local Storybook. Chromium passed the design, name, look, photo, text and prepared AI apply and undo flow at desktop and 390 px. PageForge typecheck and 141 unit tests passed. P1.2 needs five participants. |

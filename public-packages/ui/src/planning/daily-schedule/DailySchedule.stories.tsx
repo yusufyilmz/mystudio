@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Coffee, Droplet, Dumbbell, Utensils } from "lucide-react";
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
 
 import { StoryGallery } from "../../__mocks__/StoryGallery";
 import { DailySchedule } from "./DailySchedule";
@@ -77,7 +77,14 @@ export const Compact: DailyScheduleStory = {
 };
 export const Empty: DailyScheduleStory = {
   ...dailyScheduleStory,
-  args: { ...dailyScheduleStory.args, activities: [] },
+  args: { ...dailyScheduleStory.args, activities: [], onAddActivity: fn() },
+  play: async ({ args, canvas, userEvent }) => {
+    await expect(
+      canvas.getByRole("heading", { level: 3, name: "Nothing scheduled" }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Add task" }));
+    await expect(args.onAddActivity).toHaveBeenCalledTimes(1);
+  },
 };
 
 const activityRowStory = {

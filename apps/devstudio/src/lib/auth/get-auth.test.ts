@@ -11,8 +11,8 @@ const mocks = vi.hoisted(() => ({
 
 // React's cache is request-scoped in server rendering, but is a pass-through
 // when a Vitest test invokes async functions outside React's server dispatcher.
-vi.mock("react", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("react")>();
+vi.mock(import("react"), async (importOriginal) => {
+  const actual = await importOriginal();
   return {
     ...actual,
     cache: (fn: (...args: unknown[]) => unknown) => {
@@ -24,9 +24,9 @@ vi.mock("react", async (importOriginal) => {
         return entries.get(key);
       };
     },
-  };
+  } as any;
 });
-vi.mock("@mystudio/services/auth/server", () => ({ createClient: mocks.createClient }));
+vi.mock(import("@mystudio/services/auth/server"), () => ({ createClient: mocks.createClient }));
 
 import { profile } from "@internal/types";
 

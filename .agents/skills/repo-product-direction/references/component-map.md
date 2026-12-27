@@ -5,8 +5,8 @@ Check the [component index](../../using-mystudio-ui/references/CATALOG.md#compon
 | Need | Current API |
 | --- | --- |
 | Panel or card | `Card` from `@mystudio/ui/card`. Choose `type`, `layout` and `interaction` independently. See the [card guide](../../../../DESIGN.md#card). |
-| Reveal or popover | `@mystudio/ui/reveal-card` for a reveal, `@mystudio/ui/hover-card` for a popover. |
-| Action or icon | `@mystudio/ui/button`. Use `presentation="icon"` with an accessible label or `presentation="expressive"` for expressive actions. |
+| Reveal or popover | `@mystudio/ui/reveal-card` for a reveal, `FloatingPanel` from `@mystudio/ui/floating-panel` with `mode="hover"` for a preview or `mode="popover"` for interactive content. |
+| Action or icon | `@mystudio/ui/button`. Use a square size such as `size="icon-lg"` with `aria-label` for icon actions. Choose `variant="ghost"` for a borderless control. Buttons and links share `appearance`, `effect`, `hoverEffect` and `borderEffect`. |
 | Page structure | `@mystudio/ui/header`, `@mystudio/ui/footer`, `@mystudio/ui/section` and [section primitives](../../../../public-packages/ui/src/sections). |
 | Collections and navigation | `@mystudio/ui/collection-grid`, `@mystudio/ui/masonry`, `@mystudio/ui/accordion`, `@mystudio/ui/tabs` and `@mystudio/ui/sidebar`. |
 | Appearance | [Theming](theming.md) covers scopes, tokens and editor controls. |

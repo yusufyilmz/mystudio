@@ -1,4 +1,5 @@
 "use client";
+
 import "../../portfolio/workflow.css";
 
 import { Bot, FileUp, PenLine, UserRound } from "lucide-react";
@@ -6,6 +7,7 @@ import { Bot, FileUp, PenLine, UserRound } from "lucide-react";
 import { Button } from "../../actions/button";
 import { SelectField, SelectItem } from "../../forms/select";
 import { Flex } from "../../layout/flex";
+import { useUiText } from "../../layout/locale";
 import { Eyebrow } from "../../typography/eyebrow";
 import { PortfolioTypePicker } from "./PortfolioTypePicker";
 import type { GuidedOnboardingProps, SetupNavigationProps } from "./types";
@@ -45,19 +47,21 @@ function SetupCompanion({
   disabled?: boolean;
   onAsk?: () => void;
 }) {
+  const uiText = useUiText("guidedOnboarding");
+
   return (
     <aside
-      aria-label="Studio companion"
+      aria-label={uiText("studioCompanion", "Studio companion")}
       className="setup-companion [display:flex] [flex-wrap:wrap] [gap:0.625rem_0.875rem] [align-items:start] [padding:0.875rem_1rem] [margin-block:1rem] [background:color-mix(in_srgb,_var(--primary)_7%,_var(--card))] [border:1px_solid_var(--border)] [border-radius:var(--radius-md)] [&_>_svg]:[flex-shrink:0] [color:var(--primary)] [&_>_div]:[flex:1_1_12rem] [min-width:0] [&_p]:[margin-block:0.25rem_0] [color:var(--muted-foreground)]"
     >
       <Bot aria-hidden="true" size={22} />
       <div>
-        <strong>Studio companion</strong>
+        <strong>{uiText("studioCompanion", "Studio companion")}</strong>
         <p>{children}</p>
       </div>
       {onAsk && (
         <Button disabled={disabled} onClick={onAsk} type="button" variant="outline">
-          Ask Studio AI
+          {uiText("askStudioAi", "Ask Studio AI")}
         </Button>
       )}
     </aside>
@@ -75,10 +79,12 @@ function SetupSteps({
   reached: number;
   onSelect: (stage: SetupStage) => void;
 }) {
+  const uiText = useUiText("guidedOnboarding");
+
   const index = setupStages.findIndex((stage) => stage.id === current);
   return (
     <ol
-      aria-label="Setup steps"
+      aria-label={uiText("setupSteps", "Setup steps")}
       className="setup-steps [display:flex] [flex-wrap:wrap] [gap:8px] [align-items:center] [padding:0] [margin:0_0_24px] [list-style:none]"
     >
       {setupStages.map((stage, stageIndex) => (
@@ -88,14 +94,17 @@ function SetupSteps({
             disabled={stageIndex > reached}
             onClick={() => onSelect(stage.id)}
             type="button"
-            variant={stage.id === current ? "default" : "outline"}
+            variant={stage.id === current ? "primary" : "outline"}
           >
-            {stageIndex + 1}. {stage.label}
+            {stageIndex + 1}. {uiText(stage.id, stage.label)}
           </Button>
         </li>
       ))}
       <li className="setup-steps-count [margin-left:auto] [font-size:12px] [color:var(--muted-foreground)]">
-        Step {index + 1} of {setupStages.length}
+        {uiText("stepStepCount", "Step {step} of {count}", {
+          count: setupStages.length,
+          step: index + 1,
+        })}
       </li>
     </ol>
   );
@@ -118,6 +127,8 @@ export function GuidedOnboarding<Id extends string>({
   onOpen,
   reached = 0,
 }: GuidedOnboardingProps<Id>) {
+  const uiText = useUiText("guidedOnboarding");
+
   const stageCopy = startStageCopy[startStep];
   function open(stage: SetupStage) {
     if (setupStages.findIndex((item) => item.id === stage) > reached) return;
@@ -132,19 +143,22 @@ export function GuidedOnboarding<Id extends string>({
       className="studio [max-width:1160px] [padding:var(--studio-top,_36px)_40px_var(--studio-bottom,_80px)] [margin:auto] max-[767px]:[padding:var(--studio-top,_20px)_18px_var(--studio-bottom,_50px)] [&.studio-editor]:[max-width:none] [padding:0_32px_96px_0] max-[767px]:[&.studio-editor]:[padding:20px_16px_104px] [--studio-bottom:0px] type-onboarding [&_.setup-steps]:[display:grid] [grid-template-columns:repeat(5,_minmax(0,_1fr))] [&_.setup-steps_.ui-button]:[width:100%] [min-height:2.5rem] [&_.setup-steps_[aria-current='step']]:[color:var(--primary-foreground)] max-w-[1180px] [&>h1]:my-4 [&>h1]:mb-6 [&>h1]:text-[clamp(36px,5vw,60px)] [&>h1]:leading-[1.1] [&>h1]:font-[550] [&>h1]:tracking-[-0.05em] [&>h1_span]:text-primary [&>p:not(.eyebrow)]:my-4 [&>p:not(.eyebrow)]:mb-6 [&>p:not(.eyebrow)]:max-w-[720px] [&>p:not(.eyebrow)]:text-sm [&>p:not(.eyebrow)]:leading-[1.7] [&>p:not(.eyebrow)]:text-muted-foreground"
       id="admin-content"
     >
-      <Eyebrow>YOUR FIRST PORTFOLIO</Eyebrow>
+      <Eyebrow>{uiText("firstPortfolio", "YOUR FIRST PORTFOLIO")}</Eyebrow>
       <SetupSteps current={startStep} onSelect={open} reached={reached} />
-      <h1>{stageCopy.title}</h1>
-      <p>{stageCopy.description}</p>
+      <h1>{uiText(`${startStep}Title`, stageCopy.title)}</h1>
+      <p>{uiText(`${startStep}Description`, stageCopy.description)}</p>
       <SetupCompanion onAsk={startStep === "start" ? onAskAssistant : undefined}>
         {startStep === "start" && !onAskAssistant
-          ? "Choose a CV if it’s up to date, or enter just the basics to get started."
-          : stageCopy.tip}
+          ? uiText(
+              "chooseCvIfIts",
+              "Choose a CV if it’s up to date, or enter just the basics to get started.",
+            )
+          : uiText(`${startStep}Tip`, stageCopy.tip)}
       </SetupCompanion>
       {children}
       {startStep === "work" && (
         <SelectField
-          label="What kind of work do you do?"
+          label={uiText("whatKindWorkDo", "What kind of work do you do?")}
           onValueChange={(value) => {
             const option = options.find((type) => type.id === value);
             if (option) (onProfessionChange ?? onChange)(option.id);
@@ -163,7 +177,7 @@ export function GuidedOnboarding<Id extends string>({
       )}
       {startStep === "start" && (
         <fieldset
-          aria-label="Starting options"
+          aria-label={uiText("startingOptions", "Starting options")}
           className="setup-start-options [display:grid] [gap:0.75rem] [margin-block:1rem]"
         >
           <Button
@@ -174,8 +188,13 @@ export function GuidedOnboarding<Id extends string>({
           >
             <PenLine aria-hidden="true" />
             <span>
-              <strong>Enter details manually</strong>
-              <small>Start with your name, title and an introduction.</small>
+              <strong>{uiText("enterDetailsManually", "Enter details manually")}</strong>
+              <small>
+                {uiText(
+                  "startNameTitleIntroduction",
+                  "Start with your name, title and an introduction.",
+                )}
+              </small>
             </span>
           </Button>
           <Button
@@ -186,8 +205,10 @@ export function GuidedOnboarding<Id extends string>({
           >
             <FileUp aria-hidden="true" />
             <span>
-              <strong>Start from a CV</strong>
-              <small>Upload a CV and review the suggested details.</small>
+              <strong>{uiText("startFromCv", "Start from a CV")}</strong>
+              <small>
+                {uiText("uploadCvReviewSuggested", "Upload a CV and review the suggested details.")}
+              </small>
             </span>
           </Button>
           {!managed && (
@@ -199,8 +220,13 @@ export function GuidedOnboarding<Id extends string>({
             >
               <UserRound aria-hidden="true" />
               <span>
-                <strong>Start from Google profile</strong>
-                <small>Bring in the basic details you choose to share.</small>
+                <strong>{uiText("startFromGoogleProfile", "Start from Google profile")}</strong>
+                <small>
+                  {uiText(
+                    "bringBasicDetailsChoose",
+                    "Bring in the basic details you choose to share.",
+                  )}
+                </small>
               </span>
             </Button>
           )}
@@ -213,11 +239,13 @@ export function GuidedOnboarding<Id extends string>({
           type="button"
           variant="outline"
         >
-          Back
+          {uiText("back", "Back")}
         </Button>
         {startStep !== "start" && (
           <Button onClick={advance} type="button">
-            {startStep === "work" ? "Choose a layout" : "Choose how to start"}
+            {startStep === "work"
+              ? uiText("chooseLayout", "Choose a layout")
+              : uiText("chooseHowStart", "Choose how to start")}
           </Button>
         )}
       </Flex>
@@ -237,10 +265,12 @@ export function SetupNavigation({
   reached = 0,
   disabled = false,
 }: SetupNavigationProps) {
+  const uiText = useUiText("guidedOnboarding");
+
   const current: SetupStage = step === "review" ? "review" : "details";
   return (
     <section
-      aria-label="Guided setup"
+      aria-label={uiText("guidedSetup", "Guided setup")}
       className="editor-card mb-[18px] rounded-[14px] border border-border bg-card p-7 max-[767px]:p-[18px] editor-fields grid grid-cols-2 gap-6 max-[767px]:grid-cols-1 max-[767px]:gap-[18px]"
     >
       <SetupSteps
@@ -253,17 +283,33 @@ export function SetupNavigation({
         }}
         reached={reached}
       />
-      <h2>{step === "details" ? "Add your details" : "Review your portfolio"}</h2>
+      <h2>
+        {step === "details"
+          ? uiText("addDetails", "Add your details")
+          : uiText("reviewPortfolio", "Review your portfolio")}
+      </h2>
       <p>
         {step === "details"
-          ? "Start with your name and professional title. You can add the rest now or return to it later."
-          : "Preview your portfolio and CV, then finish setup. Save changes keeps your draft private until you choose to publish."}
+          ? uiText(
+              "detailsDescription",
+              "Start with your name and professional title. You can add the rest now or return to it later.",
+            )
+          : uiText(
+              "reviewDescription",
+              "Preview your portfolio and CV, then finish setup. Save changes keeps your draft private until you choose to publish.",
+            )}
       </p>
       {step === "details" && (
         <SetupCompanion disabled={disabled} onAsk={onAskAssistant}>
           {onAskAssistant
-            ? "I can help you draft an introduction using facts you share. You choose what to keep."
-            : "Add a short introduction about the work you want to show."}
+            ? uiText(
+                "iCanHelpDraft",
+                "I can help you draft an introduction using facts you share. You choose what to keep.",
+              )
+            : uiText(
+                "addShortIntroductionAbout",
+                "Add a short introduction about the work you want to show.",
+              )}
         </SetupCompanion>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -273,22 +319,24 @@ export function SetupNavigation({
           type="button"
           variant="outline"
         >
-          Back to {step === "review" ? "details" : "starting options"}
+          {step === "review"
+            ? uiText("backDetails", "Back to details")
+            : uiText("backStartingOptions", "Back to starting options")}
         </Button>
         {step === "details" && (
           <>
             <Button disabled={disabled} onClick={onImport} type="button" variant="outline">
-              Import a CV
+              {uiText("importCv", "Import a CV")}
             </Button>
             <Button disabled={disabled} onClick={onManual} type="button" variant="outline">
-              Skip import · enter manually
+              {uiText("skipImportEnterManually", "Skip import · enter manually")}
             </Button>
             <Button
               disabled={disabled || !canReview}
               onClick={() => onStep("review")}
               type="button"
             >
-              Review draft
+              {uiText("reviewDraft", "Review draft")}
             </Button>
           </>
         )}
@@ -296,16 +344,16 @@ export function SetupNavigation({
           <>
             {onPreview && (
               <Button disabled={disabled} onClick={onPreview} type="button" variant="outline">
-                Preview draft
+                {uiText("previewDraft", "Preview draft")}
               </Button>
             )}
             <Button disabled={disabled} onClick={() => onStep("done")} type="button">
-              Finish setup
+              {uiText("finishSetup", "Finish setup")}
             </Button>
           </>
         )}
         <Button disabled={disabled} onClick={() => onStep("done")} type="button" variant="outline">
-          Continue in full editor
+          {uiText("continueFullEditor", "Continue in full editor")}
         </Button>
       </div>
     </section>

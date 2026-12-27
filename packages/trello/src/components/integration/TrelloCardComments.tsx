@@ -7,11 +7,12 @@ import { v4 as uuidv4 } from "uuid";
 
 import { logger } from "@internal/utils/client-logger";
 import { Button } from "@mystudio/ui/button";
+import { Input } from "@mystudio/ui/input";
 import { Typography } from "@mystudio/ui/typography";
 
 import { type CommentReply, commentsStore } from "../../stores/comment-store";
 import type { TrelloCard } from "../../types";
-import { Flex, Stack, TextArea } from "../ui";
+import { Flex, Stack } from "../ui";
 
 interface TrelloCardCommentsProps {
   card: TrelloCard;
@@ -105,7 +106,7 @@ const AddTrelloCommentReply: FC<AddTrelloCommentReplyProps> = ({
             {comments?.[0]?.user.name?.charAt(0)?.toUpperCase() || "U"}
           </div>
           <div style={{ flex: 1, minWidth: 0, width: "100%" }}>
-            <TextArea
+            <Input
               onChange={(e) => setCommentReplyText(e.target.value)}
               onKeyDown={handleKeyPress}
               placeholder={placeholder}
@@ -120,6 +121,7 @@ const AddTrelloCommentReply: FC<AddTrelloCommentReplyProps> = ({
                 resize: "vertical",
                 width: "100%",
               }}
+              textarea
               value={commentReplyText}
             />
           </div>
@@ -136,7 +138,7 @@ const AddTrelloCommentReply: FC<AddTrelloCommentReplyProps> = ({
               disabled={isSubmitting || !commentReplyText.trim()}
               onClick={handleSubmit}
               size="sm"
-              variant="default"
+              variant="primary"
             >
               {isSubmitting ? "Saving..." : replyingTo ? "Reply" : "Save"}
             </Button>
@@ -177,7 +179,7 @@ function CommentReplyEditor({
 }) {
   return (
     <Stack gap="sm" style={{ width: "100%" }}>
-      <TextArea
+      <Input
         onChange={(event) => onChange(event.target.value)}
         rows={3}
         style={{
@@ -188,6 +190,7 @@ function CommentReplyEditor({
           padding: "8px 12px",
           width: "100%",
         }}
+        textarea
         value={editText}
       />
       <Flex gap="sm">
@@ -195,7 +198,7 @@ function CommentReplyEditor({
           disabled={isUpdating || !editText.trim()}
           onClick={onSave}
           size="sm"
-          variant="default"
+          variant="primary"
         >
           {isUpdating ? "Saving..." : "Save"}
         </Button>
@@ -325,7 +328,7 @@ const TrelloCommentReply: FC<TrelloCommentReplyProps> = ({
                         color: commentReply.useful ? "primary" : "muted.foreground",
                         fontWeight: commentReply.useful ? "600" : "400",
                       }}
-                      variant="default"
+                      variant="primary"
                     >
                       👍 {commentReply.useful ? 1 : 0}
                     </Button>

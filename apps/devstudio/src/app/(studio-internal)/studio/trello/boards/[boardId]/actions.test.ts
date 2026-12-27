@@ -1,13 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ guard: vi.fn(), refresh: vi.fn() }));
-vi.mock("next/cache", () => ({ revalidatePath: mocks.refresh }));
-vi.mock("@internal/lib/services/managed-portfolios", () => ({
+vi.mock(import("next/cache"), () => ({ revalidatePath: mocks.refresh }));
+vi.mock(import("@internal/lib/services/managed-portfolios"), () => ({
   requirePortfolioAdmin: mocks.guard,
 }));
-vi.mock("@/lib/boards/get-config", () => ({
-  trelloConfig: () => ({ apiKey: "fixture", token: "fixture" }),
-}));
+vi.mock(
+  import("@/lib/boards/get-config"),
+  () =>
+    ({
+      trelloConfig: () => ({ apiKey: "fixture", token: "fixture" }),
+    }) as any,
+);
 
 import { readComments, updateBoard } from "./actions";
 
@@ -65,6 +69,14 @@ describe("Studio Trello board actions", () => {
     expect(fetchTrello.mock.calls.every(([, request]) => request.method === "GET")).toBe(true);
   });
 
+  it.each([
+    { cardId, type: "deleteCard" },
+    { cardId, desc: "", name: "Updated", type: "editCard" },
+  ] as const)("refreshes the shared board after $type", async (command) => {
+    trelloFixture();
+    expect(await updateBoard(boardId, command)).toEqual({ ok: true });
+    expect(mocks.refresh).toHaveBeenCalledWith(`/studio/trello/boards/${boardId}`, "layout");
+  });
   it("moves a card and revalidates the workspace", async () => {
     const fetchTrello = trelloFixture();
     await expect(updateBoard(boardId, { cardId, listId, type: "moveCard" })).resolves.toEqual({
@@ -74,7 +86,7 @@ describe("Studio Trello board actions", () => {
       body: JSON.stringify({ idList: listId, pos: "bottom" }),
       method: "PUT",
     });
-    expect(mocks.refresh).toHaveBeenCalledWith(`/studio/trello/boards/${boardId}`);
+    expect(mocks.refresh).toHaveBeenCalledWith(`/studio/trello/boards/${boardId}`, "layout");
   });
 
   it("loads and posts comments for a card on the selected board", async () => {

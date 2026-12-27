@@ -1,6 +1,6 @@
 import { Section } from "../../section/section";
-import { SectionHeading } from "../../section/section-heading";
 import { cn } from "../../styles/cn";
+import { SectionHeading } from "../../typography/section-heading";
 import { ShowcaseCarousel } from "./ShowcaseCarousel";
 import type { ShowcaseBlockProps } from "./types";
 
@@ -10,6 +10,7 @@ export function ShowcaseBlock({
   headingId,
   eyebrow,
   accent,
+  bleed,
   description,
   items,
   labels,
@@ -29,12 +30,12 @@ export function ShowcaseBlock({
         description={description}
         eyebrow={eyebrow}
         id={headingId}
-        layout="responsive"
+        layout="split"
         level={2}
+        size="lg"
         title={title}
-        variant="landing"
       />
-      <ShowcaseCarousel items={items} labels={labels} />
+      <ShowcaseCarousel bleed={bleed} items={items} labels={labels} />
     </Section>
   );
 }

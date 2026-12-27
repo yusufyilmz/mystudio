@@ -27,6 +27,7 @@ export function ProfileMenuClient({
   canAccessTrello,
   canImportLinkedInAlerts,
   canManagePortfolios,
+  imageSrc,
   initials,
   protectDraft,
   studioHref,
@@ -35,6 +36,7 @@ export function ProfileMenuClient({
   canAccessTrello: boolean;
   canImportLinkedInAlerts: boolean;
   canManagePortfolios: boolean;
+  imageSrc?: string;
   initials: string;
   protectDraft: boolean;
   studioHref: string;
@@ -108,6 +110,7 @@ export function ProfileMenuClient({
         aria-label={labels.profileMenu}
         groups={[portfolio, jobs, billing]}
         handle={handle}
+        imageSrc={imageSrc}
         initials={initials}
         name={labels.profile}
         signOut={{

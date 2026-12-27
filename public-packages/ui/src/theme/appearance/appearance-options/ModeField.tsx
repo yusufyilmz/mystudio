@@ -3,8 +3,8 @@
 import "./appearance-options.css";
 
 import { Button } from "../../../actions/button";
-import { useAppearanceText } from "../../providers/labels/appearance-config-context";
 import { type AppearanceMode, appearanceOptions } from "../../variables";
+import { useAppearanceText } from "../appearance-text";
 
 /** Light, dark or follow the device. */
 export function ModeField({
@@ -31,7 +31,7 @@ export function ModeField({
             key={value}
             onClick={() => onModeChange(value)}
             type="button"
-            variant="unstyled"
+            unstyled
           >
             <span
               aria-hidden="true"

@@ -1,6 +1,9 @@
+"use client";
+
 import { type ComponentProps, Fragment } from "react";
 
 import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 
 export type SchedulingDayCellPresentation = "full" | "compact";
@@ -43,15 +46,25 @@ export function SchedulingDayCell({
   className,
   ...props
 }: SchedulingDayCellProps) {
+  const uiText = useUiText("schedulingDayCell");
+
   const isFull = presentation === "full";
-  const overflow = moreLabel ?? (events.length > 2 ? `+${events.length - 2} more` : undefined);
+  const overflow =
+    moreLabel ??
+    (events.length > 2
+      ? uiText("overflow", "+{count} more", { count: events.length - 2 })
+      : undefined);
 
   const total = events.length || (isFull ? 0 : (count ?? 0));
   // The accessible name starts with the visible text, in its visible order (WCAG 2.5.3).
   const name = [
     date,
     ...(isFull ? [...events.slice(0, 2), overflow] : []),
-    total > 0 ? `${total} ${total === 1 ? "event" : "events"}` : undefined,
+    total > 0
+      ? total === 1
+        ? uiText("eventCount", "{count} event", { count: total })
+        : uiText("eventsCount", "{count} events", { count: total })
+      : undefined,
     dateContext,
   ]
     .filter(Boolean)

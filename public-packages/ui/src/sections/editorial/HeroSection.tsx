@@ -48,7 +48,7 @@ function heroLayout(layout: SectionOptions["layout"]) {
 function heroAction(actionUrl: string | undefined, label: string) {
   if (!actionUrl || !isWebLink(actionUrl)) return undefined;
   return (
-    <Button href={actionUrl} variant="default">
+    <Button href={actionUrl} variant="primary">
       {label} ↗
     </Button>
   );

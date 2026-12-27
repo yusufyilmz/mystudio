@@ -6,11 +6,14 @@ const mocks = vi.hoisted(() => ({
   workspace: vi.fn(async () => ({ user: { id: "confirmed-user" } })),
 }));
 
-vi.mock("@/lib/auth/get-auth", () => ({ requireWorkspace: mocks.workspace }));
-vi.mock("@/lib/pageforge/portfolios/google-import/get-google-profile", () => ({
+vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: mocks.workspace }) as any);
+vi.mock(import("@/lib/pageforge/portfolios/google-import/get-google-profile"), () => ({
   googleProfileClientId: mocks.clientId,
 }));
-vi.mock("@internal/lib/services/google-profile", () => ({ readGoogleProfile: mocks.read }));
+vi.mock(
+  import("@internal/lib/services/google-profile"),
+  () => ({ readGoogleProfile: mocks.read }) as any,
+);
 
 import { ProfileAccessError } from "@internal/lib/services/profile";
 

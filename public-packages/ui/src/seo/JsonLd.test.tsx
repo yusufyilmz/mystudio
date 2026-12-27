@@ -9,6 +9,18 @@ import { SiteSchema } from "./SiteSchema";
 const read = (html: string) => JSON.parse(html.replace(/^<script[^>]*>|<\/script>$/g, ""));
 
 describe("JsonLd", () => {
+  it("preserves supplied documents without adding a context", () => {
+    const data = { name: "</script>" };
+    const html = renderToStaticMarkup(<JsonLd data={data} preserveContext />);
+    expect(html.match(/<\/script>/g)).toHaveLength(1);
+    expect(read(html)).toEqual(data);
+  });
+
+  it("keeps top-level arrays intact", () => {
+    const data = [{ "@context": "https://example.org", name: "Ada" }, { name: "Lin" }];
+    expect(read(renderToStaticMarkup(<JsonLd data={data} />))).toEqual(data);
+  });
+
   it("keeps content inside the script tag", () => {
     const html = renderToStaticMarkup(
       <JsonLd data={{ "@type": "Person", name: "</script><b>" }} />,

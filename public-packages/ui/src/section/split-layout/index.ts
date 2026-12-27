@@ -1,1 +1,5 @@
-export { SplitLayout, type SplitLayoutProps, type SplitLayoutVariant } from "./SplitLayout";
+export {
+  SectionSplitLayout,
+  type SectionSplitLayoutProps,
+  type SectionSplitLayoutVariant,
+} from "./SplitLayout";

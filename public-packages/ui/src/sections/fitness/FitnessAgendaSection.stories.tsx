@@ -62,6 +62,7 @@ const meta = {
       />
     );
   },
+  title: "UI/Sections/Fitness/Fitness Agenda Section",
 } satisfies Meta<typeof FitnessAgendaSection>;
 export default meta;
 type Story = StoryObj<typeof meta>;

@@ -6,10 +6,10 @@ const mocks = vi.hoisted(() => ({
   render: vi.fn(),
   workspace: vi.fn(),
 }));
-vi.mock("@/lib/auth/get-auth", () => ({
+vi.mock(import("@/lib/auth/get-auth"), () => ({
   requireWorkspace: mocks.workspace,
 }));
-vi.mock("@/lib/cv/get-response", () => ({ cvResponse: mocks.render }));
+vi.mock(import("@/lib/cv/get-response"), () => ({ cvResponse: mocks.render }));
 
 import { GET } from "./route";
 

@@ -28,6 +28,7 @@ const meta = {
   },
   component: SectionProposalReview,
   parameters: { layout: "centered" },
+  title: "PageForge/Section Builder/Section Proposal Review",
 } satisfies Meta<typeof SectionProposalReview>;
 export default meta;
 type Story = StoryObj<typeof meta>;

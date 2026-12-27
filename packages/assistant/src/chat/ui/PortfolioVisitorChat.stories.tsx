@@ -13,6 +13,7 @@ const meta = {
   },
   component: PortfolioVisitorChat,
   parameters: { layout: "fullscreen", pageCanvas: true },
+  title: "Assistant/Chat/UI/Portfolio Visitor Chat",
 } satisfies Meta<typeof PortfolioVisitorChat>;
 export default meta;
 type Story = StoryObj<typeof meta>;

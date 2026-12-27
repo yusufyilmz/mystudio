@@ -8,7 +8,6 @@ import { Flex } from "@mystudio/ui/flex";
 import { LayoutGrid } from "@mystudio/ui/icons";
 import { Input } from "@mystudio/ui/input";
 import { Spinner } from "@mystudio/ui/spinner";
-import { Textarea } from "@mystudio/ui/textarea";
 import { Typography } from "@mystudio/ui/typography";
 
 import { useTrelloBoards } from "../../hooks/useTrelloBoards";
@@ -122,7 +121,7 @@ export const TrelloBoardsGrid: FC<TrelloBoardsGridProps> = ({
             <Button disabled={loading} onClick={refetch} variant="secondary">
               {loading ? "Refreshing..." : "Refresh"}
             </Button>
-            <Button onClick={() => setShowCreateDialog(true)} variant="default">
+            <Button onClick={() => setShowCreateDialog(true)} variant="primary">
               Create Board
             </Button>
           </Flex>
@@ -160,7 +159,7 @@ export const TrelloBoardsGrid: FC<TrelloBoardsGridProps> = ({
             >
               Create your first Trello board to get started
             </Typography>
-            <Button onClick={() => setShowCreateDialog(true)} variant="default">
+            <Button onClick={() => setShowCreateDialog(true)} variant="primary">
               Create Board
             </Button>
           </Flex>
@@ -208,12 +207,13 @@ export const TrelloBoardsGrid: FC<TrelloBoardsGridProps> = ({
               <Typography className="mb-1" variant="small">
                 Description (Optional)
               </Typography>
-              <Textarea
+              <Input
                 id="board-description"
                 onChange={(e) => setNewBoardDescription(e.target.value)}
                 placeholder="Enter board description..."
                 rows={3}
                 style={{ width: "100%" }}
+                textarea
                 value={newBoardDescription}
               />
             </div>
@@ -225,7 +225,7 @@ export const TrelloBoardsGrid: FC<TrelloBoardsGridProps> = ({
               <Button
                 disabled={!newBoardName.trim() || loading}
                 onClick={handleCreateBoard}
-                variant="default"
+                variant="primary"
               >
                 {loading ? "Creating..." : "Create Board"}
               </Button>

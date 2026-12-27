@@ -3,7 +3,7 @@ import { useId } from "react";
 
 import { Button } from "../../actions/button";
 import { Badge } from "../../feedback/badge";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import type { JobTrackerLabels, Listing } from "./types";
 
 type Props = {

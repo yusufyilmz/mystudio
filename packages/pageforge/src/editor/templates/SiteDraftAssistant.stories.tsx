@@ -22,6 +22,7 @@ const meta = {
     open: fn(),
   },
   component: SiteDraftAssistant,
+  title: "PageForge/Templates/Site Draft Assistant",
 } satisfies Meta<typeof SiteDraftAssistant>;
 
 export default meta;

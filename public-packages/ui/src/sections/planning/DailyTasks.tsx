@@ -9,7 +9,7 @@ import { Card } from "../../cards/card";
 import { Checkbox } from "../../forms/checkbox";
 import { Input } from "../../forms/input";
 import { Section } from "../../section/section";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { type Submission, useSubmission } from "./useSubmission";
 
 export type DailyTask = {

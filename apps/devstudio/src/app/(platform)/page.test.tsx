@@ -9,15 +9,19 @@ const mocks = vi.hoisted(() => ({
   example: vi.fn(),
   session: vi.fn(),
 }));
-vi.mock("@/lib/platform/home/get-home-links", () => ({
+vi.mock(import("@/lib/platform/home/get-home-links"), () => ({
   getHomeAction: mocks.action,
   getHomeExample: mocks.example,
   getHomeSession: mocks.session,
 }));
-vi.mock("@/lib/pageforge/access/builder-access", () => ({
+vi.mock(import("@/lib/pageforge/access/builder-access"), () => ({
   isPageForgeEnabled: mocks.enabled,
 }));
-vi.mock("@/lib/jobs/get-config", () => ({ jobAlertConfig: () => null }));
+vi.mock(import("@/lib/jobs/get-config"), () => ({ jobAlertConfig: () => null }));
+
+vi.mock(import("@/components/account-menu"), () => ({
+  ProfileMenu: vi.fn().mockReturnValue(<button type="button">Account</button>),
+}));
 
 import Page from "./page";
 
@@ -57,8 +61,18 @@ describe("HomePage", () => {
     const order = ["examples", "features", "themes", "section-library", "questions"];
     expect(ids.filter((id) => order.includes(id))).toEqual(order);
     expect(new Set(hrefs(createPageLabel))).toEqual(new Set(["/studio/sites/new"]));
-    // The root layout owns the page frame.
-    expect(screen.queryByRole("main")).toBeNull();
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+    expect(container.querySelector('header[data-context="public"]:not(main header)')).toBeTruthy();
+    expect(screen.getByRole("contentinfo")).toBeTruthy();
+  });
+
+  it("renders a bare chat preview with one main and no page navigation", async () => {
+    const { container } = render(
+      await Page({ searchParams: Promise.resolve({ chat: "preview" }) }),
+    );
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+    expect(container.querySelector("header[data-context]:not(main header)")).toBeNull();
+    expect(screen.queryByRole("contentinfo")).toBeNull();
   });
 
   it("links each miniature site to its sample or matching starter", async () => {

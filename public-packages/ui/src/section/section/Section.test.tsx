@@ -19,6 +19,19 @@ describe("Section", () => {
     expect(section.dataset.layout).toBe("contained");
   });
 
+  it("pins the section itself only when requested, including custom layouts", () => {
+    const { rerender } = render(<Section aria-label="Work" />);
+    const section = screen.getByRole("region", { name: "Work" });
+    expect(section.classList).not.toContain("sticky");
+    rerender(<Section aria-label="Work" sticky />);
+    expect(section.classList).toContain("sticky");
+    expect(section.classList).not.toContain("relative");
+    rerender(<Section aria-label="Work" className="grid" layout="custom" sticky />);
+    expect(section.classList).toContain("grid");
+    expect(section.classList).toContain("sticky");
+    expect(section.hasAttribute("sticky")).toBe(false);
+  });
+
   it("lets a section template own its spacing and display without a second frame", () => {
     render(
       <Section aria-label="Projects" className="grid gap-md" layout="custom">

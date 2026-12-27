@@ -1,8 +1,11 @@
+"use client";
+
 import { type ReactNode, useId } from "react";
 
+import { useUiText } from "../../layout/locale";
 import { Separator } from "../../layout/separator";
-import { SectionHeading, type SectionHeadingProps } from "../../section/section-heading";
 import { cn } from "../../styles/cn";
+import { SectionHeading, type SectionHeadingProps } from "../../typography/section-heading";
 
 export type BoardProps = {
   /** Ordered BoardColumn elements. The host owns drag, selection and persistence. */
@@ -14,7 +17,10 @@ export type BoardProps = {
 };
 
 /** A board with a shared heading and horizontally scrollable columns. */
-export function Board({ heading, children, label = "Board", className }: BoardProps) {
+export function Board({ heading, children, label: labelProp, className }: BoardProps) {
+  const uiText = useUiText("board");
+  const label = labelProp === undefined ? uiText("board", "Board") : labelProp;
+
   const id = useId();
   return (
     <section
@@ -30,7 +36,7 @@ export function Board({ heading, children, label = "Board", className }: BoardPr
         <>
           <SectionHeading
             {...heading}
-            className="gap-sm @min-[33rem]:[&_[data-heading-variant]]:text-[1.92rem]!"
+            className="gap-sm @min-[33rem]:[&_[data-heading-size]]:text-[1.92rem]!"
             id={id}
             layout="responsive"
           />
@@ -38,7 +44,7 @@ export function Board({ heading, children, label = "Board", className }: BoardPr
         </>
       )}
       <fieldset
-        aria-label="Board columns"
+        aria-label={uiText("boardColumns", "Board columns")}
         className="-m-(--spacing-md) flex min-w-0 items-start gap-md overflow-x-auto overscroll-x-contain rounded-xl p-md [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-ring [&>*]:shrink-0 [&::-webkit-scrollbar]:hidden"
         data-slot="board-columns"
         // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users need to scroll even when columns have no actions.

@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ProfileAccessError } from "@internal/lib/services/profile";
 
 const mocks = vi.hoisted(() => ({ loadJobs: vi.fn(), requireWorkspace: vi.fn() }));
-vi.mock("@/lib/auth/get-auth", () => ({ requireWorkspace: mocks.requireWorkspace }));
-vi.mock("@/lib/jobs/get-config", () => ({ chatgptImportEnabled: () => false }));
-vi.mock("@/lib/jobs/get-workspace", () => ({ loadJobs: mocks.loadJobs }));
-vi.mock("@/components/jobs/JobsClient", () => ({ JobsClient: () => null }));
-vi.mock("./actions", () => ({
+vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: mocks.requireWorkspace }));
+vi.mock(import("@/lib/jobs/get-config"), () => ({ chatgptImportEnabled: () => false }));
+vi.mock(import("@/lib/jobs/get-workspace"), () => ({ loadJobs: mocks.loadJobs }));
+vi.mock(import("@/features/jobs/JobsClient"), () => ({ JobsClient: () => null }) as any);
+vi.mock(import("./actions"), () => ({
   changeJobAction: vi.fn(),
   importJobResearchAction: vi.fn(),
   loadJobsAction: vi.fn(),

@@ -17,13 +17,17 @@ const mocks = vi.hoisted(() => ({
   origin: vi.fn(),
   saveDevice: vi.fn(),
 }));
-vi.mock("../../db/client", () => ({ database: () => ({ execute: mocks.execute }) }));
-vi.mock("../../repositories/workspace/index", () => ({
-  WorkspaceRepository: class {
-    find = mocks.find;
-  },
-}));
-vi.mock("../../repositories/fitness-notifications/index", () => ({
+vi.mock(import("../../db/client"), () => ({ database: () => ({ execute: mocks.execute }) }) as any);
+vi.mock(
+  import("../../repositories/workspace/index"),
+  () =>
+    ({
+      WorkspaceRepository: class {
+        find = mocks.find;
+      },
+    }) as any,
+);
+vi.mock(import("../../repositories/fitness-notifications/index"), () => ({
   cleanNotifications: mocks.cleanNotifications,
   deviceEnabled: mocks.deviceEnabled,
   disableDevice: mocks.disableDevice,
@@ -32,8 +36,8 @@ vi.mock("../../repositories/fitness-notifications/index", () => ({
   notificationAccountIds: mocks.accounts,
   saveDevice: mocks.saveDevice,
 }));
-vi.mock("./reminders", () => ({ dueFitnessReminders: mocks.due }));
-vi.mock("web-push", () => ({ sendNotification: vi.fn() }));
+vi.mock(import("./reminders"), () => ({ dueFitnessReminders: mocks.due }));
+vi.mock(import("web-push"), () => ({ sendNotification: vi.fn() }));
 
 import { createFitnessNotificationHandlers } from "./index";
 

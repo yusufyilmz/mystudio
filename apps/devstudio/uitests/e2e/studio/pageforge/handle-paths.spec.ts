@@ -234,8 +234,14 @@ test("published authored pages own optional app paths and retain aliases without
   }
 
   await page.goto(`/studio/sites/${site}/pages/${contentPage}/audience`);
-  await expect(page.getByText("Live now · Public")).toBeVisible();
-  await page.getByRole("button", { name: "Private · Owner preview only" }).click();
+  const main = page.getByRole("main");
+  await expect(main.getByText("Live now · Public")).toBeVisible();
+  const privateOption = main.getByRole("button", { name: "Private · Owner preview only" });
+  const publicOption = main.getByRole("button", { name: "Public · Visible to visitors" });
+  await expect(publicOption).toHaveAttribute("aria-pressed", "true");
+  await privateOption.click();
+  await expect(privateOption).toHaveAttribute("aria-pressed", "true");
+  await expect(publicOption).toHaveAttribute("aria-pressed", "false");
   await page.getByRole("button", { name: "Save visibility change" }).click();
   await expect(page.getByText("Visibility saved to the draft.")).toBeVisible();
   expect((await request.get(`/${renamed}/jobs`)).status()).toBe(200);

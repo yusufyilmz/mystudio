@@ -40,7 +40,9 @@ export type DrawerContentProps = {
   /** Visible title. Also the accessible name of the drawer. */
   title: string;
   /** Explains what the drawer controls. Also the accessible description. */
-  description: string;
+  description?: string;
+  /** Override the backdrop layer when the drawer opens above a sticky surface. */
+  overlayClassName?: string;
   /** Edge the content slides from. Must match the root `direction`. Defaults to bottom. */
   direction?: DrawerDirection;
   /** Shows the grab handle. Defaults to true for bottom drawers. */
@@ -58,6 +60,7 @@ export type DrawerContentProps = {
 export function DrawerContent({
   title,
   description,
+  overlayClassName,
   direction = "bottom",
   showHandle,
   actions,
@@ -69,10 +72,11 @@ export function DrawerContent({
   return (
     <DrawerPrimitive.Portal>
       <DrawerPrimitive.Overlay
-        className={cn(modalBackdropClass, "drawer-presence", portal.className)}
+        className={cn(modalBackdropClass, "drawer-presence", overlayClassName, portal.className)}
         {...portal.attributes}
       />
       <DrawerPrimitive.Content
+        {...(!description && { "aria-describedby": undefined })}
         className={cn(
           modalContentClass,
           panelEdgeClasses[direction],
@@ -95,9 +99,11 @@ export function DrawerContent({
         <DrawerPrimitive.Title className={cn(modalTitleClass, "font-semibold text-base")}>
           {title}
         </DrawerPrimitive.Title>
-        <DrawerPrimitive.Description className={modalDescriptionClass}>
-          {description}
-        </DrawerPrimitive.Description>
+        {description && (
+          <DrawerPrimitive.Description className={modalDescriptionClass}>
+            {description}
+          </DrawerPrimitive.Description>
+        )}
         {children ? <div className="text-sm">{children}</div> : null}
         {actions ? (
           <div className="flex justify-end gap-s" data-slot="drawer-actions">

@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { MotionPresence } from "../../motion";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
@@ -74,7 +75,6 @@ export type CommentsProps = {
  */
 export function Comments({
   className,
-  label = "Comments",
   comments = [],
   state = "ready",
   expanded: controlledExpanded,
@@ -95,7 +95,11 @@ export function Comments({
   onReply,
   onShowReactions,
   onRetry,
+  ...commentLabel
 }: CommentsProps) {
+  const uiText = useUiText("comments");
+  const { label = uiText("label", "Comments") } = commentLabel;
+
   const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
   const expanded = controlledExpanded ?? internalExpanded;
   const threadId = useId();
@@ -164,7 +168,7 @@ export function Comments({
           )}
           variant="inherit"
         >
-          No comments yet. Be the first to share your thoughts.
+          {uiText("emptyDescription", "No comments yet. Be the first to share your thoughts.")}
         </Typography>
       ) : null}
 
@@ -220,6 +224,8 @@ function CommentsToggle({
   onToggle: () => void;
   visible: boolean;
 }) {
+  const uiText = useUiText("comments");
+
   const toggleRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const button = toggleRef.current;
@@ -243,16 +249,20 @@ function CommentsToggle({
         ref={toggleRef}
         variant="ghost"
       >
-        {expanded ? "Show fewer comments" : "View more comments"}
+        {expanded
+          ? uiText("showFewerComments", "Show fewer comments")
+          : uiText("viewMoreComments", "View more comments")}
       </Button>
     </div>
   );
 }
 
 function CommentsLoading({ compact }: { compact: boolean }) {
+  const uiText = useUiText("comments");
+
   return (
     <div role="status">
-      <span className="sr-only">Loading comments</span>
+      <span className="sr-only">{uiText("loadingComments", "Loading comments")}</span>
       <div aria-hidden="true" className={cn("flex flex-col", compact ? "gap-sm" : "gap-xs")}>
         <ActivityItemLoading />
         <ActivityItemLoading />
@@ -263,6 +273,8 @@ function CommentsLoading({ compact }: { compact: boolean }) {
 }
 
 function CommentsError({ onRetry, compact }: { onRetry?: () => void; compact: boolean }) {
+  const uiText = useUiText("comments");
+
   return (
     <div
       className={cn("flex flex-col items-center gap-s text-center", compact ? "py-md" : "py-lg")}
@@ -276,18 +288,18 @@ function CommentsError({ onRetry, compact }: { onRetry?: () => void; compact: bo
         )}
         variant="inherit"
       >
-        Could not load comments.
+        {uiText("loadError", "Could not load comments.")}
       </Typography>
       <Typography
         as="p"
         className={cn("text-sm text-muted-foreground", compact && "leading-normal")}
         variant="inherit"
       >
-        Please try again in a moment.
+        {uiText("retryDescription", "Please try again in a moment.")}
       </Typography>
       {onRetry ? (
-        <Button onClick={onRetry} size="default" variant="outline">
-          Try again
+        <Button onClick={onRetry} size="md" variant="outline">
+          {uiText("tryAgain", "Try again")}
         </Button>
       ) : null}
     </div>

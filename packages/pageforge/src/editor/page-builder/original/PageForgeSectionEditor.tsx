@@ -5,10 +5,9 @@ import {
   type PageForgeSection,
   pageForgeSectionRegistry,
 } from "@internal/types";
+import { Input } from "@mystudio/ui/input";
 import { Label } from "@mystudio/ui/label";
 import { SelectField, SelectItem } from "@mystudio/ui/select";
-import { TextField } from "@mystudio/ui/text-field";
-import { Textarea } from "@mystudio/ui/textarea";
 
 import { PageForgeListEditor } from "./ListEditor";
 import { PageForgeMenuEditor } from "./MenuEditor";
@@ -30,7 +29,7 @@ export function PageForgeSectionEditor({
   const update = (next: PageForgeSection) => onChange(next, presentation);
   return (
     <fieldset className="grid gap-sm">
-      <TextField
+      <Input
         label="Heading"
         maxLength={120}
         onChange={(event) => {
@@ -46,15 +45,17 @@ export function PageForgeSectionEditor({
       {section.kind !== "cta" ? (
         <Label className="grid gap-xs">
           Body
-          <Textarea
+          <Input
+            className="min-h-16 max-h-none resize-y"
             maxLength={section.kind === "text" ? 12_000 : 3000}
             onChange={(event) => update({ ...section, body: event.currentTarget.value })}
+            textarea
             value={section.body ?? ""}
           />
         </Label>
       ) : (
         <>
-          <TextField
+          <Input
             label="Link label"
             maxLength={120}
             onChange={(event) => update({ ...section, label: event.currentTarget.value })}
@@ -101,7 +102,7 @@ export function PageForgeSectionEditor({
               </SelectField>
             </Label>
           ) : (
-            <TextField
+            <Input
               label="HTTPS URL"
               maxLength={2000}
               onChange={(event) =>

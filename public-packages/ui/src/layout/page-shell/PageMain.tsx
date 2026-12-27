@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 
 import { cn } from "../../styles/cn";
-import type { BackgroundProps } from "../background/types";
+import type { BackgroundOptions } from "../background/types";
 import { PageBackground } from "./PageBackground";
 
 const widths = {
@@ -14,8 +14,8 @@ const widths = {
 } as const;
 
 export type PageMainProps = ComponentProps<"div"> & {
-  /** Any `Background` settings, drawn across the window behind this page. */
-  background?: BackgroundProps;
+  /** Fixed artwork behind this page's content. */
+  background?: BackgroundOptions;
   /** Content width, from forms (`sm`) to boards and calendars (`2xl`). */
   width?: keyof typeof widths;
 };

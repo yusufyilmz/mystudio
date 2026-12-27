@@ -1,10 +1,12 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useLinkStatus } from "next/link";
+import type { CSSProperties, RefObject } from "react";
 import { type DragEvent, type FC, useState } from "react";
 
 import { logger } from "@internal/utils/client-logger";
 import { Button } from "@mystudio/ui/button";
+import { RouterLink } from "@mystudio/ui/link";
 import { Typography } from "@mystudio/ui/typography";
 
 import { trelloActions } from "../../stores/trello-store";
@@ -16,11 +18,12 @@ interface TrelloCardProps {
   card: TrelloCardType;
   className?: string;
   draggable?: boolean;
+  href?: string;
   onClick?: (card: TrelloCardType) => void;
   onDelete?: (cardId: string) => void;
   onEdit?: (card: TrelloCardType) => void;
   onMove?: (cardId: string, targetListId: string) => void;
-  onOpen?: () => void;
+  origin?: RefObject<HTMLAnchorElement | null>;
   showActions?: boolean;
   style?: CSSProperties;
 }
@@ -66,7 +69,8 @@ export const TrelloCard: FC<TrelloCardProps> = ({
   onClick,
   // onEdit,
   onDelete,
-  onOpen,
+  href,
+  origin,
   // onMove,
   draggable = false,
   showActions = true,
@@ -103,7 +107,7 @@ export const TrelloCard: FC<TrelloCardProps> = ({
   };
 
   const handleDragStart = (e: DragEvent<HTMLDivElement>) => {
-    if (onOpen) {
+    if (href) {
       e.dataTransfer.effectAllowed = "move";
       e.dataTransfer.setData("application/x-mystudio-trello-card", card.id);
     }
@@ -129,7 +133,7 @@ export const TrelloCard: FC<TrelloCardProps> = ({
       <Card
         className={className}
         draggable={draggable}
-        onClick={onOpen ? undefined : handleCardClick}
+        onClick={href ? undefined : handleCardClick}
         onDragStart={handleDragStart}
         style={{
           cursor: "pointer",
@@ -156,15 +160,28 @@ export const TrelloCard: FC<TrelloCardProps> = ({
                 margin: 0,
               }}
             >
-              {onOpen ? (
-                <Button
-                  className="w-full rounded-sm wrap-anywhere text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  onClick={onOpen}
-                  type="button"
-                  variant="unstyled"
+              {href ? (
+                <RouterLink
+                  className="block w-full rounded-sm wrap-anywhere text-left focus-visible:outline-2 focus-visible:outline-ring"
+                  draggable={false}
+                  href={href}
+                  id={`trello-card-${card.id}`}
+                  onClick={(event) => {
+                    if (
+                      origin &&
+                      !event.metaKey &&
+                      !event.ctrlKey &&
+                      !event.shiftKey &&
+                      !event.altKey &&
+                      event.button === 0
+                    )
+                      origin.current = event.currentTarget;
+                  }}
+                  prefetch={false}
                 >
                   {cardTitle}
-                </Button>
+                  <CardPending />
+                </RouterLink>
               ) : (
                 cardTitle
               )}
@@ -172,19 +189,18 @@ export const TrelloCard: FC<TrelloCardProps> = ({
 
             {showActions && (
               <Button
-                aria-label="Delete card"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleDelete();
                 }}
-                presentation="icon"
+                size="icon-lg"
                 style={{
                   fontSize: "12px",
                   opacity: 0.7,
                   padding: "2px",
                 }}
-                title="Delete card"
-                variant="outline"
+                tooltip="Delete card"
+                variant="ghost"
               >
                 🗑️
               </Button>
@@ -234,7 +250,7 @@ export const TrelloCard: FC<TrelloCardProps> = ({
       </Card>
 
       {/* ✅ CARD DETAIL MODAL - Full editing capabilities */}
-      {!onOpen && (
+      {!href && (
         <TrelloCardDetailModal
           card={card}
           isOpen={showCardModal}
@@ -245,3 +261,7 @@ export const TrelloCard: FC<TrelloCardProps> = ({
     </>
   );
 };
+
+function CardPending() {
+  return useLinkStatus().pending ? <span role="status"> Opening…</span> : null;
+}

@@ -12,6 +12,7 @@ const meta = {
   component: PageMain,
   parameters: { layout: "fullscreen" },
   tags: ["autodocs"],
+  title: "UI/Layout/Page Shell/Page Main",
 } satisfies Meta<typeof PageMain>;
 
 export default meta;

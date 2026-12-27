@@ -8,7 +8,11 @@ import { cvPath, editCvPath, isPlaceholderUsername } from "@internal/types";
 export type { PageAction };
 
 type HomeAction = PageAction & { username?: string };
-type HomeSession = { action: HomeAction; isPortfolioAdmin: (() => Promise<boolean>) | null };
+type HomeSession = {
+  action: HomeAction;
+  avatarUrl?: string;
+  isPortfolioAdmin: (() => Promise<boolean>) | null;
+};
 
 const guest: HomeAction = {
   href: "/login",
@@ -28,6 +32,7 @@ export const getHomeSession = cache(async (): Promise<HomeSession> => {
         signedIn: true,
         username: navigation.username,
       },
+      avatarUrl: navigation.avatarUrl,
       isPortfolioAdmin: navigation.isPortfolioAdmin,
     };
   } catch {

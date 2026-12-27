@@ -31,6 +31,8 @@ describe("devtools executable", () => {
   });
 
   it.each([
+    ["agents"],
+    ["ai-report"],
     ["check"],
     ["check", "scripts"],
     ["ci"],

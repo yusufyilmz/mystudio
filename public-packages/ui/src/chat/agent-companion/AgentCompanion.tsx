@@ -2,13 +2,21 @@
 
 import "./agent-companion.css";
 
-import type { ComponentProps, CSSProperties, MouseEvent, PointerEvent, ReactNode } from "react";
+import type {
+  ComponentProps,
+  CSSProperties,
+  ElementType,
+  MouseEvent,
+  PointerEvent,
+  ReactNode,
+} from "react";
 
 import { ArrowLeftRight, MoveDiagonal } from "lucide-react";
 
 import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
-import { AgentAvatar, type AgentAvatarActivity, type AgentAvatarAgent } from "../agent-avatar";
+import { AgentAvatar, type AgentAvatarActivity, type AgentAvatarAgent } from "./AgentAvatar";
 import { compactLauncherSize, launcherZoomStep } from "./sizing";
 import { useCompanionDock } from "./useCompanionDock";
 
@@ -37,6 +45,7 @@ export type AgentCompanionProps = Omit<ComponentProps<"div">, "children"> & {
   onOpen?: () => void;
   /** Open a real link, retaining keyboard navigation and drag suppression. */
   href?: string;
+  linkAs?: ElementType;
   /** Initial size in pixels. Floating Studio and composer launchers start at 60. Saved sizes win. */
   size?: number;
   /** Side a floating companion starts on before the visitor moves it. */
@@ -78,6 +87,7 @@ function Launcher({
   composer,
   dock,
   href,
+  linkAs,
   label,
   notice,
   onOpen,
@@ -87,10 +97,13 @@ function Launcher({
   composer: boolean;
   dock: Dock;
   href?: string;
+  linkAs?: ElementType;
   label: string;
   notice: boolean;
   onOpen?: () => void;
 }) {
+  const uiText = useUiText("agentCompanion");
+
   const avatar = <AgentAvatar activity={activity} agent={agent} />;
   if (composer) {
     return (
@@ -101,10 +114,8 @@ function Launcher({
   }
   return (
     <Button
-      aria-label={href ? label : `Open ${label}`}
-      {...(href
-        ? { href, variant: "unstyled" as const }
-        : { type: "button" as const, unstyled: true })}
+      aria-label={href ? label : uiText("openTitle", "Open {title}", { title: label })}
+      {...(href ? { href, linkAs: linkAs ?? "a" } : { type: "button" as const })}
       data-slot="agent-companion-launcher"
       draggable={false}
       onClick={(event: MouseEvent<HTMLElement>) => {
@@ -115,6 +126,7 @@ function Launcher({
       onPointerDown={(event: PointerEvent<HTMLElement>) => dock.start(event)}
       onPointerMove={dock.move}
       onPointerUp={dock.finish}
+      unstyled
     >
       {avatar}
       {notice ? (
@@ -139,7 +151,15 @@ function Controls({
   zoom?: boolean;
   labels?: AgentCompanionProps["labels"];
 }) {
-  const copy = { ...controlLabels, ...labels };
+  const uiText = useUiText("agentCompanion");
+
+  const copy = {
+    moveLeft: uiText("moveLeft", controlLabels.moveLeft),
+    moveRight: uiText("moveRight", controlLabels.moveRight),
+    zoomIn: uiText("zoomIn", controlLabels.zoomIn),
+    zoomOut: uiText("zoomOut", controlLabels.zoomOut),
+    ...labels,
+  };
   const opposite = dock.side === "left" ? "right" : "left";
   return (
     <div data-slot="agent-companion-controls">
@@ -172,7 +192,7 @@ function Controls({
         ))
       ) : (
         <Button
-          aria-label="Resize companion"
+          aria-label={uiText("resizeCompanion", "Resize companion")}
           data-control="resize"
           data-slot="agent-companion-control"
           onClick={(event) => {
@@ -188,7 +208,10 @@ function Controls({
           onPointerDown={(event) => dock.start(event, true)}
           onPointerMove={dock.move}
           onPointerUp={dock.finish}
-          title="Drag up to enlarge or down to shrink. Use the Up and Down arrow keys to resize."
+          title={uiText(
+            "resizeHelp",
+            "Drag up to enlarge or down to shrink. Use the Up and Down arrow keys to resize.",
+          )}
           type="button"
           unstyled
         >
@@ -208,6 +231,7 @@ export function AgentCompanion({
   agent = "studio",
   name,
   href,
+  linkAs,
   placement = "floating",
   activity = "idle",
   notice,
@@ -223,6 +247,7 @@ export function AgentCompanion({
   style,
   ...props
 }: AgentCompanionProps) {
+  const uiText = useUiText("agentCompanion");
   const floating = placement === "floating";
   const compact = placement === "composer" || (floating && agent === "studio");
   const launcherSize = size ?? (compact ? compactLauncherSize : undefined);
@@ -251,7 +276,8 @@ export function AgentCompanion({
         composer={placement === "composer"}
         dock={dock}
         href={href}
-        label={name ?? names[agent]}
+        label={name ?? uiText(agent, names[agent])}
+        linkAs={linkAs}
         notice={Boolean(notice || unread)}
         onOpen={onOpen}
       />

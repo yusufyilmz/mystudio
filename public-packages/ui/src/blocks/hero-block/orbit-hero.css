@@ -1,5 +1,6 @@
 @media (prefers-reduced-motion: no-preference) {
-  .hero-orbit-copy > :not(h1, h2) {
+  .hero-orbit-copy > :not(h1, h2),
+  .hero-orbit-copy + div {
     animation: hero-orbit-enter var(--transition-slow, 550ms) cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
@@ -11,7 +12,7 @@
     animation-delay: 110ms;
   }
 
-  .hero-orbit-copy > :nth-child(5) {
+  .hero-orbit-copy + div {
     animation-delay: 165ms;
   }
 

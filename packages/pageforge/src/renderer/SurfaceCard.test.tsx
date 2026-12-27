@@ -51,6 +51,75 @@ function html(card: object, background?: object) {
 }
 
 describe("Saved card and background presentation", () => {
+  it("renders current borders after saving and reopening old surface choices", () => {
+    const markup = html({ borderEffect: "shimmer" }, { borderEffect: "reflective" });
+    expect(markup).toContain('data-border-effect="beam"');
+    expect(markup).toContain('data-border-effect="gradient"');
+  });
+
+  it("combines a saved motion and delay without changing the saved format", () => {
+    const markup = html({ motion: "entrance", motionDelay: 240 });
+    expect(markup).toContain('data-motion="entrance"');
+    expect(markup).toContain("animation-delay:calc(240ms * var(--motion-scale, 1))");
+    expect(html({ motion: "pulse" })).toContain('data-motion="pulse"');
+    expect(html({ motionDelay: 100 })).toBe(html({}));
+  });
+
+  it("converts saved card edge settings without leaking the original attributes", () => {
+    const markup = html({
+      accent: "bottom",
+      accentGradient: { from: "accent", to: "primary" },
+      accentSize: 5,
+    });
+    expect(markup).toContain('data-border-accent="bottom"');
+    expect(markup).toContain("height:5px");
+    expect(markup).toContain("linear-gradient(90deg, var(--accent), var(--primary))");
+    expect(markup).not.toContain("accentSize=");
+    expect(html({ accent: "off", accentSize: 5 })).toBe(html({}));
+    expect(html({ accentGradient: { from: "primary" } })).toBe(html({}));
+  });
+
+  it("reads a saved accent backdrop as accent-glow and drops none", () => {
+    const glow = html({ gradient: "accent-glow" });
+    expect(glow).toContain('data-layer="gradient"');
+    expect(html({ backdrop: "accent" })).toBe(glow);
+    expect(html({ backdrop: "none" })).toBe(html({}));
+    expect(html({ backdrop: "accent", gradient: "ocean" })).toBe(html({ gradient: "ocean" }));
+  });
+
+  it.each(["primary", "accent"])(
+    "maps a saved %s spotlight and shimmer to shared effects",
+    (spotlight) => {
+      const markup = html({ shimmer: true, spotlight });
+      expect(markup).toContain('data-hover-effect="spotlight"');
+      expect(markup).toContain('data-border-effect="beam"');
+    },
+  );
+
+  it("keeps explicit choices ahead of saved switches", () => {
+    const markup = html({
+      borderEffect: "luminous",
+      hoverEffect: "glow",
+      shimmer: true,
+      spotlight: "accent",
+    });
+    expect(markup).toContain('data-hover-effect="glow"');
+    expect(markup).toContain('data-border-effect="luminous"');
+  });
+
+  it("renders a saved off pattern the same as an omitted pattern", () => {
+    const markup = html({ pattern: "off" });
+    expect(markup).toBe(html({}));
+    expect(markup).not.toContain("data-pattern=");
+    expect(markup).not.toContain('data-layer="pattern"');
+  });
+
+  it.each(["dots", "grid"])("preserves the saved %s card pattern", (pattern) => {
+    const markup = html({ pattern });
+    expect(markup).toContain(`data-pattern="${pattern}"`);
+    expect(markup.match(/data-layer="pattern"/g)).toHaveLength(1);
+  });
+
   it.each([
     [
       {

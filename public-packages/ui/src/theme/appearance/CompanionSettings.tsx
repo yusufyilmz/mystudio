@@ -9,7 +9,7 @@ import {
   maxLauncherSize,
   minLauncherSize,
 } from "../../chat/agent-companion/sizing";
-import { useAppearanceText } from "../providers/labels/appearance-config-context";
+import { useAppearanceText } from "./appearance-text";
 
 export type CompanionSettingsLabels = Partial<Record<"hide" | "settings" | "show", string>>;
 
@@ -40,9 +40,8 @@ export function CompanionSettings({ labels }: { labels?: CompanionSettingsLabels
         aria-label={`${copy.settings} −`}
         disabled={size <= minLauncherSize}
         onClick={() => change({ size: clampLauncherSize(size - launcherZoomStep) })}
-        size="sm"
+        size="icon-sm"
         type="button"
-        variant="ghost"
       >
         −
       </Button>
@@ -51,9 +50,8 @@ export function CompanionSettings({ labels }: { labels?: CompanionSettingsLabels
         aria-label={`${copy.settings} +`}
         disabled={size >= maxLauncherSize}
         onClick={() => change({ size: clampLauncherSize(size + launcherZoomStep) })}
-        size="sm"
+        size="icon-sm"
         type="button"
-        variant="ghost"
       >
         +
       </Button>

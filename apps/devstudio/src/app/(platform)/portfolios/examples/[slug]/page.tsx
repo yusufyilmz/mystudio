@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { PortfolioLayout } from "@internal/pageforge/portfolio/ui";
 
-import { EngineerPortfolio } from "@/components/pageforge/portfolios/public/engineer/EngineerPortfolio";
+import { EngineerPortfolio } from "@/features/pageforge/portfolios/public/engineer/EngineerPortfolio";
 import {
   examplePath,
   exampleViewProfile,

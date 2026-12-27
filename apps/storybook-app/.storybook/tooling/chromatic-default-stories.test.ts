@@ -34,4 +34,14 @@ describe("skipExtraSnapshots", () => {
     expect(code).toContain("Default.parameters");
     expect(code).not.toContain("AllVariants.parameters");
   });
+
+  it("uses AllProps for the screenshot and skips the individual prop stories", () => {
+    const code = skipExtraSnapshots(
+      "export const Default = {};\nexport const Pattern = {};\nexport const AllProps = {};\n",
+    );
+
+    expect(code).toContain("Default.parameters");
+    expect(code).toContain("Pattern.parameters");
+    expect(code).not.toContain("AllProps.parameters");
+  });
 });

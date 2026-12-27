@@ -25,6 +25,42 @@
   backdrop-filter: blur(var(--effect-glass-blur));
 }
 
+/* Glass controls and panels share a lit rim. The flat glass material above
+ * remains available to backgrounds and compositions. */
+.liquid-glass {
+  --glass-lens: initial;
+  --glass-tint: calc(var(--effect-glass-opacity) * 0.75);
+  --glass-rim: var(--effect-glass-border-opacity);
+  background-color: color-mix(in srgb, var(--effect-glass-color) var(--glass-tint), transparent);
+  border-color: color-mix(in srgb, white calc(var(--glass-rim) * 0.56), transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white calc(var(--glass-rim) * 0.8), transparent),
+    inset 0 -1px 0 color-mix(in srgb, white calc(var(--glass-rim) * 0.2), transparent),
+    var(--shadow-lg);
+  /* Keep the regular material blur until a size-specific lens is ready. */
+  backdrop-filter: var(--glass-lens, blur(var(--effect-glass-blur)) saturate(1.6));
+}
+
+[data-effect-intensity="none"] .liquid-glass {
+  backdrop-filter: none;
+}
+
+.liquid-glass:is([data-slot="button"]:not(:disabled), [data-interaction="lift"]):is(
+  :hover,
+  :focus-visible
+) {
+  --glass-tint: calc(var(--effect-glass-opacity) * 1.15);
+  --glass-rim: calc(var(--effect-glass-border-opacity) * 1.5);
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .liquid-glass {
+    background: var(--card);
+    border-color: var(--border);
+    backdrop-filter: none;
+  }
+}
+
 [data-material="frosted"] {
   background: color-mix(
     in srgb,

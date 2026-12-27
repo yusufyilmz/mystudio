@@ -6,6 +6,7 @@ import { useId, useState } from "react";
 import { Info, ShieldCheck } from "lucide-react";
 
 import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 
 export type ChatNoteProps = Omit<ComponentProps<"div">, "children"> & {
@@ -24,10 +25,16 @@ export type ChatNoteProps = Omit<ComponentProps<"div">, "children"> & {
 export function ChatNote({
   note,
   details,
-  detailsLabel = "More about this assistant",
+  detailsLabel: detailsLabelProp,
   className,
   ...props
 }: ChatNoteProps) {
+  const uiText = useUiText("chatNote");
+  const detailsLabel =
+    detailsLabelProp === undefined
+      ? uiText("detailsLabel", "More about this assistant")
+      : detailsLabelProp;
+
   const [open, setOpen] = useState(false);
   const detailsId = useId();
 

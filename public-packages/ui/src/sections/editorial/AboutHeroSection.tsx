@@ -4,7 +4,7 @@ import { cn } from "cn";
 
 import { HeroSurface } from "../../blocks/hero-surface";
 import { SectionFrame, sectionFrameProseClassName } from "../../section/section-frame";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { SectionItems } from "../content/SectionItems";
 import { isSectionImage } from "../content/section-image";
 import type { SectionProps } from "../types";

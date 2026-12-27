@@ -52,14 +52,15 @@ describe("BoardCard", () => {
     expect(screen.getByRole("img", { name: "Assigned to Ada Lee" })).toBeTruthy();
     expect(screen.getByText("1 attachment")).toBeTruthy();
     expect(screen.getByText("0 comments")).toBeTruthy();
-    expect(screen.getByText("Priority").getAttribute("data-variant")).toBe("secondary");
+    const priority = screen.getByText("Priority").closest('[data-slot="tag"]');
+    expect(priority?.getAttribute("data-variant")).toBe("neutral");
     expect(screen.getByRole("button").hasAttribute("disabled")).toBe(true);
     expect(screen.getByRole("checkbox").hasAttribute("disabled")).toBe(true);
   });
 
   it.each(["standard", "compact", "detailed"] as const)(
     "keeps the %s move action separate from the labels",
-    (layout) => {
+    async (layout) => {
       render(
         <BoardCard
           labels={["Booking", "Priority"]}
@@ -70,11 +71,13 @@ describe("BoardCard", () => {
         />,
       );
       const move = screen.getByRole("button", { name: "Move Dinner" });
-      expect(move.title).toBe("Move card");
+      fireEvent.focus(move);
+      expect((await screen.findByRole("tooltip")).textContent).toBe("Move card");
       expect(move.textContent).toBe("");
-      expect(screen.getByText("Booking").parentElement).toBe(
-        screen.getByText("Priority").parentElement,
-      );
+      const booking = screen.getByText("Booking").closest('[data-slot="tag"]');
+      const priority = screen.getByText("Priority").closest('[data-slot="tag"]');
+      expect(booking?.parentElement).toBeTruthy();
+      expect(booking?.parentElement).toBe(priority?.parentElement);
     },
   );
 

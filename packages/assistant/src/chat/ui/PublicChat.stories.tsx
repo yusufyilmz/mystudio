@@ -7,6 +7,7 @@ const meta = {
   args: { locale: "en" },
   component: PublicChat,
   parameters: { layout: "fullscreen", pageCanvas: true },
+  title: "Assistant/Chat/UI/Public Chat",
 } satisfies Meta<typeof PublicChat>;
 export default meta;
 type Story = StoryObj<typeof meta>;

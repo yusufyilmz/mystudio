@@ -12,7 +12,7 @@ import {
   MotionUnavailableError,
   makePageForgeMotion,
 } from "@/lib/pageforge/media/motion-rendition";
-import { sitePath } from "@/lib/pageforge/routes";
+import { siteImagesPath } from "@/lib/pageforge/routes";
 
 export async function POST(request: Request, { params }: { params: Promise<{ siteId: string }> }) {
   if (!isPageForgeEnabled()) return new Response(null, { status: 404 });
@@ -26,7 +26,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sit
   const back = (result: string, assetId?: string) =>
     wantsJson
       ? Response.json({ assetId, result }, { status: result === "uploaded" ? 201 : 422 })
-      : Response.redirect(new URL(`${sitePath(id.data)}?media=${result}#images`, request.url), 303);
+      : Response.redirect(new URL(`${siteImagesPath(id.data)}?media=${result}`, request.url), 303);
   if (Number(length) > pageForgeImageLimit + 8192) return back("invalid");
   try {
     const releases = await getPageForgeReleases();

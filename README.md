@@ -115,7 +115,8 @@ flowchart TD
 
 | Where to work | Responsibility |
 | --- | --- |
-| [Studio app](apps/devstudio/README.md) and [Supabase](apps/devstudio/supabase) | Routes, Server Actions, session handling, migrations and row-level security policies. |
+| [Studio app](apps/devstudio/README.md) | Routes, Server Actions and session handling. |
+| [Shared Supabase project](supabase) | Configuration, migrations and row-level security policies for all apps. |
 | [PageForge](packages/pageforge/README.md) and [Storybook](apps/storybook-app/README.md) | Editors, document previews and interactive examples. The owner preview and published site share a page renderer. |
 | [Domain services](packages/lib/CATALOG.md) and [Assistant](packages/assistant/README.md) | Ownership checks, revision handling and persistence. The assistant prepares proposals and renders PDFs. |
 | [Types](packages/types/README.md) and [config](packages/config/README.md) | Document schemas, environment validation and translations. |
@@ -146,7 +147,7 @@ nvm install
 pnpm install --frozen-lockfile
 ```
 
-For the public demo, run these two commands. For local sign-in, go straight to [Local database commands](#local-database-commands) instead.
+For the public demo, run these two commands. For sign-in, use [hosted dev](#hosted-dev) or a [local database](#local-database-commands).
 
 ```sh
 pnpm dev:setup
@@ -154,6 +155,23 @@ pnpm dev:studio
 ```
 
 Open [the homepage](http://localhost:3001/) or [the sample portfolio](http://localhost:3001/portfolios/examples/maya-chen). In another terminal, run `pnpm storybook` for [local Storybook](http://localhost:6006/).
+
+### Hosted dev
+
+Studio and MyDevPortfolio share the `mystudio` Supabase project for local development. From the repository root, sign in to the Supabase CLI and run these commands.
+
+```sh
+pnpm supabase:connect --project-ref quepwjalwkfzxyqhtyby
+pnpm supabase:env:dev
+pnpm supabase:users:dev
+pnpm dev:both
+```
+
+Open [Studio login](http://localhost:3001/login) or [MyDevPortfolio login](http://127.0.0.1:3002/login) and use the email and password in the ignored root file `.env.dev-accounts`. The user command creates one confirmed account and leaves existing credentials alone. Use the regular email form. The local login shortcut stays disabled.
+
+The environment command writes the URL and publishable key to each app's `.env.development.local`. It preserves hand-written files. These settings take priority over `.env.local`. Restart running apps after changing them. For a new app, run `pnpm supabase:env:dev my-app` with its folder name under `apps/`.
+
+Keep migrations in [supabase/migrations](supabase/migrations). Use a disposable local stack for database and browser tests. Hosted migrations require separate approval.
 
 ### Local database commands
 

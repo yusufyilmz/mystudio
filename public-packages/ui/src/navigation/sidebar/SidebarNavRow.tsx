@@ -1,5 +1,7 @@
 "use client";
 
+import "../../overlays/menu-nav.css";
+
 import { type ComponentProps, type ElementType, type ReactNode, useContext } from "react";
 
 import { ChevronRight } from "lucide-react";
@@ -7,6 +9,7 @@ import { ChevronRight } from "lucide-react";
 import { menuRowBaseClass, menuRowFocusClass } from "../../overlays/menu-styles";
 import { cn } from "../../styles/cn";
 import { SidebarCollapsedContext } from "./collapsed-context";
+import { SidebarTooltip } from "./SidebarTooltip";
 
 const slotClass = "grid size-4 shrink-0 place-items-center text-muted-foreground [&_svg]:size-4";
 
@@ -51,44 +54,46 @@ export function SidebarNavRow({
   const visibleChevron = showChevron && !iconOnly;
 
   return (
-    <Element
-      aria-current={href && active ? "page" : undefined}
-      className={cn(
-        menuRowBaseClass,
-        menuRowFocusClass,
-        "group h-8 cursor-pointer text-left leading-4.5 transition-colors motion-duration-fast hover:bg-muted",
-        active && "bg-muted font-medium",
-        iconOnly && "w-8 justify-center px-0",
-        className,
-      )}
-      data-active={active || undefined}
-      data-collapsed={iconOnly || undefined}
-      data-slot="sidebar-nav-row"
-      {...(href ? { href } : { type: "button" as const })}
-      {...props}
-    >
-      {icon ? (
-        <span aria-hidden="true" className={slotClass}>
-          {icon}
-        </span>
-      ) : null}
-      {iconOnly ? (
-        <span className="sr-only">{label}</span>
-      ) : (
-        <span className="min-w-0 flex-1 truncate">{label}</span>
-      )}
-      {visibleEnd ? (
-        <span aria-hidden="true" className={slotClass}>
-          {endIcon}
-        </span>
-      ) : null}
-      {visibleChevron ? (
-        <ChevronRight
-          aria-hidden="true"
-          className="size-4 shrink-0 text-muted-foreground transition-transform motion-duration-fast group-aria-expanded:rotate-90"
-          strokeWidth={2}
-        />
-      ) : null}
-    </Element>
+    <SidebarTooltip collapsed={iconOnly} label={label}>
+      <Element
+        aria-current={href && active ? "page" : undefined}
+        className={cn(
+          menuRowBaseClass,
+          menuRowFocusClass,
+          "navigation-menu-item group h-8 w-full cursor-pointer rounded-lg border border-transparent text-left leading-4.5 transition-colors motion-duration-fast hover:bg-muted",
+          active && "font-medium",
+          iconOnly && "w-8 justify-center px-0",
+          className,
+        )}
+        data-active={active || undefined}
+        data-collapsed={iconOnly || undefined}
+        data-slot="sidebar-nav-row"
+        {...(href ? { href } : { type: "button" as const })}
+        {...props}
+      >
+        {icon ? (
+          <span aria-hidden="true" className={slotClass}>
+            {icon}
+          </span>
+        ) : null}
+        {iconOnly ? (
+          <span className="sr-only">{label}</span>
+        ) : (
+          <span className="min-w-0 flex-1 truncate">{label}</span>
+        )}
+        {visibleEnd ? (
+          <span aria-hidden="true" className={slotClass}>
+            {endIcon}
+          </span>
+        ) : null}
+        {visibleChevron ? (
+          <ChevronRight
+            aria-hidden="true"
+            className="size-4 shrink-0 text-muted-foreground transition-transform motion-duration-fast group-aria-expanded:rotate-90"
+            strokeWidth={2}
+          />
+        ) : null}
+      </Element>
+    </SidebarTooltip>
   );
 }

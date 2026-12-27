@@ -4,6 +4,7 @@ import type { ComponentProps } from "react";
 
 import { NavigationMenu as NavigationMenuPrimitive } from "radix-ui";
 
+import { Menubar } from "../../overlays/menubar";
 import { cn } from "../../styles/cn";
 import { navigationMenuShadow } from "../menu-styles";
 
@@ -12,6 +13,8 @@ export type NavigationMenuProps = ComponentProps<typeof NavigationMenuPrimitive.
   "aria-label": string;
   /** Shows open panels in one shared viewport under the bar. Turn it off to open panels inline. */
   viewport?: boolean;
+  /** Show a tinted panel around the triggers. Defaults to transparent for headers. */
+  withBackground?: boolean;
 };
 
 /**
@@ -22,6 +25,7 @@ export function NavigationMenu({
   children,
   className,
   viewport = true,
+  withBackground = false,
   ...props
 }: NavigationMenuProps) {
   return (
@@ -36,8 +40,10 @@ export function NavigationMenu({
       data-viewport={viewport}
       {...props}
     >
-      <NavigationMenuPrimitive.List className="flex max-w-full list-none flex-wrap items-center">
-        {children}
+      <NavigationMenuPrimitive.List asChild className="border-none">
+        <Menubar nav withBackground={withBackground}>
+          {children}
+        </Menubar>
       </NavigationMenuPrimitive.List>
       {viewport ? (
         <div className="absolute top-full left-0 isolate z-50 flex w-full justify-start">

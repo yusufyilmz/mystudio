@@ -24,7 +24,7 @@ import {
   Type,
   X,
 } from "@mystudio/ui/icons";
-import { Toolbar } from "@mystudio/ui/toolbar";
+import { Toolbar, ToolbarItem } from "@mystudio/ui/toolbar";
 
 const tools = {
   add: [Plus, "Add"],
@@ -89,7 +89,7 @@ export function BuilderDock<T extends keyof typeof tools>({
           const [Icon, name] = tools[action];
           const active = panel === action;
           return (
-            <Button
+            <ToolbarItem
               aria-controls={active ? id : undefined}
               aria-expanded={active}
               data-tool={action}
@@ -97,11 +97,10 @@ export function BuilderDock<T extends keyof typeof tools>({
               key={action}
               onClick={() => select(active ? null : action)}
               ref={active ? trigger : undefined}
-              variant={active ? "default" : "ghost"}
             >
               <Icon aria-hidden="true" />
               {name}
-            </Button>
+            </ToolbarItem>
           );
         })}
       </Toolbar>
@@ -119,33 +118,31 @@ export function BuilderDock<T extends keyof typeof tools>({
         <div data-panel-title="">
           {inspector && panel !== "add" && panel !== "catalog" && panel !== "outline" ? (
             <div data-inspector-tabs="">
-              <Button
+              <ToolbarItem
                 aria-pressed={panel === inspector.settings}
                 onClick={() => select(inspector.settings)}
-                variant="ghost"
               >
                 <SlidersHorizontal />
                 Settings
-              </Button>
-              <Button
+              </ToolbarItem>
+              <ToolbarItem
                 aria-pressed={panel !== inspector.settings}
                 onClick={() => select(inspector.design)}
-                variant="ghost"
               >
                 <Palette />
                 Design
-              </Button>
+              </ToolbarItem>
             </div>
           ) : (
             <h2>{title}</h2>
           )}
           <Button
-            aria-label={`Close ${title.toLowerCase()}`}
             onClick={() => {
               trigger.current?.focus({ preventScroll: true });
               select(null);
             }}
-            presentation="icon"
+            size="icon-lg"
+            tooltip={`Close ${title.toLowerCase()}`}
             variant="ghost"
           >
             <X />

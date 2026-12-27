@@ -154,8 +154,8 @@ export function editorialLayouts(assets: PageForgeAsset[]) {
       "Pull quote essay",
       {
         description: "Field notes on designing public services with the people who use them.",
+        size: "lg",
         title: text.title,
-        variant: "display",
       },
       [
         group("grid", [
@@ -168,8 +168,8 @@ export function editorialLayouts(assets: PageForgeAsset[]) {
       "Specimen board",
       {
         description: custom.description,
+        size: "lg",
         title: custom.title,
-        variant: "display-sm",
       },
       [
         group(
@@ -187,8 +187,8 @@ export function editorialLayouts(assets: PageForgeAsset[]) {
       {
         description: "A field guide to paying attention.",
         eyebrow: "Fieldnotes / Cover story",
+        size: "lg",
         title: "Small things, big feelings.",
-        variant: "display",
       },
       [
         card("Cover story", {

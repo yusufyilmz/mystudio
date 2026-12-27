@@ -18,6 +18,7 @@ export function VariantGallery({ variants, wide }: VariantGalleryProps) {
         "grid w-full sm:w-[min(72rem,calc(100vw-6rem))] max-w-full min-w-0 items-start gap-lg text-foreground",
         wide ? "grid-cols-1" : "grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))]",
       )}
+      data-variant-gallery=""
     >
       {variants.map(([label, sample]) => (
         <div className="grid min-w-0 grid-cols-1 gap-sm" data-story-variant={label} key={label}>

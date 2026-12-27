@@ -7,8 +7,8 @@ import type { PageForgeSectionTheme as Theme } from "@internal/types/page";
 import { Button } from "@mystudio/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@mystudio/ui/dialog";
 import { Check } from "@mystudio/ui/icons";
-import { PreviewToolbar } from "@mystudio/ui/preview-toolbar";
 import { ThemeScopeProvider } from "@mystudio/ui/theme/providers";
+import { Toolbar } from "@mystudio/ui/toolbar";
 
 import { resetThemeSetting } from "../../renderer/theme";
 import { usePreviewControls } from "../shared/usePreviewControls";
@@ -20,10 +20,10 @@ const styles = [
   ["kiln", "Kiln", "Geist Black"],
 ] as const;
 type Style = (typeof styles)[number][0];
-type Appearance = Omit<Theme, "mode">;
+
 export type SaveSiteTheme = (
-  expected: Appearance,
-  proposed: Appearance,
+  expected: Theme,
+  proposed: Theme,
 ) => Promise<"failed" | "stale" | "saved">;
 type Props = {
   initial: Theme;
@@ -94,10 +94,7 @@ function ThemeReview({
     setBusy(true);
     setFailure(undefined);
     try {
-      const result = await save(
-        resetThemeSetting(initial, "mode"),
-        resetThemeSetting(proposal, "mode"),
-      );
+      const result = await save(initial, proposal);
       if (result !== "saved") return setFailure(result);
       write(proposal);
       close(true);
@@ -126,7 +123,7 @@ function ThemeReview({
       size="lg"
       title={text.title}
     >
-      <PreviewToolbar {...toolbar} onZoomChange={undefined} zoom={undefined} />
+      <Toolbar variant="preview" {...toolbar} onZoomChange={undefined} zoom={undefined} />
       <div className="grid min-w-0 items-start gap-md md:grid-cols-[14rem_minmax(0,1fr)]">
         <fieldset className="grid min-w-0 grid-cols-2 gap-sm" disabled={busy}>
           <legend className="mb-sm font-semibold">{text.choose}</legend>

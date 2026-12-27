@@ -25,9 +25,19 @@ function Probe() {
 describe("ToastProvider", () => {
   afterEach(cleanup);
 
-  it("opens and closes the notification without drawing anything itself", () => {
+  it("shows one dismissible toast in the document body by default", () => {
+    const { result } = renderHook(useToast, { wrapper: ToastProvider });
+    act(() => result.current.showSuccess("Saved"));
+    const toast = screen.getByRole("status");
+    expect(toast.textContent).toContain("Saved");
+    expect(toast.closest('[data-slot="notification-viewport"]')?.parentElement).toBe(document.body);
+    act(() => screen.getByRole("button", { name: "Dismiss" }).click());
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("keeps actions available without the default viewport", () => {
     render(
-      <ToastProvider>
+      <ToastProvider viewport={false}>
         <Probe />
       </ToastProvider>,
     );

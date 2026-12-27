@@ -4,19 +4,15 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { VariantGallery } from "../../__mocks__/VariantGallery";
+import { MenuItem } from "../menu-item";
 import {
   Menubar,
-  MenubarCheckboxItem,
   MenubarContent,
-  MenubarItem,
   MenubarMenu,
   MenubarRadioGroup,
-  MenubarRadioItem,
   MenubarSeparator,
-  MenubarShortcut,
   MenubarSub,
   MenubarSubContent,
-  MenubarSubTrigger,
   MenubarTrigger,
 } from "./Menubar";
 
@@ -36,28 +32,28 @@ function EditorMenubar({
           <MenubarMenu>
             <MenubarTrigger>File</MenubarTrigger>
             <MenubarContent>
-              <MenubarItem onSelect={onNewTab}>
-                New tab <MenubarShortcut>⌘T</MenubarShortcut>
-              </MenubarItem>
+              <MenuItem onSelect={onNewTab} shortcut="⌘T">
+                New tab
+              </MenuItem>
               <MenubarSub>
-                <MenubarSubTrigger>Share</MenubarSubTrigger>
+                <MenuItem kind="submenu">Share</MenuItem>
                 <MenubarSubContent>
-                  <MenubarItem>Copy link</MenubarItem>
-                  <MenubarItem>Send a copy</MenubarItem>
+                  <MenuItem>Copy link</MenuItem>
+                  <MenuItem>Send a copy</MenuItem>
                 </MenubarSubContent>
               </MenubarSub>
               <MenubarSeparator />
-              <MenubarCheckboxItem checked={toolbar} onCheckedChange={setToolbar}>
+              <MenuItem checked={toolbar} kind="checkbox" onCheckedChange={setToolbar}>
                 Show toolbar
-              </MenubarCheckboxItem>
-              <MenubarItem disabled>Export…</MenubarItem>
+              </MenuItem>
+              <MenuItem disabled>Export…</MenuItem>
             </MenubarContent>
           </MenubarMenu>
           <MenubarMenu>
             <MenubarTrigger>Edit</MenubarTrigger>
             <MenubarContent>
-              <MenubarItem>Undo</MenubarItem>
-              <MenubarItem>Redo</MenubarItem>
+              <MenuItem>Undo</MenuItem>
+              <MenuItem>Redo</MenuItem>
             </MenubarContent>
           </MenubarMenu>
         </>
@@ -67,11 +63,15 @@ function EditorMenubar({
           <MenubarTrigger>View</MenubarTrigger>
           <MenubarContent>
             <MenubarRadioGroup onValueChange={setDensity} value={density}>
-              <MenubarRadioItem value="comfortable">Comfortable</MenubarRadioItem>
-              <MenubarRadioItem value="compact">Compact view</MenubarRadioItem>
+              <MenuItem kind="radio" value="comfortable">
+                Comfortable
+              </MenuItem>
+              <MenuItem kind="radio" value="compact">
+                Compact view
+              </MenuItem>
             </MenubarRadioGroup>
             <MenubarSeparator />
-            <MenubarItem variant="destructive">Reset layout</MenubarItem>
+            <MenuItem state="destructive">Reset layout</MenuItem>
           </MenubarContent>
         </MenubarMenu>
       )}
@@ -95,6 +95,41 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const Navigation: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const list = canvas.getByRole("list");
+    await expect(getComputedStyle(list).backgroundImage).toContain("radial-gradient");
+    await expect(canvas.queryByRole("menubar")).toBeNull();
+    await userEvent.tab();
+    await expect(canvas.getByRole("link", { name: "Overview" })).toHaveFocus();
+    await userEvent.tab();
+    const current = canvas.getByRole("link", { current: "page", name: "Projects" });
+    await expect(current).toHaveFocus();
+    await userEvent.tab();
+    await expect(canvas.getByRole("link", { name: "Settings" })).toHaveFocus();
+    await expect(current.querySelector('[data-layer="border-accent"]')).toBeVisible();
+    await expect(current).toHaveAttribute("data-border-accent", "bottom");
+    await expect(Number.parseFloat(getComputedStyle(current).letterSpacing)).toBeGreaterThan(0);
+    const other = canvas.getByRole("link", { name: "Overview" });
+    await userEvent.hover(other);
+    await expect(other).toHaveAttribute("data-hover-effect", "glow");
+    await expect(other.querySelector('[data-layer="border-accent"]')).toBeNull();
+    await expect(getComputedStyle(other).backgroundImage).toBe("none");
+  },
+  render: () => (
+    <Menubar
+      aria-label="Workspace"
+      className="w-fit"
+      items={[
+        { href: "#overview", label: "Overview" },
+        { active: true, href: "#projects", label: "Projects" },
+        { href: "#settings", label: "Settings" },
+      ]}
+      withBackground
+    />
+  ),
+};
 
 export const Interaction: Story = {
   play: async ({ canvasElement, args }) => {

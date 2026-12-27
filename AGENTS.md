@@ -60,7 +60,7 @@ Use the pins in `.nvmrc` and the root `packageManager`. Align workflow pins with
 
 Install dependencies with `pnpm install --frozen-lockfile`.
 
-For a first run, use `pnpm dev:setup` to create the app's local environment file and `pnpm dev:studio` to start the app. Setup never overwrites an existing file. For local sign-in, first run `pnpm supabase:setup` to start the database and apply local migrations, then use `pnpm dev:setup --supabase` instead. See [local setup](README.md#start-locally) for details and [browser tests](docs/testing.md#focused-runs) for fixtures.
+For a first run, use `pnpm dev:setup` to create the app's local environment file and `pnpm dev:studio` to start the app. Setup never overwrites an existing file. For hosted dev sign-in, follow [hosted dev setup](README.md#hosted-dev). For a local database, first run `pnpm supabase:setup` to start the database and apply local migrations, then use `pnpm dev:setup --supabase` instead. See [local setup](README.md#start-locally) for details and [browser tests](docs/testing.md#focused-runs) for fixtures.
 
 <!-- mystudio:agents.md:end id=quick-start -->
 
@@ -85,8 +85,10 @@ For a first run, use `pnpm dev:setup` to create the app's local environment file
 - `pnpm generate:exports` — Refill the UI and services exports from their folders
 - `pnpm lookup` — Add a query to search all repository references
 - `pnpm storybook` — Start Storybook on port 6006
-- `pnpm supabase:start` — Start the local Studio database
+- `pnpm supabase:env:dev` — Use the shared hosted dev database in local apps
+- `pnpm supabase:start` — Start the shared local database
 - `pnpm supabase:start:full` — Include Supabase Studio
+- `pnpm supabase:users:dev` — Create a confirmed test user on mystudio
 - `pnpm test` — Run unit tests, optionally filtered by path
 - `pnpm test:affected` — Test what changed since origin/main
 - `pnpm test:cli` — Run the devtools tests, which verify leaves out
@@ -169,7 +171,7 @@ Packages never import apps, and `public-packages/` never imports `@internal/*`. 
 
 ### Environment and Database
 
-Each app owns its environment binding. Studio owns the database migrations for all apps. Read the app's guide: [devstudio](apps/devstudio/AGENTS.md) or [devportfolio](apps/devportfolio/AGENTS.md). Expose public keys through `experimental__runtimeEnv` and keep shared modules independent of app env. See [environment configuration](docs/conventions.md#environment-configuration).
+Each app owns its environment binding. All apps share the root [Supabase project](supabase) and its migrations. Read the app's guide: [devstudio](apps/devstudio/AGENTS.md) or [devportfolio](apps/devportfolio/AGENTS.md). Expose public keys through `experimental__runtimeEnv` and keep shared modules independent of app env. See [environment configuration](docs/conventions.md#environment-configuration).
 
 ### Editing and Agent Files
 

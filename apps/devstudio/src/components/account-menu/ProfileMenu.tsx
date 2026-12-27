@@ -26,6 +26,7 @@ export async function ProfileMenu({
       canAccessTrello={Boolean(isAdmin && trelloConfig())}
       canImportLinkedInAlerts={Boolean(jobAlertConfig())}
       canManagePortfolios={isAdmin}
+      imageSrc={home.avatarUrl}
       initials={session.username?.slice(0, 2).toUpperCase() ?? "U"}
       protectDraft={protectDraft}
       studioHref={session.href}

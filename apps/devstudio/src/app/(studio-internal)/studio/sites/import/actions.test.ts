@@ -6,11 +6,17 @@ import { createPageForgeTransfer } from "@internal/pageforge/transfer";
 import { applySiteImport, reviewSiteImport } from "./actions";
 
 const drafts = vi.hoisted(() => ({ applyTemplate: vi.fn(), usage: vi.fn() }));
-vi.mock("@/lib/pageforge/access/builder-access", () => ({
-  requirePageForgeBuilder: async () => drafts,
+vi.mock(
+  import("@/lib/pageforge/access/builder-access"),
+  () =>
+    ({
+      requirePageForgeBuilder: async () => drafts,
+    }) as any,
+);
+vi.mock(import("@internal/lib/services/profile"), () => ({
+  readOwnedPortfolioTransferSource: vi.fn(),
 }));
-vi.mock("@internal/lib/services/profile", () => ({ readOwnedPortfolioTransferSource: vi.fn() }));
-vi.mock("next/navigation", () => ({
+vi.mock(import("next/navigation"), () => ({
   redirect: (url: string) => {
     throw new Error(url);
   },

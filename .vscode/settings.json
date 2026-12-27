@@ -81,6 +81,7 @@
   "editor.suggestSelection": "first",
   "editor.tabCompletion": "on",
   "editor.tabSize": 2,
+
   "explorer.autoReveal": true,
   "explorer.compactFolders": false,
   "explorer.confirmDelete": true,

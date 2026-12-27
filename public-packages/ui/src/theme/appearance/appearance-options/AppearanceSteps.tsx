@@ -4,9 +4,9 @@ import "./appearance-options.css";
 
 import { type ReactNode, useRef } from "react";
 
-import { ScrollProcess } from "../../../effects/scroll";
+import { ScrollProcess } from "../../../collections/scroll-process";
 import { Typography } from "../../../typography/typography";
-import { useAppearanceText } from "../../providers/labels/appearance-config-context";
+import { useAppearanceText } from "../appearance-text";
 
 export type AppearanceStep = { id: string; title: string; icon: ReactNode; media: ReactNode };
 

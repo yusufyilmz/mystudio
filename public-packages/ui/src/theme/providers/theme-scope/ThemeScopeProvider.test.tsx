@@ -5,6 +5,7 @@ import { renderToString } from "react-dom/server";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { Background } from "../../../layout/background";
 import { ThemeScopeProvider, useThemeScope } from ".";
 
 const root = document.documentElement;
@@ -31,6 +32,57 @@ describe("ThemeScopeProvider", () => {
   afterEach(() => {
     cleanup();
     for (const { name } of Array.from(root.attributes)) root.removeAttribute(name);
+  });
+
+  it("passes named layers through nested scopes and portals without styling the root", () => {
+    render(
+      <ThemeScopeProvider background={{ effect: "aurora", image: "rings", pattern: "dots" }}>
+        <ThemeScopeProvider
+          appearance={{ blur: "soft", effect: "mesh", image: "unknown", surface: "filled" }}
+          background={{ blur: "lg", border: "shine", lighting: "edge", surface: "glass" }}
+          data-testid="scope"
+          theme="paper"
+        >
+          <Portal />
+          <Background data-testid="sample" />
+        </ThemeScopeProvider>
+      </ThemeScopeProvider>,
+    );
+    for (const element of [screen.getByTestId("scope"), screen.getByTestId("portal")]) {
+      expect(element.dataset).toMatchObject({
+        bgBlur: "lg",
+        bgBorder: "shine",
+        bgLighting: "edge",
+        bgSurface: "glass",
+        blur: "soft",
+        effect: "mesh",
+        image: "rings",
+        pattern: "dots",
+        surface: "filled",
+      });
+      expect(element.hasAttribute("background")).toBe(false);
+    }
+    expect(screen.getByTestId("sample").dataset).toMatchObject({
+      borderEffect: "shine",
+      effect: "mesh",
+      image: "rings",
+      lighting: "edge",
+      material: "glass",
+    });
+    expect(root.dataset.effect).toBeUndefined();
+  });
+
+  it("renders a preset on the server and gives local background props priority", () => {
+    const html = renderToString(
+      <ThemeScopeProvider background={{ dots: "fine", preset: "studio-glass" }}>
+        <Background effect="none" />
+      </ThemeScopeProvider>,
+    );
+    expect(html).toContain('data-preset="studio-glass"');
+    expect(html).toContain('data-dots="fine"');
+    expect(html).toContain('data-layer="dots"');
+    expect(html).toContain('data-material="glass"');
+    expect(html).not.toContain('data-layer="effect"');
   });
 
   it("carries allowed effect overrides into portals and restores inherited values", () => {

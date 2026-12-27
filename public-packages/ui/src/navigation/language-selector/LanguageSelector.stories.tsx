@@ -54,6 +54,11 @@ export const Compact: Story = {
   },
 };
 
+export const Ghost: Story = {
+  args: { ...Compact.args, variant: "ghost" },
+  play: Compact.play,
+};
+
 function LanguageField() {
   const [value, setValue] = useState("en");
   return (
@@ -79,6 +84,15 @@ export const AllVariants: Story = {
             label="Compact language selector"
             options={compactOptions}
             presentation="compact"
+          />,
+        ],
+        [
+          "Ghost",
+          <LanguageSelector
+            key="ghost"
+            options={compactOptions}
+            presentation="compact"
+            variant="ghost"
           />,
         ],
         [

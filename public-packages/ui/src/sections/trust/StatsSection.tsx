@@ -3,7 +3,7 @@ import "./stats-layout.css";
 import { Card } from "../../cards/card";
 import { Separator } from "../../layout/separator";
 import { Section } from "../../section/section";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { safeLink as isWebLink } from "../../utils/safe-link";
 import { CollectionFrame } from "../CollectionFrame";
 import { SectionItemContent } from "../content/SectionItemContent";

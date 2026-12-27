@@ -5,11 +5,11 @@ import { PageForgePersistenceError } from "@internal/lib/services/pageforge-draf
 import { createSiteDraftAction, proposeSiteDraftAction } from "./recipe-action";
 
 const mocks = vi.hoisted(() => ({ create: vi.fn(), headers: vi.fn(), propose: vi.fn() }));
-vi.mock("@/lib/pageforge/assistant/site-recipe", () => ({
+vi.mock(import("@/lib/pageforge/assistant/site-recipe"), () => ({
   createRecipeSite: mocks.create,
   proposeRecipeSite: mocks.propose,
 }));
-vi.mock("next/headers", () => ({ headers: mocks.headers }));
+vi.mock(import("next/headers"), () => ({ headers: mocks.headers }));
 
 describe("New site draft actions", () => {
   beforeEach(() => {

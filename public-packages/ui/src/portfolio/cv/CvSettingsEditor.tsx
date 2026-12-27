@@ -4,6 +4,7 @@ import { Card } from "../../cards/card";
 import { Checkbox } from "../../forms/checkbox";
 import { Label } from "../../forms/label";
 import { SelectField, SelectItem } from "../../forms/select";
+import { useUiText } from "../../layout/locale";
 import { Typography } from "../../typography/typography";
 import type { CvSettingsEditorProps } from "./types";
 
@@ -23,15 +24,17 @@ export function CvSettingsEditor({
   onLayoutChange,
   onChange: update,
 }: CvSettingsEditorProps) {
+  const uiText = useUiText("cvSettingsEditor");
+
   return (
     <Card asChild layout="plain">
       <section className="grid min-w-0 gap-md p-md sm:grid-cols-2 sm:p-lg">
         <Typography as="h2" className="sm:col-span-2" variant="h6">
-          Your PDF preferences
+          {uiText("pdfPreferences", "Your PDF preferences")}
         </Typography>
         <SelectField
           className={pdfSelectClass}
-          label="CV layout"
+          label={uiText("cvLayout", "CV layout")}
           onValueChange={onLayoutChange}
           value={layout}
         >
@@ -43,27 +46,27 @@ export function CvSettingsEditor({
         </SelectField>
         <SelectField
           className={pdfSelectClass}
-          label="Page size"
+          label={uiText("pageSize", "Page size")}
           onValueChange={(value) => {
             if (value === "A4" || value === "LETTER") update({ pageSize: value });
           }}
           value={settings.pageSize}
         >
           <SelectItem value="A4">A4</SelectItem>
-          <SelectItem value="LETTER">US Letter</SelectItem>
+          <SelectItem value="LETTER">{uiText("usLetter", "US Letter")}</SelectItem>
         </SelectField>
         <SelectField
           className={pdfSelectClass}
-          label="Body text size"
+          label={uiText("bodyTextSize", "Body text size")}
           onValueChange={(value) => {
             const fontSize = Number(value);
             if (fontSize === 9 || fontSize === 10 || fontSize === 11) update({ fontSize });
           }}
           value={String(settings.fontSize)}
         >
-          <SelectItem value="9">Compact (9 pt)</SelectItem>
-          <SelectItem value="10">Standard (10 pt)</SelectItem>
-          <SelectItem value="11">Large (11 pt)</SelectItem>
+          <SelectItem value="9">{uiText("compactPt", "Compact (9 pt)")}</SelectItem>
+          <SelectItem value="10">{uiText("standardPt", "Standard (10 pt)")}</SelectItem>
+          <SelectItem value="11">{uiText("largePt", "Large (11 pt)")}</SelectItem>
         </SelectField>
         <div className="grid min-w-0 gap-xs sm:col-span-2 sm:grid-cols-2">
           {visibilityOptions.map(([key, label]) => (
@@ -75,14 +78,15 @@ export function CvSettingsEditor({
                 checked={settings[key]}
                 onCheckedChange={(checked) => update({ [key]: checked === true })}
               />
-              {label}
+              {uiText(key, label)}
             </Label>
           ))}
         </div>
         <Typography as="p" className="text-muted-foreground sm:col-span-2" variant="inherit">
-          ATS-friendly layouts use a single text column and visible URLs. Compatibility varies by
-          applicant tracking system; no layout guarantees acceptance. Your Appearance accent applies
-          to the other PDF layouts. These settings are saved only to your CV.
+          {uiText(
+            "atsDescription",
+            "ATS-friendly layouts use a single text column and visible URLs. Compatibility varies by applicant tracking system; no layout guarantees acceptance. Your Appearance accent applies to the other PDF layouts. These settings are saved only to your CV.",
+          )}
         </Typography>
       </section>
     </Card>

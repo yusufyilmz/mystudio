@@ -5,6 +5,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -98,6 +99,16 @@ describe("workspace setup", () => {
     expect(f.run("--development", "--supabase").status).toBe(0);
     expect(readFileSync(f.target, "utf8")).toBe("keep\n");
     expect(f.commands().trim().split("\n")).toHaveLength(1);
+  });
+
+  it("uses the shared database root and still writes the app environment", () => {
+    writeFileSync(
+      join(f.root, "repo-cli.json"),
+      JSON.stringify({ hostManifest: "clients/frontend/package.json", supabase: { workdir: "." } }),
+    );
+    expect(f.run("--development", "--supabase").status).toBe(0);
+    expect(f.commands().trim()).toBe(`supabase status -o json --workdir ${realpathSync(f.root)}`);
+    expect(readFileSync(f.target, "utf8")).toContain("fixture-key");
   });
 
   it("rejects hosted defaults before writing a file", () => {

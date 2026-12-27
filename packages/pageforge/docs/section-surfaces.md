@@ -30,11 +30,16 @@ Cards and service items keep their original node IDs, text, bindings, media and 
 | Card setting | Saved under `node.card` |
 | --- | --- |
 | Surface | `type` selects default, elevated, ghost, glass, gradient, outline or subtle. `appearance` independently selects default, header, muted, none or subtle. The shared Card resolves appearance over the surface color and border. |
-| Decoration | `composition`, `material`, `effect`, `lighting`, `borderEffect`, `backdrop`, `pattern`, `spotlight`, `shimmer` |
-| Accent | Choose an edge or off. `accentSize` sets thickness in pixels up to 32. `accentGradient` takes two theme colors. |
+| Decoration | `composition`, `material`, `effect`, `lighting`, `borderEffect`, `gradient`. Choose `borderEffect="beam"` for a moving ring. |
+| Pattern | The renderer passes `dots` and `grid` to Card. A saved `off` or missing value leaves the pattern unset. |
+| Accent | PageForge stores `accent`, `accentSize` (up to 32 px) and `accentGradient` (two theme colors). The renderer combines them into `borderAccent`. An omitted edge or `off` hides the stripe. |
 | Layout | `layout` selects stack, plain or custom. `fullWidth` and `allowOverflow` follow the shared Card. Group spacing stays independent. |
-| Interaction | `interaction`, `hoverEffect`, `motion`, `motionDelay` in milliseconds |
+| Interaction | `interaction` and `hoverEffect` pass through. The renderer combines saved `motion` and `motionDelay` into `motion={{ type, delay }}` with a delay in milliseconds. A delay alone has no effect. |
 | Visibility | `showDescription` also governs team and author text. `showBody` governs body copy, media and actions. Hidden bodies fall back to the heading and any visible description. |
+
+Saved cards with `backdrop="accent"` use `gradient="accent-glow"` unless a gradient was already selected. A saved `none` adds no gradient.
+
+Older cards map primary and accent spotlights to `hoverEffect="spotlight"`. Saved shimmer switches keep the featured offer sweep or add a beam border when no other border is set. Saved borders named `reflective` and `shimmer` load as `gradient` and `beam` respectively. Explicit effects take priority.
 
 Choose a single **Card content** mode. Omitting `presentation` preserves the original card children. An incompatible option for the selected kind fails validation.
 
@@ -45,7 +50,7 @@ Choose a single **Card content** mode. Omitting `presentation` preserves the ori
 | `reveal` | RevealCard provides quiet, standard and rich styles and an optional expanded start. |
 | `text` | CardTextReveal supports an optional expanded start and a keyboard-operated disclosure. |
 | `tools` | CardTools displays unique external links. Internal, disabled, repeated or new-tab actions keep their original action row. |
-| `hover` | HoverCard provides a default or wide preview with a button for keyboard and touch. The original content remains accessible when the preview closes. |
+| `hover` | `FloatingPanel` with `mode="hover"` provides a default or wide preview with a button for keyboard and touch. The original content remains accessible when the preview closes. |
 
 The editor uses typed slots. Arbitrary CSS, event handlers, React children, `asChild` and caller-supplied avatar URLs stay in the host. A project uses the existing media slot. Use a gallery for several images. No presentation introduces an asset reference or an unverified destination.
 
@@ -55,4 +60,4 @@ The editor uses typed slots. Arbitrary CSS, event handlers, React children, `asC
 
 - [Schema coverage](../src/editor/section-builder/SurfaceFields.test.ts) checks public option types and JSON round trips. [Command tests](../src/document/sections/fields.test.ts) cover patches, replacements and reset.
 - In local Storybook, try [background visibility](http://localhost:6006/?path=/story/section-builder-surfacefields--restore-background), [card controls](http://localhost:6006/?path=/story/section-builder-surfacefields--card-presentation) and [project media and team](http://localhost:6006/?path=/story/preview-surfacecard--project). Check captions at phone width, disclosure with Enter and hover dismissal with Escape.
-- [Saved rendering tests](../src/renderer/SurfaceCard.test.tsx) check visibility and links. The [local database test](../../../apps/devstudio/supabase/tests/pageforge-builder.test.ts) verifies hidden card slots and image IDs on current and historical public reads. The existing release checks and same-site image approval still apply.
+- [Saved rendering tests](../src/renderer/SurfaceCard.test.tsx) check visibility and links. The [local database test](../../../apps/devstudio/tests/supabase/pageforge-builder.test.ts) verifies hidden card slots and image IDs on current and historical public reads. The existing release checks and same-site image approval still apply.

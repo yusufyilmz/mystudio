@@ -24,7 +24,7 @@ import { Section } from "@mystudio/ui/section";
 import { SectionBackground } from "@mystudio/ui/section-background";
 import { SectionContent } from "@mystudio/ui/section-content";
 import { SectionFooter } from "@mystudio/ui/section-footer";
-import { SectionHeader } from "@mystudio/ui/section-header";
+import { SectionHeading } from "@mystudio/ui/section-heading";
 import { ContentTabs } from "@mystudio/ui/tabs";
 import { ThemeScopeProvider } from "@mystudio/ui/theme/providers";
 
@@ -101,10 +101,11 @@ function Target({
 
 function CardPreview({ node, picking }: { node: CardNode; picking?: Picking }) {
   const { theme, fontStyle, type, accent } = node.card ?? {};
+  const position = accent ?? (theme?.brand ? "top" : undefined);
   const [title, subtitle, body] = blockFields(node);
   const card = (
     <Card
-      accent={accent ?? (theme?.brand ? "top" : "off")}
+      borderAccent={position === "off" ? undefined : position}
       className="h-full"
       description={subtitle.value && <InlineText field={subtitle} picking={picking} />}
       style={{ fontStyle }}
@@ -320,16 +321,16 @@ export function SectionPreview({
         header?.title &&
         header.enabled !== false && (
           <Target id="header" label="section header" picking={picking}>
-            <SectionHeader
+            <SectionHeading
               description={
                 header.description && <InlineText field={info.description} picking={picking} />
               }
               eyebrow={header.eyebrow && <InlineText field={info.eyebrow} picking={picking} />}
               id={titleId}
               level={header.level ?? 2}
+              size={header.size}
               textEffect={header.textEffect}
               title={<InlineText field={info.title} picking={picking} />}
-              variant={header.variant}
             />
           </Target>
         )

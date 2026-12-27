@@ -16,7 +16,7 @@ const meta = {
   component: ThemePreviewFrame,
   parameters: { layout: "padded" },
   tags: ["autodocs"],
-  title: "UI/Theme/Demo/Preview Theme",
+  title: "UI/Theme/Preview/Preview Theme",
 } satisfies Meta<typeof ThemePreviewFrame>;
 
 export default meta;

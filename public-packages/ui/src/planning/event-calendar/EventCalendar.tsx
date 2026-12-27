@@ -5,7 +5,8 @@ import { type ComponentProps, useRef } from "react";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 
 import { Button } from "../../actions/button";
-import { SegmentedControl } from "../../actions/segmented-control";
+import { ToggleGroup } from "../../actions/toggle-group";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 import { CalendarTimeline } from "./CalendarTimeline";
@@ -70,6 +71,8 @@ function CalendarHeader({
   timezone,
   view,
 }: HeaderProps) {
+  const uiText = useUiText("eventCalendar");
+
   return (
     <header className="flex flex-col gap-md">
       <div className="flex flex-wrap items-center justify-between gap-sm">
@@ -85,13 +88,13 @@ function CalendarHeader({
         </div>
         {onAddEvent ? (
           <Button
-            aria-label="New event"
             className={compact ? "size-10" : "h-10"}
             onClick={onAddEvent}
-            size={compact ? "icon" : "lg"}
+            size={compact ? "icon-md" : "lg"}
+            tooltip={uiText("newEvent", "New event")}
           >
             <Plus aria-hidden />
-            {compact ? null : "New event"}
+            {compact ? null : uiText("newEvent", "New event")}
           </Button>
         ) : null}
       </div>
@@ -103,35 +106,39 @@ function CalendarHeader({
       >
         <div className="flex items-center gap-xs">
           <Button
-            aria-label="Previous"
             className="h-10 w-8"
             onClick={() => onNavigate?.("previous")}
-            presentation="icon"
+            size="icon-lg"
+            tooltip={uiText("previous", "Previous")}
             variant="ghost"
           >
             <ChevronLeft />
           </Button>
           <Button
-            aria-label="Next"
             className="h-10 w-8"
             onClick={() => onNavigate?.("next")}
-            presentation="icon"
+            size="icon-lg"
+            tooltip={uiText("next", "Next")}
             variant="ghost"
           >
             <ChevronRight />
           </Button>
           <Button className="h-10 px-md" onClick={() => onNavigate?.("today")} variant="outline">
-            Today
+            {uiText("today", "Today")}
           </Button>
         </div>
-        <SegmentedControl
-          aria-label="Calendar view"
+        <ToggleGroup
+          aria-label={uiText("calendarView", "Calendar view")}
           className={cn(
-            compact && "flex [&>[data-slot=segmented-item]]:flex-1",
+            compact && "flex [&>[data-slot=toggle-group-item]]:flex-1",
             "max-w-full flex-wrap gap-xs p-1",
           )}
           onValueChange={(value) => onViewChange?.(value as EventCalendarView)}
-          options={viewOptions}
+          options={viewOptions.map((option) => ({
+            ...option,
+            label: uiText(option.value, option.label),
+          }))}
+          type="required"
           value={view}
         />
       </div>
@@ -260,21 +267,40 @@ function CalendarFooter({
   previewLimit?: number;
   view: EventCalendarView;
 }) {
+  const uiText = useUiText("eventCalendar");
+
   if (view !== "month") {
     return timezone ? (
-      <footer className="text-xs leading-4.5 text-muted-foreground">All times in {timezone}</footer>
+      <footer className="text-xs leading-4.5 text-muted-foreground">
+        {uiText("allTimes", "All times in")} {timezone}
+      </footer>
     ) : null;
   }
   const remaining = Math.max(0, count - (previewLimit ?? count));
   let summary: string | undefined;
   if (!compact) {
-    summary = `${longDay(selectedDate)} · ${count} ${count === 1 ? "item" : "items"}`;
+    summary =
+      count === 1
+        ? uiText("dateItem", "{date} · {count} item", {
+            count,
+            date: longDay(selectedDate),
+          })
+        : uiText("dateItems", "{date} · {count} items", {
+            count,
+            date: longDay(selectedDate),
+          });
   } else if (footerSummary !== undefined) {
     summary = footerSummary;
   } else if (hideMonthAgenda) {
-    summary = `${count} ${count === 1 ? "item" : "items"} in the day view`;
+    summary =
+      count === 1
+        ? uiText("dayItem", "{count} item in the day view", { count })
+        : uiText("dayItems", "{count} items in the day view", { count });
   } else if (remaining > 0) {
-    summary = `${remaining} more ${remaining === 1 ? "item" : "items"} in the day view`;
+    summary =
+      remaining === 1
+        ? uiText("dayMoreItem", "{count} more item in the day view", { count: remaining })
+        : uiText("dayMoreItems", "{count} more items in the day view", { count: remaining });
   }
   if (!summary && !onOpenDay) return null;
   return (
@@ -286,7 +312,7 @@ function CalendarFooter({
       ) : null}
       {onOpenDay ? (
         <Button className="ms-auto h-10" onClick={() => onOpenDay(selectedDate)} variant="ghost">
-          Open day
+          {uiText("openDay", "Open day")}
         </Button>
       ) : null}
     </footer>

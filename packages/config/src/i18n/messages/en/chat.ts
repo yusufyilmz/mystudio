@@ -35,6 +35,7 @@ export const chatEn = {
     sendMessage: "Send message",
   },
   chatWindow: {
+    closeDraft: "Close the assistant? Your unsaved draft will stay here until you leave Studio.",
     conversation: "Conversation",
     enterToSend: "to send",
     newChat: "New chat",

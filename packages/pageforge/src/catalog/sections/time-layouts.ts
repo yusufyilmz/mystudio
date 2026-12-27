@@ -47,8 +47,8 @@ export function timeLayouts(_assets: PageForgeAsset[]) {
       header: {
         eyebrow: "Product launch",
         level: 1,
+        size: "lg",
         title: "A reading lamp that knows when to stop.",
-        variant: "display",
       },
     }),
     preset("Current milestone", {

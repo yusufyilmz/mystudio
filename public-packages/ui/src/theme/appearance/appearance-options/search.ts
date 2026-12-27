@@ -1,15 +1,11 @@
 import {
-  type AppearanceText,
-  appearanceText,
-  type HiddenSetting,
-} from "../../providers/labels/appearance-config-context";
-import {
   type AppearanceSection,
   type AppearanceTile,
   appearanceOptions,
   type EffectVariable,
   effectGroups,
 } from "../../variables";
+import { type AppearanceText, appearanceText, type HiddenSetting } from "../appearance-text";
 
 export function matchesSetting(
   query: string,

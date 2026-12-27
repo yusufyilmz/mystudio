@@ -6,9 +6,9 @@ import { format, getMessages, type Locale, type Messages } from "@internal/confi
 import type { PageForgeSettings } from "@internal/types/page";
 import { Button } from "@mystudio/ui/button";
 import { ArrowDown, ArrowUp, Columns2, FileText, PanelTop, X } from "@mystudio/ui/icons";
+import { Input } from "@mystudio/ui/input";
 import { SectionHeading } from "@mystudio/ui/section-heading";
 import { StudioPage } from "@mystudio/ui/studio";
-import { TextField } from "@mystudio/ui/text-field";
 
 import {
   createStartingLayout,
@@ -66,32 +66,29 @@ function OrderedSections({
               {slot && <small className="text-muted-foreground">{slot}</small>}
             </span>
             <Button
-              aria-label={format(labels.up, { section })}
               disabled={index === 0}
               onClick={() => move(index, -1)}
-              presentation="icon"
-              size="sm"
+              size="icon-sm"
+              tooltip={format(labels.up, { section })}
               type="button"
               variant="ghost"
             >
               <ArrowUp />
             </Button>
             <Button
-              aria-label={format(labels.down, { section })}
               disabled={index === sections.length - 1}
               onClick={() => move(index, 1)}
-              presentation="icon"
-              size="sm"
+              size="icon-sm"
+              tooltip={format(labels.down, { section })}
               type="button"
               variant="ghost"
             >
               <ArrowDown />
             </Button>
             <Button
-              aria-label={format(labels.remove, { section })}
               onClick={() => change(sections.filter((item) => item !== key))}
-              presentation="icon"
-              size="sm"
+              size="icon-sm"
+              tooltip={format(labels.remove, { section })}
               type="button"
               variant="ghost"
             >
@@ -303,7 +300,7 @@ export function CreatePageForm({
             <input key={key} name="section" type="hidden" value={key} />
           ))}
           <fieldset className="grid min-w-0 gap-md" disabled={pending}>
-            <TextField
+            <Input
               label={labels.title}
               maxLength={120}
               name="title"
@@ -312,7 +309,7 @@ export function CreatePageForm({
               value={title}
             />
             {siteTitle && (
-              <TextField
+              <Input
                 label={labels.path}
                 maxLength={65}
                 name="slug"

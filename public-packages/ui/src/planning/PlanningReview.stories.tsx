@@ -21,6 +21,7 @@ const meta = {
   ],
   id: "ui-planning-review",
   parameters: { layout: "fullscreen", pageCanvas: true },
+  title: "UI/Planning/Planning Review",
 } satisfies Meta;
 
 export default meta;

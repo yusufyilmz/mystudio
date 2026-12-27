@@ -24,6 +24,7 @@ function resolveLoginError(errors: Record<string, string>, error?: string) {
 export function SiteLoginScreen({
   routes,
   contentId,
+  layout,
   siteText: overrides,
   legal: legalOverrides,
   labels,
@@ -37,13 +38,15 @@ export function SiteLoginScreen({
 }: {
   routes: LoginRoutes;
   contentId?: string;
+  /** A host dialog supplies the frame, accessible title and close control. */
+  layout?: "page" | "dialog";
   siteText?: Partial<Omit<typeof siteLoginText, "errors">> & { errors?: Record<string, string> };
   legal?: Partial<typeof loginLegal>;
   labels?: Partial<typeof loginLabels>;
   initialError?: string;
   errorCode?: string;
   brandActions?: ReactNode;
-  /** Optional host artwork in place of the portfolio preview. */
+  /** Host artwork replaces the portfolio preview and enables the illustrated layout in dialogs. */
   visual?: ReactNode;
   showBrandRow?: boolean;
   authFailed?: boolean;
@@ -71,6 +74,7 @@ export function SiteLoginScreen({
       googleAction={googleAction}
       initialError={resolvedError}
       labels={labels}
+      layout={layout}
       localTestEndpoint={routes.localTestEndpoint}
       notice={
         <div className="grid gap-xs text-xs leading-relaxed text-muted-foreground">

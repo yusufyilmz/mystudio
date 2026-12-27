@@ -6,7 +6,7 @@ import { Card } from "../../cards/card";
 
 export function LanguageItem({ language, level }: { language: string; level?: ReactNode }) {
   return (
-    <Card asChild interaction="static" layout="plain">
+    <Card asChild interaction="static" layout="plain" surface="iridescent">
       <article className="flex min-w-0 flex-row items-center gap-md border-border/75 p-md">
         <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
           <LanguagesIcon aria-hidden="true" className="size-5" />

@@ -83,10 +83,10 @@ const TrelloCard = ({ card }) => {
 - `Button` - Primary actions
 - `IconButton` - Small icon buttons
 
-### 3. **Input Components** (`../ui/Input.tsx`)
+### 3. **Input Components** (`@mystudio/ui/input`)
 
 - `Input` - Text input
-- `TextArea` - Multi-line input
+- `<Input textarea />` - Multi-line input
 
 ### 4. **Typography** (`../ui/Typography.tsx`)
 

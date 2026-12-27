@@ -30,6 +30,7 @@ const meta = {
   },
   component: ReadySections,
   parameters: { layout: "fullscreen" },
+  title: "PageForge/Page Builder/Ready Sections",
 } satisfies Meta<typeof ReadySections>;
 export default meta;
 type Story = StoryObj<typeof meta>;

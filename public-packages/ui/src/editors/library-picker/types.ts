@@ -17,6 +17,8 @@ export type LibraryPickerProps = {
 } & (
   | {
       mode?: "catalog";
+      /** Share the catalog filter with another search control. */
+      filter?: { query: string; onQueryChange: (query: string) => void };
       filterLabel: string;
       emptyMessage: string;
       previewTitle?: string;

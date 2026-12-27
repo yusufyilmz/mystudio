@@ -7,6 +7,7 @@ import {
   Copy,
   Download,
   Globe,
+  ImageIcon,
   Languages,
   Layers,
   LayoutGrid,
@@ -14,12 +15,13 @@ import {
   PanelsTopLeft,
   Pencil,
   Plus,
+  SlidersHorizontal,
   Sparkles,
 } from "@mystudio/ui/icons";
 import { Input } from "@mystudio/ui/input";
 import { Label } from "@mystudio/ui/label";
+import { RouterLink } from "@mystudio/ui/link";
 import { SelectField, SelectGroup, SelectItem, SelectLabel } from "@mystudio/ui/select";
-import { TextField } from "@mystudio/ui/text-field";
 
 import { pageForgeStarters, pageForgeTemplateKey } from "../../catalog/templates/templates";
 import { SiteHandleField, SiteNameField } from "../shared/SiteFields";
@@ -27,7 +29,6 @@ import { NavigationEditor } from "./NavigationEditor";
 import { SiteBuilder } from "./SiteBuilder";
 import type { SiteLookActions } from "./SiteLookAssistant";
 import type { SaveSiteTheme } from "./SiteThemeComparison";
-import { SiteMode } from "./SiteTools";
 import { sitePanel } from "./styles";
 
 type Site = { id: string; handle: string | null; settings: PageForgeSettings };
@@ -81,8 +82,8 @@ function PageAction({
 function PageFields({ title, slug }: { title?: string; slug?: string }) {
   return (
     <div className="grid gap-sm">
-      <TextField defaultValue={title} label="Page name" maxLength={120} name="title" required />
-      <TextField
+      <Input defaultValue={title} label="Page name" maxLength={120} name="title" required />
+      <Input
         autoCapitalize="none"
         defaultValue={slug}
         label="Page slug"
@@ -108,24 +109,20 @@ export function SiteEditor({
   archived,
   restore,
   site,
-  usage,
   pages,
   error,
-  save,
   saveTheme,
   lookAssistant,
   manage,
   addTemplate,
-  images,
   customDomains,
-  claimHandle,
-  handleSaved,
-  settingsSaved,
   livePages,
   locale,
 }: {
   links: {
     sites: string;
+    settings: string;
+    images: string;
     create: string;
     release: string;
     collections: string;
@@ -139,23 +136,20 @@ export function SiteEditor({
     preview: (id: string) => string;
   };
   archived: Page[];
-  claimHandle?: (form: FormData) => Promise<void>;
-  handleSaved?: boolean;
-  settingsSaved?: boolean;
+
   livePages?: PageForgeReview["livePages"];
   locale?: Locale;
   customDomains?: boolean;
   restore: (id: string) => Promise<void>;
   site: Site;
-  usage: PageForgeUsage | null;
+
   pages: Page[];
   error?: string;
-  save: (form: FormData) => Promise<void>;
+
   saveTheme?: SaveSiteTheme;
   lookAssistant?: SiteLookActions;
   manage: Manage;
   addTemplate: (form: FormData) => Promise<void>;
-  images?: React.ReactNode;
 }) {
   const { settings, handle } = site;
   const firstTemplate = pageForgeStarters.find((starter) => starter.pages.length);
@@ -202,7 +196,7 @@ export function SiteEditor({
                   ))}
                 </SelectField>
               </Label>
-              <TextField label="New page slug" maxLength={64} name="slug" required />
+              <Input label="New page slug" maxLength={64} name="slug" required />
               <div>
                 <Button type="submit" variant="outline">
                   Apply page template
@@ -234,7 +228,6 @@ export function SiteEditor({
       error={<FormError error={error} locale={locale} />}
       handle={handle}
       homePageId={settings.homePageId}
-      images={images}
       initial={{ ...settings.appearance, mode: settings.theme }}
       key={site.id}
       links={{ create: links.create, release: links.release, sites: links.sites }}
@@ -252,6 +245,16 @@ export function SiteEditor({
                     },
                   ]
                 : []),
+              {
+                href: links.settings,
+                icon: <SlidersHorizontal />,
+                label: getMessages(locale ?? "en").studio.sites.settings,
+              },
+              {
+                href: links.images,
+                icon: <ImageIcon />,
+                label: getMessages(locale ?? "en").studio.siteMedia.title,
+              },
               { href: links.collections, icon: <Layers />, label: "Collections" },
               { href: links.apps, icon: <LayoutGrid />, label: "App pages" },
               { href: links.languages, icon: <Languages />, label: "Languages" },
@@ -259,7 +262,7 @@ export function SiteEditor({
                 ? [{ href: links.domains, icon: <Globe />, label: "Custom domain" }]
                 : []),
             ].map(({ href, icon, label }) => (
-              <Button href={href} key={label} variant="outline">
+              <Button href={href} key={label} linkAs={RouterLink} variant="outline">
                 {icon}
                 {label}
                 <ChevronRight />
@@ -296,7 +299,7 @@ export function SiteEditor({
         options: (
           <>
             {links.audience && (
-              <Button href={links.audience(page.id)} variant="outline">
+              <Button href={links.audience(page.id)} linkAs={RouterLink} variant="outline">
                 {getMessages(locale ?? "en").pages.audience.access}
               </Button>
             )}
@@ -309,86 +312,6 @@ export function SiteEditor({
         title: page.title,
       }))}
       saveTheme={saveTheme}
-      settings={
-        <>
-          {claimHandle && (
-            <section className={sitePanel} id="public-handle">
-              <h2 className="text-xl font-semibold">Public address</h2>
-              <p>
-                Choose the site handle before publishing. Previous handles continue to lead to the
-                same site.
-              </p>
-              {handleSaved && <p role="status">Public address saved.</p>}
-              <form action={claimHandle} className="grid max-w-md gap-sm">
-                <SiteHandleField
-                  defaultValue={handle ?? ""}
-                  pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*"
-                />
-                <Button className="w-fit" type="submit">
-                  Save handle
-                </Button>
-              </form>
-            </section>
-          )}
-          <section className={sitePanel} id="settings">
-            <h2 className="font-semibold">Site details</h2>
-            {settingsSaved && (
-              <p role="status">{getMessages(locale ?? "en").studio.sites.settingsSaved}</p>
-            )}
-            <form action={save} className="grid gap-md" id="site-settings">
-              <SiteNameField defaultValue={settings.title} />
-              <div className="grid gap-md">
-                <SiteMode />
-                <TextField
-                  defaultValue={settings.language ?? "en"}
-                  label="Language code"
-                  maxLength={35}
-                  name="language"
-                  placeholder="en, tr, or es"
-                  required
-                />
-              </div>
-              <Label className={field}>
-                Homepage
-                <SelectField
-                  defaultValue={settings.homePageId ?? ""}
-                  name="homePageId"
-                  placeholder="No homepage"
-                  required={pages.length > 0}
-                >
-                  {pages.map((page) => (
-                    <SelectItem key={page.id} value={page.id}>
-                      {page.title}
-                    </SelectItem>
-                  ))}
-                </SelectField>
-              </Label>
-              <NavigationEditor
-                key={settings.navigation.join(",")}
-                pages={pages}
-                selected={settings.navigation}
-              />
-              <TextField
-                defaultValue={settings.footer}
-                label="Footer"
-                maxLength={300}
-                name="footer"
-                textarea
-              />
-              <div>
-                <Button type="submit">Save site settings</Button>
-              </div>
-            </form>
-          </section>
-          {usage && (
-            <p>
-              {usage.pages.used} of {usage.pages.limit} page slots used · {usage.images.used} of{" "}
-              {usage.images.limit} images · {(usage.storage.used / 1_000_000).toFixed(1)} of{" "}
-              {usage.storage.limit / 1_000_000} MB stored
-            </p>
-          )}
-        </>
-      }
       title={settings.title}
     />
   );
@@ -462,6 +385,104 @@ function PageManagement({
           </div>
         </form>
       </PageAction>
+    </>
+  );
+}
+
+export function SiteSettings({
+  site,
+  pages,
+  usage,
+  claimHandle,
+  handleSaved,
+  settingsSaved,
+  locale,
+  save,
+}: {
+  site: Site;
+  pages: Page[];
+  usage: PageForgeUsage | null;
+  claimHandle: (form: FormData) => Promise<void>;
+  handleSaved?: boolean;
+  settingsSaved?: boolean;
+  locale?: Locale;
+  save: (form: FormData) => Promise<void>;
+}) {
+  const { settings, handle } = site;
+  return (
+    <>
+      {claimHandle && (
+        <section className={sitePanel} id="public-handle">
+          <h2 className="text-xl font-semibold">Public address</h2>
+          <p>
+            Choose the site handle before publishing. Previous handles continue to lead to the same
+            site.
+          </p>
+          {handleSaved && <p role="status">Public address saved.</p>}
+          <form action={claimHandle} className="grid max-w-md gap-sm">
+            <SiteHandleField defaultValue={handle ?? ""} pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" />
+            <Button className="w-fit" type="submit">
+              Save handle
+            </Button>
+          </form>
+        </section>
+      )}
+      <section className={sitePanel} id="settings">
+        <h2 className="font-semibold">Site details</h2>
+        {settingsSaved && (
+          <p role="status">{getMessages(locale ?? "en").studio.sites.settingsSaved}</p>
+        )}
+        <form action={save} className="grid gap-md" id="site-settings">
+          <SiteNameField defaultValue={settings.title} />
+          <div className="grid gap-md">
+            <Input
+              defaultValue={settings.language ?? "en"}
+              label="Language code"
+              maxLength={35}
+              name="language"
+              placeholder="en, tr, or es"
+              required
+            />
+          </div>
+          <Label className={field}>
+            Homepage
+            <SelectField
+              defaultValue={settings.homePageId ?? ""}
+              name="homePageId"
+              placeholder="No homepage"
+              required={pages.length > 0}
+            >
+              {pages.map((page) => (
+                <SelectItem key={page.id} value={page.id}>
+                  {page.title}
+                </SelectItem>
+              ))}
+            </SelectField>
+          </Label>
+          <NavigationEditor
+            key={settings.navigation.join(",")}
+            pages={pages}
+            selected={settings.navigation}
+          />
+          <Input
+            defaultValue={settings.footer}
+            label="Footer"
+            maxLength={300}
+            name="footer"
+            textarea
+          />
+          <div>
+            <Button type="submit">Save site settings</Button>
+          </div>
+        </form>
+      </section>
+      {usage && (
+        <p>
+          {usage.pages.used} of {usage.pages.limit} page slots used · {usage.images.used} of{" "}
+          {usage.images.limit} images · {(usage.storage.used / 1_000_000).toFixed(1)} of{" "}
+          {usage.storage.limit / 1_000_000} MB stored
+        </p>
+      )}
     </>
   );
 }

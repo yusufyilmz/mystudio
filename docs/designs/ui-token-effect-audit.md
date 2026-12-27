@@ -132,7 +132,7 @@ Check only relevant recipes. A Figma WEB binding alone does not establish a save
 
 | Source | Values to trace |
 | --- | --- |
-| [Shared recipe values](../../DESIGN.md#shared-recipe-values) | `--effect-glass-color`, `--effect-glass-border-color`, `--effect-gradient-start`, `--effect-gradient-end`, `--effect-beam-duration`, `--effect-beam-track-opacity`, `--effect-beam-rest-angle`, `--effect-shine-angle`, `--effect-shine-strength`, `--effect-shine-duration`, `--effect-shine-easing`, `--effect-shine-color`, `--effect-reflective-opacity`, `--effect-iridescent-angle`. These 14 have no individual saved preference. |
+| [Shared recipe values](../../DESIGN.md#shared-recipe-values) | `--effect-glass-color`, `--effect-glass-border-color`, `--effect-gradient-start`, `--effect-gradient-end`, `--effect-beam-duration`, `--effect-beam-track-opacity`, `--effect-beam-rest-angle`, `--effect-shine-angle`, `--effect-shine-strength`, `--effect-shine-duration`, `--effect-shine-easing`, `--effect-shine-color`, `--effect-iridescent-angle`. These 13 have no individual saved preference. |
 | Effects / Surfaces | `--floating-glass-*` including highlight and shadow layers, `--button-glow-*`, `--background-pattern-dot-*`, `--background-pattern-grid-spacing`, `--background-pattern-line-width`, `--background-effect-wash-duration`, `--text-gradient-duration`, `--marquee-duration`, `--crossfade-duration` |
 | Effects / Background effect, Background image, Lighting and Mask | `--background-effect-tint`, `--background-effect-tint-soft`, `--background-effect-tint-fade`, `--background-effect-detail`, `--background-image-opacity`, `--background-image-duration`, `--lighting-strength`, `--lighting-falloff`, `--mask-solid`, `--mask-clear` |
 | Motion / Timing scale and Easing preference | `--transition-fast`, `--transition-base`, `--transition-medium`, `--transition-smooth`, `--transition-slow` (150, 200, 300, 400, 500ms), `--easing-standard`, `--easing-emphasized`, `data-ease` and `--ease-in-out` |
@@ -163,8 +163,8 @@ Keep layout wrappers, backgrounds, full-bleed artwork, editorial text and inline
 | Component kind | Shadow |
 | --- | --- |
 | Input, including its multiline variant | One `md` on the visible field. Unstyled controls inside ChatInput stay flat. |
-| Standalone Textarea, select trigger, checkbox, unchecked radio, OTP digit, date dropdown | `xs` |
-| SearchBar with filters | Frame `xs`, field `md`, Chip `sm` |
+| Select trigger, checkbox, unchecked radio, OTP digit, date dropdown | `xs` |
+| SearchBar with filters | Frame `xs`, field `md`, Tag with `presentation="chip"` uses `sm` |
 | AgentAvatar, AssistantFeedbackItem and AgentCompanion | Avatar `md` when thinking or writing and `sm` otherwise. Feedback item `xs`. The companion notice owns `md`. |
 | LookPicker and PreviewFrame | Picker `md`, frame `lg` |
 | SortableList | Panel `sm`, dragged row `lg` until drop or cancellation |
@@ -183,9 +183,9 @@ Keep layout wrappers, backgrounds, full-bleed artwork, editorial text and inline
 | Glass Paper | `lg` with background blur |
 | Floating and compact Toast | `lg` |
 | Avatar, inline Toast and Alert | `md` |
-| Tag and Chip | `sm` on the shared label surface |
+| Tag and its chip presentation | `sm` on the shared label surface |
 | Banner | `xs` |
-| EmptyState icon tile | `sm` |
+| ViewState icon tile in `stack` | `sm` |
 | Interactive card lift on fine-pointer hover and keyboard focus | `lg` |
 | Dialog, alert dialog, command dialog, elevated and glass cards | `lg` |
 | Sheet and Drawer | `shadow/panel/<edge>` in [panel.css](../../public-packages/ui/src/overlays/panel.css) with a 50% black backdrop |

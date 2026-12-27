@@ -1,7 +1,10 @@
+"use client";
+
 import { Reply, ThumbsUp } from "lucide-react";
 
 import { Button } from "../../actions/button";
 import { Avatar } from "../../feedback/avatar";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 
@@ -98,8 +101,17 @@ function CommentItemActions({
   onLike,
   onReply,
 }: Pick<CommentItemProps, "likeCount" | "onShowReactions" | "liked" | "onLike" | "onReply">) {
+  const uiText = useUiText("commentItem");
+
   const hasCount = likeCount !== undefined && likeCount > 0;
-  const countLabel = `${likeCount} ${likeCount === 1 ? "like" : "likes"}`;
+  const countLabel =
+    likeCount === 1
+      ? uiText("likeCount", "{count} like", {
+          count: likeCount ?? 0,
+        })
+      : uiText("likesCount", "{count} likes", {
+          count: likeCount ?? 0,
+        });
   return (
     <div className="flex flex-wrap items-center gap-xs">
       {hasCount && onShowReactions ? (
@@ -114,12 +126,12 @@ function CommentItemActions({
       ) : null}
       {onLike ? (
         <Button
-          aria-label="Like"
+          aria-label={uiText("like", "Like")}
           aria-pressed={liked}
           className="text-foreground aria-pressed:bg-primary/10 aria-pressed:text-primary transition-colors motion-duration-fast"
           onClick={onLike}
-          size="icon"
-          title={liked ? "Unlike" : "Like"}
+          size="icon-md"
+          tooltip={liked ? uiText("unlike", "Unlike") : uiText("like", "Like")}
           variant="ghost"
         >
           <ThumbsUp aria-hidden="true" className={liked ? "fill-current" : undefined} />
@@ -127,11 +139,10 @@ function CommentItemActions({
       ) : null}
       {onReply ? (
         <Button
-          aria-label="Reply"
           className="text-foreground"
           onClick={onReply}
-          size="icon"
-          title="Reply"
+          size="icon-md"
+          tooltip={uiText("reply", "Reply")}
           variant="ghost"
         >
           <Reply aria-hidden="true" />

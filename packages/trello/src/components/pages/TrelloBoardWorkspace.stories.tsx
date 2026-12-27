@@ -16,10 +16,11 @@ const meta = {
       url: "",
     },
     cards: [],
+    cardsHref: "/studio/trello/boards/release/cards",
     lists: [],
-    readComments: async () => ({ comments: [] }),
   },
   component: TrelloBoardWorkspace,
+  title: "Trello/Pages/Trello Board Workspace",
 } satisfies Meta<typeof TrelloBoardWorkspace>;
 export default meta;
 type Story = StoryObj<typeof meta>;

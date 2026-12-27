@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 
 import { createSection } from "../../document/sections";
 import type { SectionAssistant } from "../section-builder/SectionProposalReview";
@@ -51,6 +51,7 @@ const meta = {
       />
     );
   },
+  title: "PageForge/Page Builder/Simple Ask AI",
 } satisfies Meta<typeof SimpleAskAi>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -196,17 +197,18 @@ export const BlockText: Story = {
     section: withCard,
   },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
-    await userEvent.click(canvas.getByRole("combobox", { name: "Text to improve" }));
+    const select = canvas.getByRole("combobox", { name: "Text to improve" });
+    await userEvent.click(select);
     await userEvent.click(
       await within(canvasElement.ownerDocument.body).findByRole("option", {
         name: /^Description: Fresh plates/,
       }),
     );
+    await waitFor(() => expect(select).toHaveFocus());
     await userEvent.click(await canvas.findByRole("button", { name: "Ask AI about this text" }));
-    await userEvent.type(
-      canvas.getByRole("textbox", { name: "What should this text say?" }),
-      "Warmer",
-    );
+    const prompt = canvas.getByRole("textbox", { name: "What should this text say?" });
+    await userEvent.type(prompt, "Warmer");
+    await expect(prompt).toHaveValue("Warmer");
     await userEvent.click(canvas.getByRole("button", { name: "Three versions" }));
     await expect(await canvas.findAllByText("Suggested")).toHaveLength(3);
     await expect(args.assistant.propose).toHaveBeenCalledWith(

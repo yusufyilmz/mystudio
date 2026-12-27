@@ -1,32 +1,44 @@
-"use client";
+import { Children, type CSSProperties, type HTMLAttributes } from "react";
 
-import { useCallback, useRef } from "react";
+import { ScrollTracker } from "./ScrollTracker";
+import { resolveScrollVariant, type ScrollVariant } from "./scroll-variant";
 
-import { useScrollWatch } from "./useScrollWatch";
+export type { ScrollMotionVariant, ScrollVariant } from "./scroll-variant";
 
-/**
- * Drives the scroll recipes of the element it is a child of: `data-reveal` waits for the element
- * to be scrolled to, and `data-parallax` layers inside it read `--scroll-top`.
- */
-export function ScrollMotion({ parallax, reveal }: { parallax: boolean; reveal: boolean }) {
-  const revealed = useRef(false);
-  const read = useCallback(
-    (scroller: HTMLElement | null, anchor: HTMLSpanElement) => {
-      const host = anchor.parentElement;
-      if (!host) return;
-      const rect = host.getBoundingClientRect();
-      const view = scroller?.getBoundingClientRect();
-      const top = view?.top ?? 0;
-      if (parallax)
-        host.style.setProperty("--scroll-top", String(Math.max(0, Math.round(top - rect.top))));
-      if (!reveal || revealed.current) return;
-      // Anything already above the fold counts, so a jump past it still reveals it.
-      if (rect.top < (view?.bottom ?? window.innerHeight) - Math.min(rect.height * 0.2, 80)) {
-        revealed.current = true;
-        delete host.dataset.seen;
-      } else host.dataset.seen = "false";
-    },
-    [parallax, reveal],
+export type ScrollMotionProps = HTMLAttributes<HTMLDivElement> & {
+  /** Position in a staggered sequence. Omit it to stagger the direct children automatically. */
+  index?: number;
+  /** Combine entrances with staggered timing or parallax. Sweep takes precedence over reveal. */
+  variant?: ScrollVariant;
+};
+
+/** Reveal content once, stagger a group, or add parallax in the nearest scrolling area. */
+export function ScrollMotion({ children, index, variant, style, ...props }: ScrollMotionProps) {
+  const { parallax, reveal, staggered } = resolveScrollVariant(variant);
+  if (staggered && index === undefined) {
+    return (
+      <div {...props} style={style}>
+        {Children.map(children, (child, position) =>
+          child == null ? null : (
+            <ScrollMotion index={position} variant={variant}>
+              {child}
+            </ScrollMotion>
+          ),
+        )}
+      </div>
+    );
+  }
+  // Match motion-stagger: long lists stop adding delay after the sixth item.
+  const delayIndex = staggered ? Math.min(5, Math.max(0, index ?? 0)) : 0;
+  return (
+    <div
+      {...props}
+      data-reveal={reveal}
+      style={reveal ? ({ "--stagger-index": delayIndex, ...style } as CSSProperties) : style}
+    >
+      {parallax || reveal ? <ScrollTracker parallax={parallax} reveal={Boolean(reveal)} /> : null}
+      {/* Keep the parallax translation independent of the entrance animation. */}
+      {parallax ? <div data-parallax="">{children}</div> : children}
+    </div>
   );
-  return <span aria-hidden="true" hidden ref={useScrollWatch<HTMLSpanElement>(read)} />;
 }

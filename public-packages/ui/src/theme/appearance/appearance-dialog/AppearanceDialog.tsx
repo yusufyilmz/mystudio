@@ -5,9 +5,9 @@ import { cloneElement, isValidElement, type ReactElement, type ReactNode } from 
 import { Button } from "../../../actions/button";
 import { Dialog, DialogContent, DialogTrigger } from "../../../overlays/dialog";
 import { Typography } from "../../../typography/typography";
-import { useAppearanceText } from "../../providers/labels/appearance-config-context";
 import { AppearanceOptions } from "../appearance-options/AppearanceOptions";
 import { ControlledAppearanceOptions } from "../appearance-options/ControlledAppearanceOptions";
+import { useAppearanceText } from "../appearance-text";
 
 export type AppearanceDialogProps = {
   trigger: ReactElement;

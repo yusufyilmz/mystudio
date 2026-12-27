@@ -3,7 +3,7 @@
 import { type ReactNode, useRef, useState } from "react";
 
 import { Button } from "../../actions/button";
-import { Chip } from "../../feedback/chip";
+import { Tag } from "../../feedback/tag";
 import { SelectField, SelectItem } from "../../forms/select";
 import { SearchBar } from "../../navigation/search-bar";
 import { groupGaps } from "./layout";
@@ -71,11 +71,12 @@ function CategoryFilter({
     <fieldset className="flex min-w-0 flex-wrap gap-xs">
       <legend className="sr-only">{labels.category}</legend>
       {["", ...categories].map((category) => (
-        <Chip
+        <Tag
           className="h-auto min-h-9 min-w-0 px-sm py-xs whitespace-normal [&_button]:text-start"
           key={category}
           label={category ? caption(category) : labels.all}
           onClick={() => choose(category)}
+          presentation="chip"
           selected={category === selected}
         />
       ))}

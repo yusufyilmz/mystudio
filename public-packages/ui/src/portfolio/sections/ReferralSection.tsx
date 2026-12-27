@@ -1,6 +1,7 @@
 import type React from "react";
 
-import { PortfolioSection as Section } from "../../section/portfolio-section";
+import { SectionWithHeading } from "../../section/section-with-heading";
+import { cn } from "../../styles/cn";
 import { getPortfolioCopy } from "../languages";
 import { ReferralItem } from "./ReferralItem";
 import { referralSectionStyles } from "./referrals-styles";
@@ -10,12 +11,15 @@ export const ReferralSection: React.FC<ReferralSectionProps> = ({ referrals, lan
   const text = getPortfolioCopy(language);
   if (!referrals.length) return null;
   return (
-    <Section
-      className={referralSectionStyles.section}
-      eyebrow=""
-      sectionId="referrals"
-      subtitle={text.testimonialsSubtitle}
-      title={text.testimonials}
+    <SectionWithHeading
+      className={cn("portfolio-section", referralSectionStyles.section)}
+      headingProps={{
+        className: "section-heading",
+        description: text.testimonialsSubtitle,
+        title: text.testimonials,
+      }}
+      id="referrals"
+      width="bleed"
     >
       <ul className={referralSectionStyles.grid}>
         {referrals.map((referral) => (
@@ -24,6 +28,6 @@ export const ReferralSection: React.FC<ReferralSectionProps> = ({ referrals, lan
           </li>
         ))}
       </ul>
-    </Section>
+    </SectionWithHeading>
   );
 };

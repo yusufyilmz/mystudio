@@ -14,12 +14,16 @@ import {
 } from "./index";
 
 const execute = vi.hoisted(() => vi.fn());
-vi.mock("../../db/client", () => ({
-  database: () => ({
-    execute,
-    transaction: (run: (tx: unknown) => Promise<unknown>) => run({ execute }),
-  }),
-}));
+vi.mock(
+  import("../../db/client"),
+  () =>
+    ({
+      database: () => ({
+        execute,
+        transaction: (run: (tx: unknown) => Promise<unknown>) => run({ execute }),
+      }),
+    }) as any,
+);
 
 const studio = "studio-fitness";
 const owner = "00000000-0000-4000-8000-000000000001";

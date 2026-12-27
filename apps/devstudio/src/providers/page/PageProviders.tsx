@@ -2,14 +2,14 @@
 
 import { accountPreferenceSession, companionStorage } from "@internal/assistant/companion";
 import { getMessages, type Locale } from "@internal/config/i18n";
-import { LocaleProvider, useLocale } from "@internal/config/i18n/react";
+import { useAppLocale } from "@internal/config/i18n/react";
 import type { CompanionLayoutStorage } from "@mystudio/ui/agent-companion";
 import { PageProviders as SharedPageProviders } from "@mystudio/ui/page-shell";
 import type { ThemeProviderProps } from "@mystudio/ui/theme/providers";
 
+import type { StudioRequest } from "@/providers/requests/request-context";
 import { themeStore } from "@/stores/theme-store";
 
-import type { PageShellOptions } from "../../components/layout/types";
 import { RequestProvider } from "../requests/RequestProvider";
 
 type PageProvidersOptions = Pick<
@@ -17,7 +17,7 @@ type PageProvidersOptions = Pick<
   "accent" | "children" | "defaultMode" | "defaultTheme" | "portfolioTheme"
 > & {
   locale?: Locale;
-  request?: PageShellOptions["request"];
+  request?: StudioRequest;
 };
 
 export function PageProviders({
@@ -29,23 +29,22 @@ export function PageProviders({
   portfolioTheme,
   request,
 }: PageProvidersOptions) {
-  const inheritedLocale = useLocale();
+  const inheritedLocale = useAppLocale();
   const activeLocale = locale ?? inheritedLocale;
   return (
-    <LocaleProvider locale={activeLocale}>
-      <SharedPageProviders
-        accent={accent}
-        appearanceLabels={getMessages(activeLocale).appearance}
-        companionLayout={layouts}
-        defaultMode={defaultMode}
-        defaultPointerEffects
-        defaultTheme={defaultTheme}
-        portfolioTheme={portfolioTheme}
-        store={themeStore}
-      >
-        <RequestProvider request={request}>{children}</RequestProvider>
-      </SharedPageProviders>
-    </LocaleProvider>
+    <SharedPageProviders
+      accent={accent}
+      companionLayout={layouts}
+      defaultMode={defaultMode}
+      defaultPointerEffects
+      defaultTheme={defaultTheme}
+      locale={activeLocale}
+      messages={getMessages(activeLocale)}
+      portfolioTheme={portfolioTheme}
+      store={themeStore}
+    >
+      <RequestProvider request={request}>{children}</RequestProvider>
+    </SharedPageProviders>
   );
 }
 

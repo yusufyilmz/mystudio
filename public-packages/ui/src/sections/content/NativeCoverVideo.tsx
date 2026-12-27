@@ -5,6 +5,7 @@ import { useContext, useRef, useState } from "react";
 import { Play } from "lucide-react";
 
 import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { PassiveSectionPreview } from "./passive-section-preview";
 import { isNativeVideoSource, isSectionImage } from "./section-image";
 
@@ -17,11 +18,14 @@ export type NativeCoverVideoOptions = {
 export function NativeCoverVideo({
   captions: suppliedCaptions,
   className,
-  playLabel = "Play video",
+  playLabel: playLabelProp,
   poster: suppliedPoster,
   src,
   title,
 }: NativeCoverVideoOptions & { className: string; playLabel?: string; title: string }) {
+  const uiText = useUiText("nativeCoverVideo");
+  const playLabel = playLabelProp === undefined ? uiText("playLabel", "Play video") : playLabelProp;
+
   const passive = useContext(PassiveSectionPreview);
   const video = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
@@ -71,7 +75,6 @@ export function NativeCoverVideo({
       </video>
       {!started && (
         <Button
-          aria-label={playLabel}
           className="absolute top-1/2 left-1/2 size-12 -translate-x-1/2 -translate-y-1/2 rounded-full"
           onClick={() => {
             const element = video.current;
@@ -81,7 +84,8 @@ export function NativeCoverVideo({
                 () => element.focus(),
               );
           }}
-          size="icon"
+          size="icon-md"
+          tooltip={playLabel}
           type="button"
         >
           <Play aria-hidden="true" />

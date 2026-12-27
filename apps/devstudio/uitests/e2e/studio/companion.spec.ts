@@ -63,6 +63,76 @@ test("a member can review their own job alert and open Studio chat", async ({
   await expect(page.locator('[data-placement="floating"][data-agent="studio"]')).toHaveCount(0);
 });
 
+test("Studio chat opens beside the current page and refresh opens full chat", async ({
+  page,
+  seedOwner,
+}) => {
+  await seedOwner("chat");
+  await page.goto("/studio");
+  const launcher = page.getByRole("link", { name: "Open Studio assistant" });
+  await page.locator("main").evaluate((node) => node.setAttribute("data-chat-origin", "yes"));
+  await launcher.click();
+  const panel = page.getByRole("dialog", { name: "Studio assistant" });
+  await expect(panel).toBeVisible();
+  await expect(page.locator("main[data-chat-origin=yes]")).toHaveCount(1);
+  await expect(panel.getByRole("textbox", { name: "Your message" })).toBeVisible();
+  expect(await panel.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/\/studio$/);
+  await launcher.click();
+  await panel.getByRole("button", { exact: true, name: "Close" }).click();
+  await expect(launcher).toBeVisible();
+  await launcher.click();
+  await expect(panel).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: "Your message" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "New chat" })).toBeVisible();
+});
+
+test("Studio chat keeps unsaved profile changes and text through Back and confirmed close", async ({
+  page,
+  seedOwner,
+}) => {
+  await seedOwner("chat");
+  const calls = await mockAssistantActions(page, () => ({
+    changes: [{ field: "title", reason: "Clarify", value: JSON.stringify("Frontend engineer") }],
+    summary: "A clearer title",
+  }));
+  await page.goto("/studio");
+  const launcher = page.getByRole("link", { name: "Open Studio assistant" });
+  const panel = page.getByRole("dialog", { name: "Studio assistant" });
+  const input = panel.getByRole("textbox", { name: "Your message" });
+  const save = panel.getByRole("button", { name: "Save draft" });
+  await launcher.click();
+  await input.fill("Clarify my title");
+  await panel.getByRole("button", { name: "Send message" }).click();
+  await panel.getByRole("button", { name: "Accept all proposed changes" }).click();
+  await panel.getByRole("button", { name: "Apply selected changes to draft" }).click();
+  await expect(save).toBeEnabled();
+  await input.fill("One more detail");
+  await page.goBack();
+  await expect(launcher).toBeVisible();
+  await launcher.click();
+  await expect(input).toHaveValue("One more detail");
+  await expect(save).toBeEnabled();
+  const cancel = page.waitForEvent("dialog");
+  const pressEscape = page.keyboard.press("Escape");
+  await (await cancel).dismiss();
+  await pressEscape;
+  await expect(panel).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await panel.getByRole("button", { exact: true, name: "Close" }).click();
+  await expect(launcher).toBeVisible();
+  await launcher.click();
+  await expect(input).toHaveValue("One more detail");
+  await input.fill("");
+  expect(calls.saves).toBe(0);
+  await save.click();
+  await expect(panel.getByText(/Saved privately/)).toBeVisible();
+  expect(calls.saves).toBe(1);
+});
+
 test("a Pro owner reviews, cancels and then confirms an account setting", async ({
   page,
   seedOwner,

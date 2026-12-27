@@ -1,13 +1,18 @@
+"use client";
+
 import type * as React from "react";
 
 import { ChevronRight } from "lucide-react";
 import { Slot } from "radix-ui";
 
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 
 /** Show the current page and links to its parents. */
 function Breadcrumb(props: React.ComponentProps<"nav">) {
-  return <nav aria-label="Breadcrumb" data-slot="breadcrumb" {...props} />;
+  const uiText = useUiText("breadcrumb");
+
+  return <nav aria-label={uiText("label", "Breadcrumb")} data-slot="breadcrumb" {...props} />;
 }
 
 function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {

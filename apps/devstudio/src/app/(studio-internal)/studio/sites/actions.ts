@@ -21,7 +21,6 @@ import {
   pageForgeIdSchema,
   reservedUsernames,
 } from "@internal/types";
-import { pageForgeSiteAppearanceSchema } from "@internal/types/page";
 import { logger } from "@internal/utils/logger";
 
 import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
@@ -30,7 +29,9 @@ import {
   newPagePath,
   newSitePath,
   pagePath,
+  siteImagesPath,
   sitePath,
+  siteSettingsPath,
   sitesPath,
   starterSetupPath,
 } from "@/lib/pageforge/routes";
@@ -175,28 +176,17 @@ export async function claimSiteHandle(siteId: string, form: FormData) {
     const reserved =
       typeof input === "string" &&
       reservedUsernames.some((name) => name === input.trim().toLowerCase());
-    redirect(`${sitePath(id)}?error=${reserved ? "reserved" : "invalidHandle"}#public-handle`);
+    redirect(
+      `${siteSettingsPath(id)}?error=${reserved ? "reserved" : "invalidHandle"}#public-handle`,
+    );
   }
   try {
     await drafts.claimHandle(id, handle.data);
   } catch (error) {
-    redirect(`${sitePath(id)}?error=${reason(error)}#public-handle`);
+    redirect(`${siteSettingsPath(id)}?error=${reason(error)}#public-handle`);
   }
-  redirect(`${sitePath(id)}?handle=saved#public-handle`);
+  redirect(`${siteSettingsPath(id)}?handle=saved#public-handle`);
 }
-
-const appearanceField = z
-  .string()
-  .max(8192)
-  .transform((raw, ctx) => {
-    try {
-      return JSON.parse(raw) as unknown;
-    } catch {
-      ctx.addIssue({ code: "custom", message: "Invalid appearance settings" });
-      return z.NEVER;
-    }
-  })
-  .pipe(pageForgeSiteAppearanceSchema);
 
 export async function saveSiteSettings(siteId: string, form: FormData) {
   const drafts = await requirePageForgeBuilder();
@@ -210,22 +200,23 @@ export async function saveSiteSettings(siteId: string, form: FormData) {
       .split(/[\s,]+/)
       .filter(Boolean);
     const language = z.string().parse(form.get("language"));
-    const raw = form.get("appearance");
-    const appearance = raw === null ? site.settings.appearance : appearanceField.parse(raw);
-    await drafts.updateSiteSettings(id, {
-      ...site.settings,
-      appearance: appearance && Object.keys(appearance).length ? appearance : undefined,
-      footer: z.string().parse(form.get("footer")),
-      homePageId: z.string().parse(form.get("homePageId")) || null,
-      language,
-      navigation,
-      theme: z.enum(["system", "light", "dark"]).parse(form.get("theme")),
-      title: z.string().parse(form.get("title")),
-    });
+    await drafts.updateSiteSettings(
+      id,
+      {
+        ...site.settings,
+        footer: z.string().parse(form.get("footer")),
+        homePageId: z.string().parse(form.get("homePageId")) || null,
+        language,
+        navigation,
+
+        title: z.string().parse(form.get("title")),
+      },
+      site.settings,
+    );
   } catch (error) {
-    redirect(`${sitePath(id)}?error=${reason(error)}`);
+    redirect(`${siteSettingsPath(id)}?error=${reason(error)}`);
   }
-  redirect(`${sitePath(id)}?settings=saved#settings`);
+  redirect(`${siteSettingsPath(id)}?settings=saved#settings`);
 }
 
 export async function saveSiteTranslations(siteId: string, form: FormData) {
@@ -517,9 +508,9 @@ export async function changeImageApproval(
   try {
     await releases.setAssetApproval(id, pageForgeIdSchema.parse(assetId), approved);
   } catch (error) {
-    redirect(`${sitePath(id)}?error=${reason(error)}#images`);
+    redirect(`${siteImagesPath(id)}?error=${reason(error)}`);
   }
-  redirect(`${sitePath(id)}#images`);
+  redirect(siteImagesPath(id));
 }
 
 /** Approve or revoke a site image from the page editor without leaving it. */

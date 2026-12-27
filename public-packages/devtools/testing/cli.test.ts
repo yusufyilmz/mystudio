@@ -14,6 +14,9 @@ function testing(cwd: string, ...args: string[]) {
   );
 }
 
+// Keep the input split so running transform-mocks on this repo cannot rewrite its own fixture.
+const stringMock = ["vi", 'mock("./view", () => ({}));\n'].join(".");
+
 describe("devtools testing", () => {
   it("lists the command under the name it is run with", () => {
     const help = testing(import.meta.dirname, "--help");
@@ -26,12 +29,12 @@ describe("devtools testing", () => {
   it("previews string mocks and rewrites them only with --write", ({ onTestFinished }) => {
     const f = project();
     onTestFinished(f.cleanup);
-    const file = f.write("src/view.test.ts", 'vi.mock("./view", () => ({}));\n');
+    const file = f.write("src/view.test.ts", stringMock);
 
     const preview = testing(f.root, "transform-mocks", ".");
     expect(preview.status, preview.stderr).toBe(0);
     expect(preview.stdout).toContain("Would update src/view.test.ts");
-    expect(readFileSync(file, "utf8")).toBe('vi.mock("./view", () => ({}));\n');
+    expect(readFileSync(file, "utf8")).toBe(stringMock);
 
     const written = testing(f.root, "transform-mocks", ".", "--write");
     expect(written.status, written.stderr).toBe(0);
@@ -42,10 +45,9 @@ describe("devtools testing", () => {
     const f = project();
     onTestFinished(f.cleanup);
     f.write("pnpm-workspace.yaml", "packages: [apps/*]\n");
-    const mock = 'vi.mock("./view", () => ({}));\n';
-    f.write("apps/one/src/own.test.ts", mock);
-    f.write("apps/two/src/other.test.ts", mock);
-    f.write("apps/one/.claude/worktrees/copy/copied.test.ts", mock);
+    f.write("apps/one/src/own.test.ts", stringMock);
+    f.write("apps/two/src/other.test.ts", stringMock);
+    f.write("apps/one/.claude/worktrees/copy/copied.test.ts", stringMock);
 
     const preview = testing(join(f.root, "apps/one"), "transform-mocks", ".");
 

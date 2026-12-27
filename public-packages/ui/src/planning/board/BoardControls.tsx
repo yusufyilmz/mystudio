@@ -5,7 +5,8 @@ import { type ReactNode, useId, useRef, useState } from "react";
 import { ArrowRightLeft, Check, X } from "lucide-react";
 
 import { Button } from "../../actions/button";
-import { Textarea } from "../../forms/textarea";
+import { Input } from "../../forms/input";
+import { useUiText } from "../../layout/locale";
 import { MenuItem } from "../../overlays/menu-item";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
@@ -24,6 +25,8 @@ export function BoardMove({
   onMove,
   children,
 }: MoveProps) {
+  const uiText = useUiText("boardControls");
+
   const [open, setOpen] = useState(state === "move-open");
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useId();
@@ -38,7 +41,11 @@ export function BoardMove({
         <Button
           aria-controls={panel}
           aria-expanded={open}
-          aria-label={open ? "Close move options" : `Move ${title}`}
+          aria-label={
+            open
+              ? uiText("closeMoveOptions", "Close move options")
+              : uiText("moveTitle", "Move {title}", { title })
+          }
           disabled={state === "moving"}
           onClick={() => setOpen(!open)}
           onKeyDown={(event) => {
@@ -49,7 +56,11 @@ export function BoardMove({
           }}
           ref={trigger}
           size="icon-sm"
-          title={open ? "Close move options" : "Move card"}
+          tooltip={
+            open
+              ? uiText("closeMoveOptions", "Close move options")
+              : uiText("moveCard", "Move card")
+          }
           type="button"
           variant="ghost"
         >
@@ -67,7 +78,7 @@ export function BoardMove({
       >
         <div className="min-h-0 overflow-hidden">
           <fieldset
-            aria-label="Move card to"
+            aria-label={uiText("moveCardTo", "Move card to")}
             className="mt-1.5 flex min-w-0 flex-col gap-xs rounded-lg bg-muted p-s"
             onKeyDown={(event) => {
               if (event.key === "Escape") {
@@ -94,7 +105,7 @@ export function BoardMove({
             }}
           >
             <Typography as="p" color="muted" variant="small" weight="medium">
-              Move card to
+              {uiText("moveCardTo", "Move card to")}
             </Typography>
             {moveTargets.map((target) => {
               const current = target.id === currentColumnId;
@@ -114,7 +125,7 @@ export function BoardMove({
               );
             })}
             <Button className="self-start" onClick={close} size="sm" type="button" variant="ghost">
-              Cancel
+              {uiText("cancel", "Cancel")}
             </Button>
           </fieldset>
         </div>
@@ -131,6 +142,8 @@ export function BoardComposer({
   onCreateCard,
   onCancelCreate,
 }: Pick<BoardColumnProps, "onCreateCard" | "onCancelCreate">) {
+  const uiText = useUiText("boardControls");
+
   const [title, setTitle] = useState("");
   return (
     <form
@@ -140,9 +153,9 @@ export function BoardComposer({
         if (title.trim()) onCreateCard?.(title.trim());
       }}
     >
-      <Textarea
-        aria-label="Card title"
-        className="resize-none"
+      <Input
+        aria-label={uiText("cardTitle", "Card title")}
+        className="min-h-16 resize-none"
         onChange={(event) => setTitle(event.target.value)}
         onKeyDown={(event) => {
           if (event.nativeEvent.isComposing) return;
@@ -156,25 +169,26 @@ export function BoardComposer({
             event.currentTarget.form?.requestSubmit();
           }
         }}
-        placeholder="Enter a card title…"
+        placeholder={uiText("enterCardTitle", "Enter a card title…")}
         ref={focusTitle}
         rows={2}
+        textarea
         value={title}
       />
       <div className="flex flex-wrap gap-s">
         <Button
-          aria-label="Add card"
           disabled={!title.trim() || !onCreateCard}
           size="icon-sm"
+          tooltip={uiText("addCard", "Add card")}
           type="submit"
         >
           <Check aria-hidden />
         </Button>
         {onCancelCreate && (
           <Button
-            aria-label="Cancel"
             onClick={onCancelCreate}
             size="icon-sm"
+            tooltip={uiText("cancel", "Cancel")}
             type="button"
             variant="ghost"
           >

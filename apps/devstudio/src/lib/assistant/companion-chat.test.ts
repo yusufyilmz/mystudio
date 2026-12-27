@@ -8,10 +8,10 @@ const mock = vi.hoisted(() => ({
   quota: vi.fn(),
   workspace: vi.fn(),
 }));
-vi.mock("@/lib/auth/get-auth", () => ({ requireWorkspace: mock.workspace }));
-vi.mock("@/lib/billing/server", () => ({ readAccountBillingSummary: mock.billing }));
-vi.mock("@internal/assistant/studio", () => ({ answerStudioQuestion: mock.answer }));
-vi.mock("@internal/lib/services/rate-limits", () => ({ freeChatAllowance: mock.quota }));
+vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: mock.workspace }));
+vi.mock(import("@/lib/billing/server"), () => ({ readAccountBillingSummary: mock.billing }));
+vi.mock(import("@internal/assistant/studio"), () => ({ answerStudioQuestion: mock.answer }));
+vi.mock(import("@internal/lib/services/rate-limits"), () => ({ freeChatAllowance: mock.quota }));
 const input = {
   message: "How do I start?",
   profileId: "owner-profile",

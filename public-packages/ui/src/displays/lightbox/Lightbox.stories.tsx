@@ -105,14 +105,21 @@ export const Interaction: Story = {
     await expect(getComputedStyle(panel).borderWidth).toBe("0px");
     await expect(getComputedStyle(panel).boxShadow).toContain("0px 8px 16px");
     const previous = dialog.getByRole("button", { name: "Previous item" });
+    const next = dialog.getByRole("button", { name: "Next item" });
+    const close = dialog.getByRole("button", { name: "Close" });
+    for (const control of [previous, next, close]) {
+      await expect(control).toHaveClass("hover:bg-primary-lighter");
+      await expect(control.querySelector("svg")).toHaveStyle({ width: "24px" });
+      await expect(getComputedStyle(control).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    }
     await expect(previous).toBeDisabled();
     await expect(previous.offsetWidth).toBe(48);
-    await expect(dialog.getByRole("button", { name: "Close" }).offsetHeight).toBe(48);
+    await expect(close.offsetHeight).toBe(48);
     await userEvent.keyboard("{ArrowLeft}");
     await waitFor(async () => expect(dialog.getByText("01 / 02")).toBeVisible());
     await userEvent.keyboard("{ArrowRight}");
     await expect(dialog.getByText("02 / 02")).toBeVisible();
-    await expect(dialog.getByRole("button", { name: "Next item" })).toBeDisabled();
+    await expect(next).toBeDisabled();
     await expect(dialog.getByRole("link", { name: "Open full page" })).toBeVisible();
     await userEvent.keyboard("{ArrowRight}");
     await expect(args.onIndexChange).toHaveBeenCalledTimes(2);

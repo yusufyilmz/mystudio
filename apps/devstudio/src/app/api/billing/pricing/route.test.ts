@@ -1,10 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/env", () => ({ env: { STRIPE_PRO_CHAT_LIMIT: "100", STRIPE_PRO_EDITOR_LIMIT: "10" } }));
+vi.mock(
+  import("@/env"),
+  () =>
+    ({
+      env: { STRIPE_PRO_CHAT_LIMIT: "100", STRIPE_PRO_EDITOR_LIMIT: "10" },
+    }) as any,
+);
 
 const mocks = vi.hoisted(() => ({ allow: vi.fn(async () => true), pricing: vi.fn() }));
-vi.mock("@internal/lib/services/rate-limits", () => ({ allowPricing: mocks.allow }));
-vi.mock("@mystudio/services/billing/stripe", () => ({ publicPricing: mocks.pricing }));
+vi.mock(import("@internal/lib/services/rate-limits"), () => ({ allowPricing: mocks.allow }));
+vi.mock(import("@mystudio/services/billing/stripe"), () => ({ publicPricing: mocks.pricing }));
 
 import { GET } from "./route";
 

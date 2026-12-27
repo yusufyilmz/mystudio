@@ -1,3 +1,5 @@
+import type { UiMessages } from "@mystudio/ui/locale";
+
 import { type AppearanceMessages, appearanceEn } from "./appearance";
 import { type CalendarMessages, calendarEn } from "./calendar";
 import { type ChatMessages, chatEn } from "./chat";
@@ -20,6 +22,7 @@ export const en = {
   pages: pagesEn,
   sections: sectionsEn,
   studio: studioEn,
+  ui: {},
 };
 
 export type Messages = {
@@ -33,4 +36,5 @@ export type Messages = {
   pages: PagesMessages;
   sections: SectionsMessages;
   studio: StudioMessages;
+  ui: UiMessages;
 };

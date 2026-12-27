@@ -1,24 +1,33 @@
 // @vitest-environment jsdom
 import { type ReactNode, useContext } from "react";
 
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useCompanionLayout } from "../../chat/agent-companion/layout-storage";
+import {
+  CompanionLayoutContext,
+  useCompanionLayout,
+} from "../../chat/agent-companion/layout-storage";
 import { Mail } from "../../icons";
-import { AppearanceConfigContext } from "../../theme/providers/labels/appearance-config-context";
 import { createThemeStore } from "../../theme/providers/theme-provider/theme-store";
+import { LocaleProvider, useLocale, useLocaleMessages } from "../locale";
 import { PageProviders, type PageProvidersProps } from "./PageProviders";
 
 const store = createThemeStore({ storageKey: "page-providers:test", version: 1 });
 
-function SearchLabel() {
-  return <p>{useContext(AppearanceConfigContext).labels?.search}</p>;
-}
-
 function CompanionPosition() {
   const { layout } = useCompanionLayout("studio");
   return <p>{layout ? `${layout.x},${layout.y}` : "Default position"}</p>;
+}
+
+function Language() {
+  const locale = useLocale();
+  const messages = useLocaleMessages();
+  return (
+    <p>
+      {locale} / {messages.appearance?.search ?? "Search"}
+    </p>
+  );
 }
 
 const mount = (children: ReactNode, options: Partial<PageProvidersProps> = {}) =>
@@ -52,10 +61,50 @@ describe("PageProviders", () => {
     expect(document.documentElement.dataset.accent).toBe("violet");
   });
 
-  it("hands the host's words to the appearance controls", () => {
-    mount(<SearchLabel />, { appearanceLabels: { search: "Görünümde ara" } });
+  it("shares the page language and the whole catalog with descendants", () => {
+    const messages = { appearance: { search: "Ara" }, navigation: { home: "Ana sayfa" } };
+    const { result } = renderHook(() => ({ locale: useLocale(), messages: useLocaleMessages() }), {
+      wrapper: ({ children }) => (
+        <PageProviders defaultMode="light" locale="tr" messages={messages} store={store}>
+          {children}
+        </PageProviders>
+      ),
+    });
+    expect(result.current.locale).toBe("tr");
+    expect(result.current.messages).toBe(messages);
+  });
 
-    expect(screen.getByText("Görünümde ara")).toBeTruthy();
+  it("inherits the host catalog until the page changes language", () => {
+    const page = (locale?: string) => (
+      <LocaleProvider locale="tr" messages={{ appearance: { search: "Ara" } }}>
+        <PageProviders defaultMode="light" locale={locale} store={store}>
+          <Language />
+        </PageProviders>
+      </LocaleProvider>
+    );
+    const { rerender } = render(page());
+    expect(screen.getByText("tr / Ara")).toBeTruthy();
+    rerender(page("en"));
+    expect(screen.getByText("en / Search")).toBeTruthy();
+  });
+
+  it("keeps the host's companion storage when omitted", () => {
+    const storage = {
+      readLayout: () => ({ x: 12, y: 24 }),
+      subscribe: () => () => {},
+      writeLayout: () => {},
+    };
+    const { result } = renderHook(() => useContext(CompanionLayoutContext), {
+      wrapper: ({ children }) => (
+        <CompanionLayoutContext.Provider value={storage}>
+          <PageProviders defaultMode="light" store={store}>
+            {children}
+          </PageProviders>
+        </CompanionLayoutContext.Provider>
+      ),
+    });
+
+    expect(result.current).toBe(storage);
   });
 
   it("draws icons with the host's defaults, which an icon can still override", () => {

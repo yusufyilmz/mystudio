@@ -5,7 +5,7 @@ import { PageBanner } from "@mystudio/ui/page-banner";
 import { StudioPage } from "@mystudio/ui/studio";
 
 import { handleSubmitReviewAction } from "@/actions/chat/actions";
-import { ReviewSection } from "@/components/pageforge/portfolios/review-section";
+import { ReviewSection } from "@/features/pageforge/portfolios/review-section";
 import {
   getModeratedPortfolioUsername,
   loadPendingPortfolioReviews,
@@ -32,6 +32,7 @@ export default async function PortfolioReviewPage({
       <PageBanner
         description="Review referrals submitted for your portfolio."
         eyebrow="Portfolio moderation"
+        sticky
         title="Pending reviews"
       />
       {reviews ? (

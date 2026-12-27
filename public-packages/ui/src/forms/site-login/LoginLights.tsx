@@ -12,8 +12,8 @@ export function LoginGrain() {
       className="pointer-events-none fixed! inset-0 -z-10"
       data-light="grain"
       effect="grain"
+      fill="transparent"
       radius="none"
-      surface="transparent"
     />
   );
 }
@@ -26,8 +26,8 @@ export function LoginMesh() {
       className="pointer-events-none absolute! -inset-x-4 -inset-y-12 -z-10 opacity-30 [mask-image:radial-gradient(closest-side,black_35%,transparent)]"
       data-light="mesh"
       effect="mesh"
+      fill="transparent"
       radius="none"
-      surface="transparent"
     />
   );
 }

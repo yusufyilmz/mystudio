@@ -40,6 +40,7 @@ export function UserMenuTrigger({
     <Button
       className={cn(
         "inline-flex min-w-0 max-w-full items-center gap-s rounded-lg px-s py-xs text-left text-foreground outline-none cursor-pointer transition-colors motion-duration-fast hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-expanded:bg-muted disabled:pointer-events-none disabled:opacity-50",
+        compact && "rounded-full border-0 bg-transparent [box-shadow:none]",
         centered && "flex-col rounded-none p-sm text-center",
         className,
       )}
@@ -50,7 +51,14 @@ export function UserMenuTrigger({
       {...props}
     >
       <AccountIdentity
-        avatar={{ className: centered ? "size-16 text-2xl" : undefined, initials, src: imageSrc }}
+        avatar={{
+          className: cn(
+            centered && "size-16 text-2xl",
+            compact && "bg-primary/15 font-medium text-foreground shadow-none",
+          ),
+          initials,
+          src: imageSrc,
+        }}
         className={centered ? "items-center gap-xs" : undefined}
         compact={compact}
         name={name}

@@ -13,9 +13,10 @@ export function useActiveLink(links: readonly PageHeaderLink[]) {
   const hostDecides = links.some((link) => link.current !== undefined);
   useEffect(() => {
     if (hostDecides) return;
+    const path = links.find((link) => link.href === window.location.pathname)?.href;
     const sections = links.filter((link) => link.href.startsWith("#"));
     if (!sections.length) {
-      setFound(links.find((link) => link.href === window.location.pathname)?.href);
+      setFound(path);
       return;
     }
     const update = () => {
@@ -28,7 +29,7 @@ export function useActiveLink(links: readonly PageHeaderLink[]) {
             Number.POSITIVE_INFINITY) <=
           window.innerHeight * 0.35,
       );
-      setFound((current ?? visible[0])?.href);
+      setFound((current ?? visible[0])?.href ?? path);
     };
     update();
     window.addEventListener("scroll", update, { passive: true });

@@ -5,8 +5,10 @@ import { AuthAccessError } from "@mystudio/services/auth";
 import { requirePageForgeBuilder } from "./builder-access";
 
 const fixture = vi.hoisted(() => ({ drafts: vi.fn(), env: { PAGEFORGE_BUILDER: "false" } }));
-vi.mock("@/env", () => ({ env: fixture.env }));
-vi.mock("@internal/lib/services/pageforge-drafts", () => ({ getPageForgeDrafts: fixture.drafts }));
+vi.mock(import("@/env"), () => ({ env: fixture.env }) as any);
+vi.mock(import("@internal/lib/services/pageforge-drafts"), () => ({
+  getPageForgeDrafts: fixture.drafts,
+}));
 
 describe("PageForge builder preview access", () => {
   beforeEach(() => {

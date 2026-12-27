@@ -1,3 +1,6 @@
+"use client";
+
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 
 export type SpinnerProps = {
@@ -7,7 +10,10 @@ export type SpinnerProps = {
 };
 
 /** A CSS-only ring. The spin is decorative, so it stops under reduced motion and "none" animation. */
-export function Spinner({ label = "Loading", className }: SpinnerProps) {
+export function Spinner({ label: labelProp, className }: SpinnerProps) {
+  const uiText = useUiText("spinner");
+  const label = labelProp === undefined ? uiText("loading", "Loading") : labelProp;
+
   return (
     <span
       aria-label={label}

@@ -2,6 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { describe, expect, it, vi } from "vitest";
 
+import { AppearanceOptions } from "@mystudio/ui/appearance";
+
 import RootLayout from "./layout";
 
 vi.mock(import("next/font/local"), () => ({ default: () => ({ variable: "font" }) as any }));
@@ -16,6 +18,11 @@ describe("MyDevPortfolio root layout", () => {
     expect(html).toMatch(/<main[^>]* id="page-content"[^>]*><h1>Portfolyo<\/h1><\/main>/);
     expect(html).toContain('<html data-accent="cyan"');
     expect(html).toContain("İçeriğe geç");
+  });
+
+  it("supplies the Turkish interface catalog to shared controls", async () => {
+    const html = renderToStaticMarkup(await RootLayout({ children: <AppearanceOptions /> }));
+    expect(html).toContain("Görünümde ara");
   });
 
   it("keeps the header above the main, so the skip link passes it", async () => {

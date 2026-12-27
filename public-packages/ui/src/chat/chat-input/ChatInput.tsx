@@ -6,8 +6,9 @@ import { ArrowUp, Square } from "lucide-react";
 
 import { Button } from "../../actions/button";
 import { Input } from "../../forms/input";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
-import { AgentAvatar, type AgentAvatarActivity, type AgentAvatarAgent } from "../agent-avatar";
+import { AgentAvatar, type AgentAvatarActivity, type AgentAvatarAgent } from "../agent-companion";
 
 export type ChatInputProps = {
   value: string;
@@ -76,7 +77,6 @@ function ChatInputActions({
         </span>
       )}
       <Button
-        aria-label={busy ? stopLabel : sendLabel}
         className={cn(
           "ms-auto [@media(hover:none)]:size-11 motion-reduce:transition-none",
           stacked && "size-[39px] @max-[600px]/composer:size-11",
@@ -88,7 +88,8 @@ function ChatInputActions({
           event.preventDefault();
           onStop?.();
         }}
-        size={stacked ? "icon-lg" : "icon"}
+        size={stacked ? "icon-lg" : "icon-md"}
+        tooltip={busy ? stopLabel : sendLabel}
         type={busy ? "button" : "submit"}
       >
         {busy ? <Square aria-hidden="true" /> : <ArrowUp aria-hidden="true" />}
@@ -112,12 +113,23 @@ export function ChatInput({
   companion,
   inputRef,
   maxLength = 4000,
-  placeholder = "Ask Studio to help with your portfolio…",
-  label = "Your message",
-  sendLabel = "Send message",
-  stopLabel = "Stop generating",
+  placeholder: placeholderProp,
+  label: labelProp,
+  sendLabel: sendLabelProp,
+  stopLabel: stopLabelProp,
   className,
 }: ChatInputProps) {
+  const uiText = useUiText("chatInput");
+  const placeholder =
+    placeholderProp === undefined
+      ? uiText("askStudioHelpPortfolio", "Ask Studio to help with your portfolio…")
+      : placeholderProp;
+  const label = labelProp === undefined ? uiText("message", "Your message") : labelProp;
+  const sendLabel =
+    sendLabelProp === undefined ? uiText("sendLabel", "Send message") : sendLabelProp;
+  const stopLabel =
+    stopLabelProp === undefined ? uiText("stopLabel", "Stop generating") : stopLabelProp;
+
   const localRef = useRef<HTMLTextAreaElement>(null);
   const field = inputRef ?? localRef;
   const [focused, setFocused] = useState(false);

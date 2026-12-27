@@ -27,10 +27,9 @@ test.describe("Turkish login", () => {
     );
     await page.getByRole("button", { name: "Şifreyi göster" }).click();
     await expect(page.getByLabel("Şifre", { exact: true })).toHaveAttribute("type", "text");
-    await expect(page.getByRole("link", { name: "Gizlilik Politikası" })).toHaveAttribute(
-      "href",
-      "/auth/privacy",
-    );
+    await expect(
+      page.getByRole("main").getByRole("link", { name: "Gizlilik Politikası" }),
+    ).toHaveAttribute("href", "/auth/privacy");
     await expect(page.getByRole("button", { name: "Stüdyoyu aç →" })).toBeVisible();
   });
 });

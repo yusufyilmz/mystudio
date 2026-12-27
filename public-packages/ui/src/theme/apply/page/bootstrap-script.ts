@@ -2,11 +2,11 @@ import {
   type AppearanceMode,
   type AppearanceValues,
   appearanceAttributeName,
-  appearanceOptions,
   companionAccent,
   effectStyleKeys,
   interfaceThemePresets,
   themePreferenceAliases,
+  themePreferenceOptions,
 } from "../../variables";
 import { themeRecordScript } from "./theme-record";
 
@@ -29,10 +29,10 @@ export type ThemeBootstrapOptions = {
 
 // The script runs before any module loads, so the shared rules are embedded as lookup tables.
 const attributeNames = Object.fromEntries(
-  Object.keys(appearanceOptions).map((key) => [key, appearanceAttributeName(key)]),
+  Object.keys(themePreferenceOptions).map((key) => [key, appearanceAttributeName(key)]),
 );
 const companionAccents = Object.fromEntries(
-  appearanceOptions.companion.map((value) => [value, companionAccent(value)]),
+  themePreferenceOptions.companion.map((value) => [value, companionAccent(value)]),
 );
 
 /**
@@ -57,7 +57,7 @@ export function themeBootstrapScript({
       : mode;
     root.dataset.mode = resolved;
     root.classList.toggle("dark", resolved === "dark");
-    const options = ${JSON.stringify(appearanceOptions)};
+    const options = ${JSON.stringify(themePreferenceOptions)};
     const aliases = ${JSON.stringify(themePreferenceAliases)};
     const preferences = { ...state?.themePreferences, ...account?.themePreferences };
     const presets = ${JSON.stringify(interfaceThemePresets)};

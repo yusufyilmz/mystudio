@@ -13,13 +13,17 @@ const mocks = vi.hoisted(() => ({
   rpc: vi.fn(),
 }));
 
-vi.mock("../../db/clients/server", () => ({
-  createClient: async () => ({
-    auth: { getUser: mocks.getUser },
-    from: mocks.from,
-    rpc: mocks.rpc,
-  }),
-}));
+vi.mock(
+  import("../../db/clients/server"),
+  () =>
+    ({
+      createClient: async () => ({
+        auth: { getUser: mocks.getUser },
+        from: mocks.from,
+        rpc: mocks.rpc,
+      }),
+    }) as any,
+);
 
 const template = instantiatePageForgeTemplate({
   choices: ["intro"],

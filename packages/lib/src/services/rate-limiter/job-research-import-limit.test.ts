@@ -2,11 +2,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const evalMock = vi.hoisted(() => vi.fn());
 
-vi.mock("@upstash/redis", () => ({
-  Redis: class {
-    eval = evalMock;
-  },
-}));
+vi.mock(
+  import("@upstash/redis"),
+  () =>
+    ({
+      Redis: class {
+        eval = evalMock;
+      },
+    }) as any,
+);
 
 import { allowJobResearchImport } from "./job-research-import-limit";
 

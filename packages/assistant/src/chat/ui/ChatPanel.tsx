@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 
 import { getMessages } from "@internal/config/i18n";
-import { useLocale } from "@internal/config/i18n/react";
+import { useAppLocale } from "@internal/config/i18n/react";
 import { Button } from "@mystudio/ui/button";
 import { ChatInput } from "@mystudio/ui/chat-input";
 
@@ -48,7 +48,7 @@ export function ChatPanel({
   onClear?: () => void;
   disabled?: boolean;
 }) {
-  const locale = useLocale();
+  const locale = useAppLocale();
   const { chatWindow } = getMessages(locale).chat;
   const thread = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -60,7 +60,7 @@ export function ChatPanel({
         <h2 className="text-lg font-semibold" id={titleId}>
           {title}
         </h2>
-        <Button aria-label={closeLabel} onClick={onClose} presentation="icon" variant="ghost">
+        <Button onClick={onClose} size="icon-lg" tooltip={closeLabel} variant="ghost">
           <X aria-hidden="true" />
         </Button>
       </header>

@@ -67,25 +67,23 @@ const TrelloCardComponent: FC<TrelloCardComponentProps> = ({
           {showActions && (
             <Flex gap="xs">
               <Button
-                aria-label="Edit card"
                 onClick={(e: any) => {
                   e.stopPropagation();
                   onCardEdit(card);
                 }}
-                presentation="icon"
-                size="sm"
+                size="icon-sm"
+                tooltip="Edit card"
                 variant="ghost"
               >
                 ✏️
               </Button>
               <Button
-                aria-label="Delete card"
                 onClick={(e: any) => {
                   e.stopPropagation();
                   onCardDelete(card.id);
                 }}
-                presentation="icon"
-                size="sm"
+                size="icon-sm"
+                tooltip="Delete card"
                 variant="ghost"
               >
                 🗑️
@@ -246,7 +244,7 @@ const TrelloListComponent: FC<TrelloListComponentProps> = ({
               disabled={!newCardName.trim() || isAddingCard}
               onClick={handleAddCard}
               size="sm"
-              variant="default"
+              variant="primary"
             >
               {isAddingCard ? "Adding..." : "Add Card"}
             </Button>
@@ -388,7 +386,7 @@ export const TrelloBoardView: FC<TrelloBoardViewProps> = ({ trelloService, board
       {/* Board Header */}
       <Flex align="center" gap="none" justify="between">
         <Flex align="center" gap="md">
-          <Button aria-label="Go back" onClick={onBack} presentation="icon" variant="ghost">
+          <Button onClick={onBack} size="icon-lg" tooltip="Go back" variant="ghost">
             ←
           </Button>
           <Typography as="h1" variant="h1">
@@ -458,7 +456,7 @@ export const TrelloBoardView: FC<TrelloBoardViewProps> = ({ trelloService, board
               <Button
                 onClick={() => window.open(board.url, "_blank", "noopener,noreferrer")}
                 size="sm"
-                variant="default"
+                variant="primary"
               >
                 Add Lists in Trello
               </Button>

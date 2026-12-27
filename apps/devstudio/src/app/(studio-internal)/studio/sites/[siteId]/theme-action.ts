@@ -1,7 +1,7 @@
 "use server";
 
 import { PageForgePersistenceError } from "@internal/lib/services/pageforge-drafts";
-import { pageForgeIdSchema, pageForgeSiteAppearanceSchema } from "@internal/types/page";
+import { pageForgeIdSchema, pageForgeSectionThemeSchema } from "@internal/types/page";
 
 import { requirePageForgeBuilder } from "@/lib/pageforge/access/builder-access";
 
@@ -9,14 +9,25 @@ export async function saveSiteTheme(siteId: string, expected: unknown, proposed:
   const drafts = await requirePageForgeBuilder();
   try {
     const id = pageForgeIdSchema.parse(siteId);
-    const previous = pageForgeSiteAppearanceSchema.parse(expected);
-    const appearance = pageForgeSiteAppearanceSchema.parse(proposed);
+    const previous = pageForgeSectionThemeSchema.parse(expected);
+    const next = pageForgeSectionThemeSchema.parse(proposed);
     const site = await drafts.readSite(id);
-    if (!site || !appearance.theme) return "failed" as const;
-    const current = JSON.stringify(site.settings.appearance ?? {});
-    if (current === JSON.stringify(appearance)) return "saved" as const;
-    if (current !== JSON.stringify(previous)) return "stale" as const;
-    await drafts.updateSiteSettings(id, { ...site.settings, appearance }, site.settings);
+    if (!site) return "failed" as const;
+    const serialize = (value: typeof next) =>
+      JSON.stringify(pageForgeSectionThemeSchema.parse({ ...value, mode: value.mode ?? "system" }));
+    const current = serialize({ ...site.settings.appearance, mode: site.settings.theme });
+    if (current === serialize(next)) return "saved" as const;
+    if (current !== serialize(previous)) return "stale" as const;
+    const { mode = "system", ...appearance } = next;
+    await drafts.updateSiteSettings(
+      id,
+      {
+        ...site.settings,
+        appearance: Object.keys(appearance).length ? appearance : undefined,
+        theme: mode,
+      },
+      site.settings,
+    );
     return "saved" as const;
   } catch (error) {
     if (error instanceof PageForgePersistenceError && error.code === "40001")

@@ -1,4 +1,4 @@
-import { SitesView } from "@/components/pageforge/site-builder/SitesView";
+import { SitesView } from "@/features/pageforge/site-builder/SitesView";
 import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
 import { requirePageForgeBuilder } from "@/lib/pageforge/access/builder-access";
 

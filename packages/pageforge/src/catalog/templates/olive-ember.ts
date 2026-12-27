@@ -46,8 +46,8 @@ export function oliveEmberHome(): PageForgePageDraft {
           kit.button("Opening hours", { anchor: "visit", type: "anchor" }, "outline"),
         ],
         eyebrow: "A seasonal neighbourhood restaurant",
+        size: "lg",
         title: "Fire, olive oil and whatever came in this morning.",
-        variant: "display-lg",
       },
     },
   );
@@ -81,8 +81,8 @@ export function oliveEmberHome(): PageForgePageDraft {
       header: {
         description:
           "One oven, oak and olive wood, lit at noon. Bread first, then everything else.",
+        size: "lg",
         title: "Everything starts at the hearth.",
-        variant: "display-sm",
       },
     },
     {
@@ -101,7 +101,7 @@ export function oliveEmberHome(): PageForgePageDraft {
           visit("Book", "Call or write ahead", "A good idea for six or more"),
         ]),
       ],
-      header: { title: "Come in", variant: "display-sm" },
+      header: { size: "lg", title: "Come in" },
     },
   );
   return kit.page("Home", { theme });
@@ -116,8 +116,8 @@ export function oliveEmberMenu(): PageForgePageDraft {
       header: {
         description:
           "Served Tuesday to Sunday. V vegetarian · GF gluten free · prices include service.",
+        size: "lg",
         title: "Menu",
-        variant: "display-lg",
       },
     },
   );

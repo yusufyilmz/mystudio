@@ -20,7 +20,7 @@ import {
   Rows2,
   Type,
 } from "@mystudio/ui/icons";
-import { SegmentedControl } from "@mystudio/ui/segmented-control";
+import { ToggleGroup } from "@mystudio/ui/toggle-group";
 
 import { isHidden } from "./fixtures";
 import { type Insert, insertion, inserts } from "./inserts";
@@ -70,10 +70,11 @@ export function InsertTray({
     <section aria-label="Insert content" className={styles.tray}>
       {docked && <h2 className="text-sm font-semibold">Add content</h2>}
       <div className={styles.bar}>
-        <SegmentedControl
+        <ToggleGroup
           aria-label="Insert type"
           onValueChange={setKind}
           options={["Blocks", "Layouts", "Sections"].map((value) => ({ label: value, value }))}
+          type="required"
           value={kind}
         />
         <div className="flex items-center gap-xs">
@@ -98,11 +99,9 @@ export function InsertTray({
           {!docked && (
             <Button
               aria-expanded
-              aria-label="Collapse tray"
               onClick={() => setCollapsed(true)}
-              presentation="icon"
-              size="sm"
-              title="Collapse tray"
+              size="icon-sm"
+              tooltip="Collapse tray"
               variant="ghost"
             >
               <ChevronDown />

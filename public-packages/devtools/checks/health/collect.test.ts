@@ -9,7 +9,7 @@ import { markdown, prSummary, writePrSummary } from "./report.ts";
 import { result, saveResult } from "./result.ts";
 import * as turbo from "./turbo.ts";
 
-vi.mock("./turbo.ts", () => ({ turboChecks: vi.fn() }));
+vi.mock(import("./turbo.ts"), () => ({ turboChecks: vi.fn() }));
 
 describe("health collection", () => {
   it("writes the public summary only to the caller's output file", ({ onTestFinished }) => {

@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { themeStorage } from "@/lib/account/theme-storage";
 
 import { AppLayout } from "./AppLayout";
+import { RouteFrame } from "./RouteFrame";
 
 describe("AppLayout", () => {
   it("renders a dark Platform first paint only when the host sets those defaults", () => {
@@ -26,6 +27,7 @@ describe("AppLayout", () => {
       </AppLayout>,
     );
     expect(platform).toContain('class="dark"');
+    expect(platform).toContain('data-platform="mystudio"');
     expect(platform).toContain('data-theme="platform"');
     expect(platform).not.toContain('data-brand="platform"');
     expect(platform).toContain('data-mode="dark"');
@@ -80,15 +82,16 @@ describe("AppLayout", () => {
       <AppLayout
         appearance={{ accent: "cyan", defaultTheme: "light" }}
         documentLanguage="tr"
-        footer={<footer>Bottom</footer>}
-        header={<header>Top</header>}
-        skipLabel="İçeriğe geç"
+        locale="tr"
       >
-        <div data-content />
+        <RouteFrame footer={<footer>Bottom</footer>} header={<header>Top</header>}>
+          <div data-content />
+        </RouteFrame>
       </AppLayout>,
     );
 
     expect(html.match(/<main/g)).toHaveLength(1);
+    expect(html.match(/data-slot="mouse-circle"/g)).toHaveLength(1);
     expect(html).toContain('href="#page-content"');
     expect(html).toContain("İçeriğe geç</a>");
     expect(html.indexOf("<header>")).toBeLessThan(html.indexOf("<main"));

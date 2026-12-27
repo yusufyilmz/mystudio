@@ -14,6 +14,25 @@ const owner = {
 
 describe("Footer", () => {
   afterEach(cleanup);
+  it("lets a host route individual footer links", () => {
+    render(
+      <Footer
+        groups={[
+          {
+            links: [
+              {
+                href: "/studio",
+                label: "Workspace",
+                linkAs: (props: React.ComponentProps<"a">) => <a {...props} data-router="yes" />,
+              },
+            ],
+            title: "Account",
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "Workspace" }).getAttribute("data-router")).toBe("yes");
+  });
 
   it("exports the page footer with its language slot", () => {
     render(<PageFooter brand="Example" language={<button type="button">Language</button>} />);

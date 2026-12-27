@@ -1,3 +1,4 @@
+export * from "../typography/section-heading";
 export * from "./collection-grid";
 export * from "./content-group";
 export { PortfolioSection } from "./portfolio-section";
@@ -11,9 +12,8 @@ export * from "./section-content";
 export * from "./section-footer";
 export { SectionFrame, sectionFrameProseClassName } from "./section-frame";
 export { SectionGrid } from "./section-grid";
-export * from "./section-header";
-export * from "./section-heading";
 export { SectionItemCard } from "./section-item-card";
 export { SectionTabs } from "./section-tabs";
+export { SectionWithHeading } from "./section-with-heading";
 export * from "./split-layout";
 export type * from "./types";

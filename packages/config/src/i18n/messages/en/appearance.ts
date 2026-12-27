@@ -13,7 +13,6 @@ export const appearanceEn = {
   empty: "No settings found. Try “shadow” or “corners”.",
   hideCompanion: "Hide companion",
   lightTheme: "Switch to light theme",
-  locale: "en",
   mode: "Mode",
   names: {
     "Ambient shadow": "Ambient shadow",
@@ -217,6 +216,7 @@ export const appearanceEn = {
   searchPlaceholder: "Search settings…",
   selected: "{count} selected",
   showCompanion: "Show companion",
+  systemTheme: "Follow system theme",
   themeSettings: "Theme settings",
 };
 

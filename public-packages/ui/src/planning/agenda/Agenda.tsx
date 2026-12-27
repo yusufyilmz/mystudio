@@ -1,12 +1,15 @@
+"use client";
+
 import type { ComponentProps, ReactNode } from "react";
 
-import { Plus } from "lucide-react";
+import { CalendarDays, Plus } from "lucide-react";
 
 import { Button } from "../../actions/button";
 import { Card } from "../../cards/card";
+import { useUiText } from "../../layout/locale";
+import { ViewState } from "../../layout/page-variants/ViewState";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
-import { PlanningEmpty } from "../PlanningEmpty";
 import { AgendaEntry, type AgendaEntryState } from "./AgendaEntry";
 
 export type AgendaEntryItem = {
@@ -50,8 +53,8 @@ export type AgendaProps = Omit<ComponentProps<"section">, "children"> & {
 export function Agenda({
   className,
   date,
-  emptyLabel = "Your day is clear. Add an event when you need it.",
-  emptyTitle = "Nothing planned",
+  emptyLabel: emptyLabelProp,
+  emptyTitle: emptyTitleProp,
   entries,
   layout = "wide",
   onNewEvent,
@@ -62,6 +65,14 @@ export function Agenda({
   title,
   ...props
 }: AgendaProps) {
+  const uiText = useUiText("agenda");
+  const emptyLabel =
+    emptyLabelProp === undefined
+      ? uiText("emptyLabel", "Your day is clear. Add an event when you need it.")
+      : emptyLabelProp;
+  const emptyTitle =
+    emptyTitleProp === undefined ? uiText("emptyTitle", "Nothing planned") : emptyTitleProp;
+
   const compact = layout === "compact";
   return (
     <section className={className} data-layout={layout} data-slot="agenda" {...props}>
@@ -76,18 +87,28 @@ export function Agenda({
             </Typography>
           </div>
           {onNewEvent ? (
-            <Button aria-label="New event" onClick={onNewEvent} size={compact ? "icon-lg" : "lg"}>
+            <Button
+              onClick={onNewEvent}
+              size={compact ? "icon-lg" : "lg"}
+              tooltip={uiText("newEvent", "New event")}
+            >
               <Plus aria-hidden />
-              {compact ? null : "New event"}
+              {compact ? null : uiText("newEvent", "New event")}
             </Button>
           ) : null}
         </header>
         {entries.length === 0 ? (
-          <PlanningEmpty
-            actionLabel="Add event"
+          <ViewState
+            actions={
+              onNewEvent ? (
+                <Button onClick={onNewEvent}>{uiText("addEvent", "Add event")}</Button>
+              ) : undefined
+            }
             description={emptyLabel}
-            onAction={onNewEvent}
+            icon={<CalendarDays />}
+            layout="stack"
             title={emptyTitle}
+            type="ghost"
           />
         ) : (
           <ul className="flex flex-col divide-y divide-border">
@@ -112,7 +133,7 @@ export function Agenda({
             <span className="text-xs text-muted-foreground">{timezone}</span>
             {onViewCalendar ? (
               <Button className="h-10" onClick={onViewCalendar} variant="ghost">
-                View calendar
+                {uiText("viewCalendar", "View calendar")}
               </Button>
             ) : null}
           </footer>

@@ -5,9 +5,13 @@ import { PageForgePersistenceError } from "@internal/lib/services/pageforge-draf
 import { saveSiteTheme } from "./theme-action";
 
 const mocks = vi.hoisted(() => ({ readSite: vi.fn(), updateSiteSettings: vi.fn() }));
-vi.mock("@/lib/pageforge/access/builder-access", () => ({
-  requirePageForgeBuilder: async () => mocks,
-}));
+vi.mock(
+  import("@/lib/pageforge/access/builder-access"),
+  () =>
+    ({
+      requirePageForgeBuilder: async () => mocks,
+    }) as any,
+);
 const siteId = "10000000-0000-4000-8000-000000000001";
 const settings = {
   appearance: { brand: "burgundy", theme: "winter" },
@@ -36,6 +40,19 @@ describe("site theme selection", () => {
     },
   );
 
+  it("saves mode alone and rejects a stale mode even when appearance matches", async () => {
+    mocks.readSite.mockResolvedValue({
+      settings: { ...settings, appearance: undefined, theme: "light" },
+    });
+    expect(await saveSiteTheme(siteId, { mode: "system" }, { mode: "dark" })).toBe("stale");
+    expect(mocks.updateSiteSettings).not.toHaveBeenCalled();
+    expect(await saveSiteTheme(siteId, { mode: "light" }, { mode: "dark" })).toBe("saved");
+    expect(mocks.updateSiteSettings).toHaveBeenCalledWith(
+      siteId,
+      expect.objectContaining({ theme: "dark" }),
+      expect.objectContaining({ theme: "light" }),
+    );
+  });
   it("rejects foreign sites, unexpected theme values and stale settings", async () => {
     mocks.readSite.mockResolvedValueOnce(null);
     const next = { theme: "canopy" };

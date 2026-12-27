@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 
+import { accentLine } from "../../styles/accent-line";
 import { cn } from "../../styles/cn";
 
 export type PaperRadius = "lg" | "xl";
@@ -74,7 +75,7 @@ export function Paper({
       {showAccent ? (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-1 h-0.5 rounded-t-[inherit] bg-linear-to-r from-primary via-primary/55 to-transparent"
+          className={`pointer-events-none absolute inset-x-0 top-0 z-1 h-0.5 rounded-t-[inherit] ${accentLine}`}
           data-slot="paper-accent"
         />
       ) : null}

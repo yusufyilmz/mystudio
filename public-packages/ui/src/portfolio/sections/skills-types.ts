@@ -10,6 +10,7 @@ export interface SkillCategoryItemProps {
   skills: PortfolioSkill[];
 }
 export interface SkillSectionProps {
+  className?: string;
   language?: PortfolioLanguage;
   skills: Record<string, PortfolioSkill[]>;
 }

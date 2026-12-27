@@ -30,6 +30,7 @@ const meta = {
     visible: true,
   },
   component: SimpleSectionPanel,
+  title: "PageForge/Page Builder/Simple Section Panel",
 } satisfies Meta<typeof SimpleSectionPanel>;
 export default meta;
 type Story = StoryObj<typeof meta>;

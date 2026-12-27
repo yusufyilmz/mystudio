@@ -1,0 +1,18 @@
+@layer components {
+  /* Divide adjacent destinations in a column, leaving headings and tile grids alone. */
+  [class~="flex-col"]
+    > [data-slot="navigation-menu-destination"]
+    + [data-slot="navigation-menu-destination"] {
+    position: relative;
+
+    &::before {
+      position: absolute;
+      inset-inline: var(--spacing-sm);
+      top: calc(-1 * var(--spacing-xs));
+      height: 1px;
+      pointer-events: none;
+      content: "";
+      background: color-mix(in srgb, var(--border) 60%, transparent);
+    }
+  }
+}

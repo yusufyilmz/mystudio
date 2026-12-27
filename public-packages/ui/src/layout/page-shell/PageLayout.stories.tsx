@@ -1,6 +1,7 @@
+import { useState } from "react";
+
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ArrowUpRight } from "lucide-react";
-import { expect, waitFor } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 
 import { exampleFooter, turkishLayout } from "../../__mocks__/layout.fixtures";
 import { StoryGallery } from "../../__mocks__/StoryGallery";
@@ -8,13 +9,11 @@ import { Button } from "../../actions/button";
 import { ToastProvider, useToast } from "../../feedback/toast";
 import { Brand } from "../../navigation/brand";
 import { LanguageSelector } from "../../navigation/language-selector";
-import { UserMenuTrigger } from "../../navigation/profile-menu";
-import { SearchBar } from "../../navigation/search-bar";
 import { SkipLink } from "../../navigation/skip-link/SkipLink";
-import { ThemeSettingsToggle } from "../../theme/controls";
 import { appearanceOptions } from "../../theme/variables";
 import { PageFooter } from "../footer";
 import { PageHeader } from "../header/PageHeader";
+import { PageState } from "../page-variants/PageState";
 import { PageLayout } from "./PageLayout";
 
 const sections = [
@@ -53,66 +52,72 @@ const languages = [
   { code: "TR", label: "Türkçe", value: "tr" },
 ];
 
-const language = (value: "en" | "tr", compact?: boolean) => (
-  <LanguageSelector
-    options={languages}
-    presentation={compact ? "compact" : undefined}
-    value={value}
-  />
-);
+const profile = {
+  groups: [{ id: "studio", items: [{ href: "/studio", label: "My studio" }] }],
+  initials: "AR",
+  name: "Alex Rivera",
+};
 
 const brand = <Brand aria-label="MyStudio" className="max-[560px]:[&>span]:hidden" href="/" />;
 
 function platformHeader({
-  locale = "en",
   links = ["Examples", "Themes", "Questions"],
   navigation = "Main navigation",
   action = "Sign in",
+  signedIn = false,
 } = {}) {
   return (
     <PageHeader
-      actions={
-        <Button href="/login" size="lg" variant="outline">
-          {action}
-          <ArrowUpRight aria-hidden="true" size={14} />
-        </Button>
-      }
       brand={brand}
-      closeLabel="Close menu"
       context="public"
-      links={links.map((label) => ({ href: `#${label}`, label }))}
-      menuLabel="Open navigation"
-      navigationLabel={navigation}
-      settings={
-        <>
-          <div className="hidden md:block">{language(locale === "tr" ? "tr" : "en", true)}</div>
-          <ThemeSettingsToggle />
-        </>
-      }
+      navigation={{
+        items: links.map((label) => ({ href: `#${label}`, label })),
+        label: navigation,
+        mobile: { closeLabel: "Close menu", label: "Open navigation" },
+      }}
+      profileMenu={profile}
+      signedIn={signedIn}
+      signIn={{ href: "/login", label: action }}
+      theme
     />
   );
 }
 
-const studioHeader = (search?: React.ReactNode) => (
+const studioHeader = (onSearch?: (query: string) => void) => (
   <PageHeader
-    actions={<UserMenuTrigger initials="AR" name="Alex Rivera" subtitle="Pro plan" />}
     brand={brand}
-    closeLabel="Close menu"
     context="studio"
-    links={[
-      { href: "/studio", label: "Workspace" },
-      { href: "/studio/sites", label: "Sites" },
-      { href: "/#questions", label: "Help" },
-    ]}
-    menuLabel="Studio navigation"
-    navigationLabel="Studio navigation"
-    search={search}
-    settings={<ThemeSettingsToggle />}
+    navigation={{
+      items: [
+        { href: "/studio", label: "Workspace" },
+        { href: "/studio/sites", label: "Sites" },
+        { href: "/#questions", label: "Help" },
+      ],
+      label: "Studio navigation",
+      mobile: { closeLabel: "Close menu" },
+    }}
+    onSearch={onSearch}
+    profileMenu={profile}
+    searchLabels={{ close: "Close search", search: "Search Studio" }}
+    signedIn
+    theme
   />
 );
 
 const footer = (accountHref: string) => (
-  <PageFooter footerGroups={exampleFooter(accountHref)} variant="platform" />
+  <PageFooter
+    appearance
+    footerGroups={exampleFooter(accountHref)}
+    language={
+      <LanguageSelector
+        defaultValue="en"
+        options={languages}
+        presentation="compact"
+        variant="ghost"
+      />
+    }
+    variant="platform"
+  />
 );
 
 const meta = {
@@ -130,7 +135,6 @@ const meta = {
     theme: { control: "select", options: appearanceOptions.theme },
   },
   component: PageLayout,
-  // The layout shows notifications, so it always sits inside their provider.
   decorators: [
     (Story) => (
       <ToastProvider>
@@ -147,7 +151,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvasElement.textContent).not.toContain("`");
     await expect(canvas.getByRole("main")).toHaveAttribute("id", "page-content");
     await expect(canvas.getByRole("link", { name: "Skip to content" })).toHaveAttribute(
       "href",
@@ -157,7 +162,7 @@ export const Default: Story = {
 };
 
 export const SignedIn: Story = {
-  args: { footer: footer("/avery/edit"), header: platformHeader({ action: "My studio" }) },
+  args: { footer: footer("/avery/edit"), header: platformHeader({ signedIn: true }) },
 };
 
 export const Turkish: Story = {
@@ -165,17 +170,24 @@ export const Turkish: Story = {
     children: heading("Web sitesi örnekleri"),
     footer: (
       <PageFooter
+        appearance
         footerGroups={turkishLayout.footerGroups}
         footerLabels={turkishLayout.footerLabels}
         homeHref={turkishLayout.homeHref}
-        language={language("tr")}
+        language={
+          <LanguageSelector
+            defaultValue="tr"
+            options={languages}
+            presentation="compact"
+            variant="ghost"
+          />
+        }
         variant="platform"
       />
     ),
     header: platformHeader({
       action: "Giriş yap",
       links: ["Örnekler", "Temalar", "Sorular"],
-      locale: "tr",
       navigation: "Ana menü",
     }),
     lang: "tr",
@@ -198,7 +210,7 @@ export const StudioSearch: Story = {
   args: {
     children: heading("Your sites"),
     footer: footer("/studio"),
-    header: studioHeader(<SearchBar aria-label="Search Studio" placeholder="Design system" />),
+    header: studioHeader(fn()),
   },
 };
 
@@ -225,12 +237,140 @@ export const Themed: Story = {
   },
 };
 
+const recoveryFrame = {
+  children: <PageState variant="not-found" />,
+  footer: <footer className="p-sm">Help</footer>,
+  header: <header className="p-md">Workspace</header>,
+};
+
+async function checkRecoveryFrame(root: HTMLElement) {
+  const view = within(root);
+  const main = view.getByRole("main").getBoundingClientRect();
+  const region = view.getByRole("region").getBoundingClientRect();
+  await expect(Math.abs(main.height - region.height)).toBeLessThanOrEqual(1);
+  await expect(Math.abs(main.width - region.width)).toBeLessThanOrEqual(1);
+  await waitFor(() => {
+    const rect = view.getByRole("region").firstElementChild?.getBoundingClientRect();
+    if (!rect) throw new Error("Missing message panel");
+    expect(Math.abs(rect.top + rect.bottom - main.top - main.bottom)).toBeLessThanOrEqual(2);
+  });
+  const footer = view.getByRole("contentinfo").getBoundingClientRect();
+  const header = view.getByText("Workspace").getBoundingClientRect();
+  await expect(Math.abs(footer.bottom - header.top - root.clientHeight)).toBeLessThanOrEqual(1);
+  await expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+}
+
+export const RouteState: Story = {
+  args: recoveryFrame,
+  play: async ({ canvas }) => checkRecoveryFrame(canvas.getByTestId("preview")),
+  render: (args) => (
+    <div className="h-[667px] w-[375px] max-w-full" data-testid="preview">
+      <PageLayout {...args} className="h-full" />
+    </div>
+  ),
+};
+
+export const RouteStateWithMotion: Story = {
+  args: { ...recoveryFrame, scrollVariant: ["reveal", "parallax"] },
+  play: async ({ canvas }) => checkRecoveryFrame(canvas.getByTestId("preview")),
+  render: (args) => (
+    <div className="h-[900px] w-full max-w-[1440px]" data-testid="preview">
+      <PageLayout {...args} className="h-full" />
+    </div>
+  ),
+};
+
+function RecoverablePage() {
+  const [failed, setFailed] = useState(true);
+  return (
+    <PageLayout {...recoveryFrame} className="h-full" embed>
+      {failed ? (
+        <PageState
+          actions={<Button onClick={() => setFailed(false)}>Try again</Button>}
+          title="Projects couldn’t load"
+          variant="load-error"
+        />
+      ) : (
+        <>
+          <h1>Projects</h1>
+          <PageState title="Showing saved projects" variant="offline" />
+        </>
+      )}
+    </PageLayout>
+  );
+}
+
+export const RetryRoute: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await checkRecoveryFrame(canvas.getByTestId("preview"));
+    await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
+    const main = canvas.getByRole("main");
+    await expect(getComputedStyle(main).display).toBe("block");
+    await expect(canvas.getByRole("heading", { level: 1 })).toHaveTextContent("Projects");
+    await expect(canvas.getByRole("region").clientHeight).toBeLessThan(main.clientHeight);
+  },
+  render: () => (
+    <div className="h-[667px]" data-testid="preview">
+      <RecoverablePage />
+    </div>
+  ),
+};
+
 export const WithEffects: Story = {
   args: {
-    background: { dots: "fine", effect: "orbit", overlay: "primary" },
+    background: { dots: "fine", effect: "orbit", lighting: "ambient", overlay: "primary" },
+    foreground: { pointerCircle: true, scrollProgress: true, scrollToTop: true },
     navigator: { items: sections, label: "On this page" },
-    scroll: { progress: true, toTop: true },
-    surface: { lighting: "ambient" },
+  },
+  play: async ({ canvasElement }) => {
+    const backdrop = canvasElement.querySelector("[data-page-background]");
+    await expect(backdrop).toHaveAttribute("data-effect", "orbit");
+    await expect(backdrop?.querySelector('[data-lighting="ambient"]')).toBeInTheDocument();
+    await expect(canvasElement.querySelector('[data-slot="mouse-circle"]')).toBeInTheDocument();
+  },
+};
+
+/** Page controls stay outside the animated sections and share a single floating button. */
+export const ScrollSections: Story = {
+  args: {
+    background: { dots: "fine", effect: "aurora" },
+    children: sections.map(({ id, title }, index) => (
+      <section
+        className="grid min-h-svh content-center gap-md border-b border-border px-xl sm:px-2xl"
+        id={id}
+        key={id}
+      >
+        <p className="font-mono text-sm text-muted-foreground">
+          0{index + 1} / 0{sections.length}
+        </p>
+        <h2 className="text-5xl font-semibold tracking-tight sm:text-7xl">{title}</h2>
+        <p className="max-w-md text-lg text-muted-foreground">
+          {index === 0
+            ? "I design tools for independent publishers, from editorial systems to reading apps."
+            : "Have a project in mind? Write to hello@example.com."}
+        </p>
+      </section>
+    )),
+    footer: undefined,
+    foreground: {
+      scrollButton: sections.map(({ id }) => id),
+      scrollProgress: true,
+      scrollToTop: true,
+    },
+    header: undefined,
+    scrollVariant: ["staggered", "sweep"],
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const main = canvas.getByRole("main");
+    await expect(main.querySelectorAll('[data-reveal="sweep"]')).toHaveLength(sections.length);
+    await expect(canvasElement.querySelector('[data-slot="scroll-progress"]')).toBeInTheDocument();
+    await expect(canvasElement.querySelector('[data-slot="scroll-to-top"]')).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Scroll to next section" }));
+    const back = await canvas.findByRole("button", { name: "Scroll to top" });
+    await userEvent.click(back);
+    await expect(
+      await canvas.findByRole("button", { name: "Scroll to next section" }),
+    ).toBeVisible();
   },
 };
 
@@ -238,7 +378,7 @@ export const Notification: Story = {
   args: { children: <SaveButton /> },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(canvas.getByText("Changes saved")).toBeVisible());
+    await waitFor(() => expect(within(document.body).getByText("Changes saved")).toBeVisible());
   },
 };
 

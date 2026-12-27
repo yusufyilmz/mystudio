@@ -6,8 +6,7 @@ import { type LucideIcon, RotateCcw } from "lucide-react";
 
 import { Button } from "../../../actions/button";
 import { SearchBar } from "../../../navigation/search-bar";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../../../overlays/tooltip";
-import { useAppearanceText } from "../../providers/labels/appearance-config-context";
+import { useAppearanceText } from "../appearance-text";
 import { type CategoryTab, categoryName } from "./categories";
 
 /** Search, reset and, when the panel is tabbed, the category tabs. */
@@ -45,20 +44,15 @@ export function AppearanceToolbar({
           value={search}
         />
         {onReset && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                aria-label={text.reset}
-                onClick={onReset}
-                presentation="icon"
-                type="button"
-                variant="ghost"
-              >
-                <RotateCcw aria-hidden />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>{text.reset}</TooltipContent>
-          </Tooltip>
+          <Button
+            onClick={onReset}
+            size="icon-lg"
+            tooltip={text.reset}
+            type="button"
+            variant="ghost"
+          >
+            <RotateCcw aria-hidden />
+          </Button>
         )}
       </div>
       {tabs && (
@@ -73,7 +67,7 @@ export function AppearanceToolbar({
               key={label}
               onClick={() => onSelect(label)}
               type="button"
-              variant="unstyled"
+              unstyled
             >
               <Icon aria-hidden="true" size={15} />
               {categoryName(label, builder, text)}

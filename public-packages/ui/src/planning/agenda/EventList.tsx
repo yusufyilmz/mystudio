@@ -1,4 +1,7 @@
+"use client";
+
 import { Card } from "../../cards/card";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 
@@ -24,9 +27,13 @@ export function EventList({
   title,
   description,
   events,
-  emptyLabel = "No events",
+  emptyLabel: emptyLabelProp,
   className,
 }: EventListProps) {
+  const uiText = useUiText("eventList");
+  const emptyLabel =
+    emptyLabelProp === undefined ? uiText("emptyLabel", "No events") : emptyLabelProp;
+
   return (
     <Card
       className={cn("overflow-hidden rounded-lg border-border", className)}

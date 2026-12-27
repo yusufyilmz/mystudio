@@ -9,27 +9,41 @@ const mocks = vi.hoisted(() => ({
   update: vi.fn(),
   workspace: vi.fn(),
 }));
-vi.mock("@/lib/auth/get-auth", () => ({ requireWorkspace: mocks.workspace }));
-vi.mock("../access/builder-access", () => ({
-  requirePageForgeBuilder: async () => ({
-    readSite: mocks.site,
-    updateSiteSettings: mocks.update,
-  }),
+vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: mocks.workspace }));
+vi.mock(
+  import("../access/builder-access"),
+  () =>
+    ({
+      requirePageForgeBuilder: async () => ({
+        readSite: mocks.site,
+        updateSiteSettings: mocks.update,
+      }),
+    }) as any,
+);
+vi.mock(import("@internal/lib/services/rate-limits"), () => ({
+  allowStudioAssistant: async () => true,
 }));
-vi.mock("@internal/lib/services/rate-limits", () => ({ allowStudioAssistant: async () => true }));
-vi.mock("@/lib/billing/server", () => ({
-  createPremiumUsage: () => ({
-    cancel: vi.fn(),
-    finish: vi.fn(async () => undefined),
-    reserve: mocks.bill,
-  }),
-  premiumAiConfigured: () => true,
-}));
-vi.mock("@internal/assistant/pageforge-proposal", () => ({
-  PageForgeProposalModel: class {
-    look = mocks.look;
-  },
-}));
+vi.mock(
+  import("@/lib/billing/server"),
+  () =>
+    ({
+      createPremiumUsage: () => ({
+        cancel: vi.fn(),
+        finish: vi.fn(async () => undefined),
+        reserve: mocks.bill,
+      }),
+      premiumAiConfigured: () => true,
+    }) as any,
+);
+vi.mock(
+  import("@internal/assistant/pageforge-proposal"),
+  () =>
+    ({
+      PageForgeProposalModel: class {
+        look = mocks.look;
+      },
+    }) as any,
+);
 
 const siteId = crypto.randomUUID();
 const settings = {

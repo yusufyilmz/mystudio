@@ -46,6 +46,13 @@ export const IOSInstallation: Story = {
 };
 export const SetupRequired: Story = {
   args: { configured: false, liveStatus: "In-app alerts remain available." },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Ask first")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: /Allow open-app reminders/ })).toBeEnabled();
+    await expect(canvas.getByRole("button", { name: /Enable notifications/ })).toBeDisabled();
+    await expect(canvas.queryByRole("button", { name: /Send test/ })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("button", { name: /Disable this/ })).not.toBeInTheDocument();
+  },
 };
 export const Unsupported: Story = {
   args: {

@@ -2,14 +2,18 @@ import { describe, expect, it, vi } from "vitest";
 
 import { POST } from "./route";
 
-vi.mock("@/env", () => ({ env: {} }));
-vi.mock("@mystudio/services/auth", () => ({
+vi.mock(import("@/env"), () => ({ env: {} }) as any);
+vi.mock(import("@mystudio/services/auth"), () => ({
   sameOrigin: (r: Request) => r.headers.get("origin") === "https://studio.example",
 }));
-vi.mock("@/lib/fitness/owner", () => ({
-  fitnessOwner: async (r: Request) =>
-    r.headers.get("x-fitness-account") === "owner" ? { user: { id: "owner" } } : null,
-}));
+vi.mock(
+  import("@/lib/fitness/owner"),
+  () =>
+    ({
+      fitnessOwner: async (r: Request) =>
+        r.headers.get("x-fitness-account") === "owner" ? { user: { id: "owner" } } : null,
+    }) as any,
+);
 describe("Test notification", () => {
   it("requires a trusted owner request and fails safely without push setup", async () => {
     const test = (account: string, origin: string) =>

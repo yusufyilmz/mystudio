@@ -4,10 +4,8 @@ import { Orbit } from "../../effects/background";
 import { Background } from "../../layout/background";
 import { FoldLight } from "../../layout/background/FoldLight";
 import { Section } from "../../section/section";
-import { landingEyebrowClass } from "../../section/section-heading/styles";
 import { cn } from "../../styles/cn";
-import { Eyebrow } from "../../typography/eyebrow";
-import { HeroHeading } from "./HeroHeading";
+import { PageHeading } from "../../typography/page-heading";
 import type { HeroBlockProps } from "./types";
 
 /** The `hero-orbit` layout: large copy beside rings, filling the first screen. */
@@ -50,31 +48,17 @@ export function OrbitHero({
         layout="landing"
         {...props}
       >
-        <div className="hero-orbit-copy">
-          {eyebrow && (
-            <Eyebrow className={landingEyebrowClass}>
-              <span className="size-[5px] rounded-[50%] bg-current [box-shadow:0_0_12px_color-mix(in_srgb,var(--primary)_50%,transparent)]" />{" "}
-              {eyebrow}
-            </Eyebrow>
-          )}
-          <HeroHeading
+        <div className="min-w-0">
+          <PageHeading
             actions={actions}
-            actionsClassName="mt-[32px] mb-[25px] flex flex-wrap items-center gap-[26px] max-[761px]:mt-[27px] max-[761px]:gap-[23px]"
-            className="mx-0 my-[25px] text-[length:clamp(65px,6.2vw,90px)] leading-[1.02] font-[550] tracking-[-0.065em] max-[1001px]:text-[65px] max-[761px]:my-[20px] max-[761px]:text-[length:clamp(62px,12vw,80px)] max-[381px]:text-[59px] [&>span:not(.text-transparent)]:text-[color:color-mix(in_srgb,var(--foreground)_76%,var(--primary))]"
-            headingLevel={headingLevel}
-            id={headingId}
+            className="hero-orbit-copy"
+            heading={{ description, eyebrow, level: headingLevel === "h1" ? 1 : 2, title }}
             phraseLabels={phraseLabels}
             phrases={phrases}
-            title={title}
-          >
-            {description && (
-              <p className="max-w-[420px] text-[15px] leading-[1.9] text-muted-foreground max-[761px]:max-w-[500px] max-[761px]:text-[14px]">
-                {description}
-              </p>
-            )}
-          </HeroHeading>
+            titleId={headingId}
+          />
           {notes && (
-            <div className="flex gap-[23px] text-[10px] text-muted-foreground max-[1001px]:gap-[13px] max-[1001px]:text-[9px] max-[761px]:gap-[20px] max-[761px]:text-[10px] max-[381px]:gap-[12px] max-[381px]:text-[9px] [&_i]:mr-[5px] [&_i]:text-primary [&_i]:not-italic">
+            <div className="mt-[25px] flex gap-[23px] text-[10px] text-muted-foreground max-[1001px]:gap-[13px] max-[1001px]:text-[9px] max-[761px]:gap-[20px] max-[761px]:text-[10px] max-[381px]:gap-[12px] max-[381px]:text-[9px] [&_i]:mr-[5px] [&_i]:text-primary [&_i]:not-italic">
               {notes}
             </div>
           )}

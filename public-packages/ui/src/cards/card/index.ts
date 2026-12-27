@@ -1,9 +1,15 @@
 export type {
-  EffectComposition,
-  SurfaceBorderEffect,
-  SurfaceLighting,
-  SurfaceMaterial,
-} from "../../effects/surface";
+  BackgroundEffect,
+  BackgroundFill,
+  BackgroundLighting,
+  BackgroundMotion,
+  BackgroundOptions,
+  BackgroundPattern,
+  BackgroundSurface,
+  BorderAccent,
+} from "../../effects/background";
+export type { BorderEffect } from "../../effects/border";
+export type { Effect } from "../../effects/presets";
 export {
   CardGroup,
   type CardGroupItem,
@@ -31,4 +37,4 @@ export {
 export { CardProject, type CardProjectMedia, type CardProjectProps } from "./CardProject";
 export { CollectionCard, type CollectionCardProps } from "./CollectionCard";
 export { cardVariants } from "./styles";
-export type { CardLayout, CardProps, CardType } from "./types";
+export type { CardLayout, CardOptions, CardProps, CardType } from "./types";

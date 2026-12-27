@@ -54,6 +54,7 @@ const meta = {
   component: WorkoutSection,
   id: "pageforge-fitness-workout",
   parameters: { layout: "fullscreen" },
+  title: "UI/Sections/Fitness/Workout Section",
 } satisfies Meta<typeof WorkoutSection>;
 export default meta;
 type Story = StoryObj<typeof meta>;

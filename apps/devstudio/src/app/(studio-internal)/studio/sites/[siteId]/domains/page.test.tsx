@@ -9,19 +9,39 @@ const mocks = vi.hoisted(() => ({
   route: vi.fn(),
   usage: vi.fn(),
 }));
-vi.mock("@/lib/pageforge/access/builder-access", () => ({
-  requirePageForgeBuilder: async () => ({ readSite: mocks.read, usage: mocks.usage }),
+vi.mock(
+  import("@/lib/pageforge/access/builder-access"),
+  () =>
+    ({
+      requirePageForgeBuilder: async () => ({ readSite: mocks.read, usage: mocks.usage }),
+    }) as any,
+);
+vi.mock(
+  import("@/env"),
+  () =>
+    ({
+      env: { PAGEFORGE_BUILDER: "true", PAGEFORGE_CUSTOM_DOMAINS: "true" },
+    }) as any,
+);
+vi.mock(
+  import("@internal/lib/services/pageforge-domains"),
+  () =>
+    ({
+      getPageForgeDomains: async () => ({ read: mocks.claim }),
+      readPageForgeDomainRoute: mocks.route,
+    }) as any,
+);
+vi.mock(
+  import("@internal/lib/services/pageforge-releases"),
+  () =>
+    ({
+      getPageForgeReleases: async () => ({ review: mocks.review }),
+    }) as any,
+);
+vi.mock(import("@/lib/i18n/get-interface-locale"), () => ({
+  getInterfaceLocale: async () => "en",
 }));
-vi.mock("@/env", () => ({ env: { PAGEFORGE_BUILDER: "true", PAGEFORGE_CUSTOM_DOMAINS: "true" } }));
-vi.mock("@internal/lib/services/pageforge-domains", () => ({
-  getPageForgeDomains: async () => ({ read: mocks.claim }),
-  readPageForgeDomainRoute: mocks.route,
-}));
-vi.mock("@internal/lib/services/pageforge-releases", () => ({
-  getPageForgeReleases: async () => ({ review: mocks.review }),
-}));
-vi.mock("@/lib/i18n/get-interface-locale", () => ({ getInterfaceLocale: async () => "en" }));
-vi.mock("next/navigation", () => ({
+vi.mock(import("next/navigation"), () => ({
   notFound: () => {
     throw new Error("not found");
   },

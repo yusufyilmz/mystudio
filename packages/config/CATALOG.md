@@ -40,10 +40,10 @@ Use `@internal/config/env` for validated environment settings, `@internal/config
 
 ### I18n
 
-| Name           | Description | Import                        | Also exports                                                                                                                                                                                                                | Source                               |
-| -------------- | ----------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| defaultLocale  |             | `@internal/config/i18n`       | `format`, `formatCurrency`, `formatDate`, `formatNumber`, `getMessages`, `intlLocales`, `isLocale`, `localeCookieName`, `localeFromAcceptLanguage`, `localeNames`, `locales`, `placeholderNames`, `plural`, `resolveLocale` | [Entry](src/i18n/index.ts)           |
-| LocaleProvider |             | `@internal/config/i18n/react` | `useLocale`, `useMessages`                                                                                                                                                                                                  | [Entry](src/i18n/LocaleProvider.tsx) |
+| Name          | Description                                                    | Import                        | Also exports                                                                                                                                                                                                                | Source                           |
+| ------------- | -------------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| defaultLocale |                                                                | `@internal/config/i18n`       | `format`, `formatCurrency`, `formatDate`, `formatNumber`, `getMessages`, `intlLocales`, `isLocale`, `localeCookieName`, `localeFromAcceptLanguage`, `localeNames`, `locales`, `placeholderNames`, `plural`, `resolveLocale` | [Entry](src/i18n/index.ts)       |
+| useAppLocale  | Limit the host language to the catalogs supported by the apps. | `@internal/config/i18n/react` | `useMessages`                                                                                                                                                                                                               | [Entry](src/i18n/useMessages.ts) |
 
 ### Portfolio
 

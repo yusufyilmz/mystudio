@@ -28,7 +28,7 @@ export const cardTemplate = {
       const found = instance.findInstance(name);
       return found?.type === "INSTANCE" ? found.getEnum(property, values) : undefined;
     };
-    const material = layer("Material", "Material", {
+    const surface = layer("Material", "Material", {
       Floating: "floating",
       Frosted: "frosted",
       Glass: "glass",
@@ -60,11 +60,13 @@ export const cardTemplate = {
       "Beam end": "beam",
       "Beam start": "beam",
       Gradient: "gradient",
-      Reflective: "reflective",
+      Luminous: "luminous",
+      Reflective: "gradient",
+      Shimmer: "beam",
       "Shine end": "shine",
       "Shine start": "shine",
     });
-    const effects = figma.code`${renderProp("material", material)}${renderProp("effect", effect)}${renderProp("lighting", lighting)}${renderProp("borderEffect", borderEffect)}`;
+    const effects = figma.code`${renderProp("surface", surface)}${renderProp("effect", effect)}${renderProp("lighting", lighting)}${renderProp("borderEffect", borderEffect)}`;
 
     return {
       example:

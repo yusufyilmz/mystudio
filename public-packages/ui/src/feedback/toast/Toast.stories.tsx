@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, waitFor } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 
 import { VariantGallery } from "../../__mocks__/VariantGallery";
 import { Toast } from "./Toast";
@@ -12,13 +12,12 @@ import {
   ToastLifecycleExample,
   ToastReviewExamples,
 } from "./ToastReview.fixtures";
-import { ToastViewport } from "./ToastViewport";
 import { useToast } from "./toast-context";
 
 function SavedNotification() {
   const { showSuccess } = useToast();
   useEffect(() => showSuccess("Changes saved"), [showSuccess]);
-  return <ToastViewport />;
+  return null;
 }
 
 const meta = {
@@ -166,9 +165,10 @@ export const AllVariants: Story = {
 };
 
 export const ControlledNotification: Story = {
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Dismiss" }));
-    await waitFor(() => expect(canvas.queryByRole("status")).toBeNull());
+  play: async ({ userEvent }) => {
+    const portal = within(document.body);
+    await userEvent.click(portal.getByRole("button", { name: "Dismiss" }));
+    await waitFor(() => expect(portal.queryByRole("status")).toBeNull());
   },
   render: () => (
     <ToastProvider>

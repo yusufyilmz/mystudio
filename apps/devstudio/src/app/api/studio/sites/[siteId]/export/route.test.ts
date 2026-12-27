@@ -11,22 +11,34 @@ const resources = vi.hoisted(() => ({
   listAssets: vi.fn(),
   readDraftAsset: vi.fn(),
 }));
-vi.mock("@internal/lib/services/pageforge-collections", () => ({
-  getPageForgeCollections: async () => resources,
-}));
-vi.mock("@internal/lib/services/pageforge-releases", () => ({
-  getPageForgeReleases: async () => resources,
-}));
+vi.mock(
+  import("@internal/lib/services/pageforge-collections"),
+  () =>
+    ({
+      getPageForgeCollections: async () => resources,
+    }) as any,
+);
+vi.mock(
+  import("@internal/lib/services/pageforge-releases"),
+  () =>
+    ({
+      getPageForgeReleases: async () => resources,
+    }) as any,
+);
 const drafts = vi.hoisted(() => ({
   listPages: vi.fn(),
   readBuilderRecord: vi.fn(),
   readPage: vi.fn(),
   readSite: vi.fn(),
 }));
-vi.mock("@/lib/pageforge/access/builder-access", () => ({
-  requirePageForgeBuilder: async () => drafts,
-}));
-vi.mock("@mystudio/services/auth", () => ({
+vi.mock(
+  import("@/lib/pageforge/access/builder-access"),
+  () =>
+    ({
+      requirePageForgeBuilder: async () => drafts,
+    }) as any,
+);
+vi.mock(import("@mystudio/services/auth"), () => ({
   sameOrigin: (r: Request) => r.headers.get("origin") === "https://studio.test",
 }));
 const siteId = "11111111-1111-4111-8111-111111111111";

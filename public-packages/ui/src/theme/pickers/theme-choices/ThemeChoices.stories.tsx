@@ -26,7 +26,7 @@ function Demo(props: ThemeChoicesProps) {
 const meta = {
   component: ThemeChoices,
   render: (args) => <Demo {...args} />,
-  title: "UI/Theme/Demo/Theme Choices",
+  title: "UI/Theme/Pickers/Theme Choices",
 } satisfies Meta<typeof ThemeChoices>;
 export default meta;
 type Story = StoryObj<typeof meta>;

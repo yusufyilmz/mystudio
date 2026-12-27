@@ -22,6 +22,7 @@ export default async function CreateTrelloBoardPage() {
       <PageBanner
         description="The board will be created under the Trello account connected to this Studio."
         eyebrow="Trello boards"
+        sticky
         title="Create a Trello board"
       />
       {trelloConfig() ? (
@@ -32,7 +33,7 @@ export default async function CreateTrelloBoardPage() {
             <>
               Configure server-side Trello credentials before creating boards.
               <span className="mt-xs block">
-                <Button href="/studio/trello" variant="subtle">
+                <Button href="/studio/trello" variant="outline">
                   Back to boards
                 </Button>
               </span>

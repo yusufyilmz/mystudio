@@ -4,9 +4,9 @@ import { useState } from "react";
 
 import type { PageForgeAsset, PageForgePlacement, PageForgeSection } from "@internal/types";
 import { Button } from "@mystudio/ui/button";
+import { Input } from "@mystudio/ui/input";
 import { Label } from "@mystudio/ui/label";
 import { SelectField, SelectItem } from "@mystudio/ui/select";
-import { TextField } from "@mystudio/ui/text-field";
 
 import {
   type ApproveImageAction,
@@ -130,7 +130,7 @@ function HeroImageEditor({
         </SelectField>
       </Label>
       {current && (
-        <TextField
+        <Input
           label="Image description"
           maxLength={240}
           onChange={(event) =>

@@ -48,7 +48,7 @@ describe("Marquee", () => {
       </Marquee>,
     );
     const background = container.querySelector('[data-slot="background"]');
-    expect(background?.getAttribute("data-surface")).toBe("primary");
+    expect(background?.getAttribute("data-fill")).toBe("primary");
     expect(background?.classList.contains("shadow-md")).toBe(true);
     expect(background?.closest('[aria-hidden="true"]')).toBeTruthy();
     expect(screen.getByRole("region", { name: "Templates" }).className).toContain(
@@ -71,7 +71,7 @@ describe("Marquee", () => {
       </Marquee>,
     );
     const background = container.querySelector('[data-slot="background"]');
-    expect(background?.getAttribute("data-surface")).toBe("muted");
+    expect(background?.getAttribute("data-fill")).toBe("muted");
     expect(background?.hasAttribute("data-material")).toBe(false);
     expect(background?.classList.contains("shadow-none")).toBe(true);
     expect(screen.getByRole("region", { name: "Templates" }).className).toContain(

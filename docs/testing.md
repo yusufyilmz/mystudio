@@ -52,6 +52,8 @@ The workflow adds both sections to the run summary and updates one PR comment li
 
 The [Studio browser workflow](../.github/workflows/e2e.yml) is switched off in CI by `if: false` on the `browser-studio` job. Run it by manual dispatch, or run the affected journeys locally. A dispatched run splits the journeys across four workers and uploads browser reports. The shared Studio build travels in a tar archive so native dependencies such as Sharp keep their pnpm links. The [weekly workflow](../.github/workflows/weekly.yml) adds scheduled checks including coverage. These workflows skip private repositories. See [deployments](deployments.md) for the main-branch release conditions.
 
+Download MyDevPortfolio screenshots and Studio browser reports within 24 hours. The [daily cleanup](../.github/workflows/cleanup-artifacts.yml) deletes older fixture screenshots, shard reports, HTML reports and visual diffs. GitHub expires these after three days if cleanup misses a run. Upload failures for review images and final reports do not fail a job. The shared build, shard uploads and explicitly requested baseline exports remain required.
+
 ## Colocated unit tests
 
 Pair each source file with a sibling test of the same base name, such as `route.ts` and `route.test.ts`; component stories use `.stories.tsx`. Put hooks and cases inside the file’s `describe` suite. Keep component helpers at module scope. Shared setup and mocks live in [/public-packages/devtools/testing](/public-packages/devtools/testing).

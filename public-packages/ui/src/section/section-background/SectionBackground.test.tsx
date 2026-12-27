@@ -11,9 +11,9 @@ describe("SectionBackground", () => {
     const { container } = render(<SectionBackground>Section</SectionBackground>);
     const root = container.querySelector('[data-slot="background"]');
 
-    expect(root?.getAttribute("data-surface")).toBe("transparent");
+    expect(root?.getAttribute("data-fill")).toBe("transparent");
     expect(root?.querySelectorAll("[data-layer]")).toHaveLength(1);
-    expect(root?.querySelector("[data-layer='surface']")?.className).toContain("bg-transparent");
+    expect(root?.querySelector("[data-layer='fill']")?.className).toContain("bg-transparent");
     expect(screen.getByText("Section")).toBeTruthy();
   });
 
@@ -21,9 +21,9 @@ describe("SectionBackground", () => {
     const view = render(<SectionBackground preset="grid" />);
     expect(view.container.querySelector('[data-layer="grid"]')).not.toBeNull();
     view.rerender(<SectionBackground preset="mesh" />);
-    expect(view.container.firstElementChild?.getAttribute("data-surface")).toBe("card");
-    view.rerender(<SectionBackground preset="aurora" surface="muted" />);
-    expect(view.container.firstElementChild?.getAttribute("data-surface")).toBe("muted");
+    expect(view.container.firstElementChild?.getAttribute("data-fill")).toBe("card");
+    view.rerender(<SectionBackground fill="muted" preset="aurora" />);
+    expect(view.container.firstElementChild?.getAttribute("data-fill")).toBe("muted");
   });
   it("adds a layer only when asked", () => {
     const { container } = render(<SectionBackground gradient="sky">Section</SectionBackground>);

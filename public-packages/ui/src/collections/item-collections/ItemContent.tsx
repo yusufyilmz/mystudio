@@ -1,8 +1,11 @@
+"use client";
+
 import type { ComponentProps } from "react";
 
 import { ArrowUpRight } from "lucide-react";
 
 import { buttonVariants } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 import { safeLink } from "../../utils/safe-link";
@@ -31,11 +34,14 @@ export function ItemContent({
   body,
   details,
   href,
-  linkLabel = "Read more",
+  linkLabel: linkLabelProp,
   quote = false,
   className,
   ...props
 }: ItemContentProps) {
+  const uiText = useUiText("itemContent");
+  const linkLabel = linkLabelProp === undefined ? uiText("linkLabel", "Read more") : linkLabelProp;
+
   const paragraphs = body.split(/\n\s*\n/).filter(Boolean);
   const prose = paragraphs.map((paragraph, index) => (
     <Typography

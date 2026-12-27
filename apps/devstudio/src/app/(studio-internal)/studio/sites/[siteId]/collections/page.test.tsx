@@ -1,33 +1,55 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import CollectionsPage from "./page";
+import CollectionsPage from "./[collection]/[entry]/page";
+import IndexPage from "./page";
 
 const mocks = vi.hoisted(() => ({ list: vi.fn(), review: vi.fn(), site: vi.fn() }));
-vi.mock("@/lib/pageforge/access/builder-access", () => ({
-  requirePageForgeBuilder: async () => ({ listPages: async () => [], readSite: mocks.site }),
+vi.mock(
+  import("@/lib/pageforge/access/builder-access"),
+  () =>
+    ({
+      requirePageForgeBuilder: async () => ({ listPages: async () => [], readSite: mocks.site }),
+    }) as any,
+);
+vi.mock(
+  import("@internal/lib/services/pageforge-collections"),
+  () =>
+    ({
+      getPageForgeCollections: async () => ({ list: mocks.list }),
+    }) as any,
+);
+vi.mock(
+  import("@internal/lib/services/pageforge-releases"),
+  () =>
+    ({
+      getPageForgeReleases: async () => ({ review: mocks.review }),
+    }) as any,
+);
+vi.mock(
+  import("@/lib/pageforge/publishing/domain-routing"),
+  () =>
+    ({
+      getPageForgeCustomOrigin: async () => "https://example.com",
+      pageForgePublicUrl: (_handle: string, path: string, origin: string) => `${origin}/${path}`,
+    }) as any,
+);
+vi.mock(import("@/lib/i18n/get-interface-locale"), () => ({
+  getInterfaceLocale: async () => "en",
 }));
-vi.mock("@internal/lib/services/pageforge-collections", () => ({
-  getPageForgeCollections: async () => ({ list: mocks.list }),
-}));
-vi.mock("@internal/lib/services/pageforge-releases", () => ({
-  getPageForgeReleases: async () => ({ review: mocks.review }),
-}));
-vi.mock("@/lib/pageforge/publishing/domain-routing", () => ({
-  getPageForgeCustomOrigin: async () => "https://example.com",
-  pageForgePublicUrl: (_handle: string, path: string, origin: string) => `${origin}/${path}`,
-}));
-vi.mock("@/lib/i18n/get-interface-locale", () => ({ getInterfaceLocale: async () => "en" }));
-vi.mock("next/navigation", () => ({
+vi.mock(import("next/navigation"), () => ({
   notFound: () => {
     throw new Error("not found");
+  },
+  redirect: (url: string) => {
+    throw new Error(url);
   },
 }));
 const siteId = "10000000-0000-4000-8000-000000000001";
 const load = async (collection = "journal", entry = "first") =>
   (
     await CollectionsPage({
-      params: Promise.resolve({ siteId }),
-      searchParams: Promise.resolve({ collection, entry }),
+      params: Promise.resolve({ collection, entry, siteId }),
+      searchParams: Promise.resolve({}),
     })
   ).props;
 const live = { entries: [{ changed: true, slug: "first" }], slug: "journal" };
@@ -42,6 +64,15 @@ describe("collection scope", () => {
       handle: "olive",
       liveCollections: [live],
     });
+  });
+  it("redirects old entry links with the save result", async () => {
+    await expect(
+      IndexPage({
+        params: Promise.resolve({ siteId }),
+        searchParams: Promise.resolve({ collection: "journal", entry: "first", result: "saved" }),
+      }),
+    ).rejects.toThrow(`/studio/sites/${siteId}/collections/journal/first?result=saved`);
+    expect(mocks.review).not.toHaveBeenCalled();
   });
   it("links only the active release while an assigned page is becoming private", async () => {
     expect(await load()).toMatchObject({

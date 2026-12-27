@@ -6,9 +6,14 @@ export type MenuItemDensity = "compact" | "comfortable";
 /** Shared elevation for floating menus, standalone commands and popovers. */
 export const menuShadow = "shadow-lg";
 
-export const menuPanelClass = cn(
+export const floatingPanelClass = cn(
   menuShadow,
-  "z-[120] min-w-44 overflow-hidden rounded-md border border-border bg-popover p-xs text-popover-foreground outline-none motion-anchored",
+  "border border-border bg-popover text-popover-foreground outline-none motion-anchored",
+);
+
+export const menuPanelClass = cn(
+  floatingPanelClass,
+  "z-[120] min-w-44 overflow-hidden rounded-md p-xs",
   // Radix flips side menus but can run out of room on both sides. Shift only the overhang.
   "relative data-[side=right]:right-[max(0px,100%_-_var(--radix-popper-available-width))] data-[side=left]:left-[max(0px,100%_-_var(--radix-popper-available-width))]",
 );
@@ -51,8 +56,6 @@ export function radixMenuItemClass(
   );
 }
 
-export const menuItemClass = radixMenuItemClass();
-
 /** Destructive items keep the danger tone when highlighted. */
 export const menuDestructiveItemClass =
   "text-destructive-text data-highlighted:bg-destructive/10 [&_svg]:text-destructive-text";
@@ -63,3 +66,10 @@ export const menuIndicatorItemClass = "pl-8";
 export const menuLabelClass = "px-s py-1.5 font-sans font-medium text-popover-foreground text-sm";
 
 export const menuSeparatorClass = "m-xs h-px bg-border";
+
+export const navigationMenuBackground =
+  "navigation-menu-background rounded-xl border border-transparent p-xs";
+
+/** Flat links and Radix triggers share the same control, including its selected state. */
+export const navigationMenuItem =
+  "navigation-menu-item flex h-auto min-h-10 min-w-0 shrink items-center justify-center gap-s rounded-lg px-s py-xs text-center text-sm leading-normal font-medium whitespace-normal text-muted-foreground aria-[current=page]:text-foreground data-[active=true]:text-foreground focus-visible:-outline-offset-2";

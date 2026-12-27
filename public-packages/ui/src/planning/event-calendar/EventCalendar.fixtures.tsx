@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 
 import { VariantGallery } from "../../__mocks__/VariantGallery";
-import { SectionHeading } from "../../section/section-heading";
+import { SectionHeading } from "../../typography/section-heading";
 import { Typography } from "../../typography/typography";
 import { calendarEvents } from "../story-events";
 import { parseDate, toIso } from "./dates";
@@ -22,8 +22,8 @@ export function WeeklyCalendarExample() {
         eyebrow="Private · owner only"
         id={headingId}
         level={2}
+        size="lg"
         title="Weekly calendar"
-        variant="display"
       />
       <CalendarExample
         events={calendarEvents.filter((event) => event.date === "2026-12-09")}

@@ -1,10 +1,7 @@
 "use client";
 
 import { useRootAttribute } from "../../../hooks/useRootAttribute";
-import {
-  type AppearanceText,
-  useAppearanceText,
-} from "../../providers/labels/appearance-config-context";
+import { type AppearanceText, useAppearanceText } from "../../appearance/appearance-text";
 import { useThemeScopeValue } from "../../providers/theme-scope/theme-scope-context";
 import {
   type AppearanceValue,

@@ -11,6 +11,12 @@ export function registerHostCommands(program: Command) {
   program.commandsGroup("MyStudio");
   forward(
     program,
+    "fix:tailwind",
+    "Canonicalize Tailwind classes in source files",
+    entry("mystudio/fix-tailwind"),
+  );
+  forward(
+    program,
     "publish",
     "Publish local Changesets releases or check npm archives",
     entry("mystudio/publish/cli", process.cwd()),

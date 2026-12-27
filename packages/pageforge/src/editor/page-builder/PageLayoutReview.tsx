@@ -7,9 +7,9 @@ import { type PageForgePageDraft as Page, pageForgePageDraftSchema } from "@inte
 import { Button } from "@mystudio/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@mystudio/ui/dialog";
 import { Sparkles } from "@mystudio/ui/icons";
-import { PreviewToolbar } from "@mystudio/ui/preview-toolbar";
+import { Input } from "@mystudio/ui/input";
 import { SelectField, SelectItem } from "@mystudio/ui/select";
-import { TextField } from "@mystudio/ui/text-field";
+import { Toolbar } from "@mystudio/ui/toolbar";
 
 import type {
   PageLayoutAssistant,
@@ -176,7 +176,7 @@ function Review({ context, close }: { context: Props; close: () => void }) {
             </Button>
           </div>
         ) : (
-          <TextField
+          <Input
             disabled={pending || context.dirty}
             label={labels.prompt}
             maxLength={4000}
@@ -191,7 +191,7 @@ function Review({ context, close }: { context: Props; close: () => void }) {
       <div className="grid min-w-0 content-start gap-sm">
         <div className="flex flex-wrap items-center justify-between gap-xs">
           <strong>{review && !original ? labels.proposed : labels.current}</strong>
-          <PreviewToolbar {...toolbar} />
+          <Toolbar variant="preview" {...toolbar} />
         </div>
         <div className="grid h-[45dvh] min-w-0 rounded-xl bg-muted p-xs md:h-[54dvh]">
           <PreviewViewport device={toolbar.device} zoom={toolbar.zoom}>

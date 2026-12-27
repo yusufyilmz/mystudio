@@ -1,6 +1,10 @@
+"use client";
+
 import type { ComponentProps, ReactNode } from "react";
 
 import { Button } from "../../actions/button";
+import { CatalogItemCard } from "../../cards/catalog-card";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 
@@ -34,13 +38,13 @@ export type AssistantProposalProps = Omit<ComponentProps<"article">, "title"> & 
  * facts to confirm and the choices to apply, edit or discard. It never saves on its own.
  */
 export function AssistantProposal({
-  title = "Proposed change",
-  status = "Not applied",
+  title: titleProp,
+  status: statusProp,
   summary,
   facts = [],
-  currentLabel = "Now",
+  currentLabel: currentLabelProp,
   currentCopy,
-  suggestedLabel = "Suggested",
+  suggestedLabel: suggestedLabelProp,
   suggestedCopy,
   draftNote,
   layout = "comparison",
@@ -51,15 +55,15 @@ export function AssistantProposal({
   className,
   ...props
 }: AssistantProposalProps) {
+  const uiText = useUiText("assistantProposal");
+  const title = titleProp === undefined ? uiText("proposedChange", "Proposed change") : titleProp;
+  const status = statusProp === undefined ? uiText("notApplied", "Not applied") : statusProp;
+  const currentLabel =
+    currentLabelProp === undefined ? uiText("currentLabel", "Now") : currentLabelProp;
+  const suggestedLabel =
+    suggestedLabelProp === undefined ? uiText("suggestedLabel", "Suggested") : suggestedLabelProp;
+
   const comparison = layout === "comparison";
-  const panel = cn(
-    "flex min-w-0 flex-col gap-3 rounded-xl border p-4",
-    comparison && "@min-[640px]:min-h-[220px] @min-[640px]:p-6",
-  );
-  const copy = cn(
-    "text-lg leading-[1.28] font-semibold tracking-tight text-foreground",
-    comparison && "@min-[640px]:text-2xl @min-[640px]:leading-[1.2]",
-  );
   const hasActions = onApply || onEdit || onDiscard;
 
   return (
@@ -90,7 +94,9 @@ export function AssistantProposal({
       )}
       {facts.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-muted-foreground">Facts to confirm</span>
+          <span className="text-xs font-medium text-muted-foreground">
+            {uiText("factsConfirm", "Facts to confirm")}
+          </span>
           <ul className="flex flex-wrap gap-2">
             {facts.map((fact) => (
               <li
@@ -107,20 +113,13 @@ export function AssistantProposal({
         reviewContent
       ) : (
         <div className={cn("grid gap-3", comparison && "@min-[640px]:grid-cols-2")}>
-          <div className={cn(panel, "border-border bg-muted/50")}>
-            <span className="text-sm leading-normal font-medium text-primary">{currentLabel}</span>
-            <Typography as="p" className={copy} variant="inherit">
-              {currentCopy}
-            </Typography>
-          </div>
-          <div className={cn(panel, "border-primary")}>
-            <span className="text-sm leading-normal font-medium text-primary">
-              {suggestedLabel}
-            </span>
-            <Typography as="p" className={copy} variant="inherit">
-              {suggestedCopy}
-            </Typography>
-          </div>
+          <CatalogItemCard kind="content" kindLabel={currentLabel} title={currentCopy} />
+          <CatalogItemCard
+            className="border-primary"
+            kind="content"
+            kindLabel={suggestedLabel}
+            title={suggestedCopy}
+          />
         </div>
       )}
       {draftNote && (
@@ -136,17 +135,17 @@ export function AssistantProposal({
         <div className="flex flex-wrap items-center gap-2">
           {onApply && (
             <Button onClick={onApply} type="button">
-              Apply to draft
+              {uiText("applyDraft", "Apply to draft")}
             </Button>
           )}
           {onEdit && (
             <Button onClick={onEdit} type="button" variant="outline">
-              Edit first
+              {uiText("editFirst", "Edit first")}
             </Button>
           )}
           {onDiscard && (
             <Button onClick={onDiscard} type="button" variant="ghost">
-              Discard
+              {uiText("discard", "Discard")}
             </Button>
           )}
         </div>

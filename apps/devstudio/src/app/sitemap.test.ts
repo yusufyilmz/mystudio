@@ -2,13 +2,15 @@ import { describe, expect, it, vi } from "vitest";
 
 import sitemap from "./sitemap";
 
-vi.mock("@internal/lib/services/published-profile", () => ({
+vi.mock(import("@internal/lib/services/published-profile"), () => ({
   listPublishedPortfolioLinks: async () => [],
 }));
-vi.mock("@internal/lib/services/pageforge-releases", () => ({
+vi.mock(import("@internal/lib/services/pageforge-releases"), () => ({
   listPageForgePublicPaths: async () => [],
 }));
-vi.mock("@/lib/pageforge/access/builder-access", () => ({ isPageForgeEnabled: () => false }));
+vi.mock(import("@/lib/pageforge/access/builder-access"), () => ({
+  isPageForgeEnabled: () => false,
+}));
 
 describe("sitemap", () => {
   it("lists both home languages as alternates of each other", async () => {

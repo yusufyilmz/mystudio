@@ -5,12 +5,18 @@ const mocks = vi.hoisted(() => ({
   referrals: vi.fn(),
   warn: vi.fn(),
 }));
-vi.mock("../../../repositories/pageforge/portfolio/referral", () => ({
-  ReferralService: class {
-    getAll = mocks.referrals;
-  },
+vi.mock(
+  import("../../../repositories/pageforge/portfolio/referral"),
+  () =>
+    ({
+      ReferralService: class {
+        getAll = mocks.referrals;
+      },
+    }) as any,
+);
+vi.mock(import("../../../db/portfolio-access"), () => ({
+  createPortfolioAccessServer: mocks.client,
 }));
-vi.mock("../../../db/portfolio-access", () => ({ createPortfolioAccessServer: mocks.client }));
 
 import { profile } from "@internal/types";
 import type { Logger } from "@internal/utils/logger";

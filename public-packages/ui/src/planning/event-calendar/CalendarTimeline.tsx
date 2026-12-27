@@ -1,4 +1,7 @@
+"use client";
+
 import { Button } from "../../actions/button";
+import { useUiText } from "../../layout/locale";
 import { longDay, parseDate, WEEKDAYS, weekdayIndex } from "./dates";
 import type { CalendarDrag } from "./event-drag";
 import { SchedulingDayHeading } from "./SchedulingDayHeading";
@@ -139,6 +142,8 @@ export function CalendarTimeline({
   selectedDate: string;
   timezoneLabel?: string;
 }) {
+  const uiText = useUiText("calendarTimeline");
+
   const visible = events.filter((event) => days.includes(event.date));
   const hours = visibleHours(visible);
   const first = hours[0] ?? 8;
@@ -177,7 +182,7 @@ export function CalendarTimeline({
       ) : null}
       {anytime.length > 0 || drag ? (
         <div className="grid min-h-10 items-center" style={columns}>
-          <span className="text-xs text-muted-foreground">Anytime</span>
+          <span className="text-xs text-muted-foreground">{uiText("anytime", "Anytime")}</span>
           {days.map((iso) => (
             <div
               className="flex min-h-10 min-w-0 flex-col gap-xs px-xs"

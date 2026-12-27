@@ -2,7 +2,8 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { LocaleProvider } from "@internal/config/i18n/react";
+import { getMessages } from "@internal/config/i18n";
+import { LocaleProvider } from "@mystudio/ui/locale";
 
 import { JobsDashboard } from "./JobsDashboard";
 import { application, match } from "./jobs.fixtures";
@@ -16,6 +17,7 @@ function mount(
     locale?: "en" | "tr";
   } = {},
 ) {
+  const locale = options.locale ?? "en";
   const run = vi.fn().mockResolvedValue(true);
   const data: JobsData = {
     applications: [],
@@ -27,7 +29,7 @@ function mount(
     ...partial,
   };
   render(
-    <LocaleProvider locale={options.locale ?? "en"}>
+    <LocaleProvider locale={locale} messages={getMessages(locale)}>
       <JobsDashboard
         baseCvUrl="#cv"
         busy={!!options.busy}

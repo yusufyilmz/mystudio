@@ -2,13 +2,15 @@ import { describe, expect, it, vi } from "vitest";
 
 import { GET } from "./route";
 
-vi.mock("@internal/lib/services/published-profile", () => ({
+vi.mock(import("@internal/lib/services/published-profile"), () => ({
   listPublishedPortfolioLinks: async () => [{ updatedAt: "", username: "ada" }],
 }));
-vi.mock("@internal/lib/services/pageforge-releases", () => ({
+vi.mock(import("@internal/lib/services/pageforge-releases"), () => ({
   listPageForgePublicPaths: async () => [{ handle: "grace", path: "about" }],
 }));
-vi.mock("@/lib/pageforge/access/builder-access", () => ({ isPageForgeEnabled: () => true }));
+vi.mock(import("@/lib/pageforge/access/builder-access"), () => ({
+  isPageForgeEnabled: () => true,
+}));
 
 describe("GET /llms.txt", () => {
   it("lists only what the sitemap makes public", async () => {

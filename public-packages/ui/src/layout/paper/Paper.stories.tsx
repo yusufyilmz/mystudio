@@ -20,6 +20,13 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const accent = canvasElement.querySelector('[data-slot="paper-accent"]');
+    if (!accent) throw new Error("Missing Paper accent");
+    const style = getComputedStyle(accent);
+    await expect(style.height).toBe("2px");
+    await expect(style.backgroundImage).toContain("linear-gradient(to right");
+  },
   render: (args) => (
     <div className="w-full max-w-[560px]">
       <Paper {...args} />
@@ -113,7 +120,7 @@ export const ShadowStrength: Story = {
     for (const { alpha, shadow } of shadowCases) {
       const paper = canvas.getByRole("group", { name: `${shadow} shadow` });
       await expect(getComputedStyle(paper).boxShadow).toContain(
-        `rgba(0, 0, 0, ${alpha}) 0px 2px 4px`,
+        `color(srgb 0 0 0 / ${alpha}) 0px 2px 4px`,
       );
     }
     const flat = canvas.getByRole("group", { name: "Without surface shadow" });

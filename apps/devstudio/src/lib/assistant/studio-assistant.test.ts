@@ -14,14 +14,18 @@ const mocks = vi.hoisted(() => ({
   workspace: vi.fn(),
 }));
 
-vi.mock("@/lib/auth/get-auth", () => ({ requireWorkspace: mocks.workspace }));
-vi.mock("@internal/lib/services/rate-limits", () => ({ allowStudioAssistant: mocks.rate }));
-vi.mock("@internal/assistant/studio", () => ({
-  PortfolioEditModel: class {
-    propose = mocks.propose;
-  },
-}));
-vi.mock("@/lib/billing/server", () => {
+vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: mocks.workspace }));
+vi.mock(import("@internal/lib/services/rate-limits"), () => ({ allowStudioAssistant: mocks.rate }));
+vi.mock(
+  import("@internal/assistant/studio"),
+  () =>
+    ({
+      PortfolioEditModel: class {
+        propose = mocks.propose;
+      },
+    }) as any,
+);
+vi.mock(import("@/lib/billing/server"), () => {
   return {
     createPremiumUsage: () => ({ cancel: vi.fn(), finish: mocks.finish, reserve: mocks.reserve }),
     premiumAiConfigured: () =>
@@ -32,7 +36,7 @@ vi.mock("@/lib/billing/server", () => {
           process.env.SUPABASE_SERVICE_ROLE_KEY,
       ),
     readAccountBillingSummary: (id: string) => mocks.summary(id),
-  };
+  } as any;
 });
 
 import { ProfileAccessError } from "@internal/lib/services/profile";

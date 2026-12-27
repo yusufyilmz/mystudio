@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 
-import { useLocale, useMessages } from "@internal/config/i18n/react";
+import { useAppLocale, useMessages } from "@internal/config/i18n/react";
 import { AssistantFeedback, AssistantTools } from "@internal/pageforge/portfolio/assistant";
 import type { PortfolioProfile } from "@internal/types";
 import {
@@ -16,9 +16,9 @@ import { AssistantProposal } from "@mystudio/ui/assistant-proposal";
 import { Button } from "@mystudio/ui/button";
 import { Card } from "@mystudio/ui/card";
 import { Checkbox } from "@mystudio/ui/checkbox";
+import { Input } from "@mystudio/ui/input";
 import { Label as LibraryLabel } from "@mystudio/ui/label";
 import { ProposalComparison } from "@mystudio/ui/portfolio-controls";
-import { Textarea as LibraryTextarea } from "@mystudio/ui/textarea";
 
 import { chatStorage } from "../../chat/state";
 import { ChatScreen } from "../../chat/ui/ChatScreen";
@@ -34,6 +34,8 @@ type Props = {
   managed: boolean;
   onChange: (profile: PortfolioProfile) => void;
   chat?: {
+    panel?: boolean;
+    composer?: { message: string; setMessage: (value: string) => void };
     accountMenu?: ReactNode;
     editorHref: string;
     actions?: ReactNode;
@@ -124,7 +126,7 @@ function AssistantWorkspace({
   initialMessage = "",
 }: Props) {
   const assistant = useAssistantActions();
-  const locale = useLocale();
+  const locale = useAppLocale();
   const copy = useMessages().chat.companion;
   const clarifications = useRef(0);
   const [pendingEdit, setPendingEdit] = useState<{
@@ -138,7 +140,9 @@ function AssistantWorkspace({
   const [applying, setApplying] = useState(false);
   const [availability, setAvailability] = useState<Availability>();
   const [task, setTask] = useState<AssistantTaskOptions | undefined>();
-  const [message, setMessage] = useState(initialMessage);
+  const [input, setInput] = useState(initialMessage);
+  const message = chat?.composer?.message ?? input;
+  const setMessage = chat?.composer?.setMessage ?? setInput;
   const words = message.trim() ? message.trim().split(/\s+/u).length : 0;
   const remaining = availability?.freeRemaining;
   const canEdit = availability?.canEdit ?? availability?.enabled;
@@ -153,8 +157,8 @@ function AssistantWorkspace({
   const [undo, setUndo] = useState<{ before: PortfolioProfile; after: string } | null>(null);
   const controller = useRef<AbortController | null>(null);
   useEffect(() => {
-    const pending = chatStorage.takePending();
-    if (pending) setMessage(pending.slice(0, 4000));
+    const pending = chat?.panel ? undefined : chatStorage.takePending();
+    if (pending) setInput(pending.slice(0, 4000));
     const request = new AbortController();
     assistant
       .status()
@@ -171,7 +175,7 @@ function AssistantWorkspace({
       request.abort();
       controller.current?.abort();
     };
-  }, [assistant]);
+  }, [assistant, chat?.panel]);
   useEffect(() => {
     if (remaining === undefined) return;
     let active = true;
@@ -406,7 +410,7 @@ function AssistantWorkspace({
           <Button
             disabled={applying}
             onClick={confirmEdit}
-            variant={pendingEdit.destructive ? "destructive" : "default"}
+            variant={pendingEdit.destructive ? "destructive" : "primary"}
           >
             {pendingEdit.destructive ? copy.delete : copy.confirm}
           </Button>
@@ -524,6 +528,7 @@ function AssistantWorkspace({
           setBusy(false);
         }}
         onSubmit={() => submitChat()}
+        panel={chat.panel}
         profileId={profileId}
         review={renderReview(chat)}
         saveError={chat.error}
@@ -569,13 +574,14 @@ function AssistantWorkspace({
           profile={profile}
           value={task}
         />
-        <LibraryLabel htmlFor="ai-studio-message">What would you like to change?</LibraryLabel>
-        <LibraryTextarea
+        <Input
           disabled={busy}
           id="ai-studio-message"
+          label="What would you like to change?"
           maxLength={4000}
           onChange={(event) => setMessage(event.target.value)}
           rows={4}
+          textarea
           value={message}
         />
         <Button
@@ -609,7 +615,7 @@ function AssistantWorkspace({
               setStatus("AI changes undone in your draft.");
             }}
             type="button"
-            variant="subtle"
+            variant="outline"
           >
             Undo AI changes
           </Button>
@@ -695,7 +701,7 @@ function ProposalReview({
           <Button disabled={stale || selected.length === 0} onClick={apply} type="button">
             Apply selected changes to draft
           </Button>{" "}
-          <Button onClick={discard} type="button" variant="subtle">
+          <Button onClick={discard} type="button" variant="outline">
             Discard proposal
           </Button>
         </>

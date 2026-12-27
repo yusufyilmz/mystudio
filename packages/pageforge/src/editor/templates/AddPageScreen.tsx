@@ -6,8 +6,8 @@ import type { Locale } from "@internal/config/i18n";
 import type { PageForgeSettings } from "@internal/types/page";
 import { Button } from "@mystudio/ui/button";
 import { CatalogItemCard } from "@mystudio/ui/catalog-card";
+import { Input } from "@mystudio/ui/input";
 import { StudioPage } from "@mystudio/ui/studio";
-import { TextField } from "@mystudio/ui/text-field";
 
 import { pageForgeLookAppearance, pageForgeLooks } from "../../catalog/templates/looks";
 import { addablePageLayouts } from "../../catalog/templates/templates";
@@ -53,7 +53,7 @@ export function AddPageLayouts({
                 className="h-full gap-md p-md text-left [&>div:last-child]:mt-auto"
                 kind="template"
                 kindLabel={starter.category ?? "Basics"}
-                preview={
+                media={
                   <StarterPreview
                     pageKey={page.key}
                     site={{ labels: {}, settings: { ...site, navigation: [] } }}
@@ -129,7 +129,7 @@ export function AddPageScreen({
           <form action={submit} className="grid content-start gap-md" onSubmit={submitWithoutReset}>
             <input name="requestId" type="hidden" value={requestId} />
             <div className="rounded-xl border border-border bg-card p-lg">
-              <TextField
+              <Input
                 error={issue ? labels.addIssue[issue] : undefined}
                 label={labels.addPageTitle}
                 maxLength={120}

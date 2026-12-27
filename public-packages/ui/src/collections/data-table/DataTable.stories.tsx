@@ -21,12 +21,8 @@ import { Media } from "../../displays/media/Media";
 import { Tag } from "../../feedback/tag";
 import { Checkbox } from "../../forms/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../navigation/tabs";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "../../overlays/dropdown-menu";
+import { FloatingPanel } from "../../overlays/floating-panel";
+import { MenuItem } from "../../overlays/menu-item";
 import { FolderStack } from "../folder-stack/FolderStack";
 import { reviewFolders } from "../folder-stack/FolderStack.fixtures";
 import { ReviewTimeline } from "../timeline/Timeline.fixtures";
@@ -221,32 +217,22 @@ function ReviewTable({ data, selectedRowIds = [], ...props }: DataTableProps<Sec
         const before = sections[index - 1];
         const after = sections[index + 1];
         return (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                aria-label={`Actions for ${original.title}`}
-                presentation="icon"
-                size="sm"
-                variant="ghost"
-              >
+          <FloatingPanel
+            align="end"
+            mode="menu"
+            trigger={
+              <Button size="icon-sm" tooltip={`Actions for ${original.title}`} variant="ghost">
                 <MoreHorizontal />
               </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem
-                disabled={!before}
-                onSelect={() => before && move(original.id, before.id)}
-              >
-                Move up
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                disabled={!after}
-                onSelect={() => after && move(original.id, after.id)}
-              >
-                Move down
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+            }
+          >
+            <MenuItem disabled={!before} onSelect={() => before && move(original.id, before.id)}>
+              Move up
+            </MenuItem>
+            <MenuItem disabled={!after} onSelect={() => after && move(original.id, after.id)}>
+              Move down
+            </MenuItem>
+          </FloatingPanel>
         );
       },
       header: () => <span className="sr-only">Actions</span>,
@@ -286,42 +272,38 @@ function ReviewTable({ data, selectedRowIds = [], ...props }: DataTableProps<Sec
             </span>
             <div className="flex gap-xs">
               <Button
-                aria-label="First page"
                 disabled={page === 0}
                 onClick={() => setPage(0)}
-                presentation="icon"
-                size="sm"
-                variant="outline"
+                size="icon-sm"
+                tooltip="First page"
+                variant="ghost"
               >
                 <ChevronsLeft />
               </Button>
               <Button
-                aria-label="Previous page"
                 disabled={page === 0}
                 onClick={() => setPage(page - 1)}
-                presentation="icon"
-                size="sm"
-                variant="outline"
+                size="icon-sm"
+                tooltip="Previous page"
+                variant="ghost"
               >
                 <ChevronLeft />
               </Button>
               <Button
-                aria-label="Next page"
                 disabled={page === pageCount - 1}
                 onClick={() => setPage(page + 1)}
-                presentation="icon"
-                size="sm"
-                variant="outline"
+                size="icon-sm"
+                tooltip="Next page"
+                variant="ghost"
               >
                 <ChevronRight />
               </Button>
               <Button
-                aria-label="Last page"
                 disabled={page === pageCount - 1}
                 onClick={() => setPage(pageCount - 1)}
-                presentation="icon"
-                size="sm"
-                variant="outline"
+                size="icon-sm"
+                tooltip="Last page"
+                variant="ghost"
               >
                 <ChevronsRight />
               </Button>
@@ -350,33 +332,27 @@ function ReviewTable({ data, selectedRowIds = [], ...props }: DataTableProps<Sec
           ))}
         </TabsList>
         <div className="flex flex-wrap gap-xs">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline">Customize Columns</Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {fields.map(({ id, label }) => (
-                <DropdownMenuItem
-                  aria-checked={!hidden.includes(id)}
-                  key={id}
-                  onSelect={(event) => {
-                    event.preventDefault();
-                    setHidden((previous) =>
-                      previous.includes(id)
-                        ? previous.filter((key) => key !== id)
-                        : [...previous, id],
-                    );
-                  }}
-                  role="menuitemcheckbox"
-                >
-                  <span aria-hidden="true" className="w-4">
-                    {hidden.includes(id) ? "" : "✓"}
-                  </span>
-                  {label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <FloatingPanel
+            align="end"
+            mode="menu"
+            trigger={<Button variant="outline">Customize Columns</Button>}
+          >
+            {fields.map(({ id, label }) => (
+              <MenuItem
+                checked={!hidden.includes(id)}
+                key={id}
+                kind="checkbox"
+                onCheckedChange={(checked) => {
+                  setHidden((previous) =>
+                    checked ? previous.filter((key) => key !== id) : [...previous, id],
+                  );
+                }}
+                onSelect={(event) => event.preventDefault()}
+              >
+                {label}
+              </MenuItem>
+            ))}
+          </FloatingPanel>
           <Button
             onClick={() => {
               setView("Outline");

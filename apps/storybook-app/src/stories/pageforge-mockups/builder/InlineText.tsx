@@ -4,9 +4,9 @@ import { useState } from "react";
 
 import type { CopyField, SectionCommand } from "@internal/pageforge/sections";
 import { Button } from "@mystudio/ui/button";
+import { FloatingPanel } from "@mystudio/ui/floating-panel";
 import { Check, Pencil, Sparkles, X } from "@mystudio/ui/icons";
 import { Input } from "@mystudio/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@mystudio/ui/popover";
 
 import type { Photo } from "./fixtures";
 
@@ -187,9 +187,8 @@ function TextMenu({
           <Button
             aria-label="Cancel text"
             onClick={close}
-            presentation="icon"
-            size="sm"
-            title="Cancel"
+            size="icon-sm"
+            tooltip="Cancel"
             type="button"
             variant="ghost"
           >
@@ -198,10 +197,10 @@ function TextMenu({
           <Button
             aria-label="Apply text"
             disabled={invalid}
-            presentation="icon"
-            size="sm"
-            title="Apply"
+            size="icon-sm"
+            tooltip="Apply"
             type="submit"
+            variant="ghost"
           >
             <Check />
           </Button>
@@ -231,9 +230,15 @@ export function InlineText({
     },
   };
   return (
-    <Popover onOpenChange={setOpen} open={open}>
-      <PopoverTrigger asChild>
-        {action ? (
+    <FloatingPanel
+      className={styles.textMenu}
+      collisionPadding={12}
+      mode="popover"
+      onOpenChange={setOpen}
+      open={open}
+      title={field.label}
+      trigger={
+        action ? (
           <Button {...trigger} variant={action}>
             {field.value}
             <Pencil aria-hidden="true" />
@@ -243,18 +248,17 @@ export function InlineText({
             {field.value}
             <Pencil aria-hidden="true" />
           </button>
-        )}
-      </PopoverTrigger>
-      <PopoverContent className={styles.textMenu} collisionPadding={12} title={field.label}>
-        <TextMenu
-          apply={(value) => {
-            if (value !== field.value) picking.edit(field.command(value));
-            setOpen(false);
-          }}
-          close={() => setOpen(false)}
-          field={field}
-        />
-      </PopoverContent>
-    </Popover>
+        )
+      }
+    >
+      <TextMenu
+        apply={(value) => {
+          if (value !== field.value) picking.edit(field.command(value));
+          setOpen(false);
+        }}
+        close={() => setOpen(false)}
+        field={field}
+      />
+    </FloatingPanel>
   );
 }

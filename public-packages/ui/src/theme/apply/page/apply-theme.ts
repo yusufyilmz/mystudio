@@ -4,6 +4,7 @@ import {
   type AppearanceValues,
   appearanceAttributeName,
   appearanceOptions,
+  backgroundOptions,
   cleanThemePreferences,
   companionAccent,
   effectStyleKeys,
@@ -69,6 +70,13 @@ function restoreValue(root: HTMLElement, key: string, value: string | null) {
   if (value === null) root.removeAttribute(name);
   else root.setAttribute(name, value);
   if (key === "companion") root.style.removeProperty("--companion-accent");
+}
+
+/** A provider may be replaced while the document stays mounted. */
+export function restoreBackgroundAttributes(root: HTMLElement, restore: AppearanceRestore) {
+  for (const [key, value] of Object.entries(restore)) {
+    if (Object.hasOwn(backgroundOptions, key)) restoreValue(root, key, value);
+  }
 }
 
 function applyBrand(

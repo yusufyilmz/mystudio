@@ -22,15 +22,21 @@ const mocks = vi.hoisted(() => ({
   uploadAsset: vi.fn(),
 }));
 
-vi.mock("@internal/lib/services/pageforge-releases", () => ({
-  getPageForgeReleases: async () => ({ uploadAsset: mocks.uploadAsset }),
-}));
+vi.mock(
+  import("@internal/lib/services/pageforge-releases"),
+  () =>
+    ({
+      getPageForgeReleases: async () => ({ uploadAsset: mocks.uploadAsset }),
+    }) as any,
+);
 
-vi.mock("@/lib/pageforge/access/builder-access", () => ({
+vi.mock(import("@/lib/pageforge/access/builder-access"), () => ({
   requirePageForgeBuilder: mocks.requireBuilder,
 }));
 
-vi.mock("@/lib/i18n/get-interface-locale", () => ({ getInterfaceLocale: async () => "en" }));
+vi.mock(import("@/lib/i18n/get-interface-locale"), () => ({
+  getInterfaceLocale: async () => "en",
+}));
 
 const appRoot = fileURLToPath(new URL("../../../../../", import.meta.url));
 const requestId = "10000000-0000-4000-8000-000000000003";
@@ -183,7 +189,9 @@ describe("Private destinations", () => {
     const form = starterForm();
     form.set("handle", handle);
     await expect(claimSiteHandle(siteId, form)).rejects.toMatchObject({
-      digest: expect.stringContaining(`/studio/sites/${siteId}?error=${code}#public-handle`),
+      digest: expect.stringContaining(
+        `/studio/sites/${siteId}/settings?error=${code}#public-handle`,
+      ),
     });
     expect(claimHandle).not.toHaveBeenCalled();
   });
@@ -266,7 +274,7 @@ describe("applyStarter", () => {
 });
 
 describe("Site appearance", () => {
-  it("saves only validated choices and preserves legacy submissions", async () => {
+  it("keeps the saved mode and appearance even for old forms", async () => {
     const updateSiteSettings = vi.fn();
     const settings = { appearance: { font: "mono" }, theme: "light" };
     mocks.requireBuilder.mockResolvedValue({
@@ -283,34 +291,25 @@ describe("Site appearance", () => {
       title: "Studio",
     }))
       form.set(key, value);
-    const submit = () =>
-      expect(saveSiteSettings(requestId, form)).rejects.toMatchObject({
-        digest: expect.stringContaining("/studio/sites/"),
-      });
     await expect(saveSiteSettings(requestId, form)).rejects.toMatchObject({
-      digest: expect.stringContaining(`/studio/sites/${requestId}?settings=saved#settings`),
+      digest: expect.stringContaining(
+        `/studio/sites/${requestId}/settings?settings=saved#settings`,
+      ),
     });
     expect(updateSiteSettings).toHaveBeenLastCalledWith(
       requestId,
-      expect.objectContaining({ appearance: settings.appearance }),
+      expect.objectContaining(settings),
+      settings,
     );
-    form.set("appearance", JSON.stringify({ brand: "copper", font: "serif", theme: "paper" }));
-    await submit();
+    form.delete("theme");
+    await expect(saveSiteSettings(requestId, form)).rejects.toMatchObject({
+      digest: expect.stringContaining("settings=saved"),
+    });
     expect(updateSiteSettings).toHaveBeenLastCalledWith(
       requestId,
-      expect.objectContaining({
-        appearance: { brand: "copper", font: "serif", theme: "paper" },
-        theme: "dark",
-      }),
+      expect.objectContaining(settings),
+      settings,
     );
-    for (const value of ['{"mode":"dark"}', '{"font":"url()"}', "invalid"]) {
-      form.set("appearance", value);
-      await submit();
-    }
-    expect(updateSiteSettings).toHaveBeenCalledTimes(2);
-    form.set("appearance", "{}");
-    await submit();
-    expect(updateSiteSettings.mock.lastCall?.[1].appearance).toBeUndefined();
   });
 });
 

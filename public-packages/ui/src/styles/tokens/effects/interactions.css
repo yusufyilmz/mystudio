@@ -9,7 +9,7 @@
  *   data-scroll-progress         scales to --scroll-progress (0..1)
  *   data-text-effect="gradient | glint | word-in"   data-marquee (data-paused="true" holds it)
  *   data-transition-effect="crossfade | morph"
- *   data-motion="glow"           primary halo on hover and focus
+ *   data-hover-effect="glow"    primary halo for buttons on hover and focus
  */
 
 /* === Interaction === */
@@ -57,9 +57,18 @@
   transition-delay: var(--recipe-delay);
 }
 
+/* Visible items also enter in sequence on the first paint. */
+@starting-style {
+  [data-reveal="rise"] {
+    opacity: calc(1 - var(--effect-allow-motion));
+    translate: 0 var(--recipe-distance);
+  }
+}
+
 [data-reveal][data-seen="false"] {
   opacity: calc(1 - var(--effect-allow-motion));
   translate: 0 var(--recipe-distance);
+  transition: none;
 }
 
 /* Runs as an animation, so the mask that would clip shadows is gone once it ends. */
@@ -215,25 +224,24 @@
 
 /* === Glow === */
 
-/* data-motion="glow": a primary halo on hover and keyboard focus, softer while pressed.
- * ExpressiveButton renders data-motion="none" when disabled or loading, so it never glows. */
-
-[data-motion="glow"] {
+/* Card shares the hover attribute. Only buttons apply the halo to their box shadow. */
+[data-hover-effect="glow"] {
   --button-glow: 0 0 var(--button-glow-blur) var(--button-glow-spread)
     color-mix(in srgb, var(--primary) var(--button-glow-opacity), transparent);
+  --button-glow-pressed: 0 0 var(--button-glow-blur) var(--button-glow-spread)
+    color-mix(in srgb, var(--primary) var(--button-glow-pressed-opacity), transparent);
 }
 
 @media (hover: hover) {
-  [data-motion="glow"]:hover {
+  .button-hover-glow:hover {
     box-shadow: var(--button-glow);
   }
 }
 
-[data-motion="glow"]:focus-visible {
+.button-hover-glow:focus-visible {
   box-shadow: var(--button-glow);
 }
 
-[data-motion="glow"]:active {
-  box-shadow: 0 0 var(--button-glow-blur) var(--button-glow-spread)
-    color-mix(in srgb, var(--primary) var(--button-glow-pressed-opacity), transparent);
+.button-hover-glow:active {
+  box-shadow: var(--button-glow-pressed);
 }

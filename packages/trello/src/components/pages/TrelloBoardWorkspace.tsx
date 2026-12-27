@@ -1,6 +1,6 @@
 "use client";
 
-import { type DragEvent, type FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { type DragEvent, type FormEvent, useRef, useState } from "react";
 
 import { Alert } from "@mystudio/ui/alert";
 import { Button } from "@mystudio/ui/button";
@@ -8,27 +8,24 @@ import { Card } from "@mystudio/ui/card";
 import { Dialog, DialogContent } from "@mystudio/ui/dialog";
 import { Input } from "@mystudio/ui/input";
 import { Label } from "@mystudio/ui/label";
-import { SelectField, SelectItem } from "@mystudio/ui/select";
-import { Textarea } from "@mystudio/ui/textarea";
 import { Typography } from "@mystudio/ui/typography";
 
 import { trelloBoardHref } from "../../board-creation";
-import type { BoardCommand, BoardCommandResult, BoardCommentsResult } from "../../board-workspace";
+import type { BoardCommand, BoardCommandResult } from "../../board-workspace";
 import type { TrelloCard as CardData, TrelloBoard, TrelloList } from "../../types";
 import { TrelloCard } from "../cards/TrelloCard";
+import { CardOrigin } from "./card-navigation";
+import { useBoardCommand } from "./useBoardCommand";
 
-type Editor =
-  | { type: "board" }
-  | { type: "list" }
-  | { type: "newCard"; listId: string }
-  | { type: "card"; cardId: string };
+type Editor = { type: "board" } | { type: "list" } | { type: "newCard"; listId: string };
 
 interface WorkspaceProps {
   action: (command: BoardCommand) => Promise<BoardCommandResult>;
   board: TrelloBoard;
   cards: CardData[];
+  cardsHref: string;
+  children?: React.ReactNode;
   lists: TrelloList[];
-  readComments: (cardId: string) => Promise<BoardCommentsResult>;
 }
 
 function saveCommand(editor: Editor, form: FormData): BoardCommand {
@@ -39,109 +36,11 @@ function saveCommand(editor: Editor, form: FormData): BoardCommand {
   switch (editor.type) {
     case "board":
       return { ...details, type: "editBoard" };
-    case "card":
-      return { ...details, cardId: editor.cardId, type: "editCard" };
     case "list":
       return { name: details.name, type: "addList" };
     case "newCard":
       return { ...details, listId: editor.listId, type: "addCard" };
   }
-}
-
-function CardComments({
-  cardId,
-  pending,
-  readComments,
-  submit,
-}: Pick<WorkspaceProps, "readComments"> & {
-  cardId: string;
-  pending: boolean;
-  submit: WorkspaceProps["action"];
-}) {
-  const [result, setResult] = useState<BoardCommentsResult>();
-  const [text, setText] = useState("");
-  const load = useCallback(() => {
-    setResult(undefined);
-    let active = true;
-    readComments(cardId).then(
-      (data) => {
-        if (active) setResult(data);
-      },
-      () => {
-        if (active) setResult({ error: "Could not load comments." });
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [cardId, readComments]);
-  useEffect(load, [load]);
-
-  async function post(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!text.trim()) return;
-    const saved = await submit({ cardId, text, type: "addComment" });
-    if (!saved.ok || !saved.comment) return;
-    const comment = saved.comment;
-    setText("");
-    setResult((current) =>
-      current && "comments" in current
-        ? { comments: [comment, ...current.comments.filter(({ id }) => id !== comment.id)] }
-        : current,
-    );
-  }
-
-  return (
-    <section className="grid gap-3 border-t border-border pt-4">
-      <Typography as="h3" variant="h5">
-        Comments
-      </Typography>
-      {!result ? (
-        <p className="text-sm text-muted-foreground" role="status">
-          Loading comments…
-        </p>
-      ) : "error" in result ? (
-        <div className="grid justify-items-start gap-sm">
-          <Alert title={result.error} variant="destructive" />
-          <Button onClick={load} type="button" variant="outline">
-            Reload comments
-          </Button>
-        </div>
-      ) : (
-        <>
-          {result.comments.length ? (
-            <ul className="grid max-h-56 list-none gap-2 overflow-y-auto p-0">
-              {result.comments.map((comment) => (
-                <li
-                  className="rounded-lg border border-border bg-muted/40 p-3 text-sm"
-                  key={comment.id}
-                >
-                  <strong>{comment.memberCreator.fullName}</strong>
-                  <p className="mt-1 whitespace-pre-wrap wrap-anywhere">{comment.text}</p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-muted-foreground">No comments yet.</p>
-          )}
-          <form className="grid gap-2" onSubmit={post}>
-            <Label htmlFor="trello-comment">New comment</Label>
-            <Textarea
-              disabled={pending}
-              id="trello-comment"
-              maxLength={1000}
-              onChange={(event) => setText(event.target.value)}
-              rows={2}
-              value={text}
-            />
-            <Button className="justify-self-start" disabled={pending || !text.trim()} type="submit">
-              Post comment
-            </Button>
-          </form>
-        </>
-      )}
-    </section>
-  );
 }
 
 function BoardStatus({
@@ -173,17 +72,16 @@ export function TrelloBoardWorkspace({
   board,
   cards,
   lists,
-  readComments,
+  cardsHref,
+  children,
 }: WorkspaceProps) {
   const [editor, setEditor] = useState<Editor>();
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
-  const lock = useRef(false);
-  const card = editor?.type === "card" ? cards.find(({ id }) => id === editor.cardId) : undefined;
-  const initial = editor?.type === "board" ? board : card;
+  const { submit, error, setError, pending } = useBoardCommand(action);
+  const origin = useRef<HTMLAnchorElement | null>(null);
+  const initial = editor?.type === "board" ? board : undefined;
   const title = {
     board: "Edit board",
-    card: "Card details",
+
     list: "Add list",
     newCard: "Add card",
   };
@@ -194,25 +92,6 @@ export function TrelloBoardWorkspace({
     setEditor(next);
   }
 
-  async function submit(command: BoardCommand): Promise<BoardCommandResult> {
-    if (lock.current) return { error: "A change is already in progress.", ok: false };
-    lock.current = true;
-    setPending(true);
-    setError("");
-    try {
-      const result = await action(command);
-      if (!result.ok) setError(result.error);
-      return result;
-    } catch {
-      const message = "Studio could not confirm the change. Reload the board before retrying.";
-      setError(message);
-      return { error: message, ok: false };
-    } finally {
-      lock.current = false;
-      setPending(false);
-    }
-  }
-
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!editor) return;
@@ -221,16 +100,12 @@ export function TrelloBoardWorkspace({
 
   async function remove() {
     if (
-      !initial ||
-      !window.confirm(`Permanently delete “${initial.name}”${card ? "" : " and all its cards"}?`)
+      initial &&
+      window.confirm(`Permanently delete “${initial.name}” and all its cards?`) &&
+      (await submit({ type: "deleteBoard" })).ok
     )
-      return;
-    const result = await submit(
-      card ? { cardId: card.id, type: "deleteCard" } : { type: "deleteBoard" },
-    );
-    if (result.ok) open();
+      open();
   }
-
   function drop(event: DragEvent, listId: string, beforeCardId?: string) {
     event.preventDefault();
     event.stopPropagation();
@@ -310,7 +185,8 @@ export function TrelloBoardWorkspace({
                       card={item}
                       className="gap-0 border-border/80 bg-card shadow-sm hover:border-primary/40"
                       draggable={!pending}
-                      onOpen={() => open({ cardId: item.id, type: "card" })}
+                      href={`${cardsHref}/${encodeURIComponent(item.id)}`}
+                      origin={origin}
                       showActions={false}
                     />
                   </div>
@@ -350,13 +226,14 @@ export function TrelloBoardWorkspace({
               {editor.type !== "list" && (
                 <>
                   <Label htmlFor="trello-description">Description</Label>
-                  <Textarea
+                  <Input
                     defaultValue={initial?.desc}
                     disabled={pending}
                     id="trello-description"
                     maxLength={1000}
                     name="description"
                     rows={3}
+                    textarea
                   />
                 </>
               )}
@@ -366,42 +243,15 @@ export function TrelloBoardWorkspace({
                 </Button>
                 {initial && (
                   <Button disabled={pending} onClick={remove} type="button" variant="destructive">
-                    {card ? "Delete card" : "Delete board"}
+                    Delete board
                   </Button>
                 )}
               </div>
             </form>
-            {card && (
-              <>
-                <div className="grid gap-2">
-                  <Label htmlFor="trello-move">Move to list</Label>
-                  <SelectField
-                    disabled={pending}
-                    id="trello-move"
-                    onValueChange={(value) =>
-                      submit({ cardId: card.id, listId: value, type: "moveCard" })
-                    }
-                    value={card.idList}
-                  >
-                    {lists.map((list) => (
-                      <SelectItem key={list.id} value={list.id}>
-                        {list.name}
-                      </SelectItem>
-                    ))}
-                  </SelectField>
-                </div>
-                <CardComments
-                  cardId={card.id}
-                  key={card.id}
-                  pending={pending}
-                  readComments={readComments}
-                  submit={submit}
-                />
-              </>
-            )}
           </DialogContent>
         )}
       </Dialog>
+      <CardOrigin.Provider value={origin}>{children}</CardOrigin.Provider>
     </>
   );
 }

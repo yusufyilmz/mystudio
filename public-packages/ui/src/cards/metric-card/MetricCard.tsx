@@ -1,5 +1,8 @@
+"use client";
+
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 
 export type MetricTrend = "up" | "down" | "flat";
@@ -37,6 +40,8 @@ export function MetricCard({
   view = "regular",
   ...props
 }: MetricCardProps) {
+  const uiText = useUiText("metricCard");
+
   const entries = (series ?? []).filter(({ value: point }) => Number.isFinite(point) && point >= 0);
   const maximum = entries.reduce((highest, { value: point }) => Math.max(highest, point), 0);
   const showChart = view === "regular" && entries.length > 0;
@@ -69,7 +74,7 @@ export function MetricCard({
       </dl>
       {showChart ? (
         <div
-          aria-label={`${typeof label === "string" ? label : "Trend"}: ${entries
+          aria-label={`${typeof label === "string" ? label : uiText("trend", "Trend")}: ${entries
             .map((entry) => `${entry.label} ${entry.value}`)
             .join(", ")}`}
           className={cn(

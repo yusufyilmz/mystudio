@@ -5,7 +5,10 @@ import { id } from "../../__mocks__/fixtures";
 import { instantiatePageForgeTemplate } from "../../catalog/templates/templates";
 import { ProposalPreview } from "./ProposalPreview";
 
-const meta = { component: ProposalPreview } satisfies Meta<typeof ProposalPreview>;
+const meta = {
+  component: ProposalPreview,
+  title: "PageForge/Site Builder/Proposal Preview",
+} satisfies Meta<typeof ProposalPreview>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

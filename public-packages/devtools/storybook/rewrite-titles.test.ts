@@ -47,6 +47,35 @@ describe("runRewriteMdTitles", () => {
 });
 
 describe("rewriteStoryTitle", () => {
+  it("inserts missing titles in exported metadata and is stable on the next pass", () => {
+    const source = `const meta = { title: "Not exported" };
+const config = {
+  args: { title: "Keep" },
+  id: "published",
+} satisfies Meta<typeof Spinner>;
+export default config;`;
+    const title = "UI/Feedback/Spinner";
+    const { next, previousTitle } = rewriteStoryTitle(source, title);
+    expect(previousTitle).toBeNull();
+    expect(next).toBe(source.replace("  args:", '  title: "UI/Feedback/Spinner",\n  args:'));
+    expect(rewriteStoryTitle(next, title)).toEqual({ next, previousTitle: title });
+  });
+
+  it("adds a title to inline metadata without changing nested props", () => {
+    const source = 'export default { args: { title: "nested" } } satisfies Meta;';
+    expect(rewriteStoryTitle(source, "UI/Example").next).toBe(
+      'export default { title: "UI/Example", args: { title: "nested" } } satisfies Meta;',
+    );
+  });
+
+  it.each(["{ title: getTitle() }", "{ ...defaults }", "buildMeta()"])(
+    "leaves dynamic metadata %s alone",
+    (expression) => {
+      const source = `export default ${expression};`;
+      expect(rewriteStoryTitle(source, "UI/Example").next).toBe(source);
+    },
+  );
+
   it("replaces the meta title and leaves args.title alone", () => {
     const source = `const meta = {
   args: { title: "Keep the project name" },

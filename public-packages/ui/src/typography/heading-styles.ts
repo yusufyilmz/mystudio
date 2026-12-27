@@ -22,3 +22,7 @@ export function headingTextEffect(effect: HeadingTextEffect) {
  */
 export const textEffectClass =
   "-mb-[0.12em] pb-[0.12em] [--effect-gradient-end:color-mix(in_oklab,var(--primary)_45%,var(--foreground))]";
+
+/** Small mono label above marketing-page headings. Overrides the shared `Eyebrow` look. */
+export const landingEyebrowClass =
+  "flex items-center gap-[9px] font-[family-name:var(--font-geist-mono,ui-monospace),monospace] text-[10px] leading-[1.6] tracking-[0.13em] text-muted-foreground normal-case";

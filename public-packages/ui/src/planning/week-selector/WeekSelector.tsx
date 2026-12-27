@@ -1,7 +1,10 @@
+"use client";
+
 import { type ComponentProps, useId } from "react";
 
-import { SectionHeading } from "../../section/section-heading";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
+import { SectionHeading } from "../../typography/section-heading";
 import { WeekDay } from "./WeekDay";
 
 export type WeekSelectorDay = {
@@ -41,13 +44,16 @@ export function WeekSelector({
   days,
   description,
   eyebrow,
-  label = "Choose a day",
+  label: labelProp,
   onSelect,
   selectedIndex,
   size = "wide",
   title,
   ...props
 }: WeekSelectorProps) {
+  const uiText = useUiText("weekSelector");
+  const label = labelProp === undefined ? uiText("chooseDay", "Choose a day") : labelProp;
+
   const headingId = useId();
   const compact = size === "compact";
   return (

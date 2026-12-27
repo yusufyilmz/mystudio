@@ -1,7 +1,10 @@
+"use client";
+
 import { Children, type ComponentProps, type ReactNode } from "react";
 
 import { cva, type VariantProps } from "class-variance-authority";
 
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 import {
   Carousel,
@@ -33,13 +36,10 @@ export type GalleryProps = ComponentProps<"div"> &
   };
 
 /** Lays out GalleryItem children as a grid, a mosaic, a carousel or a stack. */
-export function Gallery({
-  children,
-  className,
-  label = "Gallery",
-  layout,
-  ...props
-}: GalleryProps) {
+export function Gallery({ children, className, label: labelProp, layout, ...props }: GalleryProps) {
+  const uiText = useUiText("gallery");
+  const label = labelProp === undefined ? uiText("gallery", "Gallery") : labelProp;
+
   if (layout === "carousel") {
     return (
       <Carousel

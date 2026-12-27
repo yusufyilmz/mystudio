@@ -141,12 +141,10 @@ function renderDocument({
       >
         {editSection && (
           <Button
-            aria-label="Edit section"
             onClick={() => editSection(sectionId)}
-            presentation="icon"
-            size="sm"
-            title="Edit section"
-            variant="outline"
+            size="icon-sm"
+            tooltip="Edit section"
+            variant="ghost"
           >
             <Pencil />
           </Button>

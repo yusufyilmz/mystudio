@@ -1,4 +1,7 @@
+import "../../layout/portfolio/pages/engineer-page.css";
+
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 
 import { GroupedVariantGallery } from "../../__mocks__/VariantGallery";
 import { SocialIcon } from "../../icons/SocialIcon";
@@ -130,6 +133,153 @@ const meta = {
 } satisfies Meta<typeof SummarySection>;
 
 export default meta;
+
+export const FeaturedWork: StoryObj<typeof meta> = {
+  args: {
+    featured: true,
+    profile: {
+      ...summary,
+      projects: [
+        ...summary.projects,
+        {
+          description:
+            "Library staff can track loans, manage reservations and arrange transfers across branches without switching between separate catalogues.",
+          id: "lending",
+          name: "Lending Desk",
+          public: true,
+          url: "https://example.com/lending",
+        },
+      ],
+    },
+  },
+  parameters: { layout: "fullscreen" },
+  play: async ({ canvas }) => {
+    const panel = canvas.getByRole("complementary", { name: "Selected work" });
+    const details = canvas.getByText(/^Library staff can track loans/);
+    const line = Number.parseFloat(getComputedStyle(details).lineHeight);
+    await expect(details.clientHeight).toBeLessThanOrEqual(Math.ceil(2 * line));
+    const gradient = panel.querySelector('[data-layer="gradient"]');
+    if (!gradient) throw new Error("Missing Featured Work gradient");
+    const image = getComputedStyle(gradient).backgroundImage;
+    await expect(image).toContain("radial-gradient");
+    await expect(image).toContain("linear-gradient");
+    await expect(panel.scrollWidth).toBeLessThanOrEqual(panel.clientWidth);
+    await expect(canvas.getByRole("link", { name: /Event Directory/ })).toHaveAttribute(
+      "href",
+      "#projects",
+    );
+    await expect(canvas.getByRole("link", { name: /Lending Desk/ })).toHaveAttribute(
+      "href",
+      "https://example.com/lending",
+    );
+  },
+};
+
+async function checkStickyHeading(section: HTMLElement) {
+  const block = section.querySelector(".section-frame-heading");
+  if (!block) throw new Error("Missing section heading");
+  const style = getComputedStyle(section);
+  await expect([
+    style.marginTop,
+    style.marginBottom,
+    style.paddingTop,
+    style.paddingBottom,
+  ]).toEqual(["0px", "0px", "0px", "0px"]);
+  await expect(section.querySelector(".section-content > hr")).toBeNull();
+  await expect(getComputedStyle(block, "::after").content).toBe("none");
+  await expect(getComputedStyle(block).position).toBe(
+    window.matchMedia("(min-width: 48rem)").matches ? "sticky" : "static",
+  );
+}
+
+export const SpokenLanguages: StoryObj = {
+  play: async ({ canvas }) => {
+    await checkStickyHeading(canvas.getByRole("region", { name: "Languages" }));
+  },
+  render: () => <Languages languages={languages} title="Languages" />,
+};
+
+export const Skills: StoryObj = {
+  parameters: { layout: "fullscreen" },
+  play: async ({ canvas }) => {
+    await checkStickyHeading(canvas.getByRole("region", { name: "Skills" }));
+  },
+  render: () => <SkillSection skills={{ design: skills, research: skills }} />,
+};
+
+export const ExperienceAndProjects: StoryObj = {
+  parameters: { layout: "fullscreen" },
+  play: async ({ canvas }) => {
+    const projects = canvas.getByRole("region", { name: "Projects & Contributions" });
+    await expect(getComputedStyle(projects, "::before").height).toBe("1px");
+    for (const name of ["Professional Experience", "Projects & Contributions"]) {
+      const section = canvas.getByRole("region", { name });
+      await checkStickyHeading(section);
+      const heading = canvas.getByRole("heading", { level: 2, name }).getBoundingClientRect();
+      const content = section.querySelector(".section-content > div")?.getBoundingClientRect();
+      if (!content) throw new Error(`Missing content for ${name}`);
+      if (window.matchMedia("(min-width: 761px)").matches) {
+        await expect(content.left).toBeGreaterThan(heading.right);
+        await expect(heading.width / (heading.width + content.width)).toBeCloseTo(0.35, 3);
+        await expect(content.top).toBeCloseTo(heading.top, 0);
+      } else {
+        await expect(content.top).toBeGreaterThan(heading.bottom);
+      }
+      await expect(section.scrollWidth).toBeLessThanOrEqual(section.clientWidth);
+    }
+  },
+  render: () => (
+    <div className="portfolio-inner">
+      <ExperienceSection experiences={[experience]} />
+      <ProjectsSection projects={[project, { ...project, id: "lending", title: "Lending Desk" }]} />
+    </div>
+  ),
+};
+
+export const Education: StoryObj = {
+  parameters: { layout: "fullscreen" },
+  play: async ({ canvas, userEvent }) => {
+    const section = canvas.getByRole("region", { name: /Education & Credentials/ });
+    await checkStickyHeading(section);
+    const toggle = canvas.getByRole("button", { name: "Northline College" });
+    const heading = canvas.getByRole("heading", { level: 2 }).getBoundingClientRect();
+    const first = canvas
+      .getByRole("heading", { name: "West School of Design" })
+      .getBoundingClientRect();
+    if (!window.matchMedia("(min-width: 761px)").matches) {
+      await expect(first.top).toBeGreaterThan(heading.bottom);
+    } else {
+      await expect(first.left).toBeGreaterThan(heading.right);
+      const content = canvas.getByRole("list").getBoundingClientRect();
+      await expect(heading.width / (heading.width + content.width)).toBeCloseTo(0.35, 3);
+      const card = canvas.getByRole("button", { name: "West School of Design" }).closest("article");
+      await expect(card?.getBoundingClientRect().top).toBeCloseTo(heading.top, 0);
+    }
+    await userEvent.click(toggle);
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await checkStickyHeading(section);
+    await expect(await canvas.findByRole("link", { name: "Visit institution" })).toBeVisible();
+    await expect(section.scrollWidth).toBeLessThanOrEqual(section.clientWidth);
+    await userEvent.keyboard("{Escape}");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(toggle).toHaveFocus();
+  },
+  render: () => (
+    <EducationsSection
+      educations={[
+        {
+          ...education,
+          degree: "MA",
+          finishedAt: null,
+          id: "masters",
+          institution: "West School of Design",
+          startedAt: "2025-09-01",
+        },
+        education,
+      ]}
+    />
+  ),
+};
 
 export const AllVariants: StoryObj = {
   render: () => (

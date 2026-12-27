@@ -7,6 +7,7 @@ import { ImagePlus } from "lucide-react";
 
 import { Button } from "../../actions/button";
 import { Lightbox } from "../../displays/lightbox";
+import { useUiText } from "../../layout/locale";
 import { cn } from "../../styles/cn";
 
 export type GalleryImage = { id: string; src: string; alt: string; caption?: string };
@@ -48,8 +49,13 @@ export function GalleryContent({
   labels,
   placeholders = false,
 }: GalleryData & { variant: string }) {
+  const uiText = useUiText("galleryContent");
+
   const [index, setIndex] = useState<number | null>(null);
-  const text = labels ?? { empty: "Add photos in the page editor", open: "Open photo" };
+  const text = labels ?? {
+    empty: uiText("empty", "Add photos in the page editor"),
+    open: uiText("open", "Open photo"),
+  };
   const layout = layouts[(Object.hasOwn(layouts, variant) ? variant : "grid") as Variant];
   const seen = new Map<string, number>();
   const photos = images.map((image) => {
@@ -182,6 +188,8 @@ export function GalleryCover({
   photos: readonly GalleryPhoto[];
   photo: GalleryPhoto;
 }) {
+  const uiText = useUiText("galleryContent");
+
   const [index, setIndex] = useState<number | null>(null);
   const items = photos.map(lightboxItem);
   return (
@@ -195,7 +203,7 @@ export function GalleryCover({
       }
       trigger={
         <Button
-          aria-label={`View ${photo.title}`}
+          aria-label={uiText("viewTitle", "View {title}", { title: photo.title })}
           className="relative aspect-video h-auto w-full overflow-hidden"
           variant="outline"
         >

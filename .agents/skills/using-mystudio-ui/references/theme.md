@@ -6,6 +6,7 @@ Read this to understand how a theme reaches the page, choose one, read or change
 
 - [How it works](#how-it-works)
 - [What can be set](#what-can-be-set)
+- [Background defaults](#background-defaults)
 - [Set up an app](#set-up-an-app)
 - [Read and change the theme](#read-and-change-the-theme)
 - [Controls and pickers](#controls-and-pickers)
@@ -39,7 +40,24 @@ The order from weakest to strongest is the page's own defaults, the preset of th
 | `radius` | square, small, base, rounded, pill |
 | `spacing` | compact, comfortable, spacious |
 
-A **theme** is a full look: colors, font, corners, spacing and shadow. A **brand** changes only the color. A **mode** is light or dark. More keys set text size, weight, borders, shadow, blur, motion and effects. Read `appearanceOptions` from `/theme/appearance` for every key and value, because the installed release decides them. `interfaceThemePresets` shows what each theme sets.
+A **theme** is a full look: colors, font, corners, spacing and shadow. A **brand** changes only the color. A **mode** is light or dark. More keys set text size, weight, borders, shadow, blur, motion and effects. Read `appearanceOptions` from `/theme/appearance` for picker settings and `themePreferenceOptions` for the full set of named preferences, including background defaults. `interfaceThemePresets` shows what each theme sets.
+
+## Background defaults
+
+`PageProviders`, `ThemeProvider` and `ThemeScopeProvider` accept `background` as `ThemeBackground` from `@mystudio/ui/theme/appearance`. This sets defaults for nested `Background` components. To draw a fixed backdrop, set [the layout's background](sections-and-layout.md#where-to-pass-background-options). Cards opt in to their own artwork.
+
+```tsx
+import { Background } from "@mystudio/ui/background";
+import { ThemeScopeProvider } from "@mystudio/ui/theme/providers";
+
+<ThemeScopeProvider background={{ preset: "studio-glass", border: "shine" }}>
+  <Background effect="none">Preview</Background>
+</ThemeScopeProvider>;
+```
+
+The preview keeps the glass and shine without the preset mesh. Providers take named values, including `preset` and `border`. Individual backgrounds and cards use `composition` and `borderEffect`. Put custom gradients, layer measurements and hover behavior directly on the component.
+
+When inspecting a scope, look for `data-effect`, `data-fill` and `data-preset`. Background animation, blur, border, gradient, lighting and surface use `data-bg-*`. For example, `data-surface` controls the theme's surface style and `data-bg-surface` selects a background finish.
 
 ## Set up an app
 
@@ -129,8 +147,8 @@ Do not write `data-*` attributes on `<html>` yourself. The provider overwrites t
 | --- | --- | --- |
 | `ThemeSettingsToggle` | `/theme/controls` | A header button with a light and dark switch and the full settings. It finds the provider itself |
 | `ThemeModeSwitch` | `/theme/controls` | System, dark and light only. Pass `value` and `onValueChange` |
-| `AppearanceOptions` | `/appearance` | The full settings inside your own page |
-| `AppearanceConfigProvider` | `/appearance` | Translates the settings and hides some of them |
+| `AppearanceOptions` | `/appearance` | The full settings inside your own page. Pass `hidden` to exclude settings from the panel and search |
+| `LocaleProvider` | `/locale` | Included in `PageProviders`. Pass `locale` and `messages` there or use this provider for standalone controls. Missing labels use English |
 | `ThemeChoices` | `/theme-choices` | Theme samples or accent swatches that you control |
 | `ColorPicker`, `PalettePicker` | `/theme/pickers` | Choose a color or palette for something you save, such as a site |
 | `ThemePicker` | `/theme/pickers` | Choose a portfolio theme, not the app's theme |

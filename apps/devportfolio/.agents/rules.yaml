@@ -10,7 +10,7 @@ conventions: |-
   ### Placement
 
   - Keep Next.js entry points and route-bound Server Actions in `apps/devportfolio/src/app`. Pass fetched data, navigation and actions into screens. Colocate tests.
-  - Group screens by domain under `src/components`, shared server actions under `src/actions`, server bindings and code used across domains under `src/lib`, and static content under `src/config`. Do not add a `src/features` folder.
+  - Group screens by domain under `src/features`, shared UI under `src/components`, shared server actions under `src/actions`, server bindings and code used across domains under `src/lib`, and static content under `src/config`.
   - Keep client hooks in `src/hooks`, client stores in `src/stores`, providers in `src/providers`, global CSS in `src/styles` and pure helpers in `src/utils`.
 
   ### MyDevPortfolio Rules
@@ -21,7 +21,7 @@ conventions: |-
   - Never include a session, draft, user ID, management grant or arbitrary return URL in an app link. The destination must authenticate the owner again.
   - Editing at `/{username}/edit` compares the requested name with the signed-in owner's draft, and a mismatched name returns 404. Reject cross-origin mutations and compare the profile ID and saved revision on the server.
   - The private PDF at `/api/cv` rechecks the account and requested profile against the saved draft. Keep its responses private and uncached.
-  - Studio owns the Supabase migrations. Add them under `apps/devstudio/supabase/migrations`.
+  - All apps share Supabase migrations. Add them under `supabase/migrations`.
 
 testing: |-
   ### Browser Tests

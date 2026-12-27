@@ -21,7 +21,7 @@ vi.mock(import("@/lib/billing/server"), () => {
       reserve: mocks.reserve,
     }),
     premiumAiConfigured: () => Boolean(process.env.OPENAI_API_KEY),
-  };
+  } as any;
 });
 
 import { ProfileAccessError } from "@internal/lib/services/profile";

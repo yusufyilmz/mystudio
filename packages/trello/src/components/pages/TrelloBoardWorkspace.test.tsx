@@ -13,10 +13,10 @@ vi.mock(import("next/link"), async (importOriginal) => {
       prefetch(props.href, props.prefetch);
       return <original.default {...props} />;
     },
-  };
+  } as any;
 });
 const replace = vi.hoisted(() => vi.fn());
-vi.mock(import("next/navigation"), () => ({ useRouter: () => ({ replace }) }));
+vi.mock(import("next/navigation"), () => ({ useRouter: () => ({ replace }) }) as any);
 
 import { TrelloBoardWorkspace } from "./TrelloBoardWorkspace";
 

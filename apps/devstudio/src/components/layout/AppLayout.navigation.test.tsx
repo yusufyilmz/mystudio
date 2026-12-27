@@ -16,30 +16,34 @@ vi.mock(import("@mystudio/ui/page-shell"), () => ({
     </div>
   ),
 }));
-vi.mock(import("@/providers/page/PageProviders"), () => ({
-  PageProviders: ({
-    children,
-    defaultMode,
-    defaultTheme,
-    locale,
-  }: {
-    children: ReactNode;
-    defaultMode: string;
-    defaultTheme?: string;
-    locale?: string;
-  }) => (
-    <div>
-      <span
-        data-locale={locale}
-        data-testid="page-providers"
-        data-theme={defaultTheme ?? undefined}
-      >
-        {defaultMode}
-      </span>
-      {children}
-    </div>
-  ),
-}));
+vi.mock(
+  import("@/providers/page/PageProviders"),
+  () =>
+    ({
+      PageProviders: ({
+        children,
+        defaultMode,
+        defaultTheme,
+        locale,
+      }: {
+        children: ReactNode;
+        defaultMode: string;
+        defaultTheme?: string;
+        locale?: string;
+      }) => (
+        <div>
+          <span
+            data-locale={locale}
+            data-testid="page-providers"
+            data-theme={defaultTheme ?? undefined}
+          >
+            {defaultMode}
+          </span>
+          {children}
+        </div>
+      ),
+    }) as any,
+);
 
 describe("AppLayout", () => {
   afterEach(cleanup);

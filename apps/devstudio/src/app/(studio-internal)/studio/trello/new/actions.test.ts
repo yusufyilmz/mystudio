@@ -12,11 +12,15 @@ vi.mock(import("@internal/lib/services/managed-portfolios"), () => ({
   requirePortfolioAdmin: mocks.guard,
 }));
 vi.mock(import("@/lib/boards/get-config"), () => ({ trelloConfig: mocks.config }));
-vi.mock(import("@internal/trello/service"), () => ({
-  TrelloService: class {
-    boardService = { createBoard: mocks.create };
-  },
-}));
+vi.mock(
+  import("@internal/trello/service"),
+  () =>
+    ({
+      TrelloService: class {
+        boardService = { createBoard: mocks.create };
+      },
+    }) as any,
+);
 
 import { createTrelloBoard } from "./actions";
 

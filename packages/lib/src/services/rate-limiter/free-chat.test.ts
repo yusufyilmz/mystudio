@@ -6,12 +6,16 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { freeChatAllowance } from "./free-chat";
 
 const evaluate = vi.hoisted(() => vi.fn());
-vi.mock(import("@internal/config/env"), () => ({ env: {} }));
-vi.mock(import("@upstash/redis"), () => ({
-  Redis: class {
-    eval = evaluate;
-  },
-}));
+vi.mock(import("@internal/config/env"), () => ({ env: {} }) as any);
+vi.mock(
+  import("@upstash/redis"),
+  () =>
+    ({
+      Redis: class {
+        eval = evaluate;
+      },
+    }) as any,
+);
 
 describe("Free chat allowance", () => {
   it("uses the reservation day for a late commit but the current clock for expiring holds", async () => {

@@ -9,15 +9,23 @@ const mocks = vi.hoisted(() => ({
   limit: vi.fn(),
 }));
 
-vi.mock(import("@mystudio/services/auth/server"), () => ({
-  createClient: async () => ({ auth: { getUser: mocks.getUser } }),
-}));
+vi.mock(
+  import("@mystudio/services/auth/server"),
+  () =>
+    ({
+      createClient: async () => ({ auth: { getUser: mocks.getUser } }),
+    }) as any,
+);
 vi.mock(import("@internal/lib/services/rate-limits"), () => ({ allowCvImport: mocks.limit }));
-vi.mock(import("@internal/assistant"), () => ({
-  CvImportModel: class {
-    extract = mocks.extract;
-  },
-}));
+vi.mock(
+  import("@internal/assistant"),
+  () =>
+    ({
+      CvImportModel: class {
+        extract = mocks.extract;
+      },
+    }) as any,
+);
 vi.mock(import("@/env"), () => ({ env: process.env }));
 
 import { cvImportStatus, extractCvImport } from "./cv-import";

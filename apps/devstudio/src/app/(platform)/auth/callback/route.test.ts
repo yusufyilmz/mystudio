@@ -15,12 +15,20 @@ const client = {
     signOut: mocks.signOut,
   },
 };
-vi.mock(import("next/headers"), () => ({
-  cookies: async () => ({ get: () => undefined }),
-}));
-vi.mock(import("@mystudio/services/auth/server"), () => ({
-  createClient: async () => client,
-}));
+vi.mock(
+  import("next/headers"),
+  () =>
+    ({
+      cookies: async () => ({ get: () => undefined }),
+    }) as any,
+);
+vi.mock(
+  import("@mystudio/services/auth/server"),
+  () =>
+    ({
+      createClient: async () => client,
+    }) as any,
+);
 vi.mock(import("@/lib/auth/get-auth"), async (original) => ({
   ...(await original<typeof import("../../../../lib/auth/get-auth")>()),
   requireWorkspace: mocks.owner,

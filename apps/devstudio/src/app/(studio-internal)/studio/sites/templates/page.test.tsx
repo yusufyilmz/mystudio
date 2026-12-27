@@ -4,9 +4,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import Page from "./page";
 
-vi.mock(import("@/lib/pageforge/access/builder-access"), () => ({
-  requirePageForgeBuilder: async () => ({}),
-}));
+vi.mock(
+  import("@/lib/pageforge/access/builder-access"),
+  () =>
+    ({
+      requirePageForgeBuilder: async () => ({}),
+    }) as any,
+);
 vi.mock(import("@/lib/i18n/get-interface-locale"), () => ({
   getInterfaceLocale: async () => "en",
 }));

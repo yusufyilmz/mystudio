@@ -14,11 +14,15 @@ const push = vi.hoisted(() => ({ capabilities: vi.fn(), enable: vi.fn() }));
 vi.mock(import("@mystudio/services/notifications"), () => ({
   notificationCapabilities: push.capabilities,
 }));
-vi.mock(import("@mystudio/services/notifications/client"), () => ({
-  NotificationClient: class {
-    enablePush = push.enable;
-  },
-}));
+vi.mock(
+  import("@mystudio/services/notifications/client"),
+  () =>
+    ({
+      NotificationClient: class {
+        enablePush = push.enable;
+      },
+    }) as any,
+);
 const request = vi.fn();
 const unsubscribe = vi.fn();
 const registration = vi.fn();

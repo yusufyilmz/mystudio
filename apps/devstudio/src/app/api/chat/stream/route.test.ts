@@ -9,11 +9,15 @@ vi.mock(import("@/lib/auth/get-auth"), () => ({ sameOrigin }));
 vi.mock(import("@/lib/assistant/visitor-chat/get-stream-access"), () => ({
   requireMainPortfolioChat: access,
 }));
-vi.mock(import("@internal/assistant"), () => ({
-  PortfolioChatModel: class {
-    answer = answer;
-  },
-}));
+vi.mock(
+  import("@internal/assistant"),
+  () =>
+    ({
+      PortfolioChatModel: class {
+        answer = answer;
+      },
+    }) as any,
+);
 
 import { POST } from "./route";
 

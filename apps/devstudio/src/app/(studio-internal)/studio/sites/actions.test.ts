@@ -22,9 +22,13 @@ const mocks = vi.hoisted(() => ({
   uploadAsset: vi.fn(),
 }));
 
-vi.mock(import("@internal/lib/services/pageforge-releases"), () => ({
-  getPageForgeReleases: async () => ({ uploadAsset: mocks.uploadAsset }),
-}));
+vi.mock(
+  import("@internal/lib/services/pageforge-releases"),
+  () =>
+    ({
+      getPageForgeReleases: async () => ({ uploadAsset: mocks.uploadAsset }),
+    }) as any,
+);
 
 vi.mock(import("@/lib/pageforge/access/builder-access"), () => ({
   requirePageForgeBuilder: mocks.requireBuilder,

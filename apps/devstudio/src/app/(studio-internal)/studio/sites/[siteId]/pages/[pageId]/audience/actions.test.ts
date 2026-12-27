@@ -8,9 +8,13 @@ const { authorize, setAudience } = vi.hoisted(() => ({ authorize: vi.fn(), setAu
 vi.mock(import("@/lib/pageforge/access/builder-access"), () => ({
   requirePageForgeBuilder: authorize,
 }));
-vi.mock(import("@internal/lib/services/pageforge-releases"), () => ({
-  getPageForgeReleases: async () => ({ setAudience }),
-}));
+vi.mock(
+  import("@internal/lib/services/pageforge-releases"),
+  () =>
+    ({
+      getPageForgeReleases: async () => ({ setAudience }),
+    }) as any,
+);
 vi.mock(import("next/navigation"), () => ({
   notFound: () => {
     throw new Error("not found");

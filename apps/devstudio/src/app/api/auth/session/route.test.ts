@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { POST } from "./route";
 
 const mock = vi.hoisted(() => ({ allow: vi.fn(async () => false), create: vi.fn() }));
-vi.mock(import("@/env"), () => ({ env: { VERCEL_ENV: "production" } }));
+vi.mock(import("@/env"), () => ({ env: { VERCEL_ENV: "production" } }) as any);
 vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: vi.fn() }));
 vi.mock(import("@mystudio/services/auth/server"), () => ({ createClient: mock.create }));
 vi.mock(import("@internal/lib/services/rate-limits"), () => ({ allowPasswordSignIn: mock.allow }));

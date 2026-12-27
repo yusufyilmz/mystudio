@@ -1,14 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ allow: vi.fn(async () => true), user: vi.fn(), warn: vi.fn() }));
-vi.mock(import("@internal/utils/logger"), () => ({ logger: { warn: mocks.warn } }));
+vi.mock(import("@internal/utils/logger"), () => ({ logger: { warn: mocks.warn } }) as any);
 vi.mock(import("@internal/lib/services/rate-limits"), () => ({ allowBillingSession: mocks.allow }));
-vi.mock(import("@/env"), () => ({ env: { VERCEL_ENV: "production" } }));
+vi.mock(import("@/env"), () => ({ env: { VERCEL_ENV: "production" } }) as any);
 vi.mock(import("@mystudio/services/auth"), async (original) => ({
   ...(await original<typeof import("@mystudio/services/auth")>()),
   requireConfirmedUser: mocks.user,
 }));
-vi.mock(import("@mystudio/services/auth/server"), () => ({ createClient: async () => ({}) }));
+vi.mock(
+  import("@mystudio/services/auth/server"),
+  () => ({ createClient: async () => ({}) }) as any,
+);
 
 import { AuthAccessError } from "@mystudio/services/auth";
 

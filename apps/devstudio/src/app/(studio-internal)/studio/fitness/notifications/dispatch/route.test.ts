@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { GET } from "./route";
 
 const secret = vi.hoisted(() => "fixture-studio-scheduler-credential-32");
-vi.mock(import("@/env"), () => ({ env: { CRON_SECRET: secret } }));
+vi.mock(import("@/env"), () => ({ env: { CRON_SECRET: secret } }) as any);
 vi.mock(import("@/lib/fitness/owner"), () => ({ fitnessOwner: vi.fn() }));
 vi.mock(import("@mystudio/services/auth"), () => ({ sameOrigin: vi.fn() }));
 describe("Studio reminder dispatch", () => {

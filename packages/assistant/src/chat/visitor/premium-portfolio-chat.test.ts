@@ -14,11 +14,15 @@ const mocks = vi.hoisted(() => ({
   status: "active",
 }));
 vi.mock(import("@internal/lib/services/rate-limits"), () => ({ allowPortfolioChat: mocks.rate }));
-vi.mock(import("./portfolio-chat-model"), () => ({
-  PortfolioChatModel: class {
-    answer = mocks.answer;
-  },
-}));
+vi.mock(
+  import("./portfolio-chat-model"),
+  () =>
+    ({
+      PortfolioChatModel: class {
+        answer = mocks.answer;
+      },
+    }) as any,
+);
 vi.mock(import("@internal/lib/services/published-profile"), () => ({
   readPublicProfileByUsername: mocks.read,
 }));
@@ -137,4 +141,4 @@ describe("PremiumChat", () => {
 });
 
 // Keep per-test configuration mutable; production schemas are validated separately.
-vi.mock(import("@internal/config/env"), () => ({ env: process.env }));
+vi.mock(import("@internal/config/env"), () => ({ env: process.env }) as any);

@@ -15,27 +15,31 @@ const mocks = vi.hoisted(() => ({
   save: vi.fn(),
 }));
 
-vi.mock(import("../../db/client"), () => ({ database: () => ({}) }));
+vi.mock(import("../../db/client"), () => ({ database: () => ({}) }) as any);
 vi.mock(import("../../db/migrations/load-v1-workspace"), () => ({
   loadV1Workspace: mocks.loadLegacy,
 }));
-vi.mock(import("../../repositories/workspace/index"), async (original) => ({
-  ...(await original()),
-  WorkspaceRepository: class {
-    constructor(db: unknown, importWorkspace: (userId: string) => Promise<Workspace>) {
-      mocks.repository(db, importWorkspace);
-      this.importWorkspace = importWorkspace;
-    }
+vi.mock(
+  import("../../repositories/workspace/index"),
+  async (original) =>
+    ({
+      ...(await original()),
+      WorkspaceRepository: class {
+        constructor(db: unknown, importWorkspace: (userId: string) => Promise<Workspace>) {
+          mocks.repository(db, importWorkspace);
+          this.importWorkspace = importWorkspace;
+        }
 
-    private readonly importWorkspace: (userId: string) => Promise<Workspace>;
+        private readonly importWorkspace: (userId: string) => Promise<Workspace>;
 
-    async load(userId: string) {
-      return { revision: 0, state: await this.importWorkspace(userId) };
-    }
+        async load(userId: string) {
+          return { revision: 0, state: await this.importWorkspace(userId) };
+        }
 
-    save = mocks.save;
-  },
-}));
+        save = mocks.save;
+      },
+    }) as any,
+);
 
 const userId = "fixture-owner";
 const client = {} as Parameters<typeof createFitnessWorkspaceService>[0]["client"];

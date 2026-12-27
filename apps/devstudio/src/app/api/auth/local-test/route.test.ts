@@ -5,11 +5,15 @@ const mocks = vi.hoisted(() => ({
   signIn: vi.fn(),
   signOut: vi.fn(),
 }));
-vi.mock(import("@mystudio/services/auth/server"), () => ({
-  createClient: async () => ({
-    auth: { signInWithPassword: mocks.signIn, signOut: mocks.signOut },
-  }),
-}));
+vi.mock(
+  import("@mystudio/services/auth/server"),
+  () =>
+    ({
+      createClient: async () => ({
+        auth: { signInWithPassword: mocks.signIn, signOut: mocks.signOut },
+      }),
+    }) as any,
+);
 vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: mocks.requireWorkspace }));
 
 import { POST } from "./route";

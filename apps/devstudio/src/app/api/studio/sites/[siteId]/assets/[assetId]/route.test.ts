@@ -9,12 +9,16 @@ const mocks = vi.hoisted(() => ({
 vi.mock(import("@/lib/pageforge/access/builder-access"), () => ({
   isPageForgeEnabled: () => true,
 }));
-vi.mock(import("@internal/lib/services/pageforge-releases"), () => ({
-  getPageForgeReleases: async () => ({
-    readDraftAsset: mocks.poster,
-    readDraftMotion: mocks.video,
-  }),
-}));
+vi.mock(
+  import("@internal/lib/services/pageforge-releases"),
+  () =>
+    ({
+      getPageForgeReleases: async () => ({
+        readDraftAsset: mocks.poster,
+        readDraftMotion: mocks.video,
+      }),
+    }) as any,
+);
 
 const siteId = "10000000-0000-4000-8000-000000000001";
 const assetId = "40000000-0000-4000-8000-000000000009";

@@ -14,42 +14,68 @@ vi.mock(import("next/navigation"), () => ({
 const { getRelease } = vi.hoisted(() => ({
   getRelease: vi.fn(async (): Promise<unknown> => null),
 }));
-vi.mock(import("@/lib/pageforge/public-site/public-release"), () => ({
-  getPublicRelease: getRelease,
-}));
-vi.mock(import("@internal/pageforge/renderer"), () => ({
-  PageDocument: () => null,
-  PageForgeCollectionList: () => null,
-}));
-vi.mock(import("@internal/lib/services/pageforge-drafts"), () => ({
-  getPageForgeDrafts: async () => ({ listSites: async () => [] }),
-}));
-vi.mock(import("./PublicCollectionView"), () => ({ PublicCollectionView: () => null }));
-vi.mock(import("@internal/pageforge/site-builder"), () => ({ ReportPageForgeSite: () => null }));
+vi.mock(
+  import("@/lib/pageforge/public-site/public-release"),
+  () =>
+    ({
+      getPublicRelease: getRelease,
+    }) as any,
+);
+vi.mock(
+  import("@internal/pageforge/renderer"),
+  () =>
+    ({
+      PageDocument: () => null,
+      PageForgeCollectionList: () => null,
+    }) as any,
+);
+vi.mock(
+  import("@internal/lib/services/pageforge-drafts"),
+  () =>
+    ({
+      getPageForgeDrafts: async () => ({ listSites: async () => [] }),
+    }) as any,
+);
+vi.mock(import("./PublicCollectionView"), () => ({ PublicCollectionView: () => null }) as any);
+vi.mock(
+  import("@internal/pageforge/site-builder"),
+  () => ({ ReportPageForgeSite: () => null }) as any,
+);
 vi.mock(import("@/lib/pageforge/access/builder-access"), () => ({
   isPageForgeEnabled: () => true,
 }));
-vi.mock(import("@/lib/pageforge/publishing/domain-routing"), () => ({
-  getPageForgeCustomOrigin: async () => "https://new.example",
-  pageForgePublicUrl: (_handle: string, path: string, origin: string) => new URL(path, origin).href,
-}));
-vi.mock(import("@internal/lib/services/pageforge-collections"), () => ({
-  readPageForgeCollection: async (
-    _handle: string,
-    slug: string,
-    entry: string | undefined,
-    _tag: string,
-    page: number,
-  ) => ({
-    entries: entry ? [{ byline: "Ada", slug: entry, summary: "Warm days", title: "Summer" }] : [],
-    handle: "new-owner",
-    kind: "post",
-    page,
-    settings: { title: "Ada's site" },
-    slug,
-    title: "Journal",
-  }),
-}));
+vi.mock(
+  import("@/lib/pageforge/publishing/domain-routing"),
+  () =>
+    ({
+      getPageForgeCustomOrigin: async () => "https://new.example",
+      pageForgePublicUrl: (_handle: string, path: string, origin: string) =>
+        new URL(path, origin).href,
+    }) as any,
+);
+vi.mock(
+  import("@internal/lib/services/pageforge-collections"),
+  () =>
+    ({
+      readPageForgeCollection: async (
+        _handle: string,
+        slug: string,
+        entry: string | undefined,
+        _tag: string,
+        page: number,
+      ) => ({
+        entries: entry
+          ? [{ byline: "Ada", slug: entry, summary: "Warm days", title: "Summer" }]
+          : [],
+        handle: "new-owner",
+        kind: "post",
+        page,
+        settings: { title: "Ada's site" },
+        slug,
+        title: "Journal",
+      }),
+    }) as any,
+);
 
 function metadata(query: CollectionQuery, handle = "old-owner", path = ["journal"]) {
   return generatePublicSiteMetadata({

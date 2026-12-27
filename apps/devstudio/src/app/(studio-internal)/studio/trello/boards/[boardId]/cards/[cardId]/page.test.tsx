@@ -3,18 +3,26 @@ import { describe, expect, it, vi } from "vitest";
 import CardPage from "./page";
 
 const mocks = vi.hoisted(() => ({ comments: vi.fn(), getCard: vi.fn(), lists: vi.fn() }));
-vi.mock(import("@internal/lib/services/managed-portfolios"), () => ({
-  requirePortfolioAdmin: async () => ({}),
-}));
-vi.mock(import("@/lib/boards/get-config"), () => ({ trelloConfig: () => ({}) }));
-vi.mock(import("@internal/trello/service"), () => ({
-  TrelloService: class {
-    boardService = { getBoards: async () => ({ data: [{ id: boardId }], success: true }) };
-    getListsOnBoard = mocks.lists;
-    getCard = mocks.getCard;
-    cardService = { getComments: mocks.comments };
-  },
-}));
+vi.mock(
+  import("@internal/lib/services/managed-portfolios"),
+  () =>
+    ({
+      requirePortfolioAdmin: async () => ({}),
+    }) as any,
+);
+vi.mock(import("@/lib/boards/get-config"), () => ({ trelloConfig: () => ({}) }) as any);
+vi.mock(
+  import("@internal/trello/service"),
+  () =>
+    ({
+      TrelloService: class {
+        boardService = { getBoards: async () => ({ data: [{ id: boardId }], success: true }) };
+        getListsOnBoard = mocks.lists;
+        getCard = mocks.getCard;
+        cardService = { getComments: mocks.comments };
+      },
+    }) as any,
+);
 const boardId = "a".repeat(24);
 const id = "b".repeat(24);
 describe("card access", () => {

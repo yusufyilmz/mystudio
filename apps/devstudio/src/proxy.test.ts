@@ -6,9 +6,13 @@ import { env } from "./env";
 import { proxy } from "./proxy";
 
 const mocks = vi.hoisted(() => ({ resolveHost: vi.fn(), updateSession: vi.fn() }));
-vi.mock(import("@/env"), () => ({
-  env: { PAGEFORGE_BUILDER: "true", PAGEFORGE_CUSTOM_DOMAINS: "true" },
-}));
+vi.mock(
+  import("@/env"),
+  () =>
+    ({
+      env: { PAGEFORGE_BUILDER: "true", PAGEFORGE_CUSTOM_DOMAINS: "true" },
+    }) as any,
+);
 vi.mock(import("@internal/lib/services/pageforge-domains"), () => ({
   readPageForgeDomainRoute: mocks.resolveHost,
 }));

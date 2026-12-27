@@ -6,21 +6,25 @@ import { StudioRouteCompanion } from "./StudioRouteCompanion";
 
 const pathname = vi.hoisted(() => vi.fn<() => string>());
 vi.mock(import("next/navigation"), () => ({ usePathname: pathname }));
-vi.mock(import("@internal/assistant/companion/ui"), () => ({
-  StudioCompanion: ({
-    origin,
-    paused,
-    linkAs,
-  }: {
-    origin: string;
-    paused: boolean;
-    linkAs?: unknown;
-  }) => (
-    <span data-panel={!!linkAs} data-paused={paused}>
-      {origin}
-    </span>
-  ),
-}));
+vi.mock(
+  import("@internal/assistant/companion/ui"),
+  () =>
+    ({
+      StudioCompanion: ({
+        origin,
+        paused,
+        linkAs,
+      }: {
+        origin: string;
+        paused: boolean;
+        linkAs?: unknown;
+      }) => (
+        <span data-panel={!!linkAs} data-paused={paused}>
+          {origin}
+        </span>
+      ),
+    }) as any,
+);
 
 describe("Studio route companion", () => {
   afterEach(cleanup);

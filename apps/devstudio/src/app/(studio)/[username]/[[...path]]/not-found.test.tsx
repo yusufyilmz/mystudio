@@ -8,12 +8,20 @@ const request = vi.hoisted(() => ({ host: "localhost", locale: "en" }));
 vi.mock(import("next/headers"), () => ({
   headers: async () => new Headers({ host: request.host }),
 }));
-vi.mock(import("@internal/config"), () => ({
-  urls: { studio: { siteUrl: () => "https://studio.example" } },
-}));
-vi.mock(import("@/lib/i18n/get-interface-locale"), () => ({
-  getInterfaceLocale: async () => request.locale,
-}));
+vi.mock(
+  import("@internal/config"),
+  () =>
+    ({
+      urls: { studio: { siteUrl: () => "https://studio.example" } },
+    }) as any,
+);
+vi.mock(
+  import("@/lib/i18n/get-interface-locale"),
+  () =>
+    ({
+      getInterfaceLocale: async () => request.locale,
+    }) as any,
+);
 vi.mock(import("@/lib/pageforge/publishing/domain-routing"), () => ({
   customDomainsEnabled: () => true,
   isHostedPageForgeHost: (host: string) => host === "localhost",

@@ -8,9 +8,13 @@ vi.mock(import("@/lib/jobs/get-config"), () => ({
   jobAlertConfig: () => ({ domain: "jobs.example.test", secret: mocks.secret }),
   jobStorageSettings: () => ({ serviceRoleKey: "test-placeholder", url: "https://example.test" }),
 }));
-vi.mock(import("@supabase/supabase-js"), () => ({
-  createClient: () => ({ rpc: mocks.rpc }),
-}));
+vi.mock(
+  import("@supabase/supabase-js"),
+  () =>
+    ({
+      createClient: () => ({ rpc: mocks.rpc }),
+    }) as any,
+);
 
 import { POST } from "./route";
 

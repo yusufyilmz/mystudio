@@ -13,10 +13,17 @@ const mocks = vi.hoisted(() => ({
   readPage: vi.fn(),
   saveBuilderRecord: vi.fn(),
 }));
-vi.mock(import("../access/builder-access"), () => ({ requirePageForgeBuilder: async () => mocks }));
-vi.mock(import("@internal/lib/services/pageforge-releases"), () => ({
-  getPageForgeReleases: async () => mocks,
-}));
+vi.mock(
+  import("../access/builder-access"),
+  () => ({ requirePageForgeBuilder: async () => mocks }) as any,
+);
+vi.mock(
+  import("@internal/lib/services/pageforge-releases"),
+  () =>
+    ({
+      getPageForgeReleases: async () => mocks,
+    }) as any,
+);
 
 const { siteId, pageId, snapshot } = journalDesign;
 const latest = {

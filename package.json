@@ -131,7 +131,7 @@
     "precommit": "devtools pr precommit lint:staged check:precommit",
     "prepare": "husky",
     "prepare:commit": "pnpm run generate:artifacts && pnpm run format",
-    "prepush": "devtools pr prepush lint lint:docs check:links",
+    "prepush": "devtools pr prepush lint typecheck:affected lint:docs check:links",
     "publish:packages": "devtools publish",
     "setup": "devtools setup",
     "setup:e2e": "pnpm exec playwright install chromium",

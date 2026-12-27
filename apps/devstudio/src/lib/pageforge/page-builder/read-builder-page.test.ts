@@ -15,13 +15,24 @@ const mocks = vi.hoisted(() => ({
   readPreview: vi.fn(),
   readSite: vi.fn(),
 }));
-vi.mock(import("../access/builder-access"), () => ({ requirePageForgeBuilder: async () => mocks }));
-vi.mock(import("@internal/lib/services/pageforge-collections"), () => ({
-  getPageForgeCollections: async () => mocks,
-}));
-vi.mock(import("@internal/lib/services/pageforge-releases"), () => ({
-  getPageForgeReleases: async () => mocks,
-}));
+vi.mock(
+  import("../access/builder-access"),
+  () => ({ requirePageForgeBuilder: async () => mocks }) as any,
+);
+vi.mock(
+  import("@internal/lib/services/pageforge-collections"),
+  () =>
+    ({
+      getPageForgeCollections: async () => mocks,
+    }) as any,
+);
+vi.mock(
+  import("@internal/lib/services/pageforge-releases"),
+  () =>
+    ({
+      getPageForgeReleases: async () => mocks,
+    }) as any,
+);
 vi.mock(import("next/navigation"), () => ({
   notFound: () => {
     throw new Error("not found");

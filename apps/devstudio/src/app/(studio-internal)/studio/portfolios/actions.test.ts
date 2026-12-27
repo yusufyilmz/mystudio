@@ -9,13 +9,17 @@ const mocks = vi.hoisted(() => ({
   managed: vi.fn(),
   rpc: vi.fn(),
 }));
-vi.mock(import("@mystudio/services/auth/server"), () => ({
-  createClient: async () => ({
-    auth: { getUser: mocks.getUser },
-    from: mocks.from,
-    rpc: mocks.rpc,
-  }),
-}));
+vi.mock(
+  import("@mystudio/services/auth/server"),
+  () =>
+    ({
+      createClient: async () => ({
+        auth: { getUser: mocks.getUser },
+        from: mocks.from,
+        rpc: mocks.rpc,
+      }),
+    }) as any,
+);
 
 import { createManagedPortfolioAction, transferManagedPortfolioAction } from "./actions";
 

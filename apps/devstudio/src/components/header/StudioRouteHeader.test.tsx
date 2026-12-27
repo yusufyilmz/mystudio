@@ -10,9 +10,13 @@ import { StudioRouteHeader } from "./StudioRouteHeader";
 const site = "3f8b1a52-6a0e-4a53-9a3a-0c6d8b1a2f10";
 const mocks = vi.hoisted(() => ({ readSite: vi.fn(), signedIn: true }));
 
-vi.mock(import("@internal/lib/services/pageforge-drafts"), () => ({
-  getPageForgeDrafts: async () => ({ readSite: mocks.readSite }),
-}));
+vi.mock(
+  import("@internal/lib/services/pageforge-drafts"),
+  () =>
+    ({
+      getPageForgeDrafts: async () => ({ readSite: mocks.readSite }),
+    }) as any,
+);
 vi.mock(import("@/lib/platform/home/get-home-links"), () => ({
   getHomeAction: async () => ({ href: "/studio", label: "Open", signedIn: mocks.signedIn }),
 }));
@@ -25,7 +29,7 @@ vi.mock(import("@/lib/i18n/get-interface-locale"), () => ({
 vi.mock(import("@/actions/account/save-account-locale"), () => ({
   saveAccountLocaleAction: vi.fn(),
 }));
-vi.mock(import("@/components/account-menu"), () => ({ ProfileMenu: () => null }));
+vi.mock(import("@/components/account-menu"), () => ({ ProfileMenu: () => null }) as any);
 vi.mock(import("next/navigation"), async (original) => {
   const { useSyncExternalStore } = await import("react");
   const subscribe = (listener: () => void) => {

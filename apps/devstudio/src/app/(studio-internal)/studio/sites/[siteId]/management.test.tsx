@@ -15,16 +15,24 @@ const mocks = vi.hoisted(() => ({
   site: vi.fn(),
   usage: vi.fn(),
 }));
-vi.mock(import("@/lib/pageforge/access/builder-access"), () => ({
-  requirePageForgeBuilder: async () => ({
-    listPages: mocks.pages,
-    readSite: mocks.site,
-    usage: mocks.usage,
-  }),
-}));
-vi.mock(import("@internal/lib/services/pageforge-releases"), () => ({
-  getPageForgeReleases: async () => ({ listAssets: mocks.assets, review: mocks.review }),
-}));
+vi.mock(
+  import("@/lib/pageforge/access/builder-access"),
+  () =>
+    ({
+      requirePageForgeBuilder: async () => ({
+        listPages: mocks.pages,
+        readSite: mocks.site,
+        usage: mocks.usage,
+      }),
+    }) as any,
+);
+vi.mock(
+  import("@internal/lib/services/pageforge-releases"),
+  () =>
+    ({
+      getPageForgeReleases: async () => ({ listAssets: mocks.assets, review: mocks.review }),
+    }) as any,
+);
 vi.mock(import("@/lib/i18n/get-interface-locale"), () => ({
   getInterfaceLocale: async () => "en",
 }));

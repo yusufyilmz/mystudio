@@ -5,12 +5,16 @@ vi.mock(import("@mystudio/services/auth"), async (original) => ({
   ...(await original<typeof import("@mystudio/services/auth")>()),
   requireConfirmedUser: mocks.user,
 }));
-vi.mock(import("./repository"), () => ({
-  BillingRepository: class {
-    summary = mocks.summary;
-    assign = mocks.assign;
-  },
-}));
+vi.mock(
+  import("./repository"),
+  () =>
+    ({
+      BillingRepository: class {
+        summary = mocks.summary;
+        assign = mocks.assign;
+      },
+    }) as any,
+);
 
 import { AuthAccessError } from "@mystudio/services/auth";
 

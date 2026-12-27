@@ -2,9 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ from: vi.fn(), getUser: vi.fn() }));
 
-vi.mock(import("../../db/clients/server"), () => ({
-  createClient: async () => ({ auth: { getUser: mocks.getUser }, from: mocks.from }),
-}));
+vi.mock(
+  import("../../db/clients/server"),
+  () =>
+    ({
+      createClient: async () => ({ auth: { getUser: mocks.getUser }, from: mocks.from }),
+    }) as any,
+);
 
 import { openStudioCalendar } from "./studio-tasks";
 

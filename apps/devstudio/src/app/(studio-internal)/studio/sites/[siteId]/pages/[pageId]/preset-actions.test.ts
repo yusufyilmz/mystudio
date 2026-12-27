@@ -12,12 +12,20 @@ const mocks = vi.hoisted(() => ({
   readBuilderRecord: vi.fn(),
   saveBuilderRecord: vi.fn(),
 }));
-vi.mock(import("@/lib/pageforge/access/builder-access"), () => ({
-  requirePageForgeBuilder: async () => mocks,
-}));
-vi.mock(import("@internal/lib/services/pageforge-releases"), () => ({
-  getPageForgeReleases: async () => mocks,
-}));
+vi.mock(
+  import("@/lib/pageforge/access/builder-access"),
+  () =>
+    ({
+      requirePageForgeBuilder: async () => mocks,
+    }) as any,
+);
+vi.mock(
+  import("@internal/lib/services/pageforge-releases"),
+  () =>
+    ({
+      getPageForgeReleases: async () => mocks,
+    }) as any,
+);
 
 const id = (n: number) => `10000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const siteId = id(1);

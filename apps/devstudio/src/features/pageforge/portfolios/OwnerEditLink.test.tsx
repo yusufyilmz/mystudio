@@ -6,12 +6,16 @@ const mocks = vi.hoisted(() => ({
   maybeSingle: vi.fn(),
   select: vi.fn(),
 }));
-vi.mock(import("@mystudio/services/auth/server"), () => ({
-  createClient: async () => ({
-    auth: { getUser: mocks.getUser },
-    from: () => ({ select: mocks.select }),
-  }),
-}));
+vi.mock(
+  import("@mystudio/services/auth/server"),
+  () =>
+    ({
+      createClient: async () => ({
+        auth: { getUser: mocks.getUser },
+        from: () => ({ select: mocks.select }),
+      }),
+    }) as any,
+);
 
 import { OwnerEditLink } from "@/features/pageforge/portfolios/OwnerEditLink";
 

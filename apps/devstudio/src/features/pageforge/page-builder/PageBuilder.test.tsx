@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PageBuilder } from "./PageBuilder";
 
-vi.mock(import("next/navigation"), () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock(import("next/navigation"), () => ({ useRouter: () => ({ refresh: vi.fn() }) }) as any);
 const pageId = "10000000-0000-4000-8000-000000000001";
 const siteId = "10000000-0000-4000-8000-000000000002";
 

@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({ loadJobs: vi.fn(), requireWorkspace: vi.fn() }
 vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: mocks.requireWorkspace }));
 vi.mock(import("@/lib/jobs/get-config"), () => ({ chatgptImportEnabled: () => false }));
 vi.mock(import("@/lib/jobs/get-workspace"), () => ({ loadJobs: mocks.loadJobs }));
-vi.mock(import("@/features/jobs/JobsClient"), () => ({ JobsClient: () => null }));
+vi.mock(import("@/features/jobs/JobsClient"), () => ({ JobsClient: () => null }) as any);
 vi.mock(import("./actions"), () => ({
   changeJobAction: vi.fn(),
   importJobResearchAction: vi.fn(),

@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ rpc: vi.fn() }));
-vi.mock(import("@supabase/supabase-js"), () => ({ createClient: () => ({ rpc: mocks.rpc }) }));
+vi.mock(
+  import("@supabase/supabase-js"),
+  () => ({ createClient: () => ({ rpc: mocks.rpc }) }) as any,
+);
 
 import { GET } from "./route";
 

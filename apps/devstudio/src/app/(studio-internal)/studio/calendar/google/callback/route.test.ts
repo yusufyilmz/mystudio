@@ -14,21 +14,33 @@ const fixture = vi.hoisted(() => ({
   site: "http://localhost:3001",
 }));
 
-vi.mock(import("@/env"), () => ({
-  env: {
-    GOOGLE_CALENDAR_CLIENT_ID: "calendar-client",
-    GOOGLE_CALENDAR_CLIENT_SECRET: "fixture-secret",
-    GOOGLE_CALENDAR_REDIRECT_URI: `${fixture.site}/studio/calendar/google/callback`,
-    GOOGLE_CALENDAR_SESSION_KEY: fixture.key,
-  },
-}));
-vi.mock(import("next/headers"), () => ({
-  cookies: async () => ({ get: () => ({ value: fixture.attempt }) }),
-}));
-vi.mock(import("@/lib/calendar/get-access"), async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/calendar/get-access")>()),
-  calendarSession: async () => ({ user: { id: fixture.owner } }),
-}));
+vi.mock(
+  import("@/env"),
+  () =>
+    ({
+      env: {
+        GOOGLE_CALENDAR_CLIENT_ID: "calendar-client",
+        GOOGLE_CALENDAR_CLIENT_SECRET: "fixture-secret",
+        GOOGLE_CALENDAR_REDIRECT_URI: `${fixture.site}/studio/calendar/google/callback`,
+        GOOGLE_CALENDAR_SESSION_KEY: fixture.key,
+      },
+    }) as any,
+);
+vi.mock(
+  import("next/headers"),
+  () =>
+    ({
+      cookies: async () => ({ get: () => ({ value: fixture.attempt }) }),
+    }) as any,
+);
+vi.mock(
+  import("@/lib/calendar/get-access"),
+  async (importOriginal) =>
+    ({
+      ...(await importOriginal<typeof import("@/lib/calendar/get-access")>()),
+      calendarSession: async () => ({ user: { id: fixture.owner } }),
+    }) as any,
+);
 vi.mock(import("@internal/lib/services/calendar"), async (importOriginal) => ({
   ...(await importOriginal<typeof import("@internal/lib/services/calendar")>()),
   exchangeGoogleCode: vi.fn().mockResolvedValue("fixture-refresh-token"),

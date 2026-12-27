@@ -95,4 +95,4 @@ describe("PortfolioChatAccess", () => {
 });
 
 // Keep per-test configuration mutable; production schemas are validated separately.
-vi.mock(import("@internal/config/env"), () => ({ env: process.env }));
+vi.mock(import("@internal/config/env"), () => ({ env: process.env }) as any);

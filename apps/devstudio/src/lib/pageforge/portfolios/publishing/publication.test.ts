@@ -15,9 +15,13 @@ vi.mock(import("@internal/lib/services/managed-portfolios"), () => ({
   managedPortfolioWorkspace: mocks.managed,
 }));
 
-vi.mock(import("@supabase/supabase-js"), () => ({
-  createClient: () => ({ rpc: mocks.reserve }),
-}));
+vi.mock(
+  import("@supabase/supabase-js"),
+  () =>
+    ({
+      createClient: () => ({ rpc: mocks.reserve }),
+    }) as any,
+);
 vi.mock(import("@internal/lib/services/portfolio-password"), () => ({
   accessAttemptBucket: () => "bucket",
   hashPortfolioPassword: mocks.hash,

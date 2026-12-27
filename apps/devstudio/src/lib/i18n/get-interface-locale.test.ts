@@ -7,17 +7,25 @@ const mocks = vi.hoisted(() => ({
   preference: vi.fn(),
 }));
 vi.mock(import("@mystudio/services/auth"), () => ({ requireConfirmedUser: mocks.confirmed }));
-vi.mock(import("next/headers"), () => ({
-  cookies: async () => ({ get: mocks.cookie }),
-  headers: async () => ({ get: mocks.header }),
-}));
-vi.mock(import("@mystudio/services/auth/server"), () => ({
-  createClient: async () => ({
-    from: () => ({
-      select: () => ({ eq: () => ({ eq: () => ({ maybeSingle: mocks.preference }) }) }),
-    }),
-  }),
-}));
+vi.mock(
+  import("next/headers"),
+  () =>
+    ({
+      cookies: async () => ({ get: mocks.cookie }),
+      headers: async () => ({ get: mocks.header }),
+    }) as any,
+);
+vi.mock(
+  import("@mystudio/services/auth/server"),
+  () =>
+    ({
+      createClient: async () => ({
+        from: () => ({
+          select: () => ({ eq: () => ({ eq: () => ({ maybeSingle: mocks.preference }) }) }),
+        }),
+      }),
+    }) as any,
+);
 
 import { getInterfaceLocale, routeLocale } from "./get-interface-locale";
 

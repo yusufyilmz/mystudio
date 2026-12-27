@@ -15,34 +15,49 @@ const mocks = vi.hoisted(() => ({
   update: vi.fn(),
   workspace: vi.fn(),
 }));
-vi.mock(import("@/env"), () => ({ env: { SUPABASE_SERVICE_ROLE_KEY: "local-translation-test" } }));
+vi.mock(
+  import("@/env"),
+  () => ({ env: { SUPABASE_SERVICE_ROLE_KEY: "local-translation-test" } }) as any,
+);
 vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: mocks.workspace }));
-vi.mock(import("../access/builder-access"), () => ({
-  requirePageForgeBuilder: async () => ({
-    managePage: mocks.duplicate,
-    readBuilderRecord: mocks.read,
-    readPage: mocks.page,
-    readSite: mocks.site,
-    saveBuilderRecord: mocks.save,
-    updateSiteSettings: mocks.update,
-  }),
-}));
+vi.mock(
+  import("../access/builder-access"),
+  () =>
+    ({
+      requirePageForgeBuilder: async () => ({
+        managePage: mocks.duplicate,
+        readBuilderRecord: mocks.read,
+        readPage: mocks.page,
+        readSite: mocks.site,
+        saveBuilderRecord: mocks.save,
+        updateSiteSettings: mocks.update,
+      }),
+    }) as any,
+);
 vi.mock(import("@internal/lib/services/rate-limits"), () => ({
   allowStudioAssistant: async () => true,
 }));
-vi.mock(import("@/lib/billing/server"), () => ({
-  createPremiumUsage: () => ({
-    cancel: vi.fn(),
-    finish: vi.fn(async () => undefined),
-    reserve: mocks.bill,
-  }),
-  premiumAiConfigured: () => true,
-}));
-vi.mock(import("@internal/assistant/pageforge-proposal"), () => ({
-  PageForgeProposalModel: class {
-    translate = mocks.translate;
-  },
-}));
+vi.mock(
+  import("@/lib/billing/server"),
+  () =>
+    ({
+      createPremiumUsage: () => ({
+        cancel: vi.fn(),
+        finish: vi.fn(async () => undefined),
+        reserve: mocks.bill,
+      }),
+      premiumAiConfigured: () => true,
+    }) as any,
+);
+vi.mock(
+  import("@internal/assistant/pageforge-proposal"),
+  () =>
+    ({
+      PageForgeProposalModel: class {
+        translate = mocks.translate;
+      },
+    }) as any,
+);
 
 const siteId = crypto.randomUUID();
 const sourceId = crypto.randomUUID();

@@ -16,7 +16,10 @@ vi.mock(import("@mystudio/services/auth"), () => ({
   requireConfirmedUser: doubles.user,
   sameOrigin: doubles.origin,
 }));
-vi.mock(import("@mystudio/services/auth/server"), () => ({ createClient: async () => ({}) }));
+vi.mock(
+  import("@mystudio/services/auth/server"),
+  () => ({ createClient: async () => ({}) }) as any,
+);
 vi.mock(import("@internal/lib/services/fitness"), async (importOriginal) => ({
   ...(await importOriginal<typeof import("@internal/lib/services/fitness")>()),
   createFitnessWorkspaceService: doubles.open,

@@ -13,13 +13,17 @@ vi.mock(import("@mystudio/services/auth"), () => ({
 vi.mock(import("@/lib/pageforge/access/builder-access"), () => ({
   isPageForgeEnabled: () => true,
 }));
-vi.mock(import("@internal/lib/services/pageforge-releases"), () => ({
-  getPageForgeReleases: async () => ({
-    review: mocks.review,
-    uploadAsset: mocks.upload,
-    uploadMotion: mocks.motion,
-  }),
-}));
+vi.mock(
+  import("@internal/lib/services/pageforge-releases"),
+  () =>
+    ({
+      getPageForgeReleases: async () => ({
+        review: mocks.review,
+        uploadAsset: mocks.upload,
+        uploadMotion: mocks.motion,
+      }),
+    }) as any,
+);
 vi.mock(import("@/lib/pageforge/media/motion-rendition"), () => ({
   MotionUnavailableError: class extends Error {},
   makePageForgeMotion: mocks.prepare,

@@ -7,10 +7,14 @@ const mocks = vi.hoisted(() => ({
   oauth: vi.fn(),
   setCookie: vi.fn(),
 }));
-vi.mock(import("next/headers"), () => ({
-  cookies: async () => ({ delete: mocks.deleteCookie, set: mocks.setCookie }),
-  headers: mocks.headers,
-}));
+vi.mock(
+  import("next/headers"),
+  () =>
+    ({
+      cookies: async () => ({ delete: mocks.deleteCookie, set: mocks.setCookie }),
+      headers: mocks.headers,
+    }) as any,
+);
 vi.mock(import("next/navigation"), () => ({
   redirect: (destination: string): never => {
     throw new Error(destination);
@@ -24,9 +28,13 @@ const client = {
     signInWithOAuth: mocks.oauth,
   },
 };
-vi.mock(import("@mystudio/services/auth/server"), () => ({
-  createClient: async () => client,
-}));
+vi.mock(
+  import("@mystudio/services/auth/server"),
+  () =>
+    ({
+      createClient: async () => client,
+    }) as any,
+);
 
 import { signInWithGoogle } from "./actions";
 

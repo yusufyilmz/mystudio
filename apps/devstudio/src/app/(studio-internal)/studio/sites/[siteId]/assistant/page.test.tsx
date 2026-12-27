@@ -11,9 +11,13 @@ const mocks = vi.hoisted(() => ({
   readPreview: vi.fn(),
   readSite: vi.fn(),
 }));
-vi.mock(import("@/lib/pageforge/access/builder-access"), () => ({
-  requirePageForgeBuilder: async () => mocks,
-}));
+vi.mock(
+  import("@/lib/pageforge/access/builder-access"),
+  () =>
+    ({
+      requirePageForgeBuilder: async () => mocks,
+    }) as any,
+);
 vi.mock(import("@/lib/billing/server"), () => ({ premiumAiConfigured: mocks.enabled }));
 vi.mock(import("@/lib/i18n/get-interface-locale"), () => ({
   getInterfaceLocale: async () => "en",

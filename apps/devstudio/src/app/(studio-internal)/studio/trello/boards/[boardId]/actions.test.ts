@@ -5,9 +5,13 @@ vi.mock(import("next/cache"), () => ({ revalidatePath: mocks.refresh }));
 vi.mock(import("@internal/lib/services/managed-portfolios"), () => ({
   requirePortfolioAdmin: mocks.guard,
 }));
-vi.mock(import("@/lib/boards/get-config"), () => ({
-  trelloConfig: () => ({ apiKey: "fixture", token: "fixture" }),
-}));
+vi.mock(
+  import("@/lib/boards/get-config"),
+  () =>
+    ({
+      trelloConfig: () => ({ apiKey: "fixture", token: "fixture" }),
+    }) as any,
+);
 
 import { readComments, updateBoard } from "./actions";
 

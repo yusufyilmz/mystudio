@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({
   secret: "fictional-cron-secret-for-test-only",
   worker: vi.fn(),
 }));
-vi.mock(import("../../../../env"), () => ({ env: { CRON_SECRET: mocks.secret } }));
+vi.mock(import("../../../../env"), () => ({ env: { CRON_SECRET: mocks.secret } }) as any);
 vi.mock(import("@/lib/jobs/get-discovery-worker"), () => ({
   getJobDiscoveryWorker: mocks.worker.mockImplementation(() => ({
     runJobDiscovery: mocks.scan,

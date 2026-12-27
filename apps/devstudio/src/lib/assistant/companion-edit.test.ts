@@ -14,27 +14,35 @@ const mock = vi.hoisted(() => ({
   workspace: vi.fn(),
 }));
 vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: mock.workspace }));
-vi.mock(import("@/env"), () => ({
-  env: { PAGEFORGE_BUILDER: "true", SUPABASE_SERVICE_ROLE_KEY: "test" },
-}));
+vi.mock(
+  import("@/env"),
+  () =>
+    ({
+      env: { PAGEFORGE_BUILDER: "true", SUPABASE_SERVICE_ROLE_KEY: "test" },
+    }) as any,
+);
 vi.mock(import("@/lib/billing/server"), () => ({ readAccountBillingSummary: mock.billing }));
 vi.mock(import("@internal/lib/services/account-preferences"), () => ({
   readAccountPreferenceRows: mock.account,
   writeAccountPreferences: mock.save,
 }));
-vi.mock(import("@internal/lib/services/pageforge-drafts"), () => ({
-  getPageForgeDrafts: async () => ({
-    listPages: async () => [{ id: "page", slug: "work", title: "Work" }],
-    listSites: async () => [
-      { handle: "alex", id: "site", settings: { homePageId: "home", title: "Alex" } },
-    ],
-    managePage: mock.manage,
-    readBuilderRecord: mock.builder,
-    readPage: mock.page,
-    saveBuilderRecord: mock.saveBuilder,
-    saveEdits: mock.sections,
-  }),
-}));
+vi.mock(
+  import("@internal/lib/services/pageforge-drafts"),
+  () =>
+    ({
+      getPageForgeDrafts: async () => ({
+        listPages: async () => [{ id: "page", slug: "work", title: "Work" }],
+        listSites: async () => [
+          { handle: "alex", id: "site", settings: { homePageId: "home", title: "Alex" } },
+        ],
+        managePage: mock.manage,
+        readBuilderRecord: mock.builder,
+        readPage: mock.page,
+        saveBuilderRecord: mock.saveBuilder,
+        saveEdits: mock.sections,
+      }),
+    }) as any,
+);
 const input = { message: "Delete page alex/work", profileId: "mine" };
 const page = {
   document: { placements: [{ id: "placement", sectionId: "section" }], title: "Work" },

@@ -17,12 +17,16 @@ const mocks = vi.hoisted(() => ({
   origin: vi.fn(),
   saveDevice: vi.fn(),
 }));
-vi.mock(import("../../db/client"), () => ({ database: () => ({ execute: mocks.execute }) }));
-vi.mock(import("../../repositories/workspace/index"), () => ({
-  WorkspaceRepository: class {
-    find = mocks.find;
-  },
-}));
+vi.mock(import("../../db/client"), () => ({ database: () => ({ execute: mocks.execute }) }) as any);
+vi.mock(
+  import("../../repositories/workspace/index"),
+  () =>
+    ({
+      WorkspaceRepository: class {
+        find = mocks.find;
+      },
+    }) as any,
+);
 vi.mock(import("../../repositories/fitness-notifications/index"), () => ({
   cleanNotifications: mocks.cleanNotifications,
   deviceEnabled: mocks.deviceEnabled,

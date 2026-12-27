@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createStripeStore } from "./stripe-store";
 
 const db = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn() }));
-vi.mock(import("@mystudio/services/billing/server"), () => ({ billingServiceClient: () => db }));
+vi.mock(
+  import("@mystudio/services/billing/server"),
+  () => ({ billingServiceClient: () => db }) as any,
+);
 
 const limits = { chat: 20, editor: 5 };
 

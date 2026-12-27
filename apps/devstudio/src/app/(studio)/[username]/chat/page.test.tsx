@@ -9,7 +9,7 @@ vi.mock(import("@internal/lib/services/published-profile"), () => ({
 vi.mock(import("@/lib/assistant/visitor-chat/get-access"), () => ({
   premiumChatAvailable: mocks.available,
 }));
-vi.mock(import("@internal/assistant/chat/ui"), () => ({ PortfolioVisitorChat: () => null }));
+vi.mock(import("@internal/assistant/chat/ui"), () => ({ PortfolioVisitorChat: () => null }) as any);
 
 import PortfolioChatPage from "./page";
 

@@ -13,34 +13,53 @@ const mocks = vi.hoisted(() => ({
   read: vi.fn(),
   workspace: vi.fn(),
 }));
-vi.mock(import("@/env"), () => ({ env: { SUPABASE_SERVICE_ROLE_KEY: "local-layout-test" } }));
+vi.mock(
+  import("@/env"),
+  () => ({ env: { SUPABASE_SERVICE_ROLE_KEY: "local-layout-test" } }) as any,
+);
 vi.mock(import("@/lib/auth/get-auth"), () => ({ requireWorkspace: mocks.workspace }));
-vi.mock(import("../access/builder-access"), () => ({
-  requirePageForgeBuilder: async () => ({
-    listPages: async () => [],
-    readBuilderRecord: mocks.read,
-    readPage: mocks.page,
-  }),
-}));
-vi.mock(import("@internal/lib/services/pageforge-releases"), () => ({
-  getPageForgeReleases: async () => ({ listAssets: mocks.assets }),
-}));
+vi.mock(
+  import("../access/builder-access"),
+  () =>
+    ({
+      requirePageForgeBuilder: async () => ({
+        listPages: async () => [],
+        readBuilderRecord: mocks.read,
+        readPage: mocks.page,
+      }),
+    }) as any,
+);
+vi.mock(
+  import("@internal/lib/services/pageforge-releases"),
+  () =>
+    ({
+      getPageForgeReleases: async () => ({ listAssets: mocks.assets }),
+    }) as any,
+);
 vi.mock(import("@internal/lib/services/rate-limits"), () => ({
   allowStudioAssistant: async () => true,
 }));
-vi.mock(import("@/lib/billing/server"), () => ({
-  createPremiumUsage: () => ({
-    cancel: vi.fn(),
-    finish: vi.fn(async () => undefined),
-    reserve: mocks.bill,
-  }),
-  premiumAiConfigured: () => true,
-}));
-vi.mock(import("@internal/assistant/pageforge-proposal"), () => ({
-  PageForgeProposalModel: class {
-    pageLayout = mocks.layout;
-  },
-}));
+vi.mock(
+  import("@/lib/billing/server"),
+  () =>
+    ({
+      createPremiumUsage: () => ({
+        cancel: vi.fn(),
+        finish: vi.fn(async () => undefined),
+        reserve: mocks.bill,
+      }),
+      premiumAiConfigured: () => true,
+    }) as any,
+);
+vi.mock(
+  import("@internal/assistant/pageforge-proposal"),
+  () =>
+    ({
+      PageForgeProposalModel: class {
+        pageLayout = mocks.layout;
+      },
+    }) as any,
+);
 
 const id = () => crypto.randomUUID();
 const owner = id();

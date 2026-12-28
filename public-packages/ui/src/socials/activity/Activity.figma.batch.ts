@@ -23,7 +23,10 @@ function example() {
 
 export default {
   example: example(),
-  id: `mystudio-v2-${moduleName}`,
+  id:
+    component === "ActivityItemLoading"
+      ? "mystudio-v2-activity-item-loading"
+      : "mystudio-v2-activity-item",
   imports: [`import { ${component} } from "@mystudio/ui/${moduleName}";`],
   metadata: { nestable: true },
 };

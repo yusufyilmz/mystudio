@@ -7,10 +7,10 @@ import figma from "figma";
 const instance = figma.selectedInstance;
 const { renderProp } = figma.helpers.react;
 
-const position = instance.getEnum("position", {
+const position = instance.getEnum("borderAccent", {
   bottom: "bottom",
   left: "left",
-  off: undefined,
+  none: undefined,
   right: "right",
   top: "top",
 });

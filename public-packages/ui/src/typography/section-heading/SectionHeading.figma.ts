@@ -4,45 +4,54 @@
 
 import figma from "figma";
 
+import { nestedExample } from "../../__mocks__/nested-example.figma.helpers";
+import { buttonTemplate } from "../../actions/button/Button.figma.helpers";
+import { legacyButtonTemplate } from "../../actions/button/ButtonLegacy.figma.helpers";
+
 const instance = figma.selectedInstance;
 const { renderProp } = figma.helpers.react;
 const id = `section-heading-${instance.id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
 const level = instance.getEnum("level", { "1": 1, "2": 2, "3": 3 }) ?? 2;
-const authored = instance.getPropertyValue("type");
-const responsiveType = typeof authored === "string" && /-(mobile|desktop|wide)$/u.test(authored);
-const type = typeof authored === "string" ? authored.replace(/-(mobile|desktop|wide)$/u, "") : "";
-// Existing Figma masters still use the previous names.
-const large = ["display-sm", "display", "display-lg", "library", "library-stat", "landing", "lg"];
-const size = large.includes(type) ? "lg" : type === "sm" ? "sm" : "md";
-const layout = responsiveType ? "responsive" : undefined;
+const size = instance.getEnum("size", { lg: "lg", md: "md", sm: "sm" });
+const layout = instance.getEnum("layout", {
+  responsive: "responsive",
+  split: "split",
+  standalone: "standalone",
+});
 const textEffect = instance.getEnum("textEffect", { glint: "glint", gradient: "gradient" });
 const title = instance.getString("title");
 const eyebrow = instance.getBoolean("Show eyebrow") ? instance.getString("eyebrow") : undefined;
 const description = instance.getBoolean("Show description")
   ? instance.getString("description")
   : undefined;
-const accent = instance.getBoolean("Show accent") ? instance.getString("accent") : undefined;
-const stat = instance.getBoolean("Show stat")
-  ? {
-      caption: instance.getString("Stat caption"),
-      description: instance.getString("Stat description"),
-      label: instance.getString("Stat label"),
-      value: instance.getString("Stat value"),
-    }
-  : undefined;
+const sample = instance.getPropertyValue("Example");
+const accent =
+  (sample === "Accent" || sample === "Stat") && instance.getBoolean("Show accent")
+    ? instance.getString("accent")
+    : undefined;
+const stat =
+  sample === "Stat" && instance.getBoolean("Show stat")
+    ? {
+        caption: instance.getString("Stat caption"),
+        description: instance.getString("Stat description"),
+        label: instance.getString("Stat label"),
+        value: instance.getString("Stat value"),
+      }
+    : undefined;
 const actionSlots = [
   ["Show primary action", "Primary action"],
   ["Show secondary action", "Secondary action"],
 ];
-const actionCode = instance.getBoolean("Show actions")
-  ? actionSlots.flatMap(([visibility, layer]) => {
-      if (!instance.getBoolean(visibility)) return [];
-      const action = instance.findInstance(layer);
-      return action.type === "INSTANCE" && action.hasCodeConnect()
-        ? action.executeTemplate().example
-        : [];
-    })
-  : [];
+const actionCode =
+  layout !== "standalone" && instance.getBoolean("Show actions")
+    ? actionSlots.flatMap(([visibility, layer]) => {
+        if (!instance.getBoolean(visibility)) return [];
+        const action = instance.findInstance(layer);
+        return action.type === "INSTANCE"
+          ? nestedExample(action, buttonTemplate, legacyButtonTemplate)
+          : [];
+      })
+    : [];
 const actions = actionCode.length ? figma.code` actions={<>${actionCode}</>}` : undefined;
 
 export default {

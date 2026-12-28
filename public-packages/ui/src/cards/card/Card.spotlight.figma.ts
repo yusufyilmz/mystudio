@@ -7,10 +7,9 @@ import figma from "figma";
 const instance = figma.selectedInstance;
 const { renderProp } = figma.helpers.react;
 
-const spotlight = instance.getEnum("spotlight", {
-  accent: "spotlight",
+const spotlight = instance.getEnum("hoverEffect", {
   none: "none",
-  primary: "spotlight",
+  spotlight: "spotlight",
 });
 
 export default {

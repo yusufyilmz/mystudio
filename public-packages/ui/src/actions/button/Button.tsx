@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ControlLayers,
+  ControlEffectLayers,
   controlAttributes,
   controlEffectClass,
   pointerHandler,
@@ -10,7 +10,7 @@ import { GlassFilter } from "../../effects/glass";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../../overlays/tooltip";
 import { cn } from "../../styles/cn";
 import { ButtonElement } from "./ButtonElement";
-import { buttonVariants } from "./styles";
+import { buttonAuroraLayer, buttonVariants } from "./styles";
 import type { ButtonProps } from "./types";
 
 export type { ButtonProps } from "./types";
@@ -32,11 +32,14 @@ function resolveButton({
   const active = !unstyled && (link || (!target.disabled && !loading));
   const decoration = active ? effect : "none";
   const hover = active ? hoverEffect : "none";
+  const primaryAurora = !unstyled && effect === "aurora" && variant === "primary";
   const attributes = {
     ...controlAttributes(decoration, hover, active ? borderEffect : "none", link),
     "aria-label": ariaLabel ?? (size.startsWith("icon-") ? tooltip : undefined),
     className: cn(
       !unstyled && buttonVariants({ size, variant }),
+      primaryAurora && "border-primary bg-none [--button-aurora-tint:10%]",
+      primaryAurora && (size === "landing" ? "hover:bg-primary" : "hover:bg-primary/90"),
       loading && "relative",
       active && "motion-press",
       controlEffectClass(decoration, hover),
@@ -46,7 +49,7 @@ function resolveButton({
     "data-slot": "button",
     "data-variant": unstyled ? undefined : variant,
   };
-  return { attributes, decoration, hover, target, variant };
+  return { attributes, decoration, hover, target };
 }
 
 /** A native action or navigation link with shared variants, sizes and effects. */
@@ -63,7 +66,7 @@ export function Button(props: ButtonProps) {
 }
 
 function renderControl(props: ButtonProps) {
-  const { attributes, decoration, hover, target, variant } = resolveButton(props);
+  const { attributes, decoration, hover, target } = resolveButton(props);
   const { startIcon, endIcon, children, ...element } = target;
   const label = (
     <>
@@ -75,7 +78,11 @@ function renderControl(props: ButtonProps) {
   const content = (
     <>
       {attributes["data-variant"] === "glass" && <GlassFilter />}
-      <ControlLayers effect={decoration} hoverEffect={hover} primary={variant === "primary"} />
+      <ControlEffectLayers
+        auroraClassName={buttonAuroraLayer}
+        effect={decoration}
+        hoverEffect={hover}
+      />
       {decoration === "none" ? (
         label
       ) : (

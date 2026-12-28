@@ -9,7 +9,7 @@ export type ControlHoverEffect = keyof typeof hoverEffectClass;
 
 // Shift hue at opposite corners while retaining the brand color's lightness.
 const auroraLayer =
-  "pointer-events-none absolute inset-0 rounded-[inherit] bg-[radial-gradient(90%_130%_at_0%_100%,oklch(from_var(--primary)_l_c_calc(h_-_60)),transparent),radial-gradient(90%_130%_at_100%_0%,oklch(from_var(--primary)_l_c_calc(h_+_75)),transparent)]";
+  "opacity-30 bg-[radial-gradient(90%_130%_at_0%_100%,oklch(from_var(--primary)_l_c_calc(h_-_60)),transparent),radial-gradient(90%_130%_at_100%_0%,oklch(from_var(--primary)_l_c_calc(h_+_75)),transparent)]";
 
 /*
  * Motion presets from the Figma "Motion & interaction" board. Lift and Glow follow the motion
@@ -59,14 +59,14 @@ export function controlEffectClass(
   );
 }
 
-export function ControlLayers({
+export function ControlEffectLayers({
+  auroraClassName = auroraLayer,
   effect,
   hoverEffect,
-  primary = false,
 }: {
+  auroraClassName?: string;
   effect?: ControlEffect;
   hoverEffect?: ControlHoverEffect;
-  primary?: boolean;
 }) {
   return (
     <>
@@ -75,7 +75,10 @@ export function ControlLayers({
         <span aria-hidden className="motion-shimmer pointer-events-none absolute! inset-0" />
       )}
       {effect === "aurora" && (
-        <span aria-hidden="true" className={cn(auroraLayer, !primary && "opacity-30")} />
+        <span
+          aria-hidden="true"
+          className={cn("pointer-events-none absolute inset-0 rounded-[inherit]", auroraClassName)}
+        />
       )}
       {effect === "spotlight" && (
         <span

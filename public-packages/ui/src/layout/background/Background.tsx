@@ -30,7 +30,7 @@ export function Background({
   foreground,
   onPointerMove,
   radius = "lg",
-  shadow = "none",
+  shadow,
   style,
   scrollVariant,
   ...options
@@ -41,13 +41,14 @@ export function Background({
     fill: "default",
     ...defaults,
   });
+  const elevation = shadow ?? (attributes["data-border-effect"] === "luminous" ? null : "none");
   const { parallax, reveal, staggered } = resolveScrollVariant(scrollVariant);
   const surfaceReveal = staggered ? undefined : reveal;
 
   const surfaceElement = (
     <div
       className={cn(
-        backgroundRoot({ radius, shadow }),
+        backgroundRoot({ radius, shadow: elevation }),
         hoverEffectVariants({ hoverEffect }),
         motion.className,
         textClass[background.fill ?? "default"],

@@ -275,7 +275,16 @@ export const Glass: Story = {
       await expect(map).toHaveAttribute("width", String(card.offsetWidth));
       await expect(map).toHaveAttribute("height", String(card.offsetHeight));
     }
-    await expect(style.boxShadow).toContain("inset");
+    const defaultShadow = style.boxShadow;
+    await expect(defaultShadow).toContain("inset");
+    card.classList.replace("shadow-lg", "shadow-none");
+    try {
+      const shadowless = getComputedStyle(card).boxShadow;
+      await expect(shadowless).not.toBe(defaultShadow);
+      await expect(shadowless).toContain("inset");
+    } finally {
+      card.classList.replace("shadow-none", "shadow-lg");
+    }
     await expect(canvas.getByRole("heading", { name: "City after dusk" })).toBeVisible();
   },
   render: (args) => (

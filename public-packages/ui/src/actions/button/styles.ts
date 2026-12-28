@@ -3,6 +3,9 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { hoverEffectClass } from "../../effects/ControlLayers";
 import { linkUnderline } from "../../styles/accent-line";
 
+export const buttonAuroraLayer =
+  "bg-[radial-gradient(60%_50%_at_20%_20%,color-mix(in_oklab,var(--primary)_35%,transparent),transparent),radial-gradient(50%_45%_at_80%_30%,color-mix(in_oklab,var(--accent)_var(--button-aurora-tint,30%),transparent),transparent)]";
+
 /* Every variant shares these heights, so buttons line up side by side. */
 const sizeClass = {
   lg: "h-9 gap-1 px-3 text-sm",
@@ -12,7 +15,7 @@ const sizeClass = {
 } as const;
 
 const landingSize =
-  "min-h-[48px] gap-[30px] rounded-[6px] px-[20px] py-[14px] text-sm leading-tight no-underline transition-[transform,box-shadow,background-color,border-color] duration-200 ease-[ease] motion-reduce:transition-none [&:hover]:[box-shadow:0_7px_24px_color-mix(in_srgb,var(--primary)_15%,transparent)] [&:hover]:[transform:translateY(-2px)] motion-reduce:[&:hover]:[transform:none]";
+  "min-h-[48px] gap-[30px] rounded-[6px] px-[20px] py-[14px] text-sm no-underline transition-[transform,box-shadow,background-color,border-color] duration-200 ease-[ease] motion-reduce:transition-none [&:hover]:[box-shadow:0_7px_24px_color-mix(in_srgb,var(--primary)_15%,transparent)] [&:hover]:[transform:translateY(-2px)] motion-reduce:[&:hover]:[transform:none]";
 
 const mutedDisabled =
   "disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground";
@@ -34,7 +37,6 @@ export const buttonVariants = Object.assign(
           size: "landing",
           variant: ["primary", "outline", "secondary", "glass"],
         },
-        { className: "text-background", size: "landing", variant: "primary" },
         // A quiet second action beside the filled one.
         { className: "h-8 gap-3 text-sm", size: "landing", variant: "link" },
       ],

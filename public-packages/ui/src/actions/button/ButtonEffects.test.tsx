@@ -82,7 +82,7 @@ describe("Button surfaces and motion", () => {
     expect(button.dataset.borderEffect).toBeUndefined();
   });
 
-  it("uses the shared luminous edge with an independent aurora fill", () => {
+  it("uses the shared luminous edge with the original Aurora colors", () => {
     render(
       <Button borderEffect="luminous" effect="aurora">
         Continue
@@ -91,7 +91,15 @@ describe("Button surfaces and motion", () => {
     const button = screen.getByRole("button");
     expect(button.dataset.borderEffect).toBe("luminous");
     expect(button.dataset.effect).toBe("aurora");
-    expect(button.querySelector('[aria-hidden="true"]')?.className).toContain("radial-gradient");
+    expect(button.classList).toContain("bg-primary");
+    expect(button.classList).toContain("bg-none");
+    expect(button.classList).toContain("[--button-aurora-tint:10%]");
+    expect(button.classList).toContain("hover:bg-primary/90");
+    const fill = button.querySelector('[aria-hidden="true"]')?.className;
+    expect(fill).toContain("color-mix(in_oklab,var(--primary)_35%,transparent)");
+    expect(fill).toContain(
+      "color-mix(in_oklab,var(--accent)_var(--button-aurora-tint,30%),transparent)",
+    );
   });
 
   it.each([

@@ -12,17 +12,28 @@ const instance = figma.selectedInstance;
 const hidden = instance.getEnum("Heading", { Off: "off" }) === "off";
 const { renderProp } = figma.helpers.react;
 const textEffect = instance.getEnum("textEffect", { glint: "glint", gradient: "gradient" });
-const breadcrumb = instance.getBoolean("Show breadcrumb")
-  ? instance.getString("Breadcrumb")
-  : undefined;
+const sample = instance.getPropertyValue("Example");
+const accent = sample === "Accent" || sample === "Actions" || sample === "Breadcrumb and accent";
+const breadcrumb =
+  (!accent || sample === "Breadcrumb and accent") &&
+  sample !== "Short title" &&
+  instance.getBoolean("Show breadcrumb")
+    ? instance.getString("Breadcrumb")
+    : undefined;
 const heading = hidden
   ? undefined
   : {
-      accent: instance.getBoolean("Show accent") ? instance.getString("Accent phrase") : undefined,
+      accent:
+        accent && instance.getBoolean("Show accent")
+          ? instance.getString("Accent phrase")
+          : undefined,
       description: instance.getBoolean("Show description")
         ? instance.getString("Description")
         : undefined,
-      eyebrow: instance.getBoolean("Show eyebrow") ? instance.getString("Eyebrow") : undefined,
+      eyebrow:
+        sample !== "Short title" && instance.getBoolean("Show eyebrow")
+          ? instance.getString("Eyebrow")
+          : undefined,
       title: instance.getString("Title"),
     };
 const primary = instance.getBoolean("Show primary action")

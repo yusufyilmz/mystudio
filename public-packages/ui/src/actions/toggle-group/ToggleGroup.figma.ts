@@ -7,8 +7,8 @@ import figma from "figma";
 const instance = figma.selectedInstance;
 const { renderProp, renderPropValue } = figma.helpers.react;
 const presentation = instance.getEnum("presentation", {
+  buttons: "buttons",
   segmented: "segmented",
-  "toggle-group": "buttons",
 });
 const selected = instance.getEnum("Selection", {
   all: "all",

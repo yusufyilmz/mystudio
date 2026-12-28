@@ -7,8 +7,8 @@ import figma from "figma";
 const instance = figma.selectedInstance;
 const { renderProp } = figma.helpers.react;
 
-const gradient = instance.getEnum("backdrop", {
-  accent: "accent-glow",
+const gradient = instance.getEnum("gradient", {
+  "accent-glow": "accent-glow",
   none: undefined,
 });
 

@@ -238,6 +238,6 @@ describe("Button", () => {
     const link = screen.getByRole("link", { name: "Start" });
     expect(link.dataset.size).toBe("landing");
     expect(link.className).toContain("min-h-[48px]");
-    expect(link.className).toContain("text-background");
+    expect(link.className).toContain("text-primary-foreground");
   });
 });

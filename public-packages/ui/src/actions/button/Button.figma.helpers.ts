@@ -1,36 +1,75 @@
 import figma from "figma";
 
+function readDecoration(instance: figma.InstanceHandle) {
+  const decoration = instance.getInstanceSwap("Decoration");
+  const finish =
+    decoration?.type === "INSTANCE"
+      ? decoration.getEnum("Decoration", {
+          Aurora: "aurora",
+          Glass: "glass",
+          Luminous: "luminous",
+          None: "none",
+          Primary: "primary",
+        })
+      : undefined;
+  const effectLayer = instance.getInstanceSwap("Effect");
+  const effect =
+    effectLayer?.type === "INSTANCE"
+      ? effectLayer.getEnum("Effect", {
+          None: "none",
+          Shimmer: "shimmer",
+          Spotlight: "spotlight",
+        })
+      : undefined;
+
+  return {
+    effect: finish === "aurora" && (!effect || effect === "none") ? "aurora" : effect,
+    finish,
+  };
+}
+
+function tokenIcon(instance: figma.InstanceHandle) {
+  const iconControl = instance.getEnum("Example", {
+    "Icon action": true,
+    "Outline icon": true,
+    Symbol: true,
+  });
+  return iconControl
+    ? instance.findInstance(
+        instance.getPropertyValue("Example") === "Symbol"
+          ? "Token icon / onPrimary"
+          : "Token icon / ink",
+      )
+    : undefined;
+}
+
 export const buttonTemplate = {
   id: "mystudio-v2-button-expressive",
-  render(instance: figma.InstanceHandle) {
+  render(instance: figma.InstanceHandle, hoverEffect?: string) {
     const { renderProp } = figma.helpers.react;
-    const variant = instance.getEnum("Type", {
-      default: "primary",
+    const variant = instance.getEnum("variant", {
       destructive: "destructive",
       ghost: "ghost",
+      glass: "glass",
       link: "link",
       outline: "outline",
       primary: "primary",
       secondary: "secondary",
-      subtle: "outline",
-      text: "ghost",
-      unstyled: "ghost",
     });
     const size = instance.getEnum("size", {
-      default: "md",
-      icon: "icon-md",
-      "icon-control": "icon-control",
       "icon-lg": "icon-lg",
       "icon-md": "icon-md",
       "icon-sm": "icon-sm",
+      "icon-xl": "icon-xl",
       "icon-xs": "icon-xs",
+      landing: "landing",
       lg: "lg",
       md: "md",
       sm: "sm",
       xl: "xl",
       xs: "xs",
     });
-    const iconControl = size === "icon-control";
+    const unstyled = instance.getEnum("unstyled", { false: false, true: true });
     const iconOnly = size?.startsWith("icon");
     const disabled = instance.getEnum("disabled", { false: false, true: true });
     const loading = instance.getEnum("loading", { false: false, true: true });
@@ -45,33 +84,19 @@ export const buttonTemplate = {
       }
       return handle.executeTemplate().example;
     };
-    const startIcon = swap("startIcon", iconOnly || instance.getBoolean("Show start icon"));
+    const symbol = tokenIcon(instance);
+    const startIcon =
+      symbol?.type === "INSTANCE" && symbol.hasCodeConnect()
+        ? symbol.executeTemplate().example
+        : swap("startIcon", iconOnly || instance.getBoolean("Show start icon"));
     const endIcon = swap("endIcon", instance.getBoolean("Show end icon"));
+    const label = instance.getString("Label");
     const fallbackIcon = iconOnly && !startIcon;
 
-    const appearanceLayer = instance.getInstanceSwap("Appearance");
-    const finish =
-      appearanceLayer?.type === "INSTANCE"
-        ? appearanceLayer.getEnum("Appearance", {
-            Aurora: "aurora",
-            Classic: "classic",
-            Glass: "glass",
-            Luminous: "luminous",
-            Signature: "signature",
-          })
-        : undefined;
-    const effectLayer = instance.getInstanceSwap("Effect");
-    const effect =
-      effectLayer?.type === "INSTANCE"
-        ? effectLayer.getEnum("Effect", {
-            None: "none",
-            Shimmer: "shimmer",
-            Spotlight: "spotlight",
-          })
-        : undefined;
+    const { finish, effect } = readDecoration(instance);
 
     return {
-      example: figma.code`<Button${renderProp("variant", iconControl ? "ghost" : finish === "glass" ? "glass" : variant)}${renderProp("size", iconControl ? "icon-lg" : size)}${renderProp("aria-label", iconOnly ? "Add project" : undefined)}${renderProp("borderEffect", finish === "luminous" ? "luminous" : undefined)}${renderProp("effect", finish === "aurora" && (!effect || effect === "none") ? "aurora" : effect)}${renderProp("disabled", disabled)}${renderProp("loading", loading)}${renderProp("loadingLabel", loading ? instance.getString("Loading label") : undefined)}${startIcon && !iconOnly ? figma.code` startIcon={${startIcon}}` : ""}${endIcon ? figma.code` endIcon={${endIcon}}` : ""}>${iconOnly ? (startIcon ?? figma.code`<Plus aria-hidden="true" />`) : instance.getString("Label")}</Button>`,
+      example: figma.code`<Button${renderProp("unstyled", unstyled ? true : undefined)}${renderProp("variant", unstyled ? undefined : finish === "glass" ? "glass" : variant)}${renderProp("size", size)}${renderProp("aria-label", iconOnly ? label : undefined)}${renderProp("borderEffect", finish === "luminous" ? "luminous" : undefined)}${renderProp("effect", effect)}${renderProp("hoverEffect", hoverEffect)}${renderProp("disabled", disabled)}${renderProp("loading", loading)}${renderProp("loadingLabel", loading ? instance.getString("Loading label") : undefined)}${startIcon && !iconOnly ? figma.code` startIcon={${startIcon}}` : ""}${endIcon ? figma.code` endIcon={${endIcon}}` : ""}>${iconOnly ? (startIcon ?? figma.code`<Plus aria-hidden="true" />`) : label}</Button>`,
       imports: [
         'import { Button } from "@mystudio/ui/button";',
         ...iconImports,
@@ -80,4 +105,5 @@ export const buttonTemplate = {
       metadata: { nestable: true },
     };
   },
+  symbolIds: ["118:1103", "118:864", "118:912", "118:936", "118:1008", "118:1032"],
 };

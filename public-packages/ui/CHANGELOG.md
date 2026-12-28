@@ -1,5 +1,11 @@
 # @mystudio/ui
 
+## 6.0.3
+
+### Patch Changes
+
+- 3325be0: Use the shared sans-serif font for landing CTA actions while respecting their theme colors.
+
 ## 6.0.2
 
 ### Patch Changes

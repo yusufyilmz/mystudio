@@ -47,7 +47,38 @@ export const Default: Story = {
   },
 };
 
-export const Landing: Story = { args: { variant: "landing" } };
+export const Landing: Story = {
+  args: {
+    actions: (
+      <>
+        <Button effect="aurora" href="#project-brief">
+          Send a project brief
+        </Button>
+        <button className="text-sm font-semibold underline underline-offset-8" type="button">
+          See recent work
+        </button>
+      </>
+    ),
+    className: "font-serif",
+    variant: "landing",
+  },
+  play: async ({ canvas }) => {
+    const region = canvas.getByRole("region", { name: "Have a project in mind?" });
+    const link = canvas.getByRole("link", { name: "Send a project brief" });
+    const button = canvas.getByRole("button", { name: "See recent work" });
+    await expect(link).toHaveStyle({
+      color: getComputedStyle(link).getPropertyValue("--primary-foreground"),
+    });
+    await expect(button).toHaveStyle({ color: getComputedStyle(region).color });
+    await expect(getComputedStyle(button).fontFamily).toBe(getComputedStyle(link).fontFamily);
+    await expect(getComputedStyle(button).fontFamily).not.toBe(getComputedStyle(region).fontFamily);
+  },
+  render: (args) => (
+    <ThemeScopeProvider mode="dark" theme="studio">
+      <CTABlock {...args} />
+    </ThemeScopeProvider>
+  ),
+};
 
 export const Compact: Story = {
   args: { layout: "compact" },

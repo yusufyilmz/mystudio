@@ -60,7 +60,7 @@ const descriptionClass = (landing: boolean, compact: boolean) =>
 const actionsClass = (landing: boolean, compact: boolean) =>
   cn(
     "relative flex min-w-0 max-w-full flex-wrap items-center gap-s",
-    !landing && "justify-center",
+    landing ? "font-sans" : "justify-center",
     "[&_[data-slot=button]]:min-w-0 [&_[data-slot=button]]:max-w-full [&_[data-slot=button]]:whitespace-normal",
     // Let wrapped labels expand fixed heights. Landing buttons have their own minimum height.
     "[&_[data-slot=button]:not([data-size=landing])]:min-h-min",

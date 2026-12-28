@@ -5,11 +5,11 @@ import { cn } from "../../styles/cn";
 import { PalettePicker, type PalettePickerProps } from "../../theme/pickers";
 
 const looks = [
-  { color: "var(--clr-copper-14)", label: "Warm", value: "warm" },
-  { color: "var(--clr-emerald-600)", label: "Fresh", value: "fresh" },
-  { color: "rgb(var(--clr-platform-light-primary-rgb))", label: "Calm", value: "calm" },
-  { color: "var(--clr-violet-600)", label: "Violet", value: "violet" },
-  { color: "var(--clr-gray-1200)", label: "Mono", value: "mono" },
+  { color: "var(--clr-copper-14)", value: "warm" },
+  { color: "var(--clr-emerald-600)", value: "fresh" },
+  { color: "rgb(var(--clr-platform-light-primary-rgb))", value: "calm" },
+  { color: "var(--clr-violet-600)", value: "violet" },
+  { color: "var(--clr-gray-1200)", value: "mono" },
 ] as const;
 
 export type Look = (typeof looks)[number]["value"];
@@ -24,14 +24,14 @@ export function isLook(value: unknown): value is Look {
 /** Choose one of five reusable portfolio looks. */
 export function LookPicker({ label: labelProp, ...props }: LookPickerProps) {
   const uiText = useUiText("lookPicker");
-  const label = labelProp === undefined ? uiText("look", "Look") : labelProp;
+  const label = labelProp === undefined ? uiText("look") : labelProp;
 
   return (
     <PalettePicker
       {...props}
       className={cn("shadow-md", props.className)}
       label={label}
-      options={looks.map((option) => ({ ...option, label: uiText(option.value, option.label) }))}
+      options={looks.map((option) => ({ ...option, label: uiText(option.value) }))}
       variant="swatch"
     />
   );

@@ -13,9 +13,9 @@ export const floatingPanelClass = cn(
 
 export const menuPanelClass = cn(
   floatingPanelClass,
-  "z-[120] min-w-44 overflow-hidden rounded-md p-xs",
+  "z-120 min-w-44 overflow-hidden rounded-md p-xs",
   // Radix flips side menus but can run out of room on both sides. Shift only the overhang.
-  "relative data-[side=right]:right-[max(0px,100%_-_var(--radix-popper-available-width))] data-[side=left]:left-[max(0px,100%_-_var(--radix-popper-available-width))]",
+  "relative data-[side=right]:right-[max(0px,100%-var(--radix-popper-available-width))] data-[side=left]:left-[max(0px,100%-var(--radix-popper-available-width))]",
 );
 
 export const menuRowBaseClass =
@@ -36,7 +36,7 @@ export function menuRowClass(
   return cn(
     menuRowBaseClass,
     presentation === "rounded"
-      ? "gap-sm rounded-xl px-sm py-[7px] [&_svg]:size-[17px]"
+      ? "gap-sm rounded-xl px-sm py-1.75 [&_svg]:size-4.25"
       : "py-1.5 font-medium [&_svg]:size-4",
     density === "comfortable" ? "min-h-11" : presentation === "rounded" ? "min-h-9" : "min-h-8",
     "[&_svg]:shrink-0 [&_svg]:text-muted-foreground",

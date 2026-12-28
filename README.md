@@ -229,7 +229,13 @@ Run `pnpm cv:generate` to choose a public profile and output path, or use `pnpm 
 
 ## Documentation
 
-Use the [documentation index](docs/README.md) to find a guide, the [manual checklists](docs/testing/manual-testing.md#contents) to reproduce a workflow and the [evidence records](docs/evidence/README.md) for dated results.
+Start with the [documentation index](docs/README.md) for app development, testing and operations. For shared UI, choose the guide that matches your task.
+
+- [Use UI in an app](public-packages/ui/README.md) to install the package, choose components and connect app state.
+- [Maintain shared UI](public-packages/ui/docs/README.md) to change a component, token or effect and verify it in Storybook.
+- [Review design decisions](docs/designs/README.md) to check page layout ownership or trace an audit finding.
+
+Use the [manual checklists](docs/testing/manual-testing.md#contents) to reproduce a workflow and the [evidence records](docs/evidence/README.md) for dated results.
 
 ### Keeping this README current
 

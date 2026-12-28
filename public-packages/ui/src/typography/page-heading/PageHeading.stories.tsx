@@ -46,7 +46,7 @@ export const Default: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="max-w-[610px]">
+      <div className="max-w-152.5">
         <Story />
       </div>
     ),

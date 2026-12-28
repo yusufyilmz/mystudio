@@ -50,6 +50,39 @@ The [catalog](CATALOG.md) lists the generated command inventory. The [package ma
 
 The other directories are generated locally. `dist/` contains compiled JavaScript, type declarations and copied templates. `node_modules/` contains installed dependencies, and `.turbo/` holds local task files and logs.
 
+## Output formats
+
+Pass display options before, between or after command names. Place arguments for the underlying command after a literal `--` to keep Devtools from interpreting them.
+
+| Option | Behavior |
+| --- | --- |
+| `--format text` or no format | Keep the command's usual output. Lookup defaults to compact JSON. |
+| `--format json` | Write one JSON document and a newline to stdout. Commands with a report return their existing data. Other commands stream stdout lines as `{"output":[...],"exitCode":0}`. |
+| `--format ai` | Show one line per finding and counts for diagnostic reports. Other native reports stay compact JSON. Delegated tool output keeps its text with terminal escapes removed. This runs locally. |
+| `--pretty` / `--no-pretty` | Indent JSON by two spaces or keep it compact. JSON mode defaults to two spaces on a terminal and compact output in a pipe. AI output stays compact. |
+| `--color` / `--no-color` | Force or suppress colors. Only an explicit `--color` adds syntax colors to a JSON pipe. |
+
+AI mode always suppresses color. Next in precedence are `NO_COLOR` and `--no-color`, followed by `--color`. Otherwise Devtools checks the terminal and honors `FORCE_COLOR` and `TERM=dumb`. Pretty output alone never forces color.
+
+Native JSON includes lookup, conventions, security scans, skill checks, skill inventory, Figma diff and the local dashboards. Existing `--json` keeps its schema and formatting when used alone. It can be combined with `--format json`. Native routes reject `--json` with an explicit AI or text format. `check skills --fix` uses the streamed format and still rejects its legacy `--json` flag. Stderr stays separate and exit statuses are preserved. Help and version are text. Machine formats select the terminal path for `agents`, `ai-report` and the Skills dashboard and reject `--web` and `--no-open`.
+
+```sh
+pnpm exec devtools check conventions --format json --pretty
+pnpm exec devtools --format ai check conventions --errors
+pnpm exec devtools lookup Button --pretty --no-color
+pnpm exec devtools skills list --format=json --no-pretty
+pnpm exec devtools check lint --format --format=json
+```
+
+A convention finding in AI mode looks like this.
+
+```text
+src/foo.ts error [naming] Rename file -> bar.ts
+1 error, 0 warnings, 0 info
+```
+
+In `check lint`, a bare `--format` still selects Biome formatting. A following value of `text`, `json` or `ai` selects the Devtools output format instead. Use `--format=json` to spell out the output option and use `--format -- json` to send a path named `json` to Biome.
+
 ## Local AI dashboard
 
 Run a command from the folder you want to inspect. Each command opens the corresponding view in your browser. Use the sidebar to switch views. Use Ctrl+C in the terminal to stop the server. Keep the printed URL private because it contains the local access token.
@@ -72,6 +105,54 @@ Skills come from local `.agents/skills`, `.claude/skills`, `.codex/skills` and `
 Agents shows the default Codex instruction order from the user directory through the Git root to the working directory. Without a Git root it checks just the user and working directories. A nonempty `AGENTS.override.md` shadows `AGENTS.md` in the same directory. Check the notes on each card. Enabled means the file has its normal name. Custom fallback names and context byte limits can change what a session actually reads.
 
 Use a switch or run `pnpm exec devtools skills --disable ID` with the ID from the terminal list. Restore with `--enable ID`. The same options work for `agents`. Disabling appends `.devtools-disabled` to the filename and restoring removes the suffix. These changes affect every linked client. User files affect all projects. Tracked files will appear changed in Git and generators may recreate them. Restore before committing or regenerating. When both filenames exist the tool refuses to overwrite either. Start a new AI session after changes.
+
+### Inventory, batch actions and cleanup plans
+
+```sh
+pnpm exec devtools skills list --scope user --filter enabled --search react
+pnpm exec devtools skills list --source vercel-labs/agent-skills --json
+pnpm exec devtools skills disable skill-a skill-b --global --dry-run
+pnpm exec devtools skills enable skill-a skill-b --project
+pnpm exec devtools skills remove skill-a --global --dry-run
+pnpm exec devtools skills remove skill-a --global --yes
+pnpm exec devtools skills apply ./skills-cleanup-plan.json --dry-run
+pnpm exec devtools skills apply ./skills-cleanup-plan.json --yes
+```
+
+`list` (alias `ls`) accepts `--cwd`, exact normalized `--source`, `--scope`, `--filter all|enabled|disabled` and `--search`. `--global` selects User and `--project` selects Project. Use `--scope folder` for nested project copies. Scope flags are mutually exclusive. Mutations use exact names or inventory IDs. If a name is ambiguous, select an ID or a scope. `remove` (alias `delete`) requires confirmation or `--yes`. All batch mutations can be previewed.
+
+`list --json` writes an array to stdout with `id`, `name`, `description`, canonical entry-file `path`, `scope`, `enabled`, `locked`, `note` and linked client `sources`. It also includes `registrySource` (string or null), `registryStatus`, `sourceKey`, and paired `agentIds` and `agents` arrays. Source keys are normalized repository names, `@mystudio/devtools`, `local` or `unknown`. Repository metadata is matched by canonical path and scope. URL credentials, queries and fragments are excluded.
+
+```json
+{
+  "summary": { "total": 2 },
+  "skills": [
+    {
+      "name": "sample",
+      "scope": "user",
+      "path": "/home/example/.agents/skills/sample",
+      "action": "disable"
+    },
+    { "name": "obsolete", "action": "delete" }
+  ]
+}
+```
+
+Plans accept an exact `name` or `id`, optional `scope` and canonical folder or file `path`, and `keep`, `enable`, `disable`, `remove` or legacy `delete`. `keep` is read-only. Missing targets, stale paths and conflicting rows stop the batch before writes. An already-correct toggle reports unchanged. If execution fails after preflight, completed changes are reported and remaining actions are skipped. Run a fresh inventory and preview before retrying. Permanent tracked removal uses the upstream Skills CLI when its exact target is verified. Local removals delete the verified skill folder and individual links to it. Resolve locked entries, conflicting filenames and uncertain provider provenance before retrying.
+
+In the dashboard, Project cards have green accents, User cards violet, System cards slate and Folder cards amber. A scope badge labels each card and the switch shows whether it is enabled. System and locked cards are read-only. Source / Repository and Installed for badges use the same inventory metadata as JSON. Combine source, scope, status and text filters. Select all visible cards or choose individual ones, then enable, disable or preview removal. Filters clear the selection. User scope affects every project. Review changes in Git and restart the AI session after editing project skill files.
+
+### Find and install external skills
+
+```sh
+pnpm exec devtools skills find react --owner vercel
+pnpm exec devtools skills install --source vercel-labs/agent-skills --skill <exact-name> --dry-run
+pnpm exec devtools skills install --source vercel-labs/agent-skills --skill <exact-name> --agent claude-code --global --yes
+```
+
+External install accepts GitHub shorthand `owner/repo`, an optional `@ref`, or a credential-free HTTPS GitHub, GitLab or Bitbucket repository URL. Select exact names; repeat `--skill` or pass multiple names. Project scope and the shared agent directory are the defaults. `--global` chooses User scope and `--agent` sets exact target IDs. Named shared installs and `--update` use the installed MyStudio package; they are separate from `--source`.
+
+The dashboard's **Find & Install** uses the pinned [Skills programmatic API](https://github.com/vercel-labs/skills/blob/v1.12.2/docs/api.md) for registry results. Selecting a result fills the form. Review the source, skill names, scope and agents in the preview and confirm before installation. If search is unavailable, use [skills.sh](https://skills.sh/) and enter the source and exact names. Configuration or provider failures leave a result to review. A failed or partial install may already have written some selected files; refresh before retrying.
 
 ### Reading usage
 
@@ -196,21 +277,40 @@ Any other folder with an index file becomes public, so check the added and remov
 
 ## DESIGN.md values
 
-`devtools generate design` fills the `colors`, `spacing` and `rounded` values in the YAML header of `DESIGN.md` from your CSS. `devtools check design` reports stale values. Typography and the text below the header stay yours.
+Run `devtools generate design --dry-run` to preview the full file on stdout. Run `devtools generate design` to write the managed YAML blocks, then `devtools check design` to check without writing. In MyStudio the equivalent scripts are `pnpm generate:design-md` and `pnpm check:design`. Install `jsdom` and `@tailwindcss/node` in the host.
 
-Configure it in `repo-cli.json`:
+Add the following settings to `repo-cli.json` and use the CSS properties your host defines.
 
 ```json
-"design": {
-  "css": ["node_modules/@mystudio/ui/dist/styles/foundation.css"],
-  "themes": { "": { "mode": "light" }, "dark": { "mode": "dark" } },
-  "colors": ["background", "foreground", "primary"],
-  "spacing": ["unit", "sm", "md"],
-  "rounded": ["sm", "md", "full"]
+{
+  "design": {
+    "css": ["node_modules/@mystudio/ui/dist/styles/foundation.css"],
+    "themes": { "": { "mode": "light" }, "dark": { "mode": "dark" } },
+    "colors": ["background", "foreground", "primary"],
+    "spacing": ["unit", "sm", "md"],
+    "rounded": ["sm", "md", "full"],
+    "typography": { "body": { "fontSize": "--text-base", "fontWeight": 400, "lineHeight": 1.5 } },
+    "motion": {
+      "state-change": { "duration": "--transition-fast", "timingFunction": "--easing-standard" }
+    },
+    "maxTokens": 7000,
+    "maxBytes": 30000
+  }
 }
 ```
 
-`css` is one stylesheet or a list, in the order the app imports them. Each theme lists the data attributes that select it. A named theme adds a suffix, such as `background-dark`. Install `jsdom` and `@tailwindcss/node` in the project. Generated values sit between `# mystudio:design.md` comments, and your own entries beside them are kept.
+- List stylesheets in import order. Named themes add suffixes to colors, such as `background-dark`. Other blocks use the unnamed theme or the first theme if unnamed is absent.
+- Typography and motion are optional maps of role names to fields. A value starting with `--` reads a CSS property. Use a literal for fields without a CSS source. The generator converts seconds to milliseconds and resolves simple rem sizes at a 16px root.
+- To migrate an existing role, move its definition into settings and remove the matching manual entry in the same change. Keep other entries and all rationale outside the `# mystudio:design.md` markers. Compare the preview before writing.
+- Use the [design format](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md) section order. Put motion after shapes and before components. End the guidance with `## Do's and Don'ts` and short rules starting with Do or Don't. Keep dated evidence in the audit plan.
+
+### Check results
+
+Exit 1 means stale output in check mode. Exit 2 means invalid input or a failed check. Fix missing or cyclic references, duplicate or out-of-order standard sections and broken same-page anchors before regenerating. Custom headings are allowed. Run the separate repository link check when moving content between files.
+
+Component text and background pairs in opaque hex or integer RGB must meet 4.5:1 for normal text. Check inherited, transparent and mixed colors on their actual surface. Check states without explicit pairs in the app. A successful static check cannot establish rendered accessibility.
+
+Warnings go to stderr. The default budgets are 7,000 tokens using the lookup encoder (`cl100k_base`) and 30,000 UTF-8 bytes for the whole proposed file. They never truncate the document or block generation. Move implementation examples to package guides and review history to the relevant plan before increasing budgets.
 
 ## Token-bounded repository lookup
 
@@ -223,7 +323,7 @@ pnpm --silent lookup '<id>'
 pnpm --silent lookup Button --pretty
 ```
 
-Use `--pretty` to read results yourself. It indents the JSON and, in a terminal, colors it with [jq](https://jqlang.org). Without jq you get indented JSON with no colors. Token budgets and `accounting` describe the compact output, so agents should leave the flag off.
+Use `--pretty` to indent the JSON. Devtools highlights keys and values directly in a terminal, without requiring jq. Token budgets and `accounting` still describe the compact JSON.
 
 Lookup reads public package entries, catalogs, root and package READMEs, nested Markdown guides under each `docs/` directory, skill folders, design guides and inventories. Use `--package` to select one package's guides, exports and design records. Lookup reads CSV and JSON inventories under `docs/figma/` and `docs/designs/` at the project root and in each workspace. It can also read a supplied `.ai/manifest.json` bundle. It does not import the target project's modules or contact a model.
 
@@ -252,7 +352,7 @@ Run `pnpm exec devtools figma --help` to list the commands. Code Connect uses th
 
 ## Figma release comparison
 
-Run `pnpm figma:diff` to review changes before a [Figma UI handoff](../../DESIGN.md#figma-ui-handoff). The [family register](../../public-packages/ui/docs/figma/ui-migration-register.csv) still maps master IDs to source files, stories, tests and Code Connect templates after migration. The comparison ignores migration status. It writes only to the terminal. A completed comparison exits 0 even when it finds changes. Errors exit nonzero without a partial report.
+Run `pnpm figma:diff` to review changes before a [Figma UI handoff](../../docs/designs/ui-review.md#figma-ui-handoff). The [family register](../../public-packages/ui/docs/figma/ui-migration-register.csv) still maps master IDs to source files, stories, tests and Code Connect templates after migration. The comparison ignores migration status. It writes only to the terminal. A completed comparison exits 0 even when it finds changes. Errors exit nonzero without a partial report.
 
 Use a personal access token in the shell variable `FIGMA_ACCESS_TOKEN` with `file_content:read`. Automatic version selection also requires `file_versions:read`. Keep credentials and exported designs outside Git. The CLI never loads application environment files.
 
@@ -300,6 +400,7 @@ The CLI selects npm or pnpm using `packageManager`, then the project's lockfiles
 | `check scripts`, `check build`, `check types`, `check unit`, `check coverage`, `check lint` | Root scripts named `check:<name>`, `build`, `typecheck`, `test`, `test:coverage` and `lint` respectively. |
 | `check accessibility`, `check complexity`, `check imports`, `check circular`, `check unused`, `check duplicates`, `check depcheck`, `check i18n` | Install the relevant tool locally. These checks use Biome, dependency-cruiser, Knip, jscpd, depcheck or Vitest. The i18n check also needs test paths or a project. |
 | `check security`, `check outdated`, `check licenses` | Dependency metadata and registry access for audits or updates. The license report uses pnpm's license inventory. |
+| `check security-scan` | Git checkout. Optional integrations require their installed tools. Only `--audit` and `--osv` request network checks. See [local security checks](#local-security-checks). |
 | `check`, `check verify`, `check health`, `check docs`, `check lint --strict` | Turbo and the matching [task groups](#checks-and-verification). Use `check docs lint` with markdownlint-cli2 or `check lint --strict --biome` for individual tools. |
 | `pr`, `clean`, affected checks and staged checks | Git and any named scripts. Staged secret scans require Gitleaks. `check secrets --worktree` uses the bundled scanner. Exit codes are 0 for a complete clean scan, 1 for matches and 2 for incomplete scans, including unreadable files or directories. |
 | `figma`, `generate types`, `check ui-effects` | The [project settings](#project-settings) and the files or services for the selected integration. Code Connect commands also require the Figma CLI. |
@@ -394,6 +495,56 @@ These commands run through Turbo. Hosts with matching tasks can use `pnpm exec d
 | `pnpm exec devtools check health --pr` | `//#health:pr:tasks` | Report the health checks assigned to this part of the pull request. |
 
 Append `--list` to `devtools check health`, `verify` or `verify --full` to preview the tasks without running them.
+
+### Local security checks
+
+Run `pnpm check:security:scan` here or use the installed CLI in another Git repository. This repository also runs the local scan in `pnpm verify`, alongside the existing dependency audit and staged Gitleaks check.
+
+```sh
+pnpm exec devtools check security-scan
+pnpm exec devtools check security-scan --scope packages/ui packages/services
+pnpm exec devtools check security-scan --affected --base origin/main --strict --json
+pnpm exec devtools check security-scan --audit
+```
+
+By default the command checks current tracked and non-ignored untracked text files locally, including Markdown. It uses no AI, runs no package scripts and prints no source excerpts. It checks for recognizable keys and tokens, literal npm credentials, disabled npm TLS verification, HTTP publish registries and GitHub workflow or job `write-all` permissions. It warns about local or production environment files, missing or broad npm file lists and consumer install scripts in publishable packages.
+
+- `--scope` takes literal paths from the repository root. `--affected` selects changes since HEAD. `--base` implies affected mode and compares with the merge base of HEAD and that ref. Fetch the base and its history in CI. The scan reads current file contents, not intermediate commits or staged-only versions.
+- `--audit` sends dependency metadata to the configured registry for the **whole repository**, even with a scope. Run `devtools check security` separately for advisory details.
+- `--json` returns relative paths, available line numbers, rule IDs, advice, counts and completion problems. Exit 0 means no blocking findings. Exit 1 means errors, high or critical audit findings, or warnings with `--strict`. Exit 2 means incomplete, including invalid selection, unreadable files, invalid package JSON or workflow YAML, files over 5 MiB or an unavailable requested audit.
+
+Binary files containing a NUL byte, links and missing working files are skipped for content checks. Keep the staged Gitleaks check and history scans separate.
+
+#### Extended security tools
+
+Use `pnpm exec devtools check security-scan --extended` in any client after installing the first four tools below. Add `--osv-offline` for cached dependency checks or `--osv` for online OSV queries. The CLI looks in the client's `node_modules/.bin` and on PATH. It never installs scanners. The normal verification command keeps the lightweight checks.
+
+| Option | Tool | Coverage |
+| --- | --- | --- |
+| `--gitleaks` | Gitleaks 8.30 | Checks a temporary copy of selected text files using repository Gitleaks rules and ignores. |
+| `--biome` | Biome 2.6 | Runs only the security lint group on a JS/TS snapshot without the project's lint overrides. |
+| `--zizmor` | [zizmor](https://docs.zizmor.sh/usage/) | Reviews selected GitHub workflows and action manifests offline. |
+| `--pack` | npm 11 | Checks the entire owning package for each selected text file, including ignored build output. Skips private packages. Uses npm pack in offline dry-run mode with lifecycle scripts disabled. Build first. Review the final tarball separately if your publish step changes its contents. |
+| `--osv-offline` | [OSV-Scanner v2](https://google.github.io/osv-scanner/usage/offline-mode/) | Uses a preloaded local database. Takes precedence over `--osv`. |
+| `--osv` | OSV-Scanner v2 | Sends selected lockfile dependency metadata to OSV. Both modes select only `package-lock.json`, `pnpm-lock.yaml` and `yarn.lock`. Include the workspace lockfile in your scope to check shared dependencies. |
+
+The terminal shows up to ten findings per rule. JSON includes every finding and a `tools` list with input counts and status. `no-inputs` means that no matching files were selected. A requested tool that fails, returns an unreadable report or is missing for matching inputs makes the scan incomplete (exit 2). The remaining checks still run. Reports omit raw tool output and code snippets.
+
+#### Repository security policy
+
+Add any of these optional lists under `security` in the client's `repo-cli.json`. Rules run even without external tools.
+
+```json
+{
+  "security": {
+    "forbiddenFiles": ["**/.env.local", "**/*.p12"],
+    "forbiddenDependencies": ["example-blocked-package"],
+    "allowedPublishRegistries": ["https://registry.npmjs.org/"]
+  }
+}
+```
+
+File globs are repository-relative and also apply to selected binary paths and npm package contents. Dependency names match direct production, development, optional and peer declarations, including in private packages. If you configure a registry list, every publishable manifest must specify an exact matching `publishConfig.registry`. Policy violations fail the scan.
 
 ### Convention checks
 
@@ -519,18 +670,20 @@ The [project policy](../../repo-cli.json) specifies required Claude and Codex li
 ### Install the shared skills in another app
 
 ```sh
-pnpm exec devtools skills install using-mystudio-ui --dry-run
-pnpm exec devtools skills install using-mystudio-ui
+pnpm exec devtools skills install manage-skills
+pnpm exec devtools skills install using-mystudio-ui using-mystudio-services developing-page
+pnpm exec devtools skills install --update --dry-run
+pnpm exec devtools skills install --update
 ```
 
-Name one or more shared skills. Without a name the command lists them and exits 1.
+Install [manage-skills](agents/skills/shared/manage-skills/SKILL.md) once to manage skills from an AI chat with terminal access. For example, ask “Use manage-skills to find duplicate installations and preview shared skill updates.” A first install accepts one or more names. Without names or `--update`, the command lists available skills and exits 1.
 
 | Area | Skills |
 | --- | --- |
 | `@mystudio` packages | `using-mystudio-ui`, `using-mystudio-services`, `developing-page` |
 | Repository work | `repo-development`, `repo-workflow`, `repo-pr`, `repo-review`, `repo-ui`, `repo-storybook`, `repository-lookup` |
 | Design | `design-review`, `design-implementation` |
-| Agents and sessions | `create-plan`, `create-skill`, `create-subagent`, `compact-context`, `save-tokens` |
+| Agents and sessions | `manage-skills`, `create-plan`, `create-skill`, `create-subagent`, `compact-context`, `save-tokens` |
 
 Skills that a named skill links to are installed with it. Each one is copied into the app's `.agents/skills`. For the `using-mystudio-*` skills the command also writes the package's catalog to `references/CATALOG.md`, from the installed release of `@mystudio/ui` or `@mystudio/services`. If the package is missing or its release has no catalog, the command exits 1. Some skills link to `DESIGN.md` at the project root.
 
@@ -538,7 +691,15 @@ After updating a package, run `devtools generate catalog` to refresh these catal
 
 An app can add its own paths, callers and limits in `references/host.md`. That file is optional and never replaced.
 
-Run it again after updating the package. If a shared file has local edits, that skill is left as it is and the command exits 1. Move the notes to `host.md`, then add `--force`. The installed versions come from the devtools package, so they change with its releases.
+### Refresh installed skills
+
+After upgrading `@mystudio/devtools`, run `pnpm exec devtools skills install --update` from the client root, or add `"skills:update": "devtools skills install --update"` to its scripts. Preview with `pnpm skills:update --dry-run`. The command reads the installed packages and never upgrades dependencies.
+
+The update selects enabled `.agents/skills/<name>/SKILL.md` entries whose folder and frontmatter name match a bundled skill. It skips disabled and unknown skills, adds no new skills and succeeds when none are installed. Omit skill names with `--update`. Use a named install to add a skill and its linked skills.
+
+**Updates replace local edits to bundled files** and refresh generated catalog blocks. Review the preview first. Keep local guidance in `references/host.md` or other project files. A named install protects differing files and exits 1 unless you explicitly add `--force`. Resolve conflicting filenames or mismatched names before retrying. If a catalog fails, fix the package and rerun the update. Earlier writes remain in place.
+
+### Other skill commands
 
 ```sh
 pnpm skills scaffold my-skill --description "Check deployment inputs before a release." --dry-run

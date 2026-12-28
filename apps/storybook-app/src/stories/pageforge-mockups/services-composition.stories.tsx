@@ -127,7 +127,7 @@ function ServicesFixture() {
 
   return (
     <main>
-      <div className="mx-auto flex max-w-[75rem] flex-wrap gap-sm p-lg">
+      <div className="mx-auto flex max-w-300 flex-wrap gap-sm p-lg">
         <Button
           aria-pressed={isMasonry}
           onClick={() =>

@@ -395,7 +395,7 @@ export const TrelloCardDetailModal: FC<TrelloCardDetailModalProps> = ({
   return (
     <Dialog onOpenChange={(open) => !open && requestClose()} open={isOpen}>
       <DialogPanel
-        className="flex max-h-[90vh] w-full max-w-[900px] flex-col gap-0 overflow-hidden p-0 sm:max-w-[900px]"
+        className="flex max-h-[90vh] w-full max-w-225 flex-col gap-0 overflow-hidden p-0 sm:max-w-225"
         onEscapeKeyDown={(event) => {
           if (isEditingTitle || isEditingDesc) event.preventDefault();
         }}

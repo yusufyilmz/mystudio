@@ -145,7 +145,7 @@ function ThemeReview({
                 mode={appearance}
                 theme={id}
               >
-                <span className="font-(family-name:--site-display-family) [font-style:var(--site-display-style)] [font-weight:var(--site-display-weight)]">
+                <span className="font-(family-name:--site-display-family) [font-style:var(--site-display-style)] font-(--site-display-weight)">
                   Aa
                 </span>
               </ThemeScopeProvider>
@@ -158,7 +158,7 @@ function ThemeReview({
         </fieldset>
         <ThemeScopeProvider
           aria-label={text.sample}
-          className="@container mx-auto w-full min-w-0 rounded-lg p-md data-[device=phone]:max-w-[22rem]"
+          className="@container mx-auto w-full min-w-0 rounded-lg p-md data-[device=phone]:max-w-88"
           data-device={device}
           isolated
           mode={appearance}
@@ -166,7 +166,7 @@ function ThemeReview({
           theme={choice}
         >
           <div className="flex flex-wrap items-baseline justify-between gap-xs border-b border-border pb-sm text-xs">
-            <strong className="font-(family-name:--site-display-family) text-xl [font-style:var(--site-display-style)] [font-weight:var(--site-display-weight)]">
+            <strong className="font-(family-name:--site-display-family) text-xl [font-style:var(--site-display-style)] font-(--site-display-weight)">
               Forma.
             </strong>
             <span>{text.menu}</span>

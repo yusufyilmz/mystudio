@@ -1,6 +1,6 @@
 ---
 name: create-plan
-description: "Write, resume or check off implementation plans in .agents/plans. Use when asked to plan a feature or refactor, continue an existing plan, record progress or check whether a plan is done."
+description: "Write, resume, verify or archive implementation plans in .agents/plans. Use for feature planning, progress updates, completion reviews and cleanup of stale plans."
 ---
 
 # Plan and track implementation
@@ -21,6 +21,7 @@ A list of task titles is an outline, not a plan. When a section does not apply, 
 
 - **Existing plan.** Run the plan's [freshness check](workflows/plan-and-execute.md#execute), trust the findings for unchanged files and re-read only what changed. For a plan without checksums, check its claims against the current code. A ticked box from an older session is a claim, not proof. Follow [execution](workflows/plan-and-execute.md#execute) and keep existing IDs, states and evidence.
 - **"Is this plan done?"** Compare each acceptance criterion with the code and tests, then report done, open and superseded items. Change the file only when asked.
+- **Plan cleanup.** Follow the [archive workflow](workflows/plan-and-execute.md#archive-a-plan). Keep open checks and their supporting files available until another owner explicitly covers them.
 
 Keep one `## Execution checklist` with stable, unique IDs: `- [ ] **P1.1** Description`. Only the `## Completion evidence` table follows it.
 

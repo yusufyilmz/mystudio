@@ -22,7 +22,7 @@ export function ToastLifecycleExample() {
   const [visible, setVisible] = useState(true);
   const control = useRef<HTMLButtonElement>(null);
   return (
-    <div className="grid w-full max-w-[260px] gap-s">
+    <div className="grid w-full max-w-65 gap-s">
       <MotionPresence preset="toast" show={visible}>
         <Toast
           description="Your changes are up to date."
@@ -117,7 +117,7 @@ function DismissalSample({
     <Toast
       className={
         focused
-          ? "[&_[data-slot=toast-dismiss]]:outline-2 [&_[data-slot=toast-dismiss]]:-outline-offset-2 [&_[data-slot=toast-dismiss]]:outline-ring"
+          ? "**:data-[slot=toast-dismiss]:outline-2 **:data-[slot=toast-dismiss]:-outline-offset-2 **:data-[slot=toast-dismiss]:outline-ring"
           : undefined
       }
       onClose={() => setVisible(false)}

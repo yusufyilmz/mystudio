@@ -15,7 +15,7 @@ import {
 export function WeeklyCalendarExample() {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="mx-auto grid w-full max-w-[375px] gap-md py-lg">
+    <section aria-labelledby={headingId} className="mx-auto grid w-full max-w-93.75 gap-md py-lg">
       <SectionHeading
         className="[&>p:first-child]:leading-5"
         description="View your connected calendar and scheduled events."
@@ -120,9 +120,9 @@ export function CalendarExample({
   }
 
   return (
-    <div className={layout === "compact" ? "w-full max-w-[375px]" : "overflow-x-auto"}>
+    <div className={layout === "compact" ? "w-full max-w-93.75" : "overflow-x-auto"}>
       <EventCalendar
-        className={layout === "wide" ? "min-w-[48rem]" : undefined}
+        className={layout === "wide" ? "min-w-3xl" : undefined}
         events={calendarItems}
         footerSummary={footerSummary}
         layout={layout}

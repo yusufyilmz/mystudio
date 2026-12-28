@@ -77,28 +77,28 @@ export const Compact: Story = {
     await expect(canvas.getByText("Gallery preview")).toBeVisible();
   },
   render: () => (
-    <div className="max-w-[343px]">
+    <div className="max-w-85.75">
       <CatalogFixture viewport="compact" />
     </div>
   ),
 };
 export const CompactEmpty: Story = {
   render: () => (
-    <div className="max-w-[343px]">
+    <div className="max-w-85.75">
       <CatalogFixture initial="missing" viewport="compact" />
     </div>
   ),
 };
 export const Mobile: Story = {
   render: () => (
-    <div className="max-w-[375px]">
+    <div className="max-w-93.75">
       <CatalogFixture viewport="mobile" />
     </div>
   ),
 };
 export const MobileEmpty: Story = {
   render: () => (
-    <div className="max-w-[375px]">
+    <div className="max-w-93.75">
       <CatalogFixture initial="missing" viewport="mobile" />
     </div>
   ),

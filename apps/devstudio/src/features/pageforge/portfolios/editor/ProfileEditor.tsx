@@ -516,7 +516,7 @@ export function ProfileEditor({
   }
   return (
     <div
-      className="studio studio-editor mx-auto px-4 pt-sm md:px-10 md:pt-s [--studio-masthead-height:var(--page-banner-top,4.5625rem)] [&_.editor-workspace-main]:pb-[104px] md:[&_.editor-workspace-main]:pb-24 md:[&_.editor-workspace-body]:pl-[var(--editor-sidebar-gap,16px)] [&_>_.editor-companion[data-placement='floating']]:[--agent-launcher-size:clamp(3.75rem,_8vw,_5.25rem)]"
+      className="studio studio-editor mx-auto px-4 pt-sm md:px-10 md:pt-s [--studio-masthead-height:var(--page-banner-top,4.5625rem)] [&_.editor-workspace-main]:pb-26 md:[&_.editor-workspace-main]:pb-24 md:[&_.editor-workspace-body]:pl-(--editor-sidebar-gap,16px) [&_>_.editor-companion[data-placement='floating']]:[--agent-launcher-size:clamp(3.75rem,8vw,5.25rem)]"
       id="admin-content"
     >
       <form
@@ -566,7 +566,7 @@ export function ProfileEditor({
                     </Button>
                   </div>
                   <div
-                    className="studio-editor-actions [display:flex] [flex-wrap:wrap] [gap:10px] [align-items:center] [&[hidden]]:[display:none]"
+                    className="studio-editor-actions flex flex-wrap gap-2.5 items-center [[hidden]]:hidden"
                     hidden={view === "edit"}
                   >
                     {editorActions}
@@ -684,7 +684,7 @@ export function ProfileEditor({
               tab={tab}
             />
           </fieldset>
-          <footer className="editor-footer [display:flex] [flex-wrap:wrap] [gap:12px_20px] [align-items:center] [justify-content:space-between] [padding-top:20px] [margin-top:24px] [border-top:1px_solid_var(--border)] [&_p]:[flex:1_1_16rem] [font-size:13px] [line-height:1.6] [color:var(--muted-foreground)]">
+          <footer className="editor-footer flex flex-wrap gap-[12px_20px] items-center justify-between pt-5 mt-6 [border-top:1px_solid_var(--border)] [&_p]:flex-[1_1_16rem] text-[13px] leading-[1.6] [color:var(--muted-foreground)]">
             <p>
               Save your draft to update your CV. Publish separately to update the public version.
             </p>
@@ -708,7 +708,7 @@ export function ProfileEditor({
               Discard changes
             </Button>
           </footer>
-          <details className="editor-draft-tools [padding-top:20px] [margin-top:28px] [border-top:1px_solid_var(--border)] [&_>_summary]:[font-size:13px] [color:var(--muted-foreground)] [cursor:pointer] [&[open]_>_summary]:[margin-bottom:16px]">
+          <details className="editor-draft-tools pt-5 mt-7 [border-top:1px_solid_var(--border)] [&_>_summary]:text-[13px] [color:var(--muted-foreground)] cursor-pointer [&[open]_>_summary]:mb-4">
             <summary>Draft tools · checklist, undo & recovery</summary>
             <EditorGuidance
               canRedo={canRedo}
@@ -864,7 +864,7 @@ function SharingSettings({
 }) {
   return (
     <Card asChild layout="plain">
-      <div className="editor-card mb-[18px] rounded-[14px] border border-border bg-card p-7 max-[767px]:p-[18px] studio-sharing my-6 flex flex-wrap items-center gap-4 [&_label]:flex [&_label]:items-center [&_label]:gap-2.5 [&_input]:w-auto [&_p]:w-full [&_p]:text-[13px] [&_p]:text-muted-foreground">
+      <div className="editor-card mb-4.5 rounded-[14px] border border-border bg-card p-7 max-[767px]:p-4.5 studio-sharing my-6 flex flex-wrap items-center gap-4 [&_label]:flex [&_label]:items-center [&_label]:gap-2.5 [&_input]:w-auto [&_p]:w-full [&_p]:text-[13px] [&_p]:text-muted-foreground">
         <LibraryLabel htmlFor="cv-username">Username</LibraryLabel>
         <Input
           disabled={busy}

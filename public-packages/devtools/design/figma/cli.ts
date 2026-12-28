@@ -4,6 +4,7 @@ import { Command } from "commander";
 
 import { forward } from "../../shared/cli/commands.ts";
 import { runTool } from "../../shared/cli/run.ts";
+import { writeCommandReport } from "../../shared/logger/command-report.ts";
 import { type DiffOptions, diff } from "./diff.ts";
 
 function summary(report: Awaited<ReturnType<typeof diff>>) {
@@ -47,7 +48,8 @@ figma
   .addHelpText("after", "\nOnline reads use FIGMA_ACCESS_TOKEN. No writes or publication.")
   .action(async (options: DiffOptions & { json?: boolean }) => {
     const report = await diff(options);
-    console.log(options.json ? JSON.stringify(report) : summary(report));
+    if (!writeCommandReport(report, { legacyJson: options.json, legacyPretty: false }))
+      console.log(summary(report));
   });
 
 for (const [command, description] of [

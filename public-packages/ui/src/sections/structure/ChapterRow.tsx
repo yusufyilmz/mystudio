@@ -19,7 +19,7 @@ export function ChapterRow({
       value={value}
     >
       <AccordionTrigger className="px-0 py-md hover:no-underline focus-visible:outline-ring [&>svg]:size-5">
-        <span className="grid min-w-0 flex-1 grid-cols-[2.4rem_minmax(0,1fr)] items-baseline gap-sm @min-[56rem]:grid-cols-[3.5rem_minmax(0,1fr)]">
+        <span className="grid min-w-0 flex-1 grid-cols-[2.4rem_minmax(0,1fr)] items-baseline gap-sm @4xl:grid-cols-[3.5rem_minmax(0,1fr)]">
           <span
             aria-hidden="true"
             className="font-mono text-xs tabular-nums text-muted-foreground group-data-[state=open]/entry:text-primary"
@@ -31,7 +31,7 @@ export function ChapterRow({
           </span>
         </span>
       </AccordionTrigger>
-      <AccordionContent className="grid min-w-0 gap-s pb-md ps-[calc(2.4rem+var(--spacing-sm))] text-base leading-relaxed text-muted-foreground @min-[56rem]:ps-[calc(3.5rem+var(--spacing-sm))] [&_pre]:overflow-x-auto">
+      <AccordionContent className="grid min-w-0 gap-s pb-md ps-[calc(2.4rem+var(--spacing-sm))] text-base leading-relaxed text-muted-foreground @4xl:ps-[calc(3.5rem+var(--spacing-sm))] [&_pre]:overflow-x-auto">
         {body}
       </AccordionContent>
     </AccordionItem>

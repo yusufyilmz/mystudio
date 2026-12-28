@@ -3,6 +3,7 @@ import { expect } from "storybook/test";
 
 import { Spinner } from "../../feedback/spinner";
 import { Pagination } from "../../navigation/pagination";
+import { SchedulingTimeWindow } from "../../planning/availability-schedule/SchedulingTimeWindow";
 import { AppearanceOptions } from "../../theme/appearance/appearance-options/AppearanceOptions";
 import type { AppearanceLabels } from "../../theme/appearance/appearance-text";
 import { LocaleProvider } from "./LocaleProvider";
@@ -68,6 +69,7 @@ export const SharedControls: Story = {
           previous: "Önceki",
           summary: "Sayfa {current} / {count}",
         },
+        schedulingTimeWindow: { separatorLabel: "ila", startLabel: "Başlangıç" },
       },
     },
   },
@@ -75,11 +77,14 @@ export const SharedControls: Story = {
     await expect(canvas.getByText("Sayfa 2 / 3")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Sonraki" })).toBeVisible();
     await expect(canvas.getByRole("status", { name: "Loading" })).toBeVisible();
+    await expect(canvas.getByLabelText("Başlangıç")).toBeVisible();
+    await expect(canvas.getByText("ila")).toBeVisible();
   },
   render: (args) => (
     <LocaleProvider {...args}>
       <div className="grid justify-items-center gap-md">
         <Pagination page={2} pageCount={3} viewport="narrow" />
+        <SchedulingTimeWindow endTime="17:00" startTime="09:00" />
         <Spinner />
       </div>
     </LocaleProvider>

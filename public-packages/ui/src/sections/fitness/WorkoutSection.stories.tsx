@@ -192,7 +192,7 @@ export const LastSet: Story = {
     await expect(canvas.getByRole("status")).toHaveTextContent("Complete");
   },
   render: (args) => (
-    <div className="mx-auto w-full max-w-[375px]" data-testid="phone">
+    <div className="mx-auto w-full max-w-93.75" data-testid="phone">
       <LoggerHost {...args} />
     </div>
   ),

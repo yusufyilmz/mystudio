@@ -1,9 +1,10 @@
 import { useEffect } from "react";
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, waitFor, within } from "storybook/test";
+import { expect, fn, screen, waitFor, within } from "storybook/test";
 
 import { VariantGallery } from "../../__mocks__/VariantGallery";
+import { ThemeScopeProvider } from "../../theme/providers/theme-scope";
 import { Toast } from "./Toast";
 import { ToastProvider } from "./ToastProvider";
 import {
@@ -174,5 +175,22 @@ export const ControlledNotification: Story = {
     <ToastProvider>
       <SavedNotification />
     </ToastProvider>
+  ),
+};
+
+export const ScopedNotification: Story = {
+  play: async ({ canvasElement, userEvent }) => {
+    const toast = await screen.findByRole("status");
+    await expect(canvasElement.contains(toast)).toBe(false);
+    await expect(getComputedStyle(toast).getPropertyValue("--shadow-level").trim()).toBe("0");
+    await userEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
+  },
+  render: () => (
+    <ThemeScopeProvider appearance={{ shadow: "none" }}>
+      <ToastProvider>
+        <SavedNotification />
+      </ToastProvider>
+    </ThemeScopeProvider>
   ),
 };

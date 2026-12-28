@@ -12,13 +12,13 @@ export function DraftPreviewPane({ cv, downloadHref, children }: DraftPreviewPan
   const [output, setOutput] = useState<"website" | "cv">("website");
   return (
     <>
-      <div className="editor-preview-heading [display:flex] [gap:12px] [align-items:center] [justify-content:space-between] [margin-bottom:16px] [&_h2]:[font-size:18px] [font-weight:600] [&_p]:[font-size:11px] [color:var(--muted-foreground)]">
-        <h2>{uiText("draftPreview", "Draft preview")}</h2>
-        <p>{uiText("privateNotPublished", "Private · not published")}</p>
+      <div className="editor-preview-heading flex gap-3 items-center justify-between mb-4 [&_h2]:text-[18px] font-semibold [&_p]:text-[11px] [color:var(--muted-foreground)]">
+        <h2>{uiText("draftPreview")}</h2>
+        <p>{uiText("privateNotPublished")}</p>
       </div>
       <fieldset
-        aria-label={uiText("previewOutput", "Preview output")}
-        className="editor-preview-outputs [display:flex] [gap:8px] [margin-bottom:16px] [&_[aria-pressed='true']]:[color:var(--primary)]"
+        aria-label={uiText("previewOutput")}
+        className="editor-preview-outputs flex gap-2 mb-4 **:aria-pressed:[color:var(--primary)]"
       >
         <Button
           aria-pressed={output === "website"}
@@ -26,7 +26,7 @@ export function DraftPreviewPane({ cv, downloadHref, children }: DraftPreviewPan
           type="button"
           variant="outline"
         >
-          {uiText("website", "Website")}
+          {uiText("website")}
         </Button>
         <Button
           aria-pressed={output === "cv"}
@@ -40,15 +40,15 @@ export function DraftPreviewPane({ cv, downloadHref, children }: DraftPreviewPan
       <div hidden={output !== "website"}>{children}</div>
       {output === "cv" && (
         <>
-          <p className="editor-preview-note [margin-bottom:16px] [font-size:12px] [line-height:1.6] [color:var(--muted-foreground)]">
-            {uiText("cvContentPreviewIncluding", "CV content preview, including unsaved edits.")}{" "}
+          <p className="editor-preview-note mb-4 text-[12px] leading-[1.6] [color:var(--muted-foreground)]">
+            {uiText("cvContentPreviewIncluding")}{" "}
             {downloadHref !== undefined &&
               " Download the saved PDF to check pagination and your selected PDF layout."}
           </p>
           {cv}
           {downloadHref !== undefined && (
             <Button href={downloadHref} variant="outline">
-              {uiText("downloadSavedPdf", "Download saved PDF")}
+              {uiText("downloadSavedPdf")}
             </Button>
           )}
         </>

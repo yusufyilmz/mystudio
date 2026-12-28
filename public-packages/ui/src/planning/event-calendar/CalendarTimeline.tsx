@@ -182,7 +182,7 @@ export function CalendarTimeline({
       ) : null}
       {anytime.length > 0 || drag ? (
         <div className="grid min-h-10 items-center" style={columns}>
-          <span className="text-xs text-muted-foreground">{uiText("anytime", "Anytime")}</span>
+          <span className="text-xs text-muted-foreground">{uiText("anytime")}</span>
           {days.map((iso) => (
             <div
               className="flex min-h-10 min-w-0 flex-col gap-xs px-xs"

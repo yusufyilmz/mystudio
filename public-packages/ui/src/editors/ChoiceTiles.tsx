@@ -20,7 +20,7 @@ function CheckBadge({ className }: { className?: string }) {
     <span
       aria-hidden="true"
       className={cn(
-        "hidden size-5 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground group-has-[:checked]/tile:grid",
+        "hidden size-5 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground group-has-checked/tile:grid",
         className,
       )}
     >
@@ -60,7 +60,7 @@ export function ChoiceTiles({
       {options.map((option) => (
         <Label
           className={cn(
-            "group/tile relative grid min-w-0 rounded-lg border border-border bg-card p-s transition-colors hover:border-primary/50 has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring has-[:not(:disabled)]:cursor-pointer has-[:disabled]:opacity-60",
+            "group/tile relative grid min-w-0 rounded-lg border border-border bg-card p-s transition-colors hover:border-primary/50 has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-not-disabled:cursor-pointer has-disabled:opacity-60",
             row ? "grid-cols-[auto_minmax(0,1fr)] items-center gap-s" : "content-start gap-xs",
           )}
           data-slot="choice-tile"

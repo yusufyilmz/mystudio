@@ -37,7 +37,7 @@ export function SectionPreviewSurface({
       onClickCapture={blockNavigation}
     >
       <div className="border-b border-border/70 px-md py-s text-xs font-medium tracking-wide text-muted-foreground">
-        {uiText("liveSectionPreview", "Live section preview")}
+        {uiText("liveSectionPreview")}
       </div>
       <PassiveSectionPreview.Provider value>
         <div className="min-w-0 wrap-anywhere px-md sm:px-lg">{children}</div>

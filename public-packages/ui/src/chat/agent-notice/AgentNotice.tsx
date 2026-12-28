@@ -30,8 +30,6 @@ export type AgentNoticeProps = Omit<ComponentProps<"div">, "title"> & {
   dismissLabel?: string;
 };
 
-const kickers = { notification: "Notification", tip: "Feature tip" } as const;
-
 /**
  * A short message from the assistant that points at one next step. It has an optional action
  * and a dismiss button, and it never blocks the conversation.
@@ -50,16 +48,18 @@ export function AgentNotice({
   ...props
 }: AgentNoticeProps) {
   const uiText = useUiText("agentNotice");
-  const dismissLabel =
-    dismissLabelProp === undefined ? uiText("dismissLabel", "Dismiss notice") : dismissLabelProp;
+  const dismissLabel = dismissLabelProp === undefined ? uiText("dismissLabel") : dismissLabelProp;
 
   return (
     <Card
       asChild
       borderEffect="gradient"
-      className={cn("w-full flex-row items-start gap-1 py-3 pe-1 ps-3.5", className)}
+      className={cn(
+        "w-full flex-row items-start gap-1 py-3 pe-1 ps-3.5 shadow-md [--glass-elevation:var(--tw-shadow,var(--shadow-md))]",
+        className,
+      )}
       layout="custom"
-      type={type === "tip" ? "glass" : "glass"}
+      type="glass"
     >
       <div
         data-arriving={arriving || undefined}
@@ -74,13 +74,13 @@ export function AgentNotice({
               type === "notification" && "sr-only",
             )}
           >
-            {uiText(type, kickers[type])}
+            {uiText(type)}
           </span>
-          <span className="text-[13px] leading-[21px] font-semibold text-foreground">{title}</span>
+          <span className="text-[13px] leading-5.25 font-semibold text-foreground">{title}</span>
           {message && (
             <Typography
               as="p"
-              className="text-xs leading-[18px] text-muted-foreground"
+              className="text-xs leading-4.5 text-muted-foreground"
               variant="inherit"
             >
               {message}
@@ -89,7 +89,7 @@ export function AgentNotice({
           {showAction && actionLabel && (
             <div className="flex">
               <Button
-                className="h-auto min-h-0 max-w-full p-0 text-[13px] leading-[21px] whitespace-normal"
+                className="h-auto min-h-0 max-w-full p-0 text-[13px] leading-5.25 whitespace-normal"
                 onClick={onAction}
                 size="sm"
                 type="button"

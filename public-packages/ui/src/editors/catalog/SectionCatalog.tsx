@@ -54,22 +54,20 @@ export function SectionCatalog<Id extends string>({
         <div className="section-catalog-heading">
           <div>
             <h3 id={`${id}-title`}>
-              {uiText("browseAllCountSection", "Browse all {count} section examples", {
+              {uiText("browseAllCountSection", {
                 count: sections.length,
               })}
             </h3>
-            <p>
-              {uiText("pickCardSeeHow", "Pick a card to see how the section looks in a portfolio.")}
-            </p>
+            <p>{uiText("pickCardSeeHow")}</p>
           </div>
           <Badge variant="secondary">
-            {sections.length} {uiText("examples", "examples")}
+            {sections.length} {uiText("examples")}
           </Badge>
         </div>
         <div className="my-lg grid gap-xs">
-          <Label htmlFor={`${id}-search`}>{uiText("findSection", "Find a section")}</Label>
+          <Label htmlFor={`${id}-search`}>{uiText("findSection")}</Label>
           <SearchBar
-            aria-label={uiText("findSection", "Find a section")}
+            aria-label={uiText("findSection")}
             categories={groups.map(uiTextGroup)}
             className="border-0 p-0 shadow-none"
             id={`${id}-search`}
@@ -85,7 +83,7 @@ export function SectionCatalog<Id extends string>({
               setQuery("");
               setSelected(undefined);
             }}
-            placeholder={uiText("tryGallerySkillsOr", "Try gallery, skills or contact")}
+            placeholder={uiText("tryGallerySkillsOr")}
             resultCount={matches.length}
             selectedCategory={uiText(group.toLowerCase(), group)}
             value={query}
@@ -109,13 +107,13 @@ export function SectionCatalog<Id extends string>({
               type="button"
               variant="ghost"
             >
-              {uiText("closePreview", "Close preview")}
+              {uiText("closePreview")}
             </Button>
             {renderPreview(selected)}
           </div>
         )}
         <ul
-          aria-label={uiText("availableSectionTypes", "Available section types")}
+          aria-label={uiText("availableSectionTypes")}
           className="section-catalog-grid"
           data-expanded={expanded || Boolean(search) || group !== "All"}
           id={`${id}-results`}
@@ -159,15 +157,13 @@ export function SectionCatalog<Id extends string>({
             type="button"
             variant="ghost"
           >
-            {expanded
-              ? uiText("showFewerSections", "Show fewer sections")
-              : uiText("showAllSectionTypes", "Show all section types")}{" "}
+            {expanded ? uiText("showFewerSections") : uiText("showAllSectionTypes")}{" "}
             <span aria-hidden="true">{expanded ? "↑" : "↓"}</span>
           </Button>
         )}
         {matches.length === 0 && (
           <div className="section-catalog-empty">
-            <p>{uiText("noSectionsMatchSearch", "No sections match your search.")}</p>
+            <p>{uiText("noSectionsMatchSearch")}</p>
             <Button
               onClick={() => {
                 setQuery("");
@@ -176,7 +172,7 @@ export function SectionCatalog<Id extends string>({
               type="button"
               variant="outline"
             >
-              {uiText("clearFilters", "Clear filters")}
+              {uiText("clearFilters")}
             </Button>
           </div>
         )}

@@ -12,14 +12,14 @@ import { cn } from "../../styles/cn";
 function Breadcrumb(props: React.ComponentProps<"nav">) {
   const uiText = useUiText("breadcrumb");
 
-  return <nav aria-label={uiText("label", "Breadcrumb")} data-slot="breadcrumb" {...props} />;
+  return <nav aria-label={uiText("label")} data-slot="breadcrumb" {...props} />;
 }
 
 function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
   return (
     <ol
       className={cn(
-        "flex flex-wrap items-center gap-x-(--spacing-s) gap-y-(--spacing-xs) text-sm break-words text-muted-foreground",
+        "flex flex-wrap items-center gap-x-(--spacing-s) gap-y-(--spacing-xs) text-sm wrap-break-word text-muted-foreground",
         className,
       )}
       data-slot="breadcrumb-list"
@@ -31,7 +31,7 @@ function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
 function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
   return (
     <li
-      className={cn("inline-flex min-w-0 items-center gap-(--spacing-xs)", className)}
+      className={cn("inline-flex min-w-0 items-center gap-xs", className)}
       data-slot="breadcrumb-item"
       {...props}
     />

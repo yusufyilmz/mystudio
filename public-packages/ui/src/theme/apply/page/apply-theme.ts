@@ -9,6 +9,7 @@ import {
   companionAccent,
   effectStyleKeys,
   interfaceThemePresets,
+  isAppearanceKey,
   isAppearanceValue,
   type SavedAppearance,
 } from "../../variables";
@@ -47,7 +48,13 @@ export function resolveAppearanceMode(mode: AppearanceMode): ResolvedTheme {
 /** Reads the values the bootstrap script replaced before the first paint. */
 export function readAppearanceRestore(root: HTMLElement): AppearanceRestore {
   try {
-    return JSON.parse(root.dataset.appearanceDefaults ?? "{}");
+    const saved: unknown = JSON.parse(root.dataset.appearanceDefaults ?? "{}");
+    if (!saved || typeof saved !== "object") return {};
+    return Object.fromEntries(
+      Object.entries(saved).filter(
+        ([key, value]) => isAppearanceKey(key) && (typeof value === "string" || value === null),
+      ),
+    );
   } catch {
     return {};
   }
@@ -87,11 +94,11 @@ function applyBrand(
 ) {
   if (!brand || !accentThemes.has(brand)) return;
   if (brandReplacesTheme && !isAppearanceValue("theme", theme)) {
-    if (!("theme" in restore)) restore.theme = root.getAttribute("data-theme");
     delete root.dataset.theme;
     root.dataset.brand = brand;
     return;
   }
+  if (!("accent" in restore)) restore.accent = root.getAttribute("data-accent");
   root.dataset.accent = brand;
   if (root.dataset.theme) root.dataset.brand = brand;
 }
@@ -110,7 +117,7 @@ function syncStyles(root: HTMLElement, scale: string | undefined) {
 
 function applyPreferences(
   root: HTMLElement,
-  saved: SavedAppearance,
+  saved: AppearanceValues,
   restore: AppearanceRestore,
   brandReplacesTheme: boolean,
 ) {
@@ -124,7 +131,7 @@ function applyPreferences(
     applyPreference(root, key, value, restore);
   }
   for (const [key, value] of Object.entries(restore)) {
-    if (!(key in preferences)) restoreValue(root, key, value);
+    if (key !== "theme" && !(key in preferences)) restoreValue(root, key, value);
   }
   applyBrand(root, preferences, restore, brandReplacesTheme);
   syncStyles(root, preferences.scale);
@@ -149,21 +156,24 @@ export function applyDocumentTheme(
 ) {
   if (accent !== undefined) restore.accent = accent;
   if (iconColor !== undefined) restore["icon-color"] = iconColor;
-  if (pointerEffects === false) restore["effect-allow-pointer-effects"] = "0";
+  const choices: AppearanceValues = {
+    ...(pointerEffects === false && { "effect-allow-pointer-effects": "0" }),
+    ...cleanThemePreferences(preferences),
+  };
   if (mode) {
     root.dataset.mode = mode;
     root.classList.toggle("dark", mode === "dark");
   }
   // Reapply the page's own values before overlaying the viewer's choices.
-  // A theme passed by the host is newer than one a brand replaced earlier.
-  if (theme !== undefined) Reflect.deleteProperty(restore, "theme");
-  if (theme) root.dataset.theme = preferences.theme ?? theme;
-  else if (theme === null) delete root.dataset.theme;
+  // An explicit route default takes precedence over the original document value.
+  if (theme !== undefined) restore.theme = theme;
+  else if (!("theme" in restore)) restore.theme = root.getAttribute("data-theme");
+  restoreValue(root, "theme", restore.theme ? (choices.theme ?? restore.theme) : null);
   // A brand the page came with returns when the viewer stops choosing one.
   if (!("brand" in restore)) restore.brand = root.getAttribute("data-brand");
   delete root.dataset.brand;
   if (accent !== undefined) root.dataset.accent = accent;
-  applyPreferences(root, preferences, restore, brandReplacesTheme);
+  applyPreferences(root, choices, restore, brandReplacesTheme);
 }
 
 /** Sets the page's portfolio theme unless the viewer chose one. */

@@ -10,16 +10,16 @@ import { SelectField, SelectItem } from "../../forms/select";
 import { useUiText } from "../../layout/locale";
 import type { JobActions, Search } from "./types";
 
-const textFields = {
-  country: "Country code",
-  currency: "Salary currency",
-  excludedCompanies: "Excluded companies (comma separated)",
-  excludedKeywords: "Excluded keywords (comma separated)",
-  keywords: "Keywords",
-  location: "City or region",
-  preferredCompanies: "Preferred companies (comma separated)",
-  title: "Job title",
-} as const;
+const textFields = [
+  "country",
+  "currency",
+  "excludedCompanies",
+  "excludedKeywords",
+  "keywords",
+  "location",
+  "preferredCompanies",
+  "title",
+] as const;
 
 const options = {
   employment: ["full-time", "contract", "freelance"],
@@ -27,7 +27,7 @@ const options = {
   workplace: ["remote", "hybrid", "onsite"],
 } as const;
 
-const salaryFields = { maximum: "Maximum salary", minimum: "Minimum salary" } as const;
+const salaryFields = ["maximum", "minimum"] as const;
 type SearchFormProps = { search?: Search; actions: JobActions; busy: boolean };
 
 export function SearchForm({ search, actions, busy }: SearchFormProps) {
@@ -40,8 +40,8 @@ export function SearchForm({ search, actions, busy }: SearchFormProps) {
     <details onToggle={(event) => setOpen(event.currentTarget.open)} open={open}>
       <summary>
         {search
-          ? `${search.name} · ${search.enabled ? uiText("enabled", "Enabled") : uiText("paused", "Paused")}`
-          : uiText("createSavedSearch", "Create a saved search")}
+          ? `${search.name} · ${search.enabled ? uiText("enabled") : uiText("paused")}`
+          : uiText("createSavedSearch")}
       </summary>
       <form
         className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-4"
@@ -53,16 +53,15 @@ export function SearchForm({ search, actions, busy }: SearchFormProps) {
         }}
       >
         <Label>
-          {uiText("searchName", "Search name")}
+          {uiText("searchName")}
           <Input defaultValue={search?.name} maxLength={100} name="name" required />
         </Label>
-        {Object.entries(textFields).map(([name, label]) => {
-          const key = name as keyof typeof textFields;
+        {textFields.map((name) => {
           return (
             <Label key={name}>
-              {uiText(name, label)}
+              {uiText(name)}
               <Input
-                defaultValue={filters?.[key] ?? (name === "country" ? "gb" : "")}
+                defaultValue={filters?.[name] ?? (name === "country" ? "gb" : "")}
                 maxLength={name === "country" ? 2 : name === "currency" ? 3 : 120}
                 name={name}
                 required={name === "title" || name === "country"}
@@ -73,24 +72,24 @@ export function SearchForm({ search, actions, busy }: SearchFormProps) {
         {Object.entries(options).map(([name, values]) => (
           <SelectField
             defaultValue={filters?.[name as keyof typeof options]}
-            emptyLabel={uiText("any", "Any")}
+            emptyLabel={uiText("any")}
             key={name}
-            label={name}
+            label={uiText(name)}
             labelClassName="capitalize"
             name={name}
           >
             {values.map((value) => (
               <SelectItem key={value} value={value}>
-                {value}
+                {uiText(value)}
               </SelectItem>
             ))}
           </SelectField>
         ))}
-        {Object.entries(salaryFields).map(([name, label]) => (
+        {salaryFields.map((name) => (
           <Label key={name}>
-            {uiText(name, label)}
+            {uiText(name)}
             <Input
-              defaultValue={filters?.[name as keyof typeof salaryFields] ?? ""}
+              defaultValue={filters?.[name] ?? ""}
               max={100_000_000}
               min={0}
               name={name}
@@ -99,7 +98,7 @@ export function SearchForm({ search, actions, busy }: SearchFormProps) {
           </Label>
         ))}
         <Label>
-          {uiText("postedWithinDaysAny", "Posted within (days, 0 for any date)")}
+          {uiText("postedWithinDaysAny")}
           <Input
             defaultValue={filters?.postedDays ?? 0}
             max={30}
@@ -110,17 +109,17 @@ export function SearchForm({ search, actions, busy }: SearchFormProps) {
         </Label>
         <SelectField
           defaultValue={String(search?.hours ?? 12)}
-          label={uiText("scanSchedule", "Scan schedule")}
+          label={uiText("scanSchedule")}
           name="hours"
         >
           {[3, 6, 12, 24].map((hours) => (
             <SelectItem key={hours} value={String(hours)}>
-              {uiText("every", "Every")} {hours} {uiText("hours", "hours")}
+              {uiText("every")} {hours} {uiText("hours")}
             </SelectItem>
           ))}
         </SelectField>
         <Label>
-          {uiText("alertThreshold", "Alert threshold (%)")}
+          {uiText("alertThreshold")}
           <Input
             defaultValue={search?.threshold ?? 85}
             max={100}
@@ -136,22 +135,15 @@ export function SearchForm({ search, actions, busy }: SearchFormProps) {
             id={`${id}-sponsorship`}
             name="sponsorship"
           />
-          <Label htmlFor={`${id}-sponsorship`}>
-            {uiText("requireVisaSponsorship", "Require visa sponsorship")}
-          </Label>
+          <Label htmlFor={`${id}-sponsorship`}>{uiText("requireVisaSponsorship")}</Label>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Checkbox defaultChecked={search?.enabled} id={`${id}-enabled`} name="enabled" />
-          <Label htmlFor={`${id}-enabled`}>
-            {uiText(
-              "enableScheduledDiscoveryAi",
-              "Enable scheduled discovery and AI matching against my CV",
-            )}
-          </Label>
+          <Label htmlFor={`${id}-enabled`}>{uiText("enableScheduledDiscoveryAi")}</Label>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button disabled={busy} type="submit">
-            {uiText("saveSearch", "Save search")}
+            {uiText("saveSearch")}
           </Button>
           {search && (
             <Button
@@ -159,7 +151,7 @@ export function SearchForm({ search, actions, busy }: SearchFormProps) {
               onClick={() => actions.onDeleteSearch(search.id)}
               variant="outline"
             >
-              {uiText("deleteSearch", "Delete search")}
+              {uiText("deleteSearch")}
             </Button>
           )}
         </div>

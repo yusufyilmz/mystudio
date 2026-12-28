@@ -23,33 +23,23 @@ export function LanguageSettingsEditor<Id extends string>({
   return (
     <Card asChild layout="plain">
       <section className={languageSettingsEditorStyles.panel}>
-        <h2>{uiText("portfolioCvLanguages", "Portfolio and CV languages")}</h2>
+        <h2>{uiText("portfolioCvLanguages")}</h2>
         <SelectField
-          label={uiText("portfolioLanguage", "Portfolio language")}
+          label={uiText("portfolioLanguage")}
           onValueChange={(value) => onPortfolioChange(value as Id)}
           value={portfolio}
         >
           {options}
         </SelectField>
         <SelectField
-          label={uiText("cvLanguage", "CV language")}
+          label={uiText("cvLanguage")}
           onValueChange={(value) => onCvChange(value as Id)}
           value={cv}
         >
           {options}
         </SelectField>
-        <p className={languageSettingsEditorStyles.description}>
-          {uiText(
-            "languageHelp",
-            "These settings translate headings, controls and dates. Write your biography, job descriptions and project details in the language you want to share. Your saved text is not automatically translated.",
-          )}
-        </p>
-        <p className={languageSettingsEditorStyles.description}>
-          {uiText(
-            "spokenLanguagesHelp",
-            "The Languages section lists languages you speak. Your studio and the platform homepage currently use English.",
-          )}
-        </p>
+        <p className={languageSettingsEditorStyles.description}>{uiText("languageHelp")}</p>
+        <p className={languageSettingsEditorStyles.description}>{uiText("spokenLanguagesHelp")}</p>
       </section>
     </Card>
   );

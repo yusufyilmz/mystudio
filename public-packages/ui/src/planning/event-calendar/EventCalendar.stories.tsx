@@ -52,7 +52,7 @@ export const Compact: EventCalendarStory = {
   args: { ...eventCalendarStory.args, layout: "compact" },
   decorators: [
     (Story) => (
-      <div className="max-w-[23.4375rem]">
+      <div className="max-w-93.75">
         <Story />
       </div>
     ),
@@ -288,7 +288,7 @@ export const Event: EventStory = { ...eventStory };
 export const EventVariants: EventStory = {
   ...eventStory,
   render: (args) => (
-    <div className="flex w-[280px] max-w-full flex-col gap-s">
+    <div className="flex w-70 max-w-full flex-col gap-s">
       <SchedulingEvent {...args} presentation="chip" state="default" />
       <SchedulingEvent {...args} presentation="chip" state="focus" />
       <SchedulingEvent {...args} presentation="block" state="default" />

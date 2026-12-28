@@ -42,7 +42,7 @@ const meta = {
   component: FolderStack,
   parameters: { layout: "padded" },
   render: (args) => (
-    <div className={args.direction === "horizontal" ? "max-w-[808px]" : "max-w-[560px]"}>
+    <div className={args.direction === "horizontal" ? "max-w-202" : "max-w-140"}>
       <FolderStack {...args} />
     </div>
   ),
@@ -56,7 +56,9 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ canvas }) => {
     const folder = canvas.getByRole("button", { name: /Sign designs/ });
+    const reset = canvas.getByRole("button", { name: "Reset order" });
     await expect(getComputedStyle(folder).boxShadow).toContain("0px 2px 4px");
+    await expect(getComputedStyle(reset).boxShadow).toContain("0px 1px 3px");
     await expect(folder.getBoundingClientRect().height).toBe(64);
   },
 };

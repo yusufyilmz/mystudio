@@ -10,13 +10,13 @@ function CatalogPreviews({ kind }: { kind: SectionPreviewKind }) {
     accordion: (
       <div className="section-mini-list">
         <span>
-          {uiText("whatIDo", "What I do")} <b>+</b>
+          {uiText("whatIDo")} <b>+</b>
         </span>
         <span>
-          {uiText("myApproach", "My approach")} <b>+</b>
+          {uiText("myApproach")} <b>+</b>
         </span>
         <span>
-          {uiText("letsConnect", "Let's connect")} <b>+</b>
+          {uiText("letsConnect")} <b>+</b>
         </span>
       </div>
     ),
@@ -24,19 +24,19 @@ function CatalogPreviews({ kind }: { kind: SectionPreviewKind }) {
       <div className="section-mini-cards">
         <span>
           <i />
-          <b>{uiText("projectOne", "Project one")}</b>
+          <b>{uiText("projectOne")}</b>
         </span>
         <span>
           <i />
-          <b>{uiText("projectTwo", "Project two")}</b>
+          <b>{uiText("projectTwo")}</b>
         </span>
       </div>
     ),
     form: (
       <div className="section-mini-form">
-        <strong>{uiText("stayLoop", "Stay in the loop.")}</strong>
+        <strong>{uiText("stayLoop")}</strong>
         <span>you@example.com</span>
-        <i>{uiText("sendMessage", "Send message ↗")}</i>
+        <i>{uiText("sendMessage")}</i>
       </div>
     ),
     gallery: (
@@ -48,21 +48,21 @@ function CatalogPreviews({ kind }: { kind: SectionPreviewKind }) {
     ),
     hero: (
       <div className="section-mini-hero">
-        <span className="section-mini-kicker">{uiText("helloThere", "HELLO THERE")}</span>
-        <strong>{uiText("makeIdeasReal", "Make ideas real.")}</strong>
-        <span className="section-mini-action">{uiText("exploreWorkAction", "Explore work ↗")}</span>
+        <span className="section-mini-kicker">{uiText("helloThere")}</span>
+        <strong>{uiText("makeIdeasReal")}</strong>
+        <span className="section-mini-action">{uiText("exploreWorkAction")}</span>
       </div>
     ),
     links: (
       <div className="section-mini-list">
         <span>
-          {uiText("exploreWork", "Explore work")} <b>↗</b>
+          {uiText("exploreWork")} <b>↗</b>
         </span>
         <span>
-          {uiText("services", "Services")} <b>↗</b>
+          {uiText("services")} <b>↗</b>
         </span>
         <span>
-          {uiText("getTouch", "Get in touch")} <b>↗</b>
+          {uiText("getTouch")} <b>↗</b>
         </span>
       </div>
     ),
@@ -79,41 +79,41 @@ function CatalogPreviews({ kind }: { kind: SectionPreviewKind }) {
           <span>LC</span>
           <span>JR</span>
         </div>
-        <strong>{uiText("peopleFirst", "People first.")}</strong>
-        <small>{uiText("creativeTeamWorkingTogether", "A creative team, working together.")}</small>
+        <strong>{uiText("peopleFirst")}</strong>
+        <small>{uiText("creativeTeamWorkingTogether")}</small>
       </div>
     ),
     pricing: (
       <div className="section-mini-pricing">
         <span>
-          <small>{uiText("starter", "Starter")}</small>
+          <small>{uiText("starter")}</small>
           <strong>$29</strong>
-          <i>{uiText("getStarted", "Get started")}</i>
+          <i>{uiText("getStarted")}</i>
         </span>
         <span>
-          <small>{uiText("pro", "Pro")}</small>
+          <small>{uiText("pro")}</small>
           <strong>$59</strong>
-          <i>{uiText("choosePro", "Choose Pro")}</i>
+          <i>{uiText("choosePro")}</i>
         </span>
       </div>
     ),
     quote: (
       <div className="section-mini-quote">
         <strong>“</strong>
-        <span>{uiText("brilliantWorkFromStart", "Brilliant work, from start to finish.")}</span>
-        <small>{uiText("happyCollaborator", "— Happy collaborator")}</small>
+        <span>{uiText("brilliantWorkFromStart")}</span>
+        <small>{uiText("happyCollaborator")}</small>
       </div>
     ),
     skills: (
       <div className="section-mini-skills">
         <span>
-          {uiText("design", "Design")} <i />
+          {uiText("design")} <i />
         </span>
         <span>
-          {uiText("code", "Code")} <i />
+          {uiText("code")} <i />
         </span>
         <span>
-          {uiText("strategy", "Strategy")} <i />
+          {uiText("strategy")} <i />
         </span>
       </div>
     ),
@@ -121,15 +121,15 @@ function CatalogPreviews({ kind }: { kind: SectionPreviewKind }) {
       <div className="section-mini-stats">
         <span>
           <strong>12+</strong>
-          <small>{uiText("projects", "Projects")}</small>
+          <small>{uiText("projects")}</small>
         </span>
         <span>
           <strong>98%</strong>
-          <small>{uiText("happyClients", "Happy clients")}</small>
+          <small>{uiText("happyClients")}</small>
         </span>
         <span>
           <strong>4.9</strong>
-          <small>{uiText("rating", "Rating")}</small>
+          <small>{uiText("rating")}</small>
         </span>
       </div>
     ),
@@ -137,29 +137,29 @@ function CatalogPreviews({ kind }: { kind: SectionPreviewKind }) {
       <div className="section-mini-steps">
         <span>
           <b>01</b>
-          {uiText("discover", "Discover")}
+          {uiText("discover")}
         </span>
         <span>
           <b>02</b>
-          {uiText("design", "Design")}
+          {uiText("design")}
         </span>
         <span>
           <b>03</b>
-          {uiText("deliver", "Deliver")}
+          {uiText("deliver")}
         </span>
       </div>
     ),
     tabs: (
       <div className="section-mini-tabs">
-        <span className="section-mini-tab-active">{uiText("overview", "Overview")}</span>
-        <span>{uiText("work", "Work")}</span>
-        <strong>{uiText("madeCare", "Made with care.")}</strong>
+        <span className="section-mini-tab-active">{uiText("overview")}</span>
+        <span>{uiText("work")}</span>
+        <strong>{uiText("madeCare")}</strong>
       </div>
     ),
     text: (
       <div className="section-mini-copy">
-        <strong>{uiText("thoughtfulByDesign", "Thoughtful by design.")}</strong>
-        <span>{uiText("buildingUsefulThingsReal", "Building useful things for real people.")}</span>
+        <strong>{uiText("thoughtfulByDesign")}</strong>
+        <span>{uiText("buildingUsefulThingsReal")}</span>
         <span className="section-mini-line" />
       </div>
     ),
@@ -167,15 +167,15 @@ function CatalogPreviews({ kind }: { kind: SectionPreviewKind }) {
       <div className="section-mini-timeline">
         <span>
           <b>2026</b>
-          {uiText("productLaunch", "Product launch")}
+          {uiText("productLaunch")}
         </span>
         <span>
           <b>2025</b>
-          {uiText("designSystems", "Design systems")}
+          {uiText("designSystems")}
         </span>
         <span>
           <b>2024</b>
-          {uiText("firstMilestone", "First milestone")}
+          {uiText("firstMilestone")}
         </span>
       </div>
     ),

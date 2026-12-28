@@ -113,7 +113,7 @@ const AddListColumn: FC<AddListColumnProps> = ({
   onStartAdding,
   loading,
 }) => (
-  <div className="mx-2 w-[272px] max-w-[272px] shrink-0">
+  <div className="mx-2 w-68 max-w-68 shrink-0">
     {isAddingList ? (
       <div className="bg-card border-border rounded-lg border p-3 shadow-sm">
         <Flex direction="column" gap="sm">
@@ -253,7 +253,7 @@ export const TrelloBoard: FC<TrelloBoardProps> = ({
                 {isEditingTitle ? (
                   <Input
                     autoFocus
-                    className="min-w-[300px] text-2xl font-bold"
+                    className="min-w-75 text-2xl font-bold"
                     onBlur={() => handleUpdateTitle()}
                     onChange={(event) => setEditTitle(event.target.value)}
                     onKeyDown={(event) => {

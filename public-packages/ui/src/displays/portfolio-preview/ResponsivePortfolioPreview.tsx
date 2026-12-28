@@ -20,7 +20,7 @@ export function ResponsivePortfolioPreview({
 }: ResponsivePortfolioPreviewProps) {
   const uiText = useUiText("responsivePortfolioPreview");
   const sizeOptions = previewSizeLabels.map((value) => ({
-    label: `${uiText(value.toLowerCase(), value)} · ${previewSizes[value]}px`,
+    label: `${uiText(value.toLowerCase())} · ${previewSizes[value]}px`,
     value,
   }));
 
@@ -75,22 +75,12 @@ export function ResponsivePortfolioPreview({
       }}
       open={open}
     >
-      <summary>{uiText("previewDraft", "Preview your draft")}</summary>
-      <p>
-        {arrange?.active
-          ? uiText(
-              "arrangeDescription",
-              "Drag section handles in the preview to change your draft. Save your changes before reviewing publication.",
-            )
-          : uiText(
-              "previewDescription",
-              "Private layout preview of unsaved changes. External links, downloads and theme controls are disabled. This does not save or publish.",
-            )}
-      </p>
+      <summary>{uiText("previewDraft")}</summary>
+      <p>{arrange?.active ? uiText("arrangeDescription") : uiText("previewDescription")}</p>
       {open && (
         <>
           <ToggleGroup
-            aria-label={uiText("previewSizes", "Preview sizes")}
+            aria-label={uiText("previewSizes")}
             className="my-3 [&_button]:min-h-10"
             onValueChange={(next) => {
               const selected = previewSizeLabels.find((value) => value === next);
@@ -110,13 +100,13 @@ export function ResponsivePortfolioPreview({
                 pressed={arrange.active}
                 variant="outline"
               >
-                {uiText("arrangeSections", "Arrange sections")}
+                {uiText("arrangeSections")}
               </Toggle>
               {arrange.active && arrange.saveAction}
             </div>
           )}
           <div
-            className="grid max-w-full grid-cols-1 justify-items-center overflow-auto rounded-lg border border-border [&_iframe]:block [&_iframe]:h-[65dvh] [&_iframe]:min-h-[360px] [&_iframe]:border-0 [&_iframe]:bg-background"
+            className="grid max-w-full grid-cols-1 justify-items-center overflow-auto rounded-lg border border-border [&_iframe]:block [&_iframe]:h-[65dvh] [&_iframe]:min-h-90 [&_iframe]:border-0 [&_iframe]:bg-background"
             ref={viewport}
           >
             <iframe
@@ -125,7 +115,7 @@ export function ResponsivePortfolioPreview({
               sandbox="allow-same-origin"
               srcDoc={previewDocument}
               style={{ ...previewWidthStyle(width), zoom: scale }}
-              title={uiText("privateDraftPreview", "Private draft preview")}
+              title={uiText("privateDraftPreview")}
             />
           </div>
           {target &&

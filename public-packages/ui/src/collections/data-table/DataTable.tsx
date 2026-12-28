@@ -50,8 +50,7 @@ export function DataTable<TData extends RowData>({
   toolbar,
 }: DataTableProps<TData>) {
   const uiText = useUiText("dataTable");
-  const emptyMessage =
-    emptyMessageProp === undefined ? uiText("emptyMessage", "No results.") : emptyMessageProp;
+  const emptyMessage = emptyMessageProp === undefined ? uiText("emptyMessage") : emptyMessageProp;
 
   const table = useTable({ columns, data, features: dataTableFeatures, getRowId });
   const selected = new Set(selectedRowIds ?? []);

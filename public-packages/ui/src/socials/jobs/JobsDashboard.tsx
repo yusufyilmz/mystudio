@@ -27,8 +27,8 @@ function ResearchDetails({
 
   const unknownSalary = listing.minimum == null && listing.maximum == null;
   const salary = unknownSalary
-    ? uiText("salary", "Salary unknown")
-    : uiText("minimumMaximumCurrencyUnverified", "{minimum} to {maximum} {currency} (unverified)", {
+    ? uiText("salary")
+    : uiText("minimumMaximumCurrencyUnverified", {
         currency: listing.currency,
         maximum: listing.maximum?.toLocaleString() ?? "—",
         minimum: listing.minimum?.toLocaleString() ?? "—",
@@ -38,7 +38,7 @@ function ResearchDetails({
       <p>{salary}</p>
       {importedAt ? (
         <p>
-          {uiText("imported", "Imported")} {date(importedAt)}
+          {uiText("imported")} {date(importedAt)}
         </p>
       ) : null}
     </>
@@ -48,14 +48,12 @@ function ResearchDetails({
 function ListingSource({ source }: { source: string }) {
   const uiText = useUiText("jobsDashboard");
 
-  if (source === "chatgpt_research")
-    return <span>{uiText("chatgptResearchUnverified", "ChatGPT research · unverified")}</span>;
-  if (source === "linkedin")
-    return <span>{uiText("linkedinEmailAlert", "LinkedIn email alert")}</span>;
+  if (source === "chatgpt_research") return <span>{uiText("chatgptResearchUnverified")}</span>;
+  if (source === "linkedin") return <span>{uiText("linkedinEmailAlert")}</span>;
   if (source === "adzuna") {
     return (
       <Button
-        className="min-h-[23px] min-w-[116px] justify-self-start"
+        className="min-h-5.75 min-w-29 justify-self-start"
         href="https://www.adzuna.co.uk/"
         rel="noopener noreferrer"
         target="_blank"
@@ -94,11 +92,7 @@ function MatchCard({
         <RoleOverview
           busy={busy}
           listing={listing}
-          metadata={[
-            score === null
-              ? uiText("unscored", "Unscored")
-              : uiText("scoreMatch", "{score}% match", { score }),
-          ]}
+          metadata={[score === null ? uiText("unscored") : uiText("scoreMatch", { score })]}
           onOpen={() => actions.onOpen(id)}
           status={state === "dismissed" ? state : (status ?? state)}
           text={text}
@@ -112,52 +106,54 @@ function MatchCard({
         {listing.source !== "chatgpt_research" &&
         (listing.minimum !== null || listing.maximum !== null) ? (
           <p>
-            {listing.minimum?.toLocaleString() ?? "—"} to {listing.maximum?.toLocaleString() ?? "—"}{" "}
+            {uiText("salaryRange", {
+              maximum: listing.maximum?.toLocaleString() ?? "—",
+              minimum: listing.minimum?.toLocaleString() ?? "—",
+            })}{" "}
             {listing.currency}
           </p>
         ) : null}
         {listing.date && (
           <p>
             {listing.source === "chatgpt_research"
-              ? uiText("reportedDateDateUnverified", "Reported date {date} (unverified)", {
+              ? uiText("reportedDateDateUnverified", {
                   date: date(listing.date),
                 })
-              : `${listing.dateKind === "posted" ? uiText("posted", "Posted") : uiText("updated", "Updated")} ${date(listing.date)}`}
+              : `${listing.dateKind === "posted" ? uiText("posted") : uiText("updated")} ${date(listing.date)}`}
           </p>
         )}
         <p>{explanation.reason}</p>
         <details>
-          <summary>{uiText("jobDetailsCvMatch", "Job details and CV match")}</summary>
+          <summary>{uiText("jobDetailsCvMatch")}</summary>
           <p>{listing.description}</p>
           {!!explanation.matchedSkills.length && (
             <p>
-              {uiText("matchedSkills", "Matched skills ·")} {explanation.matchedSkills.join(", ")}
+              {uiText("matchedSkills")} {explanation.matchedSkills.join(", ")}
             </p>
           )}
           {!!explanation.missingRequirements.length && (
             <p>
-              {uiText("missingEvidence", "Missing evidence ·")}{" "}
-              {explanation.missingRequirements.join(", ")}
+              {uiText("missingEvidence")} {explanation.missingRequirements.join(", ")}
             </p>
           )}
         </details>
         <div className="flex flex-wrap items-center gap-2">
           <Button disabled={busy} onClick={() => actions.onDraft(id)} variant="outline">
-            {uiText("prepareCv", "Prepare with CV")}
+            {uiText("prepareCv")}
           </Button>
           <Button
             disabled={busy}
             onClick={() => actions.onStateChange(id, state === "saved" ? "new" : "saved")}
             variant="outline"
           >
-            {state === "saved" ? uiText("unsave", "Unsave") : uiText("saveJob", "Save job")}
+            {state === "saved" ? uiText("unsave") : uiText("saveJob")}
           </Button>
           <Button
             disabled={busy}
             onClick={() => actions.onStateChange(id, state === "dismissed" ? "new" : "dismissed")}
             variant="outline"
           >
-            {state === "dismissed" ? uiText("restore", "Restore") : uiText("dismiss", "Dismiss")}
+            {state === "dismissed" ? uiText("restore") : uiText("dismiss")}
           </Button>
         </div>
       </CardContent>
@@ -190,7 +186,7 @@ function DraftEditor({
       }}
     >
       <Label>
-        {uiText("tailoredCvSummary", "Tailored CV summary")}
+        {uiText("tailoredCvSummary")}
         <Input
           defaultValue={draft.summary}
           maxLength={650}
@@ -201,7 +197,7 @@ function DraftEditor({
         />
       </Label>
       <Label>
-        {uiText("coverLetter", "Cover letter")}
+        {uiText("coverLetter")}
         <Input
           defaultValue={draft.coverLetter}
           maxLength={2800}
@@ -219,10 +215,10 @@ function DraftEditor({
       ))}
       <div className="flex flex-wrap items-center gap-2">
         <Button disabled={busy} type="submit">
-          {uiText("saveDraftEdits", "Save draft edits")}
+          {uiText("saveDraftEdits")}
         </Button>
         <Button href={cvUrl} variant="outline">
-          {uiText("downloadSavedTailoredCv", "Download saved tailored CV PDF")}
+          {uiText("downloadSavedTailoredCv")}
         </Button>
       </div>
     </form>
@@ -239,15 +235,7 @@ function ApplicationList({
 }: Pick<JobsDashboardProps, "data" | "statuses" | "cvUrl" | "busy" | "actions" | "text">) {
   const uiText = useUiText("jobsDashboard");
 
-  if (!data.applications.length)
-    return (
-      <p>
-        {uiText(
-          "noApplicationsYetOpen",
-          "No applications yet. Open an application site or prepare a draft from Discover.",
-        )}
-      </p>
-    );
+  if (!data.applications.length) return <p>{uiText("noApplicationsYetOpen")}</p>;
   return data.applications.map(({ id, listing, status, draft }) => (
     <Card key={id}>
       <CardHeader>
@@ -263,7 +251,7 @@ function ApplicationList({
         <ListingSource source={listing.source} />
         <SelectField
           disabled={busy}
-          label={uiText("applicationStatus", "Application status")}
+          label={uiText("applicationStatus")}
           onValueChange={(value) => actions.onStatusChange(id, value)}
           value={status}
         >
@@ -276,13 +264,13 @@ function ApplicationList({
         <div className="flex flex-wrap items-center gap-2">
           {!draft && (
             <Button disabled={busy} onClick={() => actions.onDraft(id)} variant="outline">
-              {uiText("prepareCv", "Prepare with CV")}
+              {uiText("prepareCv")}
             </Button>
           )}
         </div>
         {draft && (
           <details>
-            <summary>{uiText("reviewApplicationDraft", "Review application draft")}</summary>
+            <summary>{uiText("reviewApplicationDraft")}</summary>
             <DraftEditor
               actions={actions}
               busy={busy}
@@ -292,7 +280,7 @@ function ApplicationList({
               key={JSON.stringify(draft)}
             />
             <Button disabled={busy} onClick={() => actions.onDraft(id)} variant="outline">
-              {uiText("regenerateDraft", "Regenerate draft")}
+              {uiText("regenerateDraft")}
             </Button>
           </details>
         )}
@@ -341,62 +329,50 @@ export function JobsDashboard({
   return (
     <section
       aria-labelledby="job-hunter-title"
-      className="mx-auto grid w-[min(100%,64rem)] min-w-0 gap-4 p-[clamp(1rem,3vw,2rem)] [&_h1]:text-[clamp(1.75rem,4vw,2.5rem)] [&_h1]:font-bold [&_label]:block [&_summary]:mb-2 [&_summary]:cursor-pointer [&_[data-slot=tabs-list]]:h-auto [&_[data-slot=tabs-list]]:max-w-full [&_[data-slot=tabs-list]]:flex-wrap [&_label>:is(input:not([type=checkbox]),textarea,select)]:mt-1 [&_label>:is(input:not([type=checkbox]),textarea,select)]:block [&_label>:is(input:not([type=checkbox]),textarea,select)]:w-full"
+      className="mx-auto grid w-[min(100%,64rem)] min-w-0 gap-4 p-[clamp(1rem,3vw,2rem)] [&_h1]:text-[clamp(1.75rem,4vw,2.5rem)] [&_h1]:font-bold [&_label]:block [&_summary]:mb-2 [&_summary]:cursor-pointer **:data-[slot=tabs-list]:h-auto **:data-[slot=tabs-list]:max-w-full **:data-[slot=tabs-list]:flex-wrap [&_label>:is(input:not([type=checkbox]),textarea,select)]:mt-1 [&_label>:is(input:not([type=checkbox]),textarea,select)]:block [&_label>:is(input:not([type=checkbox]),textarea,select)]:w-full"
       id="admin-content"
     >
       <header>
-        <h1 id="job-hunter-title">{uiText("jobHunter", "Job Hunter")}</h1>
+        <h1 id="job-hunter-title">{uiText("jobHunter")}</h1>
         <p>
-          {active.length} {uiText("visibleJobs", "visible jobs ·")} {alerts.length}{" "}
-          {uiText("alerts", "alerts ·")} {data.applications.length}{" "}
-          {uiText("trackedApplications", "tracked applications")}
+          {active.length} {uiText("visibleJobs")} {alerts.length} {uiText("alerts")}{" "}
+          {data.applications.length} {uiText("trackedApplications")}
         </p>
       </header>
       <p aria-live="polite" role="status">
         {feedback}
       </p>
       <Tabs defaultValue={initialTab}>
-        <TabsList aria-label={uiText("jobHunter", "Job Hunter")}>
-          <TabsTrigger value="discover">{uiText("discover", "Discover")}</TabsTrigger>
-          <TabsTrigger value="saved">{uiText("saved", "Saved")}</TabsTrigger>
+        <TabsList aria-label={uiText("jobHunter")}>
+          <TabsTrigger value="discover">{uiText("discover")}</TabsTrigger>
+          <TabsTrigger value="saved">{uiText("saved")}</TabsTrigger>
           <TabsTrigger value="tracker">{text.tab}</TabsTrigger>
-          <TabsTrigger value="applications">{uiText("applications", "Applications")}</TabsTrigger>
+          <TabsTrigger value="applications">{uiText("applications")}</TabsTrigger>
           {data.linkedInAlerts && (
-            <TabsTrigger value="linkedin">
-              {uiText("linkedinAlerts", "LinkedIn alerts")}
-            </TabsTrigger>
+            <TabsTrigger value="linkedin">{uiText("linkedinAlerts")}</TabsTrigger>
           )}
-          <TabsTrigger value="settings">{uiText("settings", "Settings")}</TabsTrigger>
+          <TabsTrigger value="settings">{uiText("settings")}</TabsTrigger>
         </TabsList>
         <TabsContent className="grid min-w-0 gap-4" value="discover">
           <div className="flex flex-wrap items-center gap-2">
             <Input
-              aria-label={uiText("filterByTitleCompany", "Filter by title, company or location")}
+              aria-label={uiText("filterByTitleCompany")}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder={uiText("filterByTitleCompany", "Filter by title, company or location")}
+              placeholder={uiText("filterByTitleCompany")}
               value={query}
             />
             <SelectField
-              aria-label={uiText("listingView", "Listing view")}
+              aria-label={uiText("listingView")}
               className="w-full"
               onValueChange={setView}
               value={view}
             >
-              <SelectItem value="active">
-                {uiText("allActiveMatches", "All active matches")}
-              </SelectItem>
-              <SelectItem value="alerts">{uiText("appAlerts", "In-app alerts")}</SelectItem>
-              <SelectItem value="dismissed">{uiText("dismissed", "Dismissed")}</SelectItem>
+              <SelectItem value="active">{uiText("allActiveMatches")}</SelectItem>
+              <SelectItem value="alerts">{uiText("appAlerts")}</SelectItem>
+              <SelectItem value="dismissed">{uiText("dismissed")}</SelectItem>
             </SelectField>
           </div>
-          {!discover.length && (
-            <p>
-              {uiText(
-                "noJobsShowCreate",
-                "No jobs to show. Create and enable a saved search in Settings to start discovery.",
-              )}
-            </p>
-          )}
+          {!discover.length && <p>{uiText("noJobsShowCreate")}</p>}
           {discover.map((job) => (
             <MatchCard
               actions={actions}
@@ -409,7 +385,7 @@ export function JobsDashboard({
           ))}
         </TabsContent>
         <TabsContent className="grid min-w-0 gap-4" value="saved">
-          {!saved.length && <p>{uiText("noSavedJobsYet", "No saved jobs yet.")}</p>}
+          {!saved.length && <p>{uiText("noSavedJobsYet")}</p>}
           {saved.map((job) => (
             <MatchCard
               actions={actions}
@@ -432,7 +408,7 @@ export function JobsDashboard({
         </TabsContent>
         <TabsContent className="grid min-w-0 gap-4" value="applications">
           <Button href={baseCvUrl} variant="outline">
-            {uiText("downloadMyPrivateCv", "Download my private CV PDF")}
+            {uiText("downloadMyPrivateCv")}
           </Button>
           <ApplicationList
             actions={actions}
@@ -451,7 +427,7 @@ export function JobsDashboard({
         <TabsContent className="grid min-w-0 gap-4" value="settings">
           <Card>
             <CardHeader>
-              <CardTitle>{uiText("savedSearches", "Saved searches")}</CardTitle>
+              <CardTitle>{uiText("savedSearches")}</CardTitle>
             </CardHeader>
             <CardContent className="grid min-w-0 gap-4">
               <SearchForm actions={actions} busy={busy} />
@@ -468,35 +444,30 @@ export function JobsDashboard({
           {notificationPreferences ?? (
             <Card>
               <CardHeader>
-                <CardTitle>{uiText("browserAlerts", "Browser alerts")}</CardTitle>
+                <CardTitle>{uiText("browserAlerts")}</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-wrap items-center gap-2">
                 {push ? (
                   <>
                     <Button disabled={busy} onClick={() => push(true)}>
-                      {uiText("enableDevice", "Enable on this device")}
+                      {uiText("enableDevice")}
                     </Button>
                     <Button disabled={busy} onClick={() => push(false)} variant="outline">
-                      {uiText("disableDevice", "Disable on this device")}
+                      {uiText("disableDevice")}
                     </Button>
                   </>
                 ) : (
-                  <p>
-                    {uiText(
-                      "appAlertsAreAvailable",
-                      "In-app alerts are available in Discover. Browser push is unavailable.",
-                    )}
-                  </p>
+                  <p>{uiText("appAlertsAreAvailable")}</p>
                 )}
               </CardContent>
             </Card>
           )}
           <Card>
             <CardHeader>
-              <CardTitle>{uiText("scanHistory", "Scan history")}</CardTitle>
+              <CardTitle>{uiText("scanHistory")}</CardTitle>
             </CardHeader>
             <CardContent className="grid min-w-0 gap-4">
-              {!data.runs.length && <p>{uiText("noScansHaveRun", "No scans have run yet.")}</p>}
+              {!data.runs.length && <p>{uiText("noScansHaveRun")}</p>}
               {data.runs.map((scan) => (
                 <div key={scan.id}>
                   <strong>
@@ -504,8 +475,7 @@ export function JobsDashboard({
                     {date(scan.created_at)}
                   </strong>
                   <p>
-                    {scan.examined} {uiText("examined", "examined ·")} {scan.matched}{" "}
-                    {uiText("newMatches", "new matches")}
+                    {scan.examined} {uiText("examined")} {scan.matched} {uiText("newMatches")}
                   </p>
                   {scan.issues.map((issue) => (
                     <p key={issue}>{issue}</p>

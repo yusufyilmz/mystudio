@@ -6,7 +6,9 @@
 
 - [Shared UI translations and English fallback](#shared-ui-translations)
 - [Shared dev sign-in](#shared-dev-sign-in)
+- [Devtools skills manager](#devtools-skills-manager)
 - [Studio navigation and active header links](#studio-navigation)
+- [Shared header and footer](#shared-header-and-footer)
 - [Visitor theme, mouse glow, account saving and notification bell](#shared-visitor-theme)
 - [UI component families and section imports](#ui-component-families)
 - [Mystudio shared UI migration](#mystudio-shared-ui-migration), including portfolio access, reviews, sign-in, theme switching, the UI foundation and standalone controls
@@ -65,7 +67,7 @@
 - [Private CV versions — task 25](#cv-versions)
 - [App deployment routing and free Actions — manual testing](#deployments)
 - [Design system consistency and section heading sizes](#design-system-consistency)
-- [Design values in DESIGN.md](#design-values)
+- [Design token generation and validation](#design-values)
 - [Design skills](#design-skills)
 - [Figma release comparison](#figma-release-comparison)
 - [Browser recovery, failed save and conflicts — task 08](#draft-recovery)
@@ -125,7 +127,7 @@
 - [Quick Links, header navigation and search, mobile drawer, SearchBar and Profile Menu](#ui-navigation-review-checks)
 - [Shared Link](#shared-link)
 - [Separate draft save, review, publish and withdraw — task 07](#publication)
-- [Agent skill validation and safe fixes](#skill-validation)
+- [Agent skill installation, updates, validation and safe fixes](#skill-validation)
 - [Generated agent instructions — manual testing](#agent-instructions)
 - [Unified repository lookup — manual testing](#repository-lookup)
 - [Staged checks, verification, CI and the PR health report](#repository-verification)
@@ -148,8 +150,10 @@
 - [Actions selection and CTA](#actions-selection-and-cta)
 - [Shared environment validation](#shared-environment)
 - [Shared public footer and saved portfolio links](#shared-footer)
+- [Devtools CLI output formats](#devtools-cli-output)
 - [CLI safety, Changesets verification, npm releases and workspace cleanup](#shared-tooling)
 - [Shared UI review inventory](#shared-ui-inventory)
+- [Shared UI theme scope and keyboard checks](#shared-ui-theme-scope-and-keyboard-checks)
 - [Banner tones, status labels and avatar fallback](#ui-feedback-review-checks)
 - [Socials threads, composer and device notification setup](#ui-socials-review-checks)
 - [Figma UI library reconciliation](#figma-ui-library-reconciliation)
@@ -179,7 +183,7 @@
 
 ## shared-ui-translations
 
-Run Storybook on port 6006 and open [Shared Controls](http://localhost:6006/?path=/story/ui-layout-locale-provider--shared-controls). Check that the pagination summary and buttons are in Turkish and the spinner announces “Loading” in the accessibility tree. On [Turkish Studio](http://localhost:3100/tr), open the sign-in dialog and check that the sign-in controls and close button use Turkish.
+Run Storybook on port 6006 and open [Shared Controls](http://localhost:6006/?path=/story/ui-layout-locale-provider--shared-controls). Check the Turkish pagination summary, buttons and time-window separator. Verify that the spinner announces “Loading” when its Turkish message is omitted. On [Turkish Studio](http://localhost:3100/tr), open the sign-in dialog and check that the sign-in controls and close button use Turkish.
 
 Manual result pending. The automated Storybook interaction verifies both the Turkish text and the English fallback.
 
@@ -319,7 +323,7 @@ Deployment tooling covers app routing, non-blocking Code Quality, and free Actio
 | Public/unlisted discovery — partial task 15 | Public/unlisted implemented in PR #87; protected flow locally verified, separate migration pending | [Open guide](#unlisted) |
 | Published branding, metadata and private/missing responses | Implemented | [Open guide](#seo) |
 | Fresh Next.js build and CI regression — task 04 support | Build fix shipped in PR #84; production verification is separate | [Open guide](#ci-build) |
-| Agent skill validation | Check canonical skill files, previews, JSON and staged changes | [Open guide](#skill-validation) |
+| Agent skills | Install and update shared skills, check previews, JSON and staged changes | [Open guide](#skill-validation) |
 | Figma release comparison | Version selection, UI ownership, offline snapshots and failures | [Open guide](#figma-release-comparison) |
 | Workspace catalogs | Package guidance, lookup examples and read-only checks | [Open guide](#catalog-generation) |
 | Generated agent instructions | Preview, refresh and check the root guide and verify preservation of local rules | [Open guide](#agent-instructions) |
@@ -360,6 +364,31 @@ Environment configuration: [Application environment modules](#environment-module
 2. Open [Studio login](http://localhost:3001/login) and sign in with the saved credentials. Check that the private workspace opens.
 3. Sign out and confirm that [Studio](http://localhost:3001/studio) requires sign-in again. Keep passwords and session cookies out of test evidence.
 
+## Devtools CLI output
+
+Run from the [MyStudio repository](https://github.com/yusufyilmz/mystudio) with Node 26 and workspace dependencies installed. Use a disposable project and home for inventory and a local pnpm stub for the lint and failing-command examples. This checklist has no browser route.
+
+| Step | Terminal action | Expected result | Actual result |
+| --- | --- | --- | --- |
+| 1 | Run `pnpm exec devtools check conventions --format json --pretty` on a fixture with one naming error. Repeat in a pipe and with `NO_COLOR=1`. | Distinct key and value colors on a terminal. The pipe and `NO_COLOR` output parse as the same two-space JSON array. The failure exits 1. | Passed in a pseudo-terminal and a pipe. Confirmed key and value colors, overrides, equivalent legacy JSON and exit 1. |
+| 2 | Run `pnpm exec devtools --format ai check conventions --errors` on the same fixture in a terminal and pipe. | One line per finding and a count on stdout, without ANSI. Exit 1. | Passed in a pseudo-terminal and a pipe. One finding and the count, with exit 1. |
+| 3 | Run `pnpm exec devtools lookup Button --pretty --no-color` and `pnpm exec devtools skills list --format=json --no-pretty` in a terminal and pipe. Compare with plain lookup and `skills list --json`. | Equivalent reports and lookup accounting. Lookup is indented and the inventory compact. Neither uses ANSI. | Passed in a pseudo-terminal and a pipe. Both parsed reports matched the legacy data, including lookup accounting. |
+| 4 | Run `pnpm exec devtools check lint --format --format=json` with a pnpm stub. Run `devtools check unit --format=json -- --format other` with a failing stub. | Lint invokes `exec biome format .` once. The second command forwards the literal flags, writes one JSON document, leaves the diagnostic on stderr and exits 17. | Passed with local stubs in a pseudo-terminal and a pipe. Verified argument order, stderr and status 17. |
+| 5 | Run `devtools agents --format=json` and `devtools agents --format=json --web` with a disposable home. | Terminal inventory without starting a server. Explicit web mode fails with a message on stderr. | Covered by the CLI fixture with a server-start guard. |
+
+## Devtools skills manager
+
+Use a disposable project and home with Project, User, System and Folder skills, same-name copies with different repositories, a disabled skill, linked agents and a stubbed registry. Never point this checklist at your everyday home or cleanup plan. Start the dashboard on localhost and use the exact private URL printed by `devtools skills --no-open --cwd <fixture-project>`. The example link below uses a placeholder port. For stubbed provider setups, use the fixture and request examples in [server tests](../../public-packages/devtools/agents/dashboard/server.test.ts).
+
+| Step | URL | Route | Action | Expected result | Actual result |
+| --- | --- | --- | --- | --- | --- |
+| 1 | [Local dashboard](http://127.0.0.1:39761/) | `/` | Open Skills and compare mixed card scopes at desktop and 375px. | Four distinct card tints and scope badges. Locked cards have no selection or removal. Long names and paths wrap. | Passed in Chromium with the fixture. |
+| 2 | [Local dashboard](http://127.0.0.1:39761/) | `/` | Filter by Source / Repository, User, Disabled and text. Select all visible, change the filter, select again and enable. | Only matching cards count. The changed filter clears the selection. The disabled entry retains its agent badges. Enable refreshes the inventory. | Passed in Chromium with the fixture. |
+| 3 | [Local dashboard](http://127.0.0.1:39761/) | `/` | Open an individual Remove preview, cancel, reopen and confirm. | Preview lists the full path, scope and clients. Cancel preserves the file. Confirmation removes the selected fixture. | Passed in Chromium with the fixture. |
+| 4 | [Local dashboard](http://127.0.0.1:39761/) | `/` | Open Find & Install, choose the shared `manage-skills` skill and confirm the preview. | Preview shows the planned file. The installed skill appears after confirmation. | Passed in Chromium with the fixture. |
+| 5 | [Local dashboard](http://127.0.0.1:39761/) | `/` | Search for a skill, choose the result, preview a Project install and confirm. | Search fills source and name. The preview shows the chosen scope and agents. The installed card appears after confirmation. | Passed in Chromium with a mocked provider. Live provider install not run. |
+| 6 | [Local dashboard](http://127.0.0.1:39761/) | `/` | Open Agents and AI report from the sidebar, then return to Skills. | Each view loads using the private dashboard session. | Passed in Chromium with the fixture. |
+
 ## studio-navigation
 
 Local review for navigation, loading screens and card links. Follow [Before you start](#before-you-start). Use a disposable owner with a site and a saved page. For Trello, use an approved private test board and a platform administrator. Repeat at phone width, with keyboard navigation, both themes and Turkish.
@@ -376,6 +405,16 @@ Local review for navigation, loading screens and card links. Follow [Before you 
 | 8 | [Sites](http://localhost:3001/studio/sites) | `/studio/sites` | Open a published site on its configured test domain and request an unknown page. | The correct language and theme load. The missing public page returns 404. | Not run |
 | 9 | [Studio](http://localhost:3001/studio) | `/studio/chat` | Open the companion, apply a suggestion, type a message, press Back and reopen. Cancel and then confirm Close. Save, clear the composer and refresh. | The panel restores the draft and message. Only Save writes the profile. Refresh opens standalone chat. | Not run |
 | 10 | [Studio](http://localhost:3001/studio) | `/studio`, `/studio/sites` | With PageForge enabled, select Sites in the header and use Back and Forward. | Only the current destination is selected, including in the mobile menu. | Not run manually. |
+
+## Shared header and footer
+
+Start Storybook with `pnpm storybook`. Use the theme toolbar to compare Light and Dark. Check 320 px, 768 px and 1280 px.
+
+| Story | Check | Manual result |
+| --- | --- | --- |
+| [Responsive Group](http://localhost:6006/?path=/story/ui-layout-header-page-header--responsive-group) | Open Explore with Enter at tablet width. Check Escape and focus restoration. On phones use the drawer. At 1280 px the short links are visible and Reports is the current page. | Not run |
+| [Native Search](http://localhost:6006/?path=/story/ui-layout-header-page-header--native-search) | Open Search notes and confirm the initial query and focused field. Escape closes the popover and returns focus to the trigger. | Not run |
+| [Themed Surface](http://localhost:6006/?path=/story/ui-layout-footer-page-footer--themed-surface) | Compare palettes with and without footer colors. Read the links and headings, and open the compact language picker and appearance control. | Not run |
 
 ## request-limits
 
@@ -1126,10 +1165,14 @@ Run the [read-only comparison](../../public-packages/devtools/README.md#figma-re
 
 Run from the [repository](https://github.com/yusufyilmz/mystudio) root with the Node and pnpm versions from [.nvmrc](../../.nvmrc) and `package.json`. No server is required.
 
-| Step | Action | Expected result | Actual result |
-| --- | --- | --- | --- |
-| 1 | Run `pnpm generate:design-md`, then `pnpm check:design`. | The second command reports that [DESIGN.md](../../DESIGN.md) is up to date. | Passed locally. |
-| 2 | Change one value inside a marked block, then run `pnpm check:design`. Regenerate afterwards. | The check fails and regeneration restores the value. | Passed in CLI fixtures. |
+Use a disposable copy for invalid inputs. These are local CLI checks. No account or running app is needed.
+
+| Step | Location | Route | Action | Expected result | Actual result |
+| --- | --- | --- | --- | --- | --- |
+| 1 | [Repository](https://github.com/yusufyilmz/mystudio) | `/yusufyilmz/mystudio` | Run `pnpm generate:design-md`, then `pnpm check:design`. | Type sizes and motion timings match the CSS and a second run is clean. | Passed on a local copy. |
+| 2 | [Repository](https://github.com/yusufyilmz/mystudio) | `/yusufyilmz/mystudio` | Change a timing value in a managed block. Run the check, then regenerate. | Check exits 1 without writing. Regeneration restores the CSS value. | Covered by CLI drift fixtures. |
+| 3 | [Repository](https://github.com/yusufyilmz/mystudio) | `/yusufyilmz/mystudio` | Try a missing reference, low contrast, duplicate heading and invalid anchor separately. | Each invalid input exits 2 and leaves the file untouched. | Passed in CLI fixtures. |
+| 4 | [Repository](https://github.com/yusufyilmz/mystudio) | `/yusufyilmz/mystudio` | Run `pnpm generate:design-md --dry-run` with `design.maxTokens` set to 10. | Budget warning goes to stderr, the complete preview to stdout. | Passed in CLI fixtures. |
 
 See [usage](../../public-packages/devtools/README.md#designmd-values) and the [manual testing index](#index).
 
@@ -3526,6 +3569,9 @@ Run from the [repository](https://github.com/yusufyilmz/mystudio) root with the 
 | 4 | [Change selection](https://github.com/yusufyilmz/mystudio/blob/main/public-packages/devtools/agents/skills/changes.ts) · `public-packages/devtools/agents/skills/changes.ts` | Run `pnpm --filter @mystudio/devtools test skills/changes`. | Invalid staged content and lost targets fail even with unrelated edits. A valid index passes with invalid unstaged content. | Passed locally in temporary Git repositories. |
 | Documents | [Scope](https://github.com/yusufyilmz/mystudio/blob/main/public-packages/devtools/agents/skills/docs.ts) · `public-packages/devtools/agents/skills/docs.ts` | Run `pnpm --filter @mystudio/devtools test agents/skills/docs`. | Dead links, missing helpers, bad formatting and web links with `--external` fail in disposable fixtures. `--affected` checks only related documents. | Passed locally on 2026-12-24. |
 | Install | [Installer](https://github.com/yusufyilmz/mystudio/blob/main/public-packages/devtools/agents/skills/install.ts) · `public-packages/devtools/agents/skills/install.ts` | In a disposable folder with a `package.json` and `DESIGN.md`, run `devtools skills install save-tokens`, then `devtools check skills`. Edit the installed entry and run the install again. | The skill and the skills it links to are copied and validate with no findings. The edited skill is kept, the command exits 1 and names `--force`. `references/host.md` is never replaced. | Passed in [fixture tests](../../public-packages/devtools/agents/skills/install.test.ts) on 2026-12-24. |
+| 5 | [Skill manager](https://github.com/yusufyilmz/mystudio/blob/main/public-packages/devtools/agents/skills/shared/manage-skills/SKILL.md) · `.agents/skills/manage-skills/SKILL.md` | In a disposable project with the new devtools build, run `devtools skills install manage-skills`, then `devtools skills --cli --search manage-skills`. | One enabled project copy appears. No authoring skills are added. | Passed locally on 2026-12-28 with the packed CLI in a standalone project. |
+| 6 | [Installer](https://github.com/yusufyilmz/mystudio/blob/main/public-packages/devtools/agents/skills/install.ts) · `public-packages/devtools/agents/skills/install.ts` | Install `repo-review`, append a line to both installed entries and add a local `references/host.md`. Run `devtools skills install --update --dry-run`. | Both entries are listed for replacement. No files change. | Passed locally on 2026-12-28. All three file checksums matched after preview. |
+| 7 | [Installer](https://github.com/yusufyilmz/mystudio/blob/main/public-packages/devtools/agents/skills/install.ts) · `public-packages/devtools/agents/skills/install.ts` | Run `devtools skills install --update` twice, then `devtools check skills`. | The first run restores both entries and keeps local notes. The second writes nothing. Validation passes. | Passed locally on 2026-12-28. Both entries matched the originals, notes survived and the second run wrote nothing. The fixture lacked Biome and markdownlint. |
 
 See the [CLI guide](../../public-packages/devtools/README.md#skills-and-checks) and [manual testing index](#index).
 
@@ -3990,7 +4036,7 @@ Open the Actions, Cards, Forms, and Layout stories in local Storybook at `http:/
 
 ## shared-typography-headings
 
-Start local Storybook with `pnpm storybook`. Use the fixture copy in Light and Dark at phone and desktop widths. Check current Typography evidence by [master ID](../../DESIGN.md#look-up-a-record).
+Start local Storybook with `pnpm storybook`. Use the fixture copy in Light and Dark at phone and desktop widths. Check current Typography evidence by [master ID](../designs/ui-review.md#look-up-a-record).
 
 1. Open [Approved typography roles](http://127.0.0.1:6006/?path=/story/ui-typography-typography--all-roles) at `/?path=/story/ui-typography-typography--all-roles`. Compare heading weights, code and overline. Expect the visual h4 sample to expose heading level 2. Manual result **Not run**.
 2. Open [Responsive section headings](http://127.0.0.1:6006/?path=/story/ui-typography-section-heading--with-stat) at `/?path=/story/ui-typography-section-heading--with-stat`. Resize from phone to desktop and inspect the statistic. Expect its stat and accent to wrap with the title. Manual result **Not run**.
@@ -4006,7 +4052,7 @@ Start Storybook with `pnpm storybook` on this PR branch. Use the fictional story
 
 ## forms-library-implementation
 
-Start `pnpm storybook` locally. Use the fictional story data and switch between light, dark and Copper Light. Use Platform Dark for sign-in and the selected-file example. Review at phone and wider viewport sizes. Check current Forms evidence by [master ID](../../DESIGN.md#look-up-a-record). Manual replay remains **Not run**.
+Start `pnpm storybook` locally. Use the fictional story data and switch between light, dark and Copper Light. Use Platform Dark for sign-in and the selected-file example. Review at phone and wider viewport sizes. Check current Forms evidence by [master ID](../designs/ui-review.md#look-up-a-record). Manual replay remains **Not run**.
 
 1. In [Input](http://127.0.0.1:6006/?path=/story/ui-forms-input--all-variants) at `/?path=/story/ui-forms-input--all-variants`, Tab through the sizes, edit a project name and add lines to Description and Notes. Expect a visible focus ring, a growing Description and a fixed-height Notes field. **Not run**.
 2. In [Form](http://127.0.0.1:6006/?path=/story/ui-forms-form--all-variants) at `/?path=/story/ui-forms-form--all-variants`, enter a fictional name and activate **Save changes**. Expect the submitted name in the output and the action below the field. Manual result **Not run**.
@@ -4019,7 +4065,7 @@ Start `pnpm storybook` locally. Use the fictional story data and switch between 
 
 ## actions-selection-and-cta
 
-Start local Storybook with `pnpm storybook`. Use the fixture copy in Light and Dark. Check current Actions evidence by [master ID](../../DESIGN.md#look-up-a-record).
+Start local Storybook with `pnpm storybook`. Use the fixture copy in Light and Dark. Check current Actions evidence by [master ID](../designs/ui-review.md#look-up-a-record).
 
 1. Open [Selection Action Bar](http://127.0.0.1:6006/?path=/story/ui-actions-selection-action-bar--stacked) at `/?path=/story/ui-actions-selection-action-bar--stacked`. Tab to **Choose a different template** and press Enter. Expect the fixture callback to fire and the selection copy to stay visible. Manual result **Not run**.
 2. Open [Compact CTA](http://127.0.0.1:6006/?path=/story/ui-blocks-cta-block--compact) at `/?path=/story/ui-blocks-cta-block--compact`. Inspect both 343 px specimens. Expect long Turkish labels to wrap within each button and both buttons to fit the content rail. Manual result **Not run**.
@@ -4904,6 +4950,20 @@ Preview verification pending.
 
 ---
 
+## Shared UI theme scope and keyboard checks
+
+Run Storybook on port 6006 with the shared UI stories. Use a desktop viewport for the sign-in artwork and enable reduced motion at the operating-system level for a second pass.
+
+| Story | Check | Chromium result |
+| --- | --- | --- |
+| [Detached theme portal](../../public-packages/ui/src/theme/providers/theme-scope/ThemeScopeProvider.stories.tsx) | Open the portal from a nested theme. Compare its background and radius with the origin and check the independent preview. | Passed in Chromium, Firefox and WebKit. |
+| [Guest theme preferences](http://localhost:6006/?path=/story/ui-theme-providers-theme-provider--guest-preferences) | Open the story in two tabs. In the first tab, select Mono font and Pill corners. Confirm the second tab follows. Reset appearance in the first tab and check the second tab restores its defaults. | Passed in Chromium, Firefox and WebKit. |
+| [Scoped Select](../../public-packages/ui/src/forms/select/Select.stories.tsx) and [scoped Toast](../../public-packages/ui/src/feedback/toast/Toast.stories.tsx) | Open each detached surface. The Select surface keeps the preview background and the Toast keeps its scoped elevation. | Both scoped stories passed. |
+| [Sign-in preview](http://localhost:6006/?path=/story/ui-forms-site-login-sign-in-page--static-scoped-preview) | Open the static scoped preview. The illustration is visible and both its animation duration and delay are zero. | Passed in the desktop story. |
+| [Notifications](http://localhost:6006/?path=/story/ui-socials-notifications--interaction) and [Messages](http://localhost:6006/?path=/story/ui-socials-message-messages--interaction) | Activate a panel item, then press Escape. The popover closes and focus returns to its trigger. | Both interaction stories passed. |
+
+The [theme audit plan](../designs/ui-theme-audit-plan.md#completion-evidence) records the remaining device and host checks.
+
 ## Shared UI replacements
 
 Use a local Studio server on port 3001 with fictional data, a disposable administrator account, a sandbox billing account and a published fixture portfolio. See [Trello setup](#trello) and [billing setup](#billing).
@@ -5095,7 +5155,7 @@ Return to the [manual testing index](#index).
 
 **Unavailable page and starter live preview**
 
-Use a disposable public user site with a known private page and an owner with Template Library access. Use the [page review queue](../../.agents/plans/mystudio-page-creation-and-editing-plan.md#page-review-order) to locate the current Figma designs and outstanding checks.
+Use a disposable public user site with a known private page and an owner with Template Library access. Use the [page review queue](../designs/ui-review.md#page-review-order) to locate the current Figma designs and outstanding checks.
 
 | View or route | Action | Expected result | Actual result or evidence |
 | --- | --- | --- | --- |
@@ -5110,7 +5170,7 @@ Return to the [manual testing index](#index).
 
 Use Node from `.nvmrc` and run `pnpm storybook` from the repository root. Start in Platform Light, repeat in Platform Dark and Sand Light, and check a 360 px viewport and the reduced-motion setting. Open the linked Figma master through each component's Code Connect entry.
 
-**Custom shadows**. Run the following Storybook fixtures without signing in. Use Platform Light at 1200 px, then Platform Dark and Studio Light at 360 px. Compare computed shadows with the [elevation guide](../../DESIGN.md#which-components-need-a-shadow). Results below are from local Chromium.
+**Custom shadows**. Run the following Storybook fixtures without signing in. Use Platform Light at 1200 px, then Platform Dark and Studio Light at 360 px. Compare computed shadows with the [elevation guide](../designs/theme-reference.md#which-components-need-a-shadow). Results below are from local Chromium.
 
 1. Open [Sortable List](http://localhost:6006/?path=/story/ui-editors-sortable-list--ready) at `/?path=/story/ui-editors-sortable-list--ready`. Hold a row by its handle, then release it. Expect a small panel shadow and a large shadow only while dragging. Passed for pointer press and release.
 2. Open [Agent Avatar](http://localhost:6006/?path=/story/ui-chat-agent-avatar--variants) at `/?path=/story/ui-chat-agent-avatar--variants`. Compare Writing and Happy. Expect medium and small drop shadows respectively. Passed for both states.
@@ -5392,7 +5452,7 @@ Start `pnpm storybook` on port 6006. No account is needed. Use 375, 768 and 1440
 
 | Step | Story and route | Action | Expected | Local Chromium result, 20 December 2026 |
 | --- | --- | --- | --- | --- |
-| 1 | [Interface themes](http://localhost:6006/?path=/story/ui-theme-theme-scope--interface-themes) · `/?path=/story/ui-theme-theme-scope--interface-themes` | Compare Winter and Royal Indigo in Light and Dark. In DevTools, set `data-brand` on one sample to `violet`, then `copper`, then remove it. | Only primary, primary foreground and ring may change. The neighboring sample stays unchanged. Removing the brand restores [the theme colors](../../DESIGN.md#shared-interface-themes-in-figma). | All 236 default color checks matched. Both brands and reset passed in all four samples. |
+| 1 | [Interface themes](http://localhost:6006/?path=/story/ui-theme-theme-scope--interface-themes) · `/?path=/story/ui-theme-theme-scope--interface-themes` | Compare Winter and Royal Indigo in Light and Dark. In DevTools, set `data-brand` on one sample to `violet`, then `copper`, then remove it. | Only primary, primary foreground and ring may change. The neighboring sample stays unchanged. Removing the brand restores [the theme colors](../designs/theme-reference.md#shared-interface-themes-in-figma). | All 236 default color checks matched. Both brands and reset passed in all four samples. |
 | 2 | [Wide Light](http://localhost:6006/?path=/story/ui-editors-appearance-appearance-dialog--wide-light) and [Compact Dark](http://localhost:6006/?path=/story/ui-editors-appearance-appearance-dialog--compact-dark) | Open **Theme**, select **Winter**, use **Reset appearance**, repeat for **Royal Indigo** and press Escape. | The dialog follows the selection, reset restores the starting palette and Escape returns focus to **Open appearance**. | Passed at five widths including 358px. Both layouts fit at 200% zoom. |
 | 3 | [Button keyboard](http://localhost:6006/?path=/story/ui-actions-button--aria-label) and [Tag](http://localhost:6006/?path=/story/ui-feedback-tag--selectable) | Tab to **Add project** and press Enter. Tab between **Design** and **Remove Design**. | Each action shows its own outline. Enter triggers Save. | Passed. The two Tag stops are visibly distinct. |
 | 4 | [Input](http://localhost:6006/?path=/story/ui-forms-input--default), [invalid](http://localhost:6006/?path=/story/ui-forms-input--invalid) and [Button effects](http://localhost:6006/?path=/story/ui-actions-button--effect) | Check the idle and invalid field edges and hover and press the primary Aurora button in Royal Indigo Light. | The edge contrasts with both adjacent surfaces. The gradient leaves the label readable. | Minimum idle edge contrast in the two new themes was 3.79:1. Aurora reached 4.91:1 under the label on hover and press. |

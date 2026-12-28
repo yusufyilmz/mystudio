@@ -9,14 +9,24 @@ export interface SkillSettings {
   retiredPackages?: Record<string, string>;
 }
 
+export interface SecuritySettings {
+  allowedPublishRegistries?: string[];
+  forbiddenDependencies?: string[];
+  forbiddenFiles?: string[];
+}
+
 export interface DesignSettings {
   colors?: string[];
   /** Stylesheets that define the tokens, relative to the project root, in import order. */
   css: string | string[];
+  maxBytes?: number;
+  maxTokens?: number;
+  motion?: Record<string, Partial<Record<"duration" | "delay" | "timingFunction", string>>>;
   rounded?: string[];
   spacing?: string[];
   /** Theme suffix to the data attributes that select it. "" is the default theme. */
   themes: Record<string, Record<string, string>>;
+  typography?: Record<string, Record<string, string | number>>;
 }
 
 interface RepositorySettings {
@@ -52,6 +62,7 @@ interface RepositorySettings {
     /** Root script that runs before a commit is created. Defaults to verify:affected. */
     verify?: string;
   };
+  security?: SecuritySettings;
   skills?: SkillSettings;
   /** Allowed top folders for each source root, such as packages/example/src. */
   sourceFolders?: Record<string, string[]>;

@@ -62,13 +62,9 @@ export function DailySchedule({
   ...props
 }: DailyScheduleProps) {
   const uiText = useUiText("dailySchedule");
-  const addLabel = addLabelProp === undefined ? uiText("addLabel", "Add task") : addLabelProp;
-  const emptyLabel =
-    emptyLabelProp === undefined
-      ? uiText("emptyLabel", "Add an activity to start your daily plan.")
-      : emptyLabelProp;
-  const emptyTitle =
-    emptyTitleProp === undefined ? uiText("emptyTitle", "Nothing scheduled") : emptyTitleProp;
+  const addLabel = addLabelProp === undefined ? uiText("addLabel") : addLabelProp;
+  const emptyLabel = emptyLabelProp === undefined ? uiText("emptyLabel") : emptyLabelProp;
+  const emptyTitle = emptyTitleProp === undefined ? uiText("emptyTitle") : emptyTitleProp;
 
   const empty = activities.length === 0;
   return (

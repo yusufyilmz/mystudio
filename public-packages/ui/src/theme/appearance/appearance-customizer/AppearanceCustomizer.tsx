@@ -67,7 +67,7 @@ export function AppearanceCustomizer({
         )}
       >
         <ControlledAppearanceOptions
-          categoryLabel={`${title} categories`}
+          categoryLabel={uiText("categories", { title })}
           {...options}
           onReset={onReset}
         />
@@ -102,7 +102,7 @@ export function AppearanceCustomizer({
       {code}
       {options.section && onReset && (
         <Button className="justify-self-start" onClick={onReset} type="button" variant="outline">
-          {uiText("resetAppearance", "Reset appearance")}
+          {uiText("resetAppearance")}
         </Button>
       )}
     </section>

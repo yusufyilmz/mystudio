@@ -34,7 +34,7 @@ const meta = {
   component: PageForgePageComposition,
   decorators: [
     (Story) => (
-      <div className="mx-auto max-w-[360px]">
+      <div className="mx-auto max-w-90">
         <Story />
       </div>
     ),

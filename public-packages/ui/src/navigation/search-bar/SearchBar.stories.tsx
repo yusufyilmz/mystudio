@@ -142,7 +142,7 @@ export const Compact: Story = {
   args: { ...filters, layout: "compact" },
   parameters: filterDesign,
   render: (args) => (
-    <div className="grid max-w-[343px] gap-sm">
+    <div className="grid max-w-85.75 gap-sm">
       <FilterExample {...args} aria-label="Search templates" resultCount={24} />
       <FilterExample
         {...args}

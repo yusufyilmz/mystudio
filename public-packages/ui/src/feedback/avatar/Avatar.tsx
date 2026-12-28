@@ -15,10 +15,8 @@ export const avatarVariants = cva(
       size: {
         default: "size-8 text-sm leading-4.5",
         lg: "size-10 text-sm leading-4.5",
-        profile:
-          "size-24 text-[length:calc(1.625rem*var(--text-scale))] leading-[1.1] font-semibold",
-        "profile-lg":
-          "size-40 text-[length:calc(3.75rem*var(--text-scale))] leading-[1.1] font-semibold",
+        profile: "size-24 text-[calc(1.625rem*var(--text-scale))] leading-[1.1] font-semibold",
+        "profile-lg": "size-40 text-[calc(3.75rem*var(--text-scale))] leading-[1.1] font-semibold",
         sm: "size-6 text-xs leading-4",
       },
     },

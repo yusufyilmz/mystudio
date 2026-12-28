@@ -13,7 +13,7 @@ const meta = {
   component: ContentText,
   decorators: [
     (Story) => (
-      <div className="w-full max-w-[680px]">
+      <div className="w-full max-w-170">
         <Story />
       </div>
     ),

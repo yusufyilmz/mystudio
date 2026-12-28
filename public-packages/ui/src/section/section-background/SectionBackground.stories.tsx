@@ -42,12 +42,12 @@ export const Presets: Story = {
   render: () => (
     <section
       aria-label="Background presets"
-      className="mx-auto grid w-full max-w-64 grid-cols-1 gap-md sm:max-w-[33rem] sm:grid-cols-2"
+      className="mx-auto grid w-full max-w-64 grid-cols-1 gap-md sm:max-w-132 sm:grid-cols-2"
     >
       {(["transparent", "editorial", "aurora", "grid", "spotlight", "mesh"] as const).map(
         (preset) => (
           <SectionBackground
-            className="grid aspect-[9/4] min-w-0 place-items-center"
+            className="grid aspect-9/4 min-w-0 place-items-center"
             key={preset}
             preset={preset}
           >

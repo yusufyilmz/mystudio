@@ -6,6 +6,7 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import { Select as SelectPrimitive } from "radix-ui";
 
 import { cn } from "../../styles/cn";
+import { useThemeScope } from "../../theme/providers/theme-scope/theme-scope-context";
 
 /** Pick one option from a compact menu, with placeholder, invalid and disabled states. */
 export const Select = SelectPrimitive.Root;
@@ -37,8 +38,8 @@ export function SelectTrigger({
     <SelectPrimitive.Trigger
       aria-invalid={isInvalid || undefined}
       className={cn(
-        "inline-flex w-fit min-w-0 cursor-pointer items-center justify-between gap-s rounded-md border border-muted-foreground bg-card px-sm shadow-xs text-sm leading-5 text-foreground outline-none transition-colors motion-duration-fast focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[placeholder]:text-muted-foreground",
-        "max-w-full [&>[data-slot=select-value]]:min-w-0 [&>[data-slot=select-value]]:truncate",
+        "inline-flex w-fit min-w-0 cursor-pointer items-center justify-between gap-s rounded-md border border-muted-foreground bg-card px-sm shadow-xs text-sm leading-5 text-foreground outline-none transition-colors motion-duration-fast focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground",
+        "max-w-full *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate",
         size === "sm" ? "h-8" : "h-9",
         className,
       )}
@@ -63,21 +64,26 @@ export function SelectContent({
   className,
   container,
   position = "popper",
+  style,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content> & {
   container?: React.ComponentProps<typeof SelectPrimitive.Portal>["container"];
 }) {
+  const { style: scopeStyle, ...scope } = useThemeScope();
+
   return (
     <SelectPrimitive.Portal container={container}>
       <SelectPrimitive.Content
+        {...scope}
         className={cn(
-          "relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem] origin-(--radix-select-content-transform-origin) overflow-hidden rounded-md border border-border bg-popover text-popover-foreground shadow-md motion-fade",
+          "relative z-50 max-h-(--radix-select-content-available-height) min-w-32 origin-(--radix-select-content-transform-origin) overflow-hidden rounded-md border border-border bg-popover text-popover-foreground shadow-md motion-fade",
           position === "popper" &&
             "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
           className,
         )}
         data-slot="select-content"
         position={position}
+        style={scopeStyle ? { ...scopeStyle, ...style } : style}
         {...props}
       >
         <SelectPrimitive.ScrollUpButton className="flex cursor-default items-center justify-center py-xs">
@@ -121,7 +127,7 @@ export function SelectItem({
   return (
     <SelectPrimitive.Item
       className={cn(
-        "relative flex w-full cursor-default select-none items-center gap-xs rounded-sm py-1.5 pr-(--spacing-xl) pl-(--spacing-sm) text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground",
+        "relative flex w-full cursor-default select-none items-center gap-xs rounded-sm py-1.5 pr-(--spacing-xl) pl-(--spacing-sm) text-sm outline-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground",
         className,
       )}
       data-slot="select-item"

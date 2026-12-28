@@ -56,7 +56,7 @@ Download MyDevPortfolio screenshots and Studio browser reports within 24 hours. 
 
 ## Colocated unit tests
 
-Pair each source file with a sibling test of the same base name, such as `route.ts` and `route.test.ts`; component stories use `.stories.tsx`. Put hooks and cases inside the file’s `describe` suite. Keep component helpers at module scope. Shared setup and mocks live in [/public-packages/devtools/testing](/public-packages/devtools/testing).
+Match tests to the source file's basename. Mirror routes under the app's `tests/app`, such as `tests/app/api/jobs/route.test.ts` for `src/app/api/jobs/route.ts`. Colocate other unit tests with their sources. Component stories use `.stories.tsx`. Put hooks and cases inside the file’s `describe` suite. Keep component helpers at module scope. Shared setup and mocks live in [/public-packages/devtools/testing](/public-packages/devtools/testing).
 
 ## Choose meaningful tests
 

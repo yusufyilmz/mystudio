@@ -157,7 +157,7 @@ export const AvailabilityDay: AvailabilityDayStory = {
 export const AvailabilityDayVariants: AvailabilityDayStory = {
   ...availabilityDayStory,
   render: (args) => (
-    <div className="flex w-[650px] max-w-full flex-col gap-s">
+    <div className="flex w-162.5 max-w-full flex-col gap-s">
       {availabilityDayStates.map((state) => (
         <SchedulingAvailabilityDay key={state} {...args} day="Monday" state={state}>
           {windows}
@@ -196,7 +196,7 @@ export const EndTimeError: TimeWindowStory = {
 export const TimeWindowVariants: TimeWindowStory = {
   ...timeWindowStory,
   render: (args) => (
-    <div className="flex w-[420px] max-w-full flex-col gap-md">
+    <div className="flex w-105 max-w-full flex-col gap-md">
       <SchedulingTimeWindow {...args} state="default" />
       <SchedulingTimeWindow {...args} endTime="08:00" state="invalid" />
     </div>

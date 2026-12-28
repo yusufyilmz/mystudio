@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
+import { expect, within } from "storybook/test";
 
 import { StoryGallery } from "../../../__mocks__/StoryGallery";
 import { ToggleGroup } from "../../../actions/toggle-group";
@@ -260,6 +261,12 @@ export const ShadowContrast: Story = {
 };
 
 export const NestedInheritance: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Outer dark")).toHaveStyle({ textDecorationLine: "underline" });
+    await expect(canvas.getByText("Light preview")).toHaveStyle({ textDecorationLine: "none" });
+    await expect(canvas.getByText("Nested dark")).toHaveStyle({ textDecorationLine: "underline" });
+    await expect(canvas.getByText("Light again")).toHaveStyle({ textDecorationLine: "none" });
+  },
   render: () => (
     <ThemeScopeProvider
       appearance={{ radius: "rounded" }}
@@ -268,10 +275,39 @@ export const NestedInheritance: Story = {
       mode="dark"
     >
       <Sample label="Page · dark sand" />
+      <span className="dark:underline">Outer dark</span>
       <ThemeScopeProvider appearance={{ spacing: "compact" }} className="p-md" mode="light">
         <Sample label="Section · inherits sand and radius" />
+        <span className="dark:underline">Light preview</span>
+        <ThemeScopeProvider mode="dark">
+          <span className="dark:underline">Nested dark</span>
+          <ThemeScopeProvider mode="light">
+            <span className="dark:underline">Light again</span>
+          </ThemeScopeProvider>
+        </ThemeScopeProvider>
       </ThemeScopeProvider>
     </ThemeScopeProvider>
+  ),
+};
+
+export const LocalPerspective: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("Flat stage")).toHaveStyle({ perspective: "300px" });
+    await expect(canvas.getByText("Dramatic stage")).toHaveStyle({ perspective: "1200px" });
+    await expect(canvas.getByText("Explicit effect perspective")).toHaveStyle({
+      perspective: "800px",
+    });
+  },
+  render: () => (
+    <div data-effect-intensity="balanced" data-perspective="flat">
+      <div data-tilt-stage>Flat stage</div>
+      <div data-perspective="dramatic">
+        <div data-tilt-stage>Dramatic stage</div>
+        <div data-effect-motion-perspective="800px" data-tilt-stage>
+          Explicit effect perspective
+        </div>
+      </div>
+    </div>
   ),
 };
 
@@ -287,23 +323,64 @@ function Portal() {
       >
         {open ? "Hide" : "Show"} detached surface
       </button>
-      {open && (
-        <div {...scope} data-testid="detached">
-          <div className="rounded-md bg-popover p-md text-popover-foreground">
+      {open &&
+        createPortal(
+          <div
+            {...scope}
+            className="fixed right-md bottom-md z-50 rounded-md bg-popover p-md text-popover-foreground"
+            data-testid="detached"
+          >
             Carries the scope's theme.
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
 
 /** Portal content mounts outside the scope, so spread `useThemeScope()` on it. */
 export const PortalAttributes: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const root = document.documentElement;
+    const rootMode = root.getAttribute("data-mode");
+    const rootTheme = root.getAttribute("data-theme");
+    const trigger = canvas.getByRole("button", { name: "Show detached surface" });
+    const reference = canvas.getByText("In-scope surface");
+    const sibling = canvas.getByText("Independent light surface");
+    const siblingBackground = getComputedStyle(sibling).backgroundColor;
+    await userEvent.click(trigger);
+    const body = within(document.body);
+    const detached = body.getByTestId("detached");
+    await expect(detached.parentElement).toBe(document.body);
+    await expect(detached).toHaveAttribute("data-mode", "dark");
+    await expect(detached).toHaveAttribute("data-theme", "studio");
+    await expect(detached).toHaveAttribute("data-radius", "pill");
+    await expect(getComputedStyle(detached).backgroundColor).toBe(
+      getComputedStyle(reference).backgroundColor,
+    );
+    await expect(getComputedStyle(detached).borderRadius).toBe(
+      getComputedStyle(reference).borderRadius,
+    );
+    await expect(getComputedStyle(sibling).backgroundColor).toBe(siblingBackground);
+    await expect(root.getAttribute("data-mode")).toBe(rootMode);
+    await expect(root.getAttribute("data-theme")).toBe(rootTheme);
+    await userEvent.click(canvas.getByRole("button", { name: "Hide detached surface" }));
+    await expect(body.queryByTestId("detached")).not.toBeInTheDocument();
+  },
   render: () => (
-    <ThemeScopeProvider brand="blue" className="max-w-sm p-md" mode="dark">
-      <Portal />
-    </ThemeScopeProvider>
+    <div className="grid max-w-sm gap-md">
+      <ThemeScopeProvider appearance={{ radius: "pill" }} mode="dark">
+        <ThemeScopeProvider className="grid gap-md p-md" theme="studio">
+          <div className="rounded-md bg-popover p-md text-popover-foreground">In-scope surface</div>
+          <Portal />
+        </ThemeScopeProvider>
+      </ThemeScopeProvider>
+      <ThemeScopeProvider isolated>
+        <div className="rounded-md bg-popover p-md text-popover-foreground">
+          Independent light surface
+        </div>
+      </ThemeScopeProvider>
+    </div>
   ),
 };
 

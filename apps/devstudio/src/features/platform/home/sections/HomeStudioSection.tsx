@@ -41,7 +41,7 @@ export function HomeStudioSection({
   const { studio } = getMessages(locale).home.homeLanding;
   return (
     <SectionWithHeading
-      className="gap-xl pt-[105px] max-[761px]:pt-[65px]"
+      className="gap-xl pt-26.25 max-[761px]:pt-16.25"
       headingProps={{
         accent: studio.accent,
         description: studio.description,

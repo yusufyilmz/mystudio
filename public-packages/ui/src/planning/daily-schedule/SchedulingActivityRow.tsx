@@ -47,7 +47,7 @@ export function SchedulingActivityRow({
 }: SchedulingActivityRowProps) {
   const uiText = useUiText("schedulingActivityRow");
   const completedLabel =
-    completedLabelProp === undefined ? uiText("completedLabel", "Done") : completedLabelProp;
+    completedLabelProp === undefined ? uiText("completedLabel") : completedLabelProp;
 
   const completed = state === "completed";
 
@@ -84,7 +84,7 @@ export function SchedulingActivityRow({
       {completed && layout === "wide" ? <Badge variant="outline">{completedLabel}</Badge> : null}
       <span className="flex size-11 shrink-0 items-center justify-center">
         <Checkbox
-          aria-label={uiText("markTitleComplete", "Mark {title} complete", { title })}
+          aria-label={uiText("markTitleComplete", { title })}
           checked={completed}
           onCheckedChange={(checked) => onCompletedChange?.(checked === true)}
         />
@@ -94,7 +94,7 @@ export function SchedulingActivityRow({
           className="size-11"
           onClick={onOpen}
           size="icon-lg"
-          tooltip={uiText("openDetailsTitle", "Open details: {title}", { title })}
+          tooltip={uiText("openDetailsTitle", { title })}
           variant="ghost"
         >
           <ChevronRight />

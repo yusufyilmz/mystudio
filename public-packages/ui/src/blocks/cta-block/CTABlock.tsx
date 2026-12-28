@@ -28,7 +28,7 @@ const sectionClass = (landing: boolean, compact: boolean) =>
   cn(
     "@container relative isolate grid min-w-0 grid-cols-[minmax(0,1fr)] gap-md overflow-hidden text-card-foreground wrap-anywhere",
     landing ? landingSurface : standardSurface,
-    landing && !compact && "px-7 py-9 md:px-[55px] md:py-[62px]",
+    landing && !compact && "px-7 py-9 md:px-13.75 md:py-15.5",
     landing && compact && "p-6",
     !landing && !compact && "p-md sm:p-xl",
     !landing && compact && "p-6",
@@ -45,7 +45,7 @@ const headingClass = (landing: boolean, compact: boolean) =>
     "relative m-0 text-balance",
     landing &&
       !compact &&
-      "text-[48px] leading-[1.07] font-medium tracking-[-0.05em] md:text-[clamp(43px,5vw,68px)]",
+      "text-[48px] leading-[1.07] font-medium tracking-tighter md:text-[clamp(43px,5vw,68px)]",
     landing && compact && "text-[30px] leading-tight font-medium tracking-[-0.04em]",
     !landing && "text-2xl leading-tight font-semibold tracking-tight sm:text-3xl md:text-4xl",
   );
@@ -61,10 +61,10 @@ const actionsClass = (landing: boolean, compact: boolean) =>
   cn(
     "relative flex min-w-0 max-w-full flex-wrap items-center gap-s",
     landing ? "font-sans" : "justify-center",
-    "[&_[data-slot=button]]:min-w-0 [&_[data-slot=button]]:max-w-full [&_[data-slot=button]]:whitespace-normal",
+    "**:data-[slot=button]:min-w-0 **:data-[slot=button]:max-w-full **:data-[slot=button]:whitespace-normal",
     // Let wrapped labels expand fixed heights. Landing buttons have their own minimum height.
     "[&_[data-slot=button]:not([data-size=landing])]:min-h-min",
-    compact && "w-full [&_[data-slot=button]]:w-full @min-[36rem]:[&_[data-slot=button]]:w-auto",
+    compact && "w-full **:data-[slot=button]:w-full @xl:**:data-[slot=button]:w-auto",
   );
 
 const noteClass = (landing: boolean) =>
@@ -78,7 +78,7 @@ const glyphClass = (compact: boolean) =>
     "pointer-events-none absolute -z-10 font-[250] leading-[1.3] text-primary/12 select-none",
     compact
       ? "top-2.5 right-3.5 text-[72px]"
-      : "top-5 -right-[30px] text-[240px] md:-top-[35px] md:right-[55px] md:text-[330px]",
+      : "top-5 -right-7.5 text-[240px] md:-top-8.75 md:right-13.75 md:text-[330px]",
   );
 
 /**

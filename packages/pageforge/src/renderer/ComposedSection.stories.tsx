@@ -124,7 +124,7 @@ export const NarrowWalkthrough: Story = {
     await expect(canvas.getByText("Share a view")).toBeVisible();
   },
   render: (args) => (
-    <div className="w-full max-w-[287px]" data-testid="phone">
+    <div className="w-full max-w-71.75" data-testid="phone">
       <ComposedSection {...args} />
     </div>
   ),

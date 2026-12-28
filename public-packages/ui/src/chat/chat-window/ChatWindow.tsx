@@ -96,7 +96,7 @@ function ChatBackdrop({ dimmed }: { dimmed: boolean }) {
     <div
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-[radial-gradient(ellipse_670px_445px_at_50%_105px,color-mix(in_srgb,var(--primary)_16%,transparent),color-mix(in_srgb,var(--primary)_8%,transparent)_43%,transparent)] [mask-composite:intersect] [mask-image:linear-gradient(to_bottom,transparent,black_96px),linear-gradient(to_right,transparent,black_15%,black_85%,transparent)]",
+        "pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-[radial-gradient(ellipse_670px_445px_at_50%_105px,color-mix(in_srgb,var(--primary)_16%,transparent),color-mix(in_srgb,var(--primary)_8%,transparent)_43%,transparent)] mask-intersect mask-[linear-gradient(to_bottom,transparent,black_96px),linear-gradient(to_right,transparent,black_15%,black_85%,transparent)]",
         dimmed && "opacity-55",
       )}
     >
@@ -129,13 +129,12 @@ export function ChatWindow({
   className,
 }: ChatWindowProps) {
   const uiText = useUiText("chatWindow");
-  const threadLabel =
-    threadLabelProp === undefined ? uiText("threadLabel", "Conversation") : threadLabelProp;
+  const threadLabel = threadLabelProp === undefined ? uiText("threadLabel") : threadLabelProp;
 
   const localRef = useRef<HTMLTextAreaElement>(null);
   const defaultHeadingId = useId();
   const titleId = headingId ?? defaultHeadingId;
-  const contextLabel = context === "studio" ? "Studio" : uiText("contextLabel", "Portfolio");
+  const contextLabel = context === "studio" ? "Studio" : uiText("contextLabel");
   const {
     badge = (
       <Tag
@@ -150,7 +149,7 @@ export function ChatWindow({
     ),
     hint = (
       <>
-        <kbd>Enter</kbd> {uiText("send", "to send")}
+        <kbd>Enter</kbd> {uiText("send")}
       </>
     ),
     inputRef = localRef,
@@ -173,7 +172,7 @@ export function ChatWindow({
       <ChatBackdrop dimmed={started} />
       <div
         className={cn(
-          "mx-auto flex w-full max-w-[774px] min-w-0 flex-col px-4 pb-6 @min-[600px]:px-6",
+          "mx-auto flex w-full max-w-193.5 min-w-0 flex-col px-4 pb-6 @min-[600px]:px-6",
           started ? "gap-2 pt-2" : "gap-6 pt-[clamp(24px,7.5vh,72px)]",
           fit && "min-h-0 flex-1",
         )}
@@ -191,7 +190,7 @@ export function ChatWindow({
               className={cn(
                 "grid min-w-0 grid-cols-1 content-start gap-3.5",
                 fit &&
-                  "min-h-0 flex-1 overflow-y-auto overscroll-contain pe-1 pb-0.5 [--scroll-fade-reveal:0.625rem] [--scroll-fade-size:0.625rem] supports-[animation-timeline:scroll()]:scroll-fade-y",
+                  "min-h-0 flex-1 overflow-y-auto overscroll-contain pe-1 pb-0.5 [--scroll-fade-reveal:0.625rem] scroll-fade-[0.625rem] supports-[animation-timeline:scroll()]:scroll-fade-y",
               )}
               data-slot="chat-window-thread"
               ref={threadRef}

@@ -28,7 +28,7 @@ export const Default: Story = {
     await expect(style.backgroundImage).toContain("linear-gradient(to right");
   },
   render: (args) => (
-    <div className="w-full max-w-[560px]">
+    <div className="w-full max-w-140">
       <Paper {...args} />
     </div>
   ),
@@ -46,7 +46,7 @@ export const Variants: Story = {
 export const StaticSurface: Story = {
   args: { showAccent: false },
   render: (args) => (
-    <div className="w-full max-w-[560px]">
+    <div className="w-full max-w-140">
       <Paper {...args} />
     </div>
   ),
@@ -55,7 +55,7 @@ export const StaticSurface: Story = {
 export const Glass: Story = {
   args: { glass: true, showAccent: false },
   render: (args) => (
-    <div className="grid w-full max-w-[560px] place-items-center bg-linear-to-br from-primary/25 to-accent/25 p-xl">
+    <div className="grid w-full max-w-140 place-items-center bg-linear-to-br from-primary/25 to-accent/25 p-xl">
       <Paper {...args} className="w-full" />
     </div>
   ),
@@ -64,7 +64,7 @@ export const Glass: Story = {
 export const EnhancedSurface: Story = {
   args: { enhancedSurface: true },
   render: (args) => (
-    <div className="w-full max-w-[560px]">
+    <div className="w-full max-w-140">
       <Paper {...args} />
     </div>
   ),
@@ -81,7 +81,7 @@ export const Narrow: Story = {
 export const WithoutTitle: Story = {
   args: { children: "Free-form content without a heading.", title: undefined },
   render: (args) => (
-    <div className="w-full max-w-[560px]">
+    <div className="w-full max-w-140">
       <Paper {...args} />
     </div>
   ),

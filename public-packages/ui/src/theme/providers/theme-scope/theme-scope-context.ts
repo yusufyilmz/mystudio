@@ -2,10 +2,13 @@
 
 import { createContext, useContext } from "react";
 
+import type { AppearanceValues } from "../../variables";
 import { themeScopeAttributes } from "./attributes";
 import type { ThemeScopeValue } from "./types";
 
-export const ThemeScopeContext = createContext<ThemeScopeValue | null>(null);
+export const ThemeScopeContext = createContext<
+  (ThemeScopeValue & { overrides: AppearanceValues }) | null
+>(null);
 
 /** The nearest scope's values, or null at the document root. */
 export function useThemeScopeValue() {

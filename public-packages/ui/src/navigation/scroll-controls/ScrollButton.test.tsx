@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fakeScrollBox } from "../../hooks/scroll/testing";
+import { ThemeScopeProvider } from "../../theme/providers/theme-scope";
 import { ScrollButton } from "./ScrollButton";
 
 const ids = ["intro", "work", "contact"];
@@ -161,6 +162,17 @@ describe("ScrollButton", () => {
         <section id="work" />
         <ScrollButton bounce={false} sectionIds={ids} />
       </>,
+    );
+    expect(screen.getByRole("button").className).not.toContain("animate-bounce");
+  });
+
+  it("does not bounce when the scope disables decorative animation", () => {
+    render(
+      <ThemeScopeProvider appearance={{ animation: "none" }}>
+        <section id="intro" />
+        <section id="work" />
+        <ScrollButton sectionIds={ids} />
+      </ThemeScopeProvider>,
     );
     expect(screen.getByRole("button").className).not.toContain("animate-bounce");
   });

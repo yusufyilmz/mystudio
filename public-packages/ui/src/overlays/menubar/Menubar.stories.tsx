@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import { VariantGallery } from "../../__mocks__/VariantGallery";
+import { ThemeScopeProvider } from "../../theme/providers/theme-scope";
 import { MenuItem } from "../menu-item";
 import {
   Menubar,
@@ -96,6 +97,12 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+const navigationItems = [
+  { href: "#overview", label: "Overview" },
+  { active: true, href: "#projects", label: "Projects" },
+  { href: "#settings", label: "Settings" },
+];
+
 export const Navigation: Story = {
   play: async ({ canvas, userEvent }) => {
     const list = canvas.getByRole("list");
@@ -118,16 +125,45 @@ export const Navigation: Story = {
     await expect(getComputedStyle(other).backgroundImage).toBe("none");
   },
   render: () => (
-    <Menubar
-      aria-label="Workspace"
-      className="w-fit"
-      items={[
-        { href: "#overview", label: "Overview" },
-        { active: true, href: "#projects", label: "Projects" },
-        { href: "#settings", label: "Settings" },
-      ]}
-      withBackground
-    />
+    <Menubar aria-label="Workspace" className="w-fit" items={navigationItems} withBackground />
+  ),
+};
+
+export const NestedWinterNavigation: Story = {
+  play: async ({ canvas }) => {
+    const appearance = (name: string) => {
+      const current = canvas
+        .getByRole("navigation", { name })
+        .querySelector('[aria-current="page"]');
+      if (!current) throw new Error("Missing the current navigation item");
+      return getComputedStyle(current);
+    };
+    const dark = appearance("Dark workspace");
+    const light = appearance("Light workspace");
+    await expect(dark.getPropertyValue("--menu-tab-accent")).toBe(
+      dark.getPropertyValue("--primary"),
+    );
+    await expect(light.getPropertyValue("--menu-tab-accent")).toBe(
+      light.getPropertyValue("--brand-accent"),
+    );
+  },
+  render: () => (
+    <ThemeScopeProvider className="grid gap-md p-md" mode="dark" theme="winter">
+      <Menubar
+        aria-label="Dark workspace"
+        className="w-fit"
+        items={navigationItems}
+        withBackground
+      />
+      <ThemeScopeProvider className="p-md" mode="light" theme="winter">
+        <Menubar
+          aria-label="Light workspace"
+          className="w-fit"
+          items={navigationItems}
+          withBackground
+        />
+      </ThemeScopeProvider>
+    </ThemeScopeProvider>
   ),
 };
 

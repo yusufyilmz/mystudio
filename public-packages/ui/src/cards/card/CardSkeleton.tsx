@@ -34,7 +34,7 @@ export function CardSkeleton({
   return (
     <>
       <span className="sr-only" role="status">
-        {loadingLabel ?? <UiText english="Loading" group="card" message="loading" />}
+        {loadingLabel ?? <UiText group="card" message="loading" />}
       </span>
       {(hasTitle || hasDescription) && (
         <div className="flex flex-col gap-xs">

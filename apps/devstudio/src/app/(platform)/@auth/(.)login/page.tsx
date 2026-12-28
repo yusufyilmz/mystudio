@@ -8,5 +8,5 @@ export default async function LoginPopup({
 }: {
   searchParams: Promise<LoginSearchParams>;
 }) {
-  return <LoginDialog {...getLoginOptions(await searchParams, signInWithGoogle)} />;
+  return <LoginDialog {...(await getLoginOptions(await searchParams, signInWithGoogle))} />;
 }

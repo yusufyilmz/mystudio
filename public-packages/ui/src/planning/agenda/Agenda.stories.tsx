@@ -116,7 +116,7 @@ export const AgendaEntry: AgendaEntryStory = { ...agendaEntryStory };
 export const AgendaEntryVariants: AgendaEntryStory = {
   ...agendaEntryStory,
   render: (args) => (
-    <div className="flex w-[560px] max-w-full flex-col gap-xs">
+    <div className="flex w-140 max-w-full flex-col gap-xs">
       {agendaEntryStates.map((state) => (
         <AgendaEntryComponent key={state} {...args} state={state} stateLabel={state} />
       ))}

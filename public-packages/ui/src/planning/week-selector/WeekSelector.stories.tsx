@@ -83,7 +83,7 @@ export const AllVariants: WeekSelectorStory = {
           const label = `${size} · ${day.weekday}`;
           return [
             label,
-            <div className={size === "compact" ? "w-full max-w-[375px]" : undefined} key={label}>
+            <div className={size === "compact" ? "w-full max-w-93.75" : undefined} key={label}>
               <InteractiveWeek
                 {...args}
                 description={day.plan}

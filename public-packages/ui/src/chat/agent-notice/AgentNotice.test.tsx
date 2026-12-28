@@ -14,6 +14,12 @@ describe("AgentNotice", () => {
     expect(container.firstElementChild?.hasAttribute("data-arriving")).toBe(true);
   });
 
+  it.each(["tip", "notification"] as const)("uses the notice elevation for a %s", (type) => {
+    const { container } = render(<AgentNotice title="Your private workspace" type={type} />);
+    expect(container.firstElementChild?.classList.contains("shadow-md")).toBe(true);
+    expect(container.firstElementChild?.classList.contains("liquid-glass")).toBe(true);
+  });
+
   it("runs the action and the dismiss handler, and hides the action when asked", () => {
     const onAction = vi.fn();
     const onDismiss = vi.fn();

@@ -9,6 +9,8 @@ export type PageHeaderLink = {
   linkAs?: ElementType;
   href: string;
   label: string;
+  /** Shorter text for a link displayed inline in a wide navigation group. */
+  shortLabel?: string;
   /**
    * Marks the current page. Pass `true` or `false` on every link to decide it in the app, such as
    * for query strings or client navigation. Leave it out to follow the path or section in view.
@@ -29,13 +31,15 @@ export type PageHeaderItem =
       label: string;
       /** Used for the default panel, current page detection and the phone drawer. */
       links: readonly PageHeaderLink[];
+      /** Show the destinations directly from the xl breakpoint. The drawer still groups them. */
+      inlineOnWide?: boolean;
       /** A custom NavigationMenuPanel, for example columns of links and a featured card. */
       panel?: ReactNode;
     };
 
 export type PageHeaderNavigation = {
-  /** Names the navigation and titles the phone drawer. */
-  label: string;
+  /** Overrides the localized name of the navigation and phone drawer. */
+  label?: string;
   items: readonly PageHeaderItem[];
   position?: HeaderProps["navigationPosition"];
   /** Underlined final link with a trailing arrow. Included in the default phone drawer. */
@@ -48,10 +52,21 @@ export type PageHeaderNavigation = {
   };
 };
 
+export type PageHeaderSearchForm = {
+  /** Destination for the native GET form. */
+  action: string;
+  /** Name of the query parameter. Defaults to q. */
+  name?: string;
+  defaultValue?: string;
+  maxLength?: number;
+};
+
 export type PageHeaderProps = Pick<
   HeaderProps,
   "actions" | "context" | "onSearch" | "searchLabels" | "settings"
 > & {
+  /** Search in a popover using a native GET form. Takes precedence over onSearch. */
+  searchForm?: PageHeaderSearchForm;
   /** The host's session state. Defaults to signed out. */
   signedIn?: boolean;
   /** Link for guests. Omit it on the sign-in page. */

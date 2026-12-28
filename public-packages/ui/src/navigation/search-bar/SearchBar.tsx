@@ -87,7 +87,7 @@ export function SearchBar({
         />
         {categories && categories.length > 0 && (
           <fieldset
-            aria-label={uiText("categories", "Categories")}
+            aria-label={uiText("categories")}
             className="flex min-w-0 flex-wrap items-center gap-1.5 border-0 p-0"
           >
             {categories.map((category) => (
@@ -105,7 +105,7 @@ export function SearchBar({
         )}
         {filtered && onReset && (
           <Button disabled={props.disabled} onClick={onReset} size="sm" variant="ghost">
-            {uiText("clear", "Clear")}
+            {uiText("clear")}
           </Button>
         )}
       </div>
@@ -130,8 +130,7 @@ function SearchInput({
   ...props
 }: SearchBarProps & { framed: boolean }) {
   const uiText = useUiText("searchBar");
-  const clearLabel =
-    clearLabelProp === undefined ? uiText("clearLabel", "Clear search") : clearLabelProp;
+  const clearLabel = clearLabelProp === undefined ? uiText("clearLabel") : clearLabelProp;
 
   const showClear = Boolean(value && onClear && !props.disabled && !props.readOnly);
 
@@ -139,7 +138,7 @@ function SearchInput({
     <div
       className={cn(
         "relative flex w-full min-w-0 items-center",
-        framed && layout !== "compact" && "max-w-[310px]",
+        framed && layout !== "compact" && "max-w-77.5",
       )}
     >
       <Input
@@ -156,7 +155,7 @@ function SearchInput({
       />
       {showClear ? (
         <Button
-          className="absolute end-1 text-muted-foreground"
+          className="absolute inset-e-1 text-muted-foreground"
           onClick={onClear}
           size="icon-xs"
           tooltip={clearLabel}
@@ -185,23 +184,23 @@ function ResultStatus({
       variant="inherit"
     >
       {loading ? (
-        uiText("searching", "Searching…")
+        uiText("searching")
       ) : (
         <>
           {resultCount !== undefined && (
             <span>
               {resultCount === 1
-                ? uiText("matchingResult", "{count} matching result", {
+                ? uiText("matchingResult", {
                     count: resultCount,
                   })
-                : uiText("matchingResults", "{count} matching results", {
+                : uiText("matchingResults", {
                     count: resultCount,
                   })}
             </span>
           )}
           {selectedCategory && (
             <span>
-              {uiText("categoryFilterActive", "{category} filter active", {
+              {uiText("categoryFilterActive", {
                 category: selectedCategory,
               })}
             </span>

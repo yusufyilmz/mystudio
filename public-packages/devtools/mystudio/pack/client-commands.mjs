@@ -15,7 +15,7 @@ export async function checkClientCommands(t, dir) {
     // Exclude the checkout but retain package managers installed by the CI runner.
     const checkout = resolve(import.meta.dirname, "../../../..") + sep;
     const env = {
-      HOME: root,
+      HOME: dir,
       npm_config_userconfig: join(root, ".npmrc"),
       PATH: [
         bin,
@@ -75,6 +75,22 @@ export async function checkClientCommands(t, dir) {
       /using-mystudio-ui\/SKILL\.md/,
     );
     client.assert.match(read(".agents/skills/using-mystudio-ui/SKILL.md"), /@mystudio\/ui/);
+    cli("skills", "install", "manage-skills");
+    client.assert.match(
+      cli("skills", "--cli", "--cwd", root, "--search", "manage-skills"),
+      /enabled\s+manage-skills · Project/,
+    );
+    const manager = ".agents/skills/manage-skills/SKILL.md";
+    const installed = read(manager);
+    write(manager, `${installed}\nOld instructions.\n`);
+    client.assert.match(
+      cli("skills", "install", "--update", "--dry-run"),
+      /Would write .*manage-skills/,
+    );
+    client.assert.notEqual(read(manager), installed);
+    cli("skills", "install", "--update");
+    client.assert.equal(read(manager), installed);
+    client.assert.doesNotMatch(cli("skills", "install", "--update"), /Wrote/);
     client.assert.match(cli("check", "scripts", "sample", "--flag", "a b"), /client --flag,a b/);
     client.assert.match(cli("check", "unit", "--flag", "a b"), /client --flag,a b/);
     write("package-lock.json", "{}");

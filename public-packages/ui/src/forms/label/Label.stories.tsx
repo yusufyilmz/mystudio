@@ -21,7 +21,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   args: { htmlFor: "project-name" },
   render: (args) => (
-    <div className="grid w-[310px] gap-xs">
+    <div className="grid w-77.5 gap-xs">
       <Label {...args} />
       <input
         className="h-9 rounded-md border border-muted-foreground bg-transparent px-3"

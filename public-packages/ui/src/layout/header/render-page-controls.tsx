@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Button } from "../../actions/button";
 import { ProfileMenu } from "../../navigation/profile-menu";
 import { ThemeSettingsToggle } from "../../theme/controls/theme-settings-toggle";
+import { HeaderSearchForm } from "./HeaderSearchForm";
 import type { PageHeaderProps } from "./types";
 
 function renderAccountControls({
@@ -20,7 +21,7 @@ function renderAccountControls({
   if (!signIn) return null;
   return (
     <Button
-      className="max-lg:px-s"
+      className="max-lg:px-s max-sm:px-2 max-sm:text-xs"
       endIcon={<ArrowUpRight aria-hidden className="max-lg:hidden" />}
       href={signIn.href}
       linkAs={signIn.linkAs}
@@ -38,20 +39,29 @@ export function renderPageHeaderControls({
   signIn,
   profileMenu,
   actions,
+  searchForm,
   language,
   settings,
   theme,
 }: Pick<
   PageHeaderProps,
-  "signedIn" | "signIn" | "profileMenu" | "actions" | "language" | "settings" | "theme"
+  | "signedIn"
+  | "signIn"
+  | "profileMenu"
+  | "actions"
+  | "searchForm"
+  | "language"
+  | "settings"
+  | "theme"
 >) {
   const account = renderAccountControls({ profileMenu, signedIn, signIn });
   const appearance = theme && <ThemeSettingsToggle {...(theme === true ? {} : theme)} />;
   return {
     actions:
-      language || appearance ? (
+      searchForm || language || appearance ? (
         <>
           {actions}
+          {searchForm && <HeaderSearchForm {...searchForm} />}
           {language}
           {appearance}
         </>

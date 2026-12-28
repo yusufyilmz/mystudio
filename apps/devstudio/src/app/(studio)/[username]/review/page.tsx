@@ -46,7 +46,7 @@ export default async function PortfolioReviewPage({
         />
       ) : (
         <p
-          className="editor-card mb-[18px] rounded-[14px] border border-border bg-card p-7 max-[767px]:p-[18px]"
+          className="editor-card mb-4.5 rounded-[14px] border border-border bg-card p-7 max-[767px]:p-4.5"
           role="alert"
         >
           Couldn’t load your reviews. Refresh to try again.

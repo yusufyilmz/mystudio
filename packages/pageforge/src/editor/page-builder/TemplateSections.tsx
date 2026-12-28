@@ -153,7 +153,7 @@ function TemplateReview({
             const checked = selected.includes(section.id);
             return (
               <label
-                className="flex min-w-0 cursor-pointer items-center gap-sm rounded-md border p-sm has-[[data-state=checked]]:border-primary"
+                className="flex min-w-0 cursor-pointer items-center gap-sm rounded-md border p-sm has-data-[state=checked]:border-primary"
                 key={section.id}
               >
                 <Checkbox

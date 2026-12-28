@@ -69,7 +69,7 @@ function ProjectMedia({ images, media }: { images: ReactNode[]; media: CardProje
   }
   return (
     <Carousel
-      aria-label={uiText("projectImages", "Project images")}
+      aria-label={uiText("projectImages")}
       className="gap-0"
       data-media={media}
       tabIndex={0}
@@ -140,11 +140,8 @@ export function CardProject({
 }: CardProjectProps) {
   const uiText = useUiText("cardProject");
   const caseStudyLabel =
-    caseStudyLabelProp === undefined
-      ? uiText("caseStudyLabel", "Read case study")
-      : caseStudyLabelProp;
-  const projectLabel =
-    projectLabelProp === undefined ? uiText("projectLabel", "View project") : projectLabelProp;
+    caseStudyLabelProp === undefined ? uiText("caseStudyLabel") : caseStudyLabelProp;
+  const projectLabel = projectLabelProp === undefined ? uiText("projectLabel") : projectLabelProp;
 
   const links = [
     showCaseStudy && caseStudyHref

@@ -14,7 +14,7 @@ export const chatBubbleVariants = cva("w-fit max-w-full wrap-anywhere", {
     size: {
       lg: "px-4 py-3.5 text-lg leading-7",
       md: "px-4 py-3 text-base leading-6",
-      sm: "px-3 py-2.5 text-sm leading-[21px]",
+      sm: "px-3 py-2.5 text-sm leading-5.25",
     },
     variant: {
       received:

@@ -54,15 +54,14 @@ function SectionScrollButton({
   backToTop?: boolean;
 }) {
   const uiText = useUiText("scrollButton");
-  const label =
-    labelProp === undefined ? uiText("scrollNextSection", "Scroll to next section") : labelProp;
+  const label = labelProp === undefined ? uiText("scrollNextSection") : labelProp;
 
   const [currentId, setCurrentId] = useState(sectionIds[0]);
   const [{ box, scrolled }, setScroll] = useState<{ box: HTMLElement | null; scrolled: boolean }>({
     box: null,
     scrolled: false,
   });
-  const { transitions } = useMotionPreference();
+  const { decorative, transitions } = useMotionPreference();
 
   const trackSection = useCallback(
     (scroller: HTMLElement | null) => {
@@ -124,13 +123,13 @@ function SectionScrollButton({
           className={cn(
             scrollControl,
             "pointer-events-auto mb-[max(var(--spacing-md),env(safe-area-inset-bottom))] size-10 pointer-coarse:size-11 [&_svg]:size-4",
-            bounce && transitions && "motion-safe:animate-bounce",
+            bounce && decorative && transitions && "motion-safe:animate-bounce",
             className,
           )}
           data-slot="scroll-button"
           onClick={scroll}
           size="icon-sm"
-          tooltip={up ? uiText("scrollTop", "Scroll to top") : label}
+          tooltip={up ? uiText("scrollTop") : label}
           variant="ghost"
         >
           <Icon aria-hidden="true" />
@@ -148,10 +147,7 @@ export function ScrollButton(props: ScrollButtonProps) {
   const { direction = "down", onClick, className } = props;
   const Icon = direction === "up" ? ArrowUp : ArrowDown;
   const label =
-    props["aria-label"] ??
-    (direction === "up"
-      ? uiText("scrollTop", "Scroll to top")
-      : uiText("scrollNextSection", "Scroll to next section"));
+    props["aria-label"] ?? (direction === "up" ? uiText("scrollTop") : uiText("scrollNextSection"));
   return (
     <Button
       className={cn(scrollControl, "size-9", className)}

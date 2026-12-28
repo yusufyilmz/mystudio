@@ -4,6 +4,8 @@ import { styleText } from "node:util";
 
 import type { Command } from "commander";
 
+import { supportsColor } from "../logger/log.ts";
+import type { OutputOptions } from "../logger/presentation.ts";
 import { extension } from "./commands.ts";
 
 /** Shown in the command list. Each check keeps its full description in its own help. */
@@ -18,7 +20,7 @@ export const checkDescriptions: Record<string, string> = {
   "check-conventions": "Check source naming, imports and test support conventions",
   "check-coverage": "Run unit tests with coverage",
   "check-depcheck": "Find missing and unused dependencies",
-  "check-design": "Check that DESIGN.md values match the CSS",
+  "check-design": "Check DESIGN.md tokens, contrast, sections, anchors and budgets",
   "check-docs": "Check agent guides and Markdown style",
   "check-duplicates": "Find duplicated code",
   "check-env": "Compare environment settings with their examples",
@@ -31,6 +33,7 @@ export const checkDescriptions: Record<string, string> = {
   "check-outdated": "List outdated production dependencies",
   "check-secrets": "Scan staged changes for secrets",
   "check-security": "Find dependencies with known vulnerabilities",
+  "check-security-scan": "Check secrets, npm settings, package publishing and workflow permissions",
   "check-size": "Check source file and client bundle sizes",
   "check-skills": "Check skill metadata, resources and links",
   "check-todos": "List TODO and FIXME comments",
@@ -62,7 +65,7 @@ export function packageVersion() {
 }
 
 /** Group headings, one line per command and a few examples to start from. */
-export function configureProgramHelp(program: Command) {
+export function configureProgramHelp(program: Command, output: OutputOptions = {}) {
   const width = Math.max(...examples.map(([command]) => command.length));
   const lines = examples.map(
     ([command, description]) =>
@@ -72,6 +75,17 @@ export function configureProgramHelp(program: Command) {
     .usage("<command> [options]")
     .version(packageVersion(), "-v, --version", "Show the installed version")
     .helpOption("-h, --help", "Show this help")
+    .option("--format <text|json|ai>", "Output format (default: command's usual text or data)")
+    .option("--pretty", "Indent JSON or use the readable text layout")
+    .option("--no-pretty", "Use compact JSON or compact text where supported")
+    .option("--color", "Force output colors")
+    .option("--no-color", "Disable output colors")
+    .configureOutput({
+      getErrHasColors: () =>
+        output.format !== "ai" && supportsColor(process.stderr, output.colorEnabled),
+      getOutHasColors: () =>
+        output.format !== "ai" && supportsColor(process.stdout, output.colorEnabled),
+    })
     .configureHelp({
       styleOptionText: (text) => paint("yellow", text),
       styleSubcommandText: (text) => paint("green", text),

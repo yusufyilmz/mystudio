@@ -8,6 +8,7 @@ import { Button } from "../../actions/button";
 import { Brand } from "../../navigation/brand";
 import { LanguageSelector } from "../../navigation/language-selector";
 import { Link, RouterLink } from "../../navigation/link";
+import { LocaleProvider } from "../locale";
 import { PageHeader } from "./index";
 
 const profile = {
@@ -111,6 +112,74 @@ function dropdownStory(columns: 1 | 2 | 3): Story {
 export const OneColumnDropdown = dropdownStory(1);
 export const TwoColumnDropdown = dropdownStory(2);
 export const WithDropdown = dropdownStory(3);
+
+export const ResponsiveGroup: Story = {
+  args: {
+    navigation: {
+      ...mainNavigation,
+      items: [
+        {
+          inlineOnWide: true,
+          label: "Explore",
+          links: [
+            { current: true, href: "#reports", label: "Field reports", shortLabel: "Reports" },
+            { href: "#photos", label: "Photo notes", shortLabel: "Photos" },
+          ],
+        },
+      ],
+    },
+  },
+  play: async ({ canvas, userEvent }) => {
+    const direct = canvas.queryByRole("link", { name: "Reports" });
+    if (direct) {
+      await expect(direct).toHaveAttribute("aria-current", "page");
+      await expect(canvas.queryByRole("button", { name: "Explore" })).toBeNull();
+      return;
+    }
+    const group = canvas.queryByRole("button", { name: "Explore" });
+    const trigger = group ?? canvas.getByRole("button", { name: "Open navigation" });
+    trigger.focus();
+    await userEvent.keyboard("{Enter}");
+    const portal = within(trigger.ownerDocument.body);
+    await expect(await portal.findByRole("link", { name: "Field reports" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await userEvent.keyboard("{Escape}");
+    await expect(trigger).toHaveFocus();
+  },
+};
+
+export const NativeSearch: Story = {
+  args: {
+    searchForm: {
+      action: "/notes",
+      defaultValue: "woodland",
+      maxLength: 120,
+    },
+  },
+  decorators: [
+    (Story) => (
+      <LocaleProvider
+        messages={{ ui: { headerSearch: { field: "Notes and photos", search: "Search notes" } } }}
+      >
+        <Story />
+      </LocaleProvider>
+    ),
+  ],
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: "Search notes" });
+    await userEvent.click(trigger);
+    const portal = within(trigger.ownerDocument.body);
+    const search = within(await portal.findByRole("dialog", { name: "Search notes" }));
+    const query = search.getByRole("searchbox", { name: "Notes and photos" });
+    await expect(query).toHaveValue("woodland");
+    await expect(query).toHaveFocus();
+    await waitFor(() => expect(search.getByRole("button", { name: "Search notes" })).toBeVisible());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
 
 export const RightDropdown: Story = {
   args: {

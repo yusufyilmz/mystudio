@@ -1,8 +1,32 @@
 import { describe, expect, it } from "vitest";
 
-import { formatCheckConsole, publicCheckReport } from "./presentation";
+import { formatAiFindings, formatCheckConsole, publicCheckReport } from "./presentation";
 
 describe("CLI check presentation", () => {
+  it("prints AI findings on one line each, with counts and incomplete checks", () => {
+    expect(
+      formatAiFindings(
+        [
+          {
+            column: 8,
+            line: 4,
+            message: "\x1b[31mMissing\x1b[0m\nvalue",
+            path: "a.ts",
+            rule: "missing",
+            severity: "error",
+            suggestion: "Set value",
+          },
+          { file: "b.md", message: "Review", severity: "warning" },
+          { message: "See guide", severity: "info" },
+        ],
+        ["Try again\nwith a lockfile"],
+      ),
+    ).toBe(
+      "a.ts:4:8 error [missing] Missing value -> Set value\nb.md warning Review\ninfo See guide\nIncomplete: Try again with a lockfile\n1 error, 1 warning, 1 info",
+    );
+    expect(formatAiFindings([])).toBe("0 errors, 0 warnings, 0 info");
+  });
+
   it("deduplicates Knip files and retains line and column details", () => {
     const report = {
       engine: "knip",

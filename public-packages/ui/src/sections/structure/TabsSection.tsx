@@ -31,14 +31,14 @@ function ProjectDossier({ defaultSelectedItemId, eyebrow, language, section }: T
   return (
     <Section
       aria-labelledby={headingId}
-      className="@container min-w-0 scroll-mt-24 py-xl @min-[64rem]:py-2xl data-[alignment=center]:text-center data-[alignment=right]:text-end data-[alignment=center]:[&_.section-frame-heading_p]:mx-auto data-[alignment=right]:[&_.section-frame-heading_p]:ms-auto"
+      className="@container min-w-0 scroll-mt-24 py-xl @5xl:py-2xl data-[alignment=center]:text-center data-[alignment=right]:text-end data-[alignment=center]:[&_.section-frame-heading_p]:mx-auto data-[alignment=right]:[&_.section-frame-heading_p]:ms-auto"
       data-alignment={section.options?.alignment ?? "left"}
       data-section-type="tabs"
       id={section.id}
       layout="custom"
     >
       <SectionHeading
-        className="mb-lg [&_.eyebrow]:font-mono [&_.eyebrow]:text-xs [&_.eyebrow]:text-primary @min-[40rem]:[&_[data-heading-size]]:text-6xl"
+        className="mb-lg [&_.eyebrow]:font-mono [&_.eyebrow]:text-xs [&_.eyebrow]:text-primary @min-[40rem]:**:data-heading-size:text-6xl"
         description={section.options?.description}
         eyebrow={eyebrow}
         id={headingId}
@@ -54,7 +54,7 @@ function ProjectDossier({ defaultSelectedItemId, eyebrow, language, section }: T
         >
           <TabsList
             aria-label={section.title}
-            className="h-auto w-full flex-wrap justify-start gap-xs @min-[32rem]:w-fit group-data-[orientation=horizontal]/tabs:h-auto"
+            className="h-auto w-full flex-wrap justify-start gap-xs @lg:w-fit group-data-[orientation=horizontal]/tabs:h-auto"
           >
             {section.items.map((item) => (
               <TabsTrigger
@@ -76,7 +76,7 @@ function ProjectDossier({ defaultSelectedItemId, eyebrow, language, section }: T
                 <div
                   className={
                     item.imageUrl
-                      ? "grid min-w-0 items-center gap-lg @min-[36rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)]"
+                      ? "grid min-w-0 items-center gap-lg @xl:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)]"
                       : "min-w-0"
                   }
                 >
@@ -89,7 +89,7 @@ function ProjectDossier({ defaultSelectedItemId, eyebrow, language, section }: T
                     <p className="font-mono text-xs font-medium tracking-wide text-primary uppercase">
                       {item.period ?? item.title}
                     </p>
-                    <div className="space-y-xs text-xl leading-tight font-semibold tracking-tight text-foreground @min-[40rem]:text-2xl @min-[64rem]:text-[2.25rem]">
+                    <div className="space-y-xs text-xl leading-tight font-semibold tracking-tight text-foreground @min-[40rem]:text-2xl @5xl:text-[2.25rem]">
                       <SectionItemContent
                         hideMedia={Boolean(item.imageUrl)}
                         item={{ ...item, period: undefined }}

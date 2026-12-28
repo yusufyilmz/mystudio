@@ -1,35 +1,10 @@
 "use client";
 
 import { useLocale, useLocaleMessages } from "../../layout/locale";
+import { defaultAppearanceLabels } from "../../layout/locale/default-messages";
 import { type AppearanceKey, appearanceLabel } from "../variables";
 
-/** Every fixed text of the appearance panel, its dialog and the theme toggle. */
-export const defaultAppearanceLabels = {
-  appearanceControls: "Appearance controls",
-  categories: "Appearance categories",
-  categoryStep: "Category {index} of {count}",
-  clearSearch: "Clear search",
-  close: "Close",
-  colorMode: "Color mode",
-  darkTheme: "Switch to dark theme",
-  defaultOption: "Default",
-  dialogDescription:
-    "Choose your colors, typography and space. Sign in to sync your preferences across devices.",
-  dialogTitle: "Make yourself at home",
-  empty: "No settings found. Try “shadow” or “corners”.",
-  hideCompanion: "Hide companion",
-  lightTheme: "Switch to light theme",
-  mode: "Mode",
-  pageDefault: "Page default",
-  portfolioThemes: "Portfolio themes",
-  reset: "Reset appearance",
-  search: "Search appearance",
-  searchPlaceholder: "Search settings…",
-  selected: "{count} selected",
-  showCompanion: "Show companion",
-  systemTheme: "Follow system theme",
-  themeSettings: "Theme settings",
-};
+export { defaultAppearanceLabels };
 
 export type AppearanceLabels = Partial<typeof defaultAppearanceLabels> & {
   /**

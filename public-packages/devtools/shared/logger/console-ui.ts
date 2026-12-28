@@ -1,19 +1,6 @@
-import { stripVTControlCharacters } from "node:util";
+import { childOutput } from "./child-output.ts";
+import { type CliLoggerConfig, type CliStream, createCliLogger, logLine } from "./log.ts";
 
-import { createCliLogger, logLine } from "./log.ts";
-
-function streamFor(stream: NodeJS.WriteStream) {
-  return {
-    isTTY: stream.isTTY,
-    write(text: string) {
-      const color =
-        Boolean(stream.isTTY) &&
-        process.env.NO_COLOR === undefined &&
-        process.env.FORCE_COLOR !== "0";
-      return stream.write(color ? text : stripVTControlCharacters(text));
-    },
-  };
-}
 const BOLD = "\x1b[1m";
 const RULE = "\x1b[35m";
 const TEXT = "\x1b[39m";
@@ -23,7 +10,7 @@ const severityColors: Record<string, string> = {
   warn: "warning",
   warning: "warning",
 };
-// Colors are always emitted here; streamFor strips them for non-TTY or NO_COLOR.
+// Text logging applies the destination color policy to these styles.
 const paint = (text: string, color: string): string => logLine(text, color, true);
 
 const FINDING = /^(\s+)(error|warn|warning|info) (\S+?)((?::\d+)*): (.*)$/;
@@ -65,6 +52,7 @@ export function colorizeDetail(line: string, header = false): string {
 }
 
 export interface UiIssue {
+  column?: number;
   file: string;
   line?: number;
   message: string;
@@ -73,17 +61,20 @@ export interface UiIssue {
 }
 
 /** Console UI shared by every CLI; `category` is the bracketed log prefix. */
-export function createConsoleUI(category: string) {
-  const output = createCliLogger({
-    category,
-    stream: streamFor(process.stdout),
-  });
-  const errors = createCliLogger({
-    category,
-    stream: streamFor(process.stderr),
-  });
+export function createConsoleUI(
+  category: string,
+  {
+    stream = process.stdout,
+    errorStream = process.stderr,
+    ...options
+  }: Omit<CliLoggerConfig, "category"> & { errorStream?: CliStream } = {},
+) {
+  const output = createCliLogger({ ...options, category, stream });
+  const errors = createCliLogger({ ...options, category, stream: errorStream });
+  const text = options.format !== "json" && (options.format ?? childOutput.format) !== "ai";
+  const label = (marker: string, message: string) => (text ? `${marker} ${message}` : message);
   const detail = (line: string, header = false): void => {
-    output.info({ color: "info", message: colorizeDetail(line, header) });
+    output.info({ color: "info", message: text ? colorizeDetail(line, header) : line });
   };
 
   return {
@@ -98,15 +89,19 @@ export function createConsoleUI(category: string) {
     },
     diff(text: string) {
       for (const line of text.split("\n"))
-        output.info({ color: "info", message: colorizeDiffLine(line) });
+        output.info({ color: "info", message: text ? colorizeDiffLine(line) : line });
     },
     error(message: string) {
-      errors.error({ color: "error", message: `✖ ${message}` });
+      errors.error({ color: "error", message: label("✖", message) });
     },
     info(message: string) {
       output.info({ color: "info", message });
     },
     issue(issue: UiIssue) {
+      if (!text) {
+        output.warn({ ...issue });
+        return;
+      }
       const marker = paint("⚠", severityColors[issue.severity ?? "warn"] ?? "warning");
       const location = issue.line ? `:${issue.line}` : "";
       output.warn({
@@ -115,13 +110,13 @@ export function createConsoleUI(category: string) {
       });
     },
     start(message: string) {
-      output.info({ color: "title", message: `▶ ${message}` });
+      output.info({ color: "title", message: label("▶", message) });
     },
     success(message: string) {
-      output.info({ color: "success", message: `✔ ${message}` });
+      output.info({ color: "success", message: label("✔", message) });
     },
     warning(message: string) {
-      output.warn({ color: "warning", message: `⚠ ${message}` });
+      output.warn({ color: "warning", message: label("⚠", message) });
     },
   };
 }

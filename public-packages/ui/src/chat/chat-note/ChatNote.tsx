@@ -30,10 +30,7 @@ export function ChatNote({
   ...props
 }: ChatNoteProps) {
   const uiText = useUiText("chatNote");
-  const detailsLabel =
-    detailsLabelProp === undefined
-      ? uiText("detailsLabel", "More about this assistant")
-      : detailsLabelProp;
+  const detailsLabel = detailsLabelProp === undefined ? uiText("detailsLabel") : detailsLabelProp;
 
   const [open, setOpen] = useState(false);
   const detailsId = useId();

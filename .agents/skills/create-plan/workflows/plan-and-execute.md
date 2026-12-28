@@ -49,3 +49,10 @@ Before handing over, read each task as the executor. If it would need a search o
 | Behavior already existed and was verified | Done, with the file and test as evidence. |
 
 A plan is complete when every required task is ticked with evidence and the docs match the delivered behavior. Merging, deploying and changing production data each need their own approval.
+
+## Archive a plan
+
+1. **Classify it.** Verify completion as above. For a superseded plan, map every unfinished ID to a current task or document the decision that retired it. Keep blocked work, outstanding manual checks and references still needed for execution. Age and changed checksums alone do not justify removal.
+2. **Verify the archive.** Follow the host guidance. Match the destination to the original filename and compare the latest working copy, including local edits, task IDs, states, evidence and required attachments. Preserve any newer archive edits. If access, coverage or ownership is uncertain, keep the local file. Share only authorized material.
+3. **Preserve continuity.** Move current instructions into the relevant guide or successor. Update links in plans, docs, skills and the archive. Check scripts and companion files for dependencies. Keep historical checkboxes unchanged.
+4. **Remove only when requested.** Delete only verified copies from the repository. Search for old filenames, run link and skill checks and review the diff. Report what was removed, what stayed and any unresolved checks.

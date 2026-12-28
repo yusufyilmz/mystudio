@@ -82,7 +82,7 @@ export function CommandGroup({
   return (
     <CommandPrimitive.Group
       className={cn(
-        "overflow-hidden p-xs text-foreground [&_[cmdk-group-heading]]:px-s [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:text-xs",
+        "overflow-hidden p-xs text-foreground **:[[cmdk-group-heading]]:px-s **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground **:[[cmdk-group-heading]]:text-xs",
         className,
       )}
       data-slot="command-group"
@@ -153,11 +153,8 @@ export function CommandDialog({
   children,
 }: CommandDialogProps) {
   const uiText = useUiText("command");
-  const title = titleProp === undefined ? uiText("commandPalette", "Command palette") : titleProp;
-  const description =
-    descriptionProp === undefined
-      ? uiText("searchCommandRun", "Search for a command to run.")
-      : descriptionProp;
+  const title = titleProp === undefined ? uiText("commandPalette") : titleProp;
+  const description = descriptionProp === undefined ? uiText("searchCommandRun") : descriptionProp;
 
   const portal = usePortalScope();
   const focus = useReturnFocus();
@@ -182,11 +179,11 @@ export function CommandDialog({
           <DialogPrimitive.Description className="sr-only">
             {description}
           </DialogPrimitive.Description>
-          <Command className="shadow-none [&_[data-slot=command-input-wrapper]]:pr-2">
+          <Command className="shadow-none **:data-[slot=command-input-wrapper]:pr-2">
             {children}
           </Command>
           <DialogPrimitive.Close
-            aria-label={uiText("close", "Close")}
+            aria-label={uiText("close")}
             className="absolute top-2.5 right-2 inline-flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
             <X aria-hidden className="size-4" />

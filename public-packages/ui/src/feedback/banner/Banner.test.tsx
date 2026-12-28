@@ -27,6 +27,13 @@ describe("Banner", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
+  it("uses warning roles with fallbacks for every palette", () => {
+    render(<Banner tone="warning">About to expire</Banner>);
+    const banner = screen.getByText("About to expire").closest('[data-slot="banner"]');
+    expect(banner?.classList).toContain("border-callout-border");
+    expect(banner?.classList).toContain("bg-feedback-warning-surface");
+  });
+
   it.each([
     ["default", "primary"],
     ["info", "status-info"],
@@ -37,8 +44,8 @@ describe("Banner", () => {
     const banner = screen.getByText("Workspace status").closest('[data-slot="banner"]');
     if (tone === "info" || tone === "success") {
       expect(banner?.classList).toContain(`border-${color}`);
-      expect(banner?.classList).toContain(`[&_[data-slot=banner-icon]]:text-${color}-icon`);
+      expect(banner?.classList).toContain(`**:data-[slot=banner-icon]:text-${color}-icon`);
     }
-    expect(banner?.classList.contains(`[&_[data-slot=banner-icon]]:bg-${color}/14`)).toBe(true);
+    expect(banner?.classList.contains(`**:data-[slot=banner-icon]:bg-${color}/14`)).toBe(true);
   });
 });

@@ -94,9 +94,9 @@ export function Media(props: MediaProps) {
     <MediaContent
       key={`${props.youtubeId}:${props.imageUrl}:${props.sourceUrl}:${props.videoUrl}`}
       {...props}
-      loadLabel={props.loadLabel ?? uiText("loadYoutubeVideo", "Load YouTube video")}
-      unavailableLabel={props.unavailableLabel ?? uiText("mediaUnavailable", "Media unavailable")}
-      unloadLabel={props.unloadLabel ?? uiText("unloadVideo", "Unload video")}
+      loadLabel={props.loadLabel ?? uiText("loadYoutubeVideo")}
+      unavailableLabel={props.unavailableLabel ?? uiText("mediaUnavailable")}
+      unloadLabel={props.unloadLabel ?? uiText("unloadVideo")}
     />
   );
 }
@@ -137,9 +137,9 @@ function MediaContent({
           ? "relative overflow-hidden"
           : cn(
               cardVariants({ layout: "custom", type: "elevated" }),
-              "w-full gap-5 rounded-3xl border-[color:var(--media-stroke)] bg-card p-[calc(var(--spacing-md)-1px)] inset-shadow-none",
+              "w-full gap-5 rounded-3xl border-(--media-stroke) bg-card p-[calc(var(--spacing-md)-1px)] inset-shadow-none",
               details && "pb-[calc(var(--spacing-lg)-1px)]",
-              "[[data-slot=collection-media]_&]:border-0 [[data-slot=collection-media]_&]:p-0 [[data-slot=collection-media]_&]:shadow-none",
+              "in-data-[slot=collection-media]:border-0 in-data-[slot=collection-media]:p-0 in-data-[slot=collection-media]:shadow-none",
             ),
         className,
       )}
@@ -159,12 +159,7 @@ function MediaContent({
         >
           <source src={native} />
           {isMediaUrl(captionsUrl) && (
-            <track
-              default
-              kind="captions"
-              label={uiText("captions", "Captions")}
-              src={captionsUrl}
-            />
+            <track default kind="captions" label={uiText("captions")} src={captionsUrl} />
           )}
         </video>
       )}
@@ -225,7 +220,7 @@ function CoverImage({
           className={
             cover
               ? "absolute inset-0"
-              : "relative grid aspect-[3/2] max-h-[18.75rem] w-full place-items-center overflow-hidden rounded-2xl bg-muted after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-border/40 after:ring-inset [[data-slot=collection-media]_&]:size-full [[data-slot=collection-media]_&]:rounded-none"
+              : "relative grid aspect-3/2 max-h-75 w-full place-items-center overflow-hidden rounded-2xl bg-muted after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-border/40 after:ring-inset in-data-[slot=collection-media]:size-full in-data-[slot=collection-media]:rounded-none"
           }
           data-slot="media-cover"
         >
@@ -235,7 +230,7 @@ function CoverImage({
             className={
               cover
                 ? "absolute inset-0 size-full max-w-none object-cover"
-                : "absolute inset-0 mx-auto h-full w-full max-w-[36.25rem] object-cover"
+                : "absolute inset-0 mx-auto h-full w-full max-w-145 object-cover"
             }
             fetchPriority={priority ? "high" : undefined}
             height={800}
@@ -303,7 +298,7 @@ function MediaDetails({ label, title, description, link }: PreviewDetails) {
       )}
       {link && isMediaUrl(link.href) && (
         <a
-          className="mt-3.5 inline-flex w-fit max-w-full items-center gap-1.5 rounded-sm text-[0.9375rem] leading-[1.375rem] font-medium text-primary outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="mt-3.5 inline-flex w-fit max-w-full items-center gap-1.5 rounded-sm text-[0.9375rem] leading-5.5 font-medium text-primary outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           href={link.href}
         >
           {link.label}
@@ -365,14 +360,8 @@ function VideoPanel({
             variant="inherit"
           >
             {state === "ready"
-              ? uiText(
-                  "ifPlaybackUnavailableOr",
-                  "If playback is unavailable or blocked, open the original video below.",
-                )
-              : uiText(
-                  "loadingYoutubeIfBlocked",
-                  "Loading YouTube. If it is blocked or unavailable, open the original below.",
-                )}
+              ? uiText("ifPlaybackUnavailableOr")
+              : uiText("loadingYoutubeIfBlocked")}
           </Typography>
           <Button onClick={() => setState("unloaded")} ref={focusReplacement} variant="outline">
             {unloadLabel}
@@ -382,10 +371,7 @@ function VideoPanel({
         <>
           <MediaIdentity provider="YouTube" title={title} />
           <Typography as="p" color="muted" variant="small">
-            {uiText(
-              "loadingVideoConnectsYoutube",
-              "Loading this video connects to YouTube. You can open the original instead.",
-            )}
+            {uiText("loadingVideoConnectsYoutube")}
           </Typography>
           <Button
             aria-label={`${loadLabel}: ${title}`}
@@ -398,13 +384,13 @@ function VideoPanel({
         </>
       )}
       <a
-        aria-label={uiText("openOriginalTitle", "Open original: {title}", { title })}
+        aria-label={uiText("openOriginalTitle", { title })}
         className={buttonVariants({ variant: "outline" })}
         href={`https://www.youtube.com/watch?v=${video}`}
         rel="noopener noreferrer"
         target="_blank"
       >
-        {uiText("openOriginal", "Open original")}
+        {uiText("openOriginal")}
         <ArrowUpRight aria-hidden="true" />
       </a>
     </div>
@@ -418,20 +404,17 @@ function SourcePanel({ href, provider, title }: { href: string; provider: string
     <div className={panelClass()}>
       <MediaIdentity provider={provider} title={title} />
       <Typography as="p" color="muted" variant="small">
-        {uiText("selectedPublicWork", "Selected public work on")} {provider}
-        {uiText(
-          "openOriginalViewNo",
-          ". Open the original to view it; no account feed or tracking script is loaded here.",
-        )}
+        {uiText("selectedPublicWork")} {provider}
+        {uiText("openOriginalViewNo")}
       </Typography>
       <a
-        aria-label={uiText("openOriginalTitle", "Open original: {title}", { title })}
+        aria-label={uiText("openOriginalTitle", { title })}
         className={buttonVariants({ variant: "outline" })}
         href={href}
         rel="noopener noreferrer"
         target="_blank"
       >
-        {uiText("openOriginal", "Open original")}
+        {uiText("openOriginal")}
         <ArrowUpRight aria-hidden="true" />
       </a>
     </div>
@@ -457,8 +440,8 @@ function MediaIdentity({ provider, title }: { provider: string; title: string })
           variant="inherit"
         >
           {provider === "YouTube"
-            ? uiText("youtubeExternalMedia", "YouTube · External media")
-            : uiText("providerExternalLink", "{provider} · External link", { provider })}
+            ? uiText("youtubeExternalMedia")
+            : uiText("providerExternalLink", { provider })}
         </Typography>
         <Typography
           as="p"

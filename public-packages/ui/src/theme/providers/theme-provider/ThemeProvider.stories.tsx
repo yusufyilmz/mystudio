@@ -169,7 +169,13 @@ export const SaveError: Story = {
   },
 };
 
+/** Open this story in two tabs to inspect guest preference updates and reset. */
+export const GuestPreferences: Story = {
+  render: () => <SetterDemo />,
+};
+
 export const Setters: Story = {
+  ...GuestPreferences,
   play: async ({ canvas, userEvent }) => {
     const root = document.documentElement;
     const reset = canvas.getByRole("button", { name: "Reset appearance" });
@@ -182,7 +188,6 @@ export const Setters: Story = {
     await userEvent.click(reset);
     await expect(canvas.getByText("Chosen: nothing")).toBeVisible();
   },
-  render: () => <SetterDemo />,
 };
 
 export const Variants: Story = {

@@ -1,21 +1,40 @@
 # UI Storybook and Code Connect QA
 
-Use this guide when reviewing a component or updating a mapping in the MyStudio workspace. Start with the [design review](../../../DESIGN.md#ui-review) and [design and code comparison](../../../.agents/skills/design-implementation/workflows/compare-and-sync.md). Run commands from the repository root unless a step specifies another directory.
+Run commands from the MyStudio root. Use the [UI maintainer guide](README.md) to find the source of a style and the [design review](../../../docs/designs/ui-review.md#ui-review) to decide what to compare.
 
-[UIV2-007](https://app.notion.com/p/43131f7bdb568113a970cdae558743f1) · [Design Library plan](../../../.agents/plans/2026-12-12-ui-design-library.md) · [Manual checklist](../../../docs/testing/manual-testing.md#ui-storybook-qa)
+## Open the right story
+
+Run `pnpm storybook`. The links below use port 6006. If Storybook prints a different address, keep its host and port and append the same `?path=` query.
+
+| To inspect… | Open |
+| --- | --- |
+| Public imports and Figma masters | [Welcome](http://localhost:6006/?path=/story/storybook-welcome--welcome) and the [component index](../../../.agents/skills/using-mystudio-ui/references/CATALOG.md#component-index) |
+| Live CSS values | [Tokens & themes](http://localhost:6006/?path=/story/storybook-foundations--overview). Compare with [Figma Foundations](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=3144-3723) and [known gaps](../../../docs/designs/december-2026-handoff.md#open-gaps). |
+| Animations, backgrounds and surfaces | [Effects](http://localhost:6006/?path=/story/storybook-effects--default) for exploration and [Playback](http://localhost:6006/?path=/story/storybook-effects--playback) for the automated interaction. |
+
+## Check effects and motion
+
+[Effects](../../../apps/storybook-app/src/stories/effects.stories.tsx) starts at **Balanced** and plays automatically when motion is allowed. The sticky **Pause animations** button controls the showcase. Select **Play animations** to resume. Other stories and the app keep their own settings.
+
+| What you see | What to check |
+| --- | --- |
+| **Choose an intensity to enable motion** | Change **None** to **Balanced**. |
+| **Motion disabled by system or preview settings** | Check the OS reduced-motion preference, the Storybook toolbar and the parent scope. A zero value for `data-effect-allow-motion`, `data-effect-allow-continuous` or `data-effect-duration-multiplier` also disables playback. The button respects these settings. |
+| Only some examples move | Use **Play** for the motion tracks and **Replay text** for a one-time reveal. Check the Marquee’s own pause control. |
+| The recipe table still shows durations while paused | Compare the effective motion preferences with the shared CSS defaults. Pausing the showcase leaves the defaults intact. |
+| A full gallery stays still | [Card](http://localhost:6006/?path=/story/ui-cards-card--all-props) and [Background](http://localhost:6006/?path=/story/ui-layout-background--all-props) deliberately reduce motion in `AllProps` for stable Chromatic captures. |
+
+To verify the control, pause and resume while watching the gradient text and the sample site types Marquee. Check **No Effects**, **Motion Off** and **Scoped Overrides** separately. Run the focused suite with `pnpm test:storybook apps/storybook-app/src/stories/effects.stories.tsx`.
 
 ## Story structure
 
-- Follow **Browse components** on Welcome to the [shared UI catalog](../../../.agents/skills/using-mystudio-ui/references/CATALOG.md). Find the public imports and Figma links there, then open the component’s stories from the Storybook sidebar.
-- Open [Welcome](http://localhost:6006/?path=/story/storybook-welcome--welcome) for the entry points and [Tokens & themes](http://localhost:6006/?path=/story/storybook-foundations--overview) for live specimens. Compare the five groups with [Foundations in the Design Library](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=3144-3723). Values come from the shared CSS. Use the [open foundation gaps](../../../DESIGN.md#open-gaps) for known gaps between Figma and the runtime.
-- Colocate stories with the public component. Start with a useful standalone example and named variants. Add composition stories when the component accepts slots or participates in a larger layout. Keep story IDs stable. See [SectionHeading](http://localhost:6006/?path=/story/ui-typography-section-heading--responsive-compositions) for width groups with labeled specimens.
-- The UI component canvas provides a neutral frame and constrained width. Use `layout: "fullscreen"` for stories that need the full viewport. Keep `pageCanvas` and `sectionCanvas` for their existing page and section uses.
-- Run `pnpm storybook` for the combined library on port 6006. Use the toolbar for brand, light/dark, density, radius, viewport, and motion. For independent inline examples, use the public `ThemeScopeProvider`. Document-level controls also affect portals. A portal owned by an individual scope must receive that scope's attributes.
-- Each category needs a stable visual fixture and isolated interaction cases. Use the existing Chromatic addon to record and approve the first comparison for each stable fixture. The mixed composition and responsive heading fixtures request 390px and 1440px captures. Keep fictional content and freeze clocks, randomness, and data. Avoid capturing transient steps as baseline states. Record the approved reference build and capture URLs in the handoff.
-- Keep the story title and export names stable. Start with **Default** and add labeled variants, relevant sizes and states, then responsive, appearance, motion, content, interaction or composition stories where the component supports them. Reuse [VariantGallery](../src/__mocks__/VariantGallery.tsx) for comparison cells. Its `data-story-variant` value equals the visible label. Exercise real focus, keyboard and loading behavior in separate stories when it changes the specimen.
-- [Card](http://localhost:6006/?path=/story/ui-cards-card--all-props) and [Background](http://localhost:6006/?path=/story/ui-layout-background--all-props) keep a Default playground and one gallery per prop. Their `AllProps` stories reuse the galleries with reduced motion for a single Chromatic screenshot per component.
-- Use `parameters.design` with [figmaDesign](../src/__mocks__/figma-design.ts) for a master or a story-specific variant. The shared UI catalog supplies clickable Figma links. The public addon-designs compatibility table does not verify a package for Storybook 11 and the addon is absent from the lockfile. [Addon documentation](https://github.com/storybookjs/addon-designs)
-- [Storybook Connect](https://www.chromatic.com/docs/figma-plugin/) links a Figma component, variant or instance to a published Chromatic story. It requires an editor and a Chromatic collaborator. Track this under `storybook_association`. Code Connect uses the React snippet and owns the separate columns below.
+- Colocate stories with the public component. Start with **Default**, then add labeled variants, states and compositions. Keep the title and export names stable so story IDs survive edits.
+- Reuse [VariantGallery](../src/__mocks__/VariantGallery.tsx). Its `data-story-variant` matches the visible label. Exercise keyboard, focus and loading interactions in separate cases. See [SectionHeading](http://localhost:6006/?path=/story/ui-typography-section-heading--responsive-compositions) for responsive groups.
+- The UI canvas provides a neutral frame and constrained width. Use `layout: "fullscreen"` for the full viewport. Keep `pageCanvas` and `sectionCanvas` for pages and sections.
+- Use the toolbar for brand, mode, density, radius, viewport and motion. For independent inline examples, use `ThemeScopeProvider`. Check that portals receive the owning scope’s attributes.
+- Give each category a stable Chromatic fixture with fictional data, frozen clocks and deterministic content. Mixed compositions and responsive headings use 390px and 1440px captures. Record the approved build and capture URLs in the handoff.
+- Set `parameters.design` with [figmaDesign](../src/__mocks__/figma-design.ts) for a master or variant. The catalog links to Figma directly. Check [addon compatibility](https://github.com/storybookjs/addon-designs) before introducing an addon.
+- [Storybook Connect](https://www.chromatic.com/docs/figma-plugin/) links a Figma instance, variant or component to a published Chromatic story. It requires an editor and a Chromatic collaborator. Track this under `storybook_association`. Code Connect manages React snippets separately.
 
 ### Register and ID verification
 
@@ -27,6 +46,8 @@ The [family register](figma/ui-migration-register.csv) records the source files,
 pnpm --filter storybook-app exec storybook index -o /tmp/ui-catalogue-index.json
 node apps/storybook-app/scripts/check-catalogue.ts /tmp/ui-catalogue-index.json
 ```
+
+Run `node apps/storybook-app/scripts/check-catalogue.ts apps/storybook-app/storybook-static/index.json` after the combined build.
 
 For expressive buttons, compare the standalone story with an actual Studio action in the same theme.
 
@@ -40,16 +61,13 @@ For expressive buttons, compare the standalone story with an actual Studio actio
 | Interaction and accessibility | Cover keyboard order, visible focus, activation, dismissal, disabled/loading and reduced motion where applicable. Add story play functions, focused tests and a manual checklist. Record exact commands and results. |
 | Integration | Typecheck, affected tests and builds, catalog/exports/architecture checks where applicable. For new client hooks, dependencies or server consumers, verify server imports and hydration where relevant and record before/after build or bundle evidence. |
 | Code Connect | Record exact exported component, source path, canonical node, property and nested-instance checks, local parse result, and Dev Mode result separately. Use the procedure below. |
-| Integration | Record affected callers, blockers and the rollback path. Link the reviewable implementation and update the ticket's **How to test**. |
+| Handoff | Record affected callers, blockers and the rollback path. Link the reviewable implementation and update the ticket's **How to test**. |
 
 ## Code Connect migration
 
-December 12 · The maintainer confirmed publication of all 235 `React` mappings after the framework label was corrected. Figma MCP returned the expected source and import for ten sampled masters. Verify Dev Mode and Storybook associations separately. Earlier `React v2` lookup results in the [family register](figma/ui-migration-register.csv) predate publication.
+Start with the [design and code comparison](../../../.agents/skills/design-implementation/workflows/compare-and-sync.md) and [manual QA checklist](../../../docs/testing/manual-testing.md#ui-storybook-qa). Check the current instance before relying on a previous mapping.
 
-- Toolbar, Toggle, SidebarNavigationList, TrainingWeekSelector and SectionHeading returned snippets without empty prop expressions or lookup errors in this sample.
-- Check the returned snippets on actual instances before sign-off. Button, Calendar, LanguageSelector and TrainingWeekDay returned empty JSX expressions. Code returned a missing `Text#947:0` property on all 22 variants.
-
-Check icons in their consuming components for the correct glyph, sizing, stroke, colour and accessible name. The 876 glyphs share one inventory row. The 14 existing local icon templates are optional examples. Exclude individual icons from required mapping and publication totals. Verify swaps on the consuming master.
+Check icons in their consuming components for the correct glyph, sizing, stroke, colour and accessible name. The glyphs share one inventory row. Local icon templates are optional examples. Exclude individual icons from required mapping and publication totals. Verify swaps on the consuming master.
 
 [figma.config.json](../../../figma.config.json) selects standalone `.figma.ts` templates and `.figma.batch.json` groups under `public-packages/ui/src` with the `React` label. For a group, check every entry against its own source and import. The [previous mappings](https://github.com/yusufyilmz/mystudio/blob/e2ed5844d4bbb857f0c2b5430a92abf882981777/figma.config.json) also used `React`. Verify the source and snippet on each shared target before treating a remote match as current.
 
@@ -64,18 +82,6 @@ For [SectionHeading](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudi
 Figma can run the published child template when previewing a local parent. If the child still looks up a property such as `Label#118:0`, a standalone preview may pass while its parent fails. The [nested example helper](../src/__mocks__/nested-example.figma.helpers.ts) retries this specific error for recognized children using the same renderer as the local standalone template. Keep that renderer in a sibling `.figma.helpers.ts` file. Preserve real instance overrides, nested imports and unknown swaps. The compatibility SectionCard uses the Card renderer directly because its published child can emit unquoted text without returning a property error.
 
 Run `node --test public-packages/ui/tools/nested-code-connect.test.mjs` from the repository root. Check both the standalone child and its parent with `pnpm figma:preview`. Inspect the actual variant and any unresolved instances. A successful preview can still contain an icon placeholder. Typecheck the generated JSX with its returned imports before approval.
-
-## UIV2-007 verification
-
-On 16 December, the combined static index resolved 240 of 275 registered families and 346 exact variant links. The 35 rows without an indexed example include design references, unfinished editors and retired components. The register keeps their gaps visible. The old InputGroup master no longer resolves. Use ChatInput for the current composer. [NotificationPreferences](http://localhost:6006/?path=/story/ui-socials-notification-preferences--default) has a public export and indexed stories.
-
-Run `node apps/storybook-app/scripts/check-catalogue.ts apps/storybook-app/storybook-static/index.json` after the combined build. It checks declared exports, source paths, template links and story ownership. The authenticated Code Connect dry run validated the current templates. The 12 December publication is a historical record. Publication of local changes, Storybook Connect and visual approval are separate checks.
-
-### Earlier evidence
-
-The current and UI-only static builds passed index validation. The combined build and both package typechecks passed. The focused UI Vitest run passed 150 tests and the Storybook discovery suite passed three. In Chrome, the compact and expressive Button, Card, ContentTabs, WeekSelector, Background and both composer matrices rendered with the expected number of cells. Chrome also rendered the compact ChatWindow and comment error. Escape closed the Dialog and restored focus. The automated story runner could not bind a local port, and the running server's previous configuration did not index the new catalogue route. Catalogue search and the full accessibility and visual comparison remain open.
-
-An earlier December 12 run passed 43 focused Chromium stories and 20 Studio browser cases. Use the [pilot checklist](../../../docs/testing/manual-testing.md#ui-design-library-pilot) for visual review. The [Design Library plan](../../../.agents/plans/2026-12-12-ui-design-library.md) tracks remaining effects and accessibility work.
 
 ## Category handoff
 
@@ -96,3 +102,22 @@ Mapping source/master IDs, enum/boolean/instance checks, and Dev Mode result:
 Consumers, publication status, and blockers:
 How to test and PR or local review links:
 ```
+
+## UIV2-007 verification
+
+These [UIV2-007](https://app.notion.com/p/43131f7bdb568113a970cdae558743f1) results describe earlier builds. Rerun the checks above for the current checkout.
+
+December 12 · The maintainer confirmed publication of all 235 `React` mappings after the framework label was corrected. Figma MCP returned the expected source and import for ten sampled masters. Verify Dev Mode and Storybook associations separately. Earlier `React v2` lookup results in the [family register](figma/ui-migration-register.csv) predate publication.
+
+- Toolbar, Toggle, SidebarNavigationList, TrainingWeekSelector and SectionHeading returned snippets without empty prop expressions or lookup errors in this sample.
+- Check the returned snippets on actual instances before sign-off. Button, Calendar, LanguageSelector and TrainingWeekDay returned empty JSX expressions. Code returned a missing `Text#947:0` property on all 22 variants.
+
+On 16 December, the combined static index resolved 240 of 275 registered families and 346 exact variant links. The 35 rows without an indexed example include design references, unfinished editors and retired components. The register keeps their gaps visible. The old InputGroup master no longer resolves. Use ChatInput for the current composer. [NotificationPreferences](http://localhost:6006/?path=/story/ui-socials-notification-preferences--default) has a public export and indexed stories.
+
+It checks declared exports, source paths, template links and story ownership. The authenticated Code Connect dry run validated the templates available at the time. The 12 December publication is a historical record. Publication of local changes, Storybook Connect and visual approval are separate checks.
+
+### Earlier evidence
+
+The combined and UI-only static builds passed index validation. The combined build and both package typechecks passed. The focused UI Vitest run passed 150 tests and the Storybook discovery suite passed three. In Chrome, the compact and expressive Button, Card, ContentTabs, WeekSelector, Background and both composer matrices rendered with the expected number of cells. Chrome also rendered the compact ChatWindow and comment error. Escape closed the Dialog and restored focus. The automated story runner could not bind a local port, and the running server's previous configuration did not index the new catalogue route. Catalogue search and the full accessibility and visual comparison remain open.
+
+An earlier December 12 run passed 43 focused Chromium stories and 20 Studio browser cases. Use the [pilot checklist](../../../docs/testing/manual-testing.md#ui-design-library-pilot) for visual review. The [Design Library plan](../../../.agents/plans/2026-12-12-ui-design-library.md) tracks remaining effects and accessibility work.

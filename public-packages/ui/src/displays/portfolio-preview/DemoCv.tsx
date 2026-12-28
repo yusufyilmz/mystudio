@@ -11,46 +11,40 @@ export function DemoCv({ name }: { name: string }) {
   const uiText = useUiText("demoCv");
 
   return (
-    <div className="p-[22px]">
-      <div className="min-h-[440px] rounded-[min(var(--portfolio-radius,2px),16px)] bg-card px-[31px] py-[27px] text-[8px] text-foreground [box-shadow:var(--shadow-lg)] max-[381px]:p-[23px] [&_li]:leading-[1.6] [&_p]:leading-[1.6]">
+    <div className="p-5.5">
+      <div className="min-h-110 rounded-[min(var(--portfolio-radius,2px),16px)] bg-card px-7.75 py-6.75 text-[8px] text-foreground [box-shadow:var(--shadow-lg)] max-[381px]:p-5.75 [&_li]:leading-[1.6] [&_p]:leading-[1.6]">
         <p
           className={`mb-[14px] text-[6px] tracking-[0.15em] text-muted-foreground ${previewMonoClass}`}
         >
-          {uiText("downloadableCv", "YOUR DOWNLOADABLE CV")}
+          {uiText("downloadableCv")}
         </p>
-        <h2 className="themed-frame-title mb-[4px] text-[25px] font-semibold tracking-[-1px]">
+        <h2 className="themed-frame-title mb-1 text-[25px] font-semibold tracking-[-1px]">
           {name}
         </h2>
-        <p>{uiText("softwareEngineer", "Software engineer")}</p>
-        <div className="mt-[10px] border-b border-border pb-[15px] text-[7px] text-muted-foreground">
-          {uiText("emailLocationWebsite", "Your email · Your location · Your website")}
+        <p>{uiText("softwareEngineer")}</p>
+        <div className="mt-2.5 border-b border-border pb-3.75 text-[7px] text-muted-foreground">
+          {uiText("emailLocationWebsite")}
         </div>
-        <h3 className={heading}>{uiText("profile", "Profile")}</h3>
-        <p>
-          {uiText("professionalSummaryOwnWords", "Your professional summary, in your own words.")}
-        </p>
-        <h3 className={heading}>{uiText("experience", "Experience")}</h3>
+        <h3 className={heading}>{uiText("profile")}</h3>
+        <p>{uiText("professionalSummaryOwnWords")}</p>
+        <h3 className={heading}>{uiText("experience")}</h3>
         <div className="flex justify-between">
-          <strong>{uiText("latestRole", "Your latest role")}</strong>
-          <span className="text-muted-foreground">{uiText("present", "Present")}</span>
+          <strong>{uiText("latestRole")}</strong>
+          <span className="text-muted-foreground">{uiText("present")}</span>
         </div>
-        <p>{uiText("company", "Your company")}</p>
-        <ul className="mt-[6px] pl-[12px]">
-          <li>
-            {uiText("contributionThatMadeDifference", "A contribution that made a difference.")}
-          </li>
-          <li>{uiText("challengeHelpedSolve", "A challenge you helped solve.")}</li>
-          <li>{uiText("whatBuiltWhyMattered", "What you built, and why it mattered.")}</li>
+        <p>{uiText("company")}</p>
+        <ul className="mt-1.5 pl-3">
+          <li>{uiText("contributionThatMadeDifference")}</li>
+          <li>{uiText("challengeHelpedSolve")}</li>
+          <li>{uiText("whatBuiltWhyMattered")}</li>
         </ul>
-        <h3 className={heading}>{uiText("selectedProjects", "Selected projects")}</h3>
-        <strong>{uiText("projectYoureProud", "A project you’re proud of")}</strong>
-        <p>{uiText("workToolsUsedIts", "Your work, the tools you used, and its impact.")}</p>
-        <h3 className={heading}>{uiText("skillsEducation", "Skills & education")}</h3>
-        <p>
-          {uiText("expertisePathThatBrought", "Your expertise and the path that brought you here.")}
-        </p>
-        <div className="mt-[24px] border-t border-border pt-[10px] text-[6px] text-muted-foreground">
-          {uiText("oneStoryReadyNext", "One story. Ready for the next opportunity.")}
+        <h3 className={heading}>{uiText("selectedProjects")}</h3>
+        <strong>{uiText("projectYoureProud")}</strong>
+        <p>{uiText("workToolsUsedIts")}</p>
+        <h3 className={heading}>{uiText("skillsEducation")}</h3>
+        <p>{uiText("expertisePathThatBrought")}</p>
+        <div className="mt-6 border-t border-border pt-2.5 text-[6px] text-muted-foreground">
+          {uiText("oneStoryReadyNext")}
         </div>
       </div>
     </div>

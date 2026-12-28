@@ -67,7 +67,7 @@ export function MealSection(props: MealSectionProps) {
             const detailId = item.detail ? `${id}-quantity-${index}` : undefined;
             return (
               <li
-                className="flex min-h-11 items-center justify-between gap-sm px-md py-sm font-medium @min-[56rem]:py-md"
+                className="flex min-h-11 items-center justify-between gap-sm px-md py-sm font-medium @4xl:py-md"
                 key={item.id}
               >
                 {logged ? (

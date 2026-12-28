@@ -51,7 +51,7 @@ export function LibraryPreviewSlot({ locale }: { locale: Locale }) {
     observer.observe(node);
     return () => observer.disconnect();
   }, [ready]);
-  const pending = <div aria-hidden="true" className="min-h-[720px]" ref={placeholder} />;
+  const pending = <div aria-hidden="true" className="min-h-180" ref={placeholder} />;
   return (
     <div className="scroll-mt-24" ref={results} tabIndex={-1}>
       {ready ? (

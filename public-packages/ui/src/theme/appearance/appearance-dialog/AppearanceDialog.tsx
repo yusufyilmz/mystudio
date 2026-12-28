@@ -53,7 +53,7 @@ export function AppearanceDialog({
           )
         }
         bodyClassName="min-h-0 overflow-y-auto overscroll-contain rounded-none bg-transparent p-0 pr-xs"
-        className="max-h-[min(85dvh,48rem)] overflow-hidden [&>[data-slot=dialog-actions]]:shrink-0 [&>[data-slot=dialog-actions]]:justify-start"
+        className="max-h-[min(85dvh,48rem)] overflow-hidden *:data-[slot=dialog-actions]:shrink-0 *:data-[slot=dialog-actions]:justify-start"
         closeLabel={text.close}
         description={description}
         size={viewport === "compact" ? "md" : "lg"}

@@ -10,7 +10,8 @@ export function UiText({
 }: {
   group: string;
   message: string;
-  english: string;
+  /** English fallback for a custom message outside the UI catalog. */
+  english?: string;
 }) {
   return useUiText(group)(message, english);
 }

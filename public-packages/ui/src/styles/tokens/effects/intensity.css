@@ -236,7 +236,7 @@
   --effect-mask-position: 50%;
   --effect-mask-feather: 55%;
   --effect-motion-duration: var(--transition-slow);
-  --effect-motion-easing: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --effect-motion-easing: var(--easing-bouncy);
   --effect-motion-delay: 100ms;
   --effect-motion-stagger: 120ms;
   --effect-motion-translate: 12px;
@@ -249,6 +249,11 @@
   --effect-spring-stiffness: 140;
   --effect-spring-damping: 14;
   --effect-spring-mass: 1;
+}
+
+/* Re-resolve on a nested perspective scope even when it inherits its intensity preset. */
+[data-perspective] {
+  --effect-motion-perspective: var(--perspective, 800px);
 }
 
 /* Individual values override the preset on this element and inherit down its subtree.
@@ -392,7 +397,46 @@
 [data-effect-allow-continuous="0"] {
   --effect-allow-continuous: 0;
 }
-/* Continuous loops switched off for a scope stay off inside it. */
+/* Typed attr() is optional. The supported multipliers also work without it. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports not (opacity: attr(data-effect-glow-opacity type(<percentage>))) {
+    [data-effect-duration-multiplier="0.5"] {
+      --effect-duration-multiplier: 0.5;
+    }
+    [data-effect-duration-multiplier="1"] {
+      --effect-duration-multiplier: 1;
+    }
+    [data-effect-duration-multiplier="1.5"] {
+      --effect-duration-multiplier: 1.5;
+    }
+    [data-effect-distance-multiplier="0.5"] {
+      --effect-distance-multiplier: 0.5;
+    }
+    [data-effect-distance-multiplier="1"] {
+      --effect-distance-multiplier: 1;
+    }
+    [data-effect-distance-multiplier="1.5"] {
+      --effect-distance-multiplier: 1.5;
+    }
+  }
+}
+
+/* An explicit accessibility limit survives nested opt-ins, including a portal under the root. */
+[data-effect-duration-multiplier="0"],
+[data-effect-duration-multiplier="0"] [data-effect-duration-multiplier] {
+  --effect-duration-multiplier: 0;
+}
+[data-effect-distance-multiplier="0"],
+[data-effect-distance-multiplier="0"] [data-effect-distance-multiplier] {
+  --effect-distance-multiplier: 0;
+}
+[data-effect-allow-pointer-effects="0"] [data-effect-allow-pointer-effects="1"] {
+  --effect-allow-pointer-effects: 0;
+}
+[data-effect-allow-parallax="0"] [data-effect-allow-parallax="1"] {
+  --effect-allow-parallax: 0;
+}
+
 [data-effect-allow-continuous="0"] [data-effect-allow-continuous="1"] {
   --effect-allow-continuous: 0;
 }

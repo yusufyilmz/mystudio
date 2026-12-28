@@ -44,11 +44,8 @@ export function Marquee({
 }: MarqueeProps) {
   const uiText = useUiText("marquee");
   const pauseLabel =
-    pauseLabelProp === undefined
-      ? uiText("pauseLabel", "Pause {label}", { label })
-      : pauseLabelProp;
-  const playLabel =
-    playLabelProp === undefined ? uiText("playLabel", "Play {label}", { label }) : playLabelProp;
+    pauseLabelProp === undefined ? uiText("pauseLabel", { label }) : pauseLabelProp;
+  const playLabel = playLabelProp === undefined ? uiText("playLabel", { label }) : playLabelProp;
 
   const [paused, setPaused] = useState(false);
   const Icon = paused ? Play : Pause;

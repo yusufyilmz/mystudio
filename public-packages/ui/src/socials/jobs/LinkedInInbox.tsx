@@ -22,52 +22,45 @@ export function LinkedInInbox({
     <>
       <Card>
         <CardHeader>
-          <CardTitle>{uiText("forwardLinkedinJobAlerts", "Forward LinkedIn job alerts")}</CardTitle>
+          <CardTitle>{uiText("forwardLinkedinJobAlerts")}</CardTitle>
         </CardHeader>
         <CardContent className="grid min-w-0 gap-4">
           {inbox.address ? (
             <>
               <Label>
-                {uiText("privateForwardingAddress", "Private forwarding address")}
+                {uiText("privateForwardingAddress")}
                 <Input readOnly value={inbox.address} />
               </Label>
-              <p>
-                {uiText(
-                  "forwardingHelp",
-                  "Use the same verified email address you use to sign in. Enable email alerts on LinkedIn, then forward an alert. A forwarding rule can be used if your relay verifies the forwarding account.",
-                )}
-              </p>
+              <p>{uiText("forwardingHelp")}</p>
               <div className="flex flex-wrap items-center gap-2">
                 <Button disabled={busy} onClick={() => actions.onRefresh()} variant="outline">
-                  {uiText("checkAlerts", "Check for alerts")}
+                  {uiText("checkAlerts")}
                 </Button>
                 <Button
                   disabled={busy}
                   onClick={() => actions.onForwardingChange(false)}
                   variant="outline"
                 >
-                  {uiText("disableForwarding", "Disable forwarding")}
+                  {uiText("disableForwarding")}
                 </Button>
               </div>
             </>
           ) : (
             <Button disabled={busy} onClick={() => actions.onForwardingChange(true)}>
-              {uiText("createForwardingAddress", "Create forwarding address")}
+              {uiText("createForwardingAddress")}
             </Button>
           )}
         </CardContent>
       </Card>
-      {!inbox.jobs.length && (
-        <p>{uiText("noLinkedinJobsAre", "No LinkedIn jobs are waiting for review.")}</p>
-      )}
+      {!inbox.jobs.length && <p>{uiText("noLinkedinJobsAre")}</p>}
       {inbox.jobs.map((job) => (
         <Card key={job.id}>
           <CardHeader>
-            <CardTitle>{job.title || uiText("linkedinJob", "LinkedIn job")}</CardTitle>
+            <CardTitle>{job.title || uiText("linkedinJob")}</CardTitle>
           </CardHeader>
           <CardContent className="grid min-w-0 gap-4">
             <Button href={job.url} rel="noopener noreferrer" target="_blank" variant="outline">
-              {uiText("viewOriginalListing", "View original listing")}
+              {uiText("viewOriginalListing")}
             </Button>
             <form
               className="grid min-w-0 gap-4"
@@ -78,34 +71,31 @@ export function LinkedInInbox({
               }}
             >
               <Label>
-                {uiText("jobTitle", "Job title")}
+                {uiText("jobTitle")}
                 <Input defaultValue={job.title} maxLength={180} name="title" required />
               </Label>
               <Label>
-                {uiText("company", "Company")}
+                {uiText("company")}
                 <Input maxLength={180} name="company" />
               </Label>
               <Label>
-                {uiText("location", "Location")}
+                {uiText("location")}
                 <Input maxLength={180} name="location" />
               </Label>
               <Label>
-                {uiText(
-                  "requirementsCvMatchingOptional",
-                  "Requirements for CV matching (optional)",
-                )}
+                {uiText("requirementsCvMatchingOptional")}
                 <Input maxLength={2000} name="description" rows={3} textarea />
               </Label>
               <div className="flex flex-wrap items-center gap-2">
                 <Button disabled={busy} type="submit">
-                  {uiText("saveMatch", "Save and match")}
+                  {uiText("saveMatch")}
                 </Button>
                 <Button
                   disabled={busy}
                   onClick={() => actions.onDiscardAlert(job.id)}
                   variant="outline"
                 >
-                  {uiText("discard", "Discard")}
+                  {uiText("discard")}
                 </Button>
               </div>
             </form>

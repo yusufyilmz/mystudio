@@ -79,8 +79,7 @@ export function Toast({
   ...props
 }: ToastProps) {
   const uiText = useUiText("toast");
-  const closeLabel =
-    closeLabelProp === undefined ? uiText("closeLabel", "Dismiss") : closeLabelProp;
+  const closeLabel = closeLabelProp === undefined ? uiText("closeLabel") : closeLabelProp;
 
   const Icon = icons[type ?? "info"];
   const isDanger = type === "danger";

@@ -7,7 +7,8 @@ import { Command, Option } from "commander";
 
 import { pullRequestBase } from "../repository/pr/base.ts";
 import { sourceFiles } from "../shared/filesystem/source-files.ts";
-import { createCliLogger, writeJson } from "../shared/logger/log.ts";
+import { writeCommandReport } from "../shared/logger/command-report.ts";
+import { createCliLogger } from "../shared/logger/log.ts";
 import { repoRoot } from "../shared/repository/repository.ts";
 import { readSettings } from "../shared/settings.ts";
 import {
@@ -255,8 +256,7 @@ new Command("devtools check conventions")
       const errors = filtered.filter((issue) => issue.severity === "error").length;
       const warnings = filtered.filter((issue) => issue.severity === "warning").length;
       const infos = filtered.filter((issue) => issue.severity === "info").length;
-      if (options.json) writeJson(filtered);
-      else {
+      if (!writeCommandReport(filtered, { findings: filtered, legacyJson: options.json })) {
         for (const issue of filtered) {
           const message = `${issue.file}: ${issue.rule}: ${issue.message}`;
           if (issue.severity === "error") log.error(message);

@@ -276,6 +276,55 @@ export const Still: Story = {
   ],
 };
 
+export const RootMotionOptOut: Story = {
+  args: { variant: "tinted" },
+  play: async ({ canvas }) => {
+    const strip = canvas.getByRole("region", { name: "Design services" });
+    const items = strip.querySelector('[data-slot="marquee-items"]:not([data-marquee-copy])');
+    if (!items) throw new Error("Missing the marquee items");
+    await expect(strip).toHaveAttribute("data-effect-allow-continuous", "0");
+    await expect(getComputedStyle(items).flexWrap).toBe("wrap");
+    await expect(canvas.queryByRole("button", { name: "Pause Design services" })).toBeNull();
+  },
+  render: (args) => <Marquee {...args} data-effect-allow-continuous="0" />,
+};
+
+export const ScopedDuration: Story = {
+  decorators: [
+    (Story) => (
+      <div className="[--marquee-duration:27s]">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const track = canvas
+      .getByRole("region", { name: "Design services" })
+      .querySelector("[data-marquee]");
+    if (!track) throw new Error("Missing marquee track");
+    await expect(getComputedStyle(track).getPropertyValue("--marquee-duration").trim()).toBe("27s");
+  },
+};
+
+export const ZeroDuration: Story = {
+  decorators: [
+    (Story) => (
+      <div data-effect-duration-multiplier="0">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const strip = canvas.getByRole("region", { name: "Design services" });
+    const first = strip.querySelector('[data-slot="marquee-items"]');
+    const copy = strip.querySelector("[data-marquee-copy]");
+    if (!first || !copy) throw new Error("Missing marquee items");
+    await expect(getComputedStyle(first).flexWrap).toBe("wrap");
+    await expect(getComputedStyle(copy).display).toBe("none");
+    await expect(canvas.queryByRole("button", { name: "Pause Design services" })).toBeNull();
+  },
+};
+
 export const SlowCards: Story = {
   args: {
     children: services.map((name) => (

@@ -18,17 +18,6 @@ export type NotificationsProps = Omit<ActivityPanelProps, "copy" | "icon"> & {
   copy?: Partial<ActivityPanelCopy>;
 };
 
-const defaultCopy: ActivityPanelCopy = {
-  emptyDescription: "You are all caught up. New activity will appear here.",
-  emptyTitle: "No notifications yet",
-  errorDescription: "We could not load your activity. Please try again.",
-  heading: "Notifications",
-  loading: "Loading notifications",
-  seeAll: "See all notifications",
-  settings: "Notification settings",
-  triggerLabel: "Notifications",
-};
-
 /**
  * A bell trigger and its panel of recent notifications. The unread dot and the
  * trigger's label both state the unread count.
@@ -39,14 +28,14 @@ export function Notifications({ copy, ...props }: NotificationsProps) {
     <ActivityPanel
       {...props}
       copy={{
-        emptyDescription: uiText("emptyDescription", defaultCopy.emptyDescription),
-        emptyTitle: uiText("emptyTitle", defaultCopy.emptyTitle),
-        errorDescription: uiText("errorDescription", defaultCopy.errorDescription),
-        heading: uiText("heading", defaultCopy.heading),
-        loading: uiText("loading", defaultCopy.loading),
-        seeAll: uiText("seeAll", defaultCopy.seeAll),
-        settings: uiText("settings", defaultCopy.settings),
-        triggerLabel: uiText("triggerLabel", defaultCopy.triggerLabel),
+        emptyDescription: uiText("emptyDescription"),
+        emptyTitle: uiText("emptyTitle"),
+        errorDescription: uiText("errorDescription"),
+        heading: uiText("heading"),
+        loading: uiText("loading"),
+        seeAll: uiText("seeAll"),
+        settings: uiText("settings"),
+        triggerLabel: uiText("triggerLabel"),
         ...copy,
       }}
       icon={<Bell />}

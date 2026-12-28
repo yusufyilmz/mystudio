@@ -62,12 +62,9 @@ export function FooterPlatform({
   homeHref?: string;
 }) {
   const uiText = useUiText("footer");
-  const actionLabel =
-    actionLabelProp === undefined ? uiText("actionLabel", "Create your website") : actionLabelProp;
+  const actionLabel = actionLabelProp === undefined ? uiText("actionLabel") : actionLabelProp;
   const description =
-    descriptionProp === undefined
-      ? uiText("buildOwnWebsiteMystudio", "Build your own website with MyStudio.")
-      : descriptionProp;
+    descriptionProp === undefined ? uiText("buildOwnWebsiteMystudio") : descriptionProp;
 
   return (
     <div className="col-span-2 flex flex-col gap-md sm:col-span-1">
@@ -105,27 +102,44 @@ function FooterNavigation({
   columns,
   label,
   platform,
+  themed,
 }: {
   columns: readonly FooterLinkGroup[];
   label: string;
   platform?: ReactNode;
+  themed: boolean;
 }) {
   const Grid = columns.length ? "nav" : "div";
   return (
     <Grid
       aria-label={columns.length ? label : undefined}
-      className="grid w-full max-w-2xl grid-cols-2 gap-x-(--spacing-lg) gap-y-(--spacing-xl) sm:grid-cols-3"
+      className={cn(
+        "grid w-full max-w-2xl grid-cols-2 gap-x-(--spacing-lg) gap-y-(--spacing-xl) sm:grid-cols-3",
+        themed && "max-w-3xl",
+      )}
     >
       {columns.map(({ title, links }) => (
         <div className="flex flex-col gap-md" key={title}>
-          <h2 className="text-xs font-semibold tracking-wider text-foreground uppercase">
+          <h2
+            className={cn(
+              "font-semibold wrap-anywhere",
+              themed
+                ? "text-sm text-[var(--brand-highlight,var(--foreground))]"
+                : "text-xs tracking-wider text-foreground uppercase",
+            )}
+          >
             {title}
           </h2>
           <ul className="m-0 flex list-none flex-col gap-sm p-0">
             {links.map(({ external, href, id, label: linkLabel, linkAs: Link = "a" }) => (
               <li key={id ?? href}>
                 <Link
-                  className="inline-flex items-center gap-xs text-sm text-muted-foreground transition-colors motion-duration-fast hover:text-foreground"
+                  className={cn(
+                    "inline-flex items-center gap-xs text-sm wrap-anywhere transition-colors motion-duration-fast",
+                    themed
+                      ? "min-h-8 text-foreground underline-offset-4 hover:underline"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
                   href={href}
                   rel={external ? "noopener noreferrer" : undefined}
                   target={external ? "_blank" : undefined}
@@ -175,6 +189,7 @@ function renderTopRow(
     navigationLabel,
     platform,
     profile,
+    surface,
     viewport,
   }: Pick<
     FooterProps,
@@ -189,16 +204,17 @@ function renderTopRow(
     | "navigationLabel"
     | "platform"
     | "profile"
+    | "surface"
   > & { viewport: FooterViewport },
   uiText: ReturnType<typeof useUiText>,
 ) {
   const text = {
-    contact: uiText("contact", "Contact"),
-    createCv: uiText("createCv", "Create your CV"),
-    explore: uiText("explore", "Explore"),
-    footer: uiText("footer", "Thoughtfully built. Always evolving."),
-    footerNavigation: uiText("footerNavigation", "Footer navigation"),
-    website: uiText("website", "Website"),
+    contact: uiText("contact"),
+    createCv: uiText("createCv"),
+    explore: uiText("explore"),
+    footer: uiText("footer"),
+    footerNavigation: uiText("footerNavigation"),
+    website: uiText("website"),
     ...labels,
   };
   const portfolioGroups = profile
@@ -224,6 +240,7 @@ function renderTopRow(
       columns={columns}
       label={navigationLabel ?? text.footerNavigation}
       platform={platform}
+      themed={surface === "themed"}
     />
   );
   return (
@@ -264,10 +281,12 @@ export function Footer({
   platform,
   profile,
   settings,
+  surface,
   viewport = "desktop",
   ...props
 }: FooterProps) {
   const uiText = useUiText("footer");
+  const themed = surface === "themed";
   if (asChild) {
     return (
       <Slot.Root {...props} className={className}>
@@ -289,6 +308,7 @@ export function Footer({
       navigationLabel,
       platform,
       profile,
+      surface,
       viewport,
     },
     uiText,
@@ -328,12 +348,24 @@ export function Footer({
       className={cn(
         "flex min-w-0 flex-col bg-transparent text-foreground",
         shellClasses[viewport],
+        // Resolve palette fallbacks before overriding the semantic roles on the content.
+        themed &&
+          "bg-[var(--footer-surface,var(--card))] [--footer-ui-background:var(--footer-surface,var(--card))] [--footer-ui-text:var(--footer-text,var(--foreground))] [--footer-ui-subtle:var(--footer-subtle,var(--muted-foreground))] [--footer-ui-border:var(--footer-border,var(--border))]",
         className,
       )}
       data-viewport={viewport}
     >
-      {contentClassName ? (
-        <div className={cn("flex min-w-0 flex-col gap-[inherit]", contentClassName)}>{content}</div>
+      {contentClassName || themed ? (
+        <div
+          className={cn(
+            "flex min-w-0 flex-col gap-[inherit]",
+            themed &&
+              "[--foreground:var(--footer-ui-text)] [--muted-foreground:var(--footer-ui-subtle)] [--border:var(--footer-ui-border)] [--muted:color-mix(in_srgb,var(--footer-ui-text)_12%,var(--footer-ui-background))]",
+            contentClassName,
+          )}
+        >
+          {content}
+        </div>
       ) : (
         content
       )}

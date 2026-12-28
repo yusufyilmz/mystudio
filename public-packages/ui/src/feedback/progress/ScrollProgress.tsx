@@ -38,7 +38,7 @@ export function ScrollProgress({ className, position = "top" }: ScrollProgressPr
     >
       <div
         className={cn(
-          "h-[2px] forced-colors:border-t-2",
+          "h-0.5 forced-colors:border-t-2",
           accentLine,
           position === "bottom" && "absolute inset-x-0 bottom-0",
         )}

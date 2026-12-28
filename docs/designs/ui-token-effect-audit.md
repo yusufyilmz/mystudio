@@ -1,5 +1,7 @@
 # UI token, effect and shadow audit
 
+For a package-wide review, start with the [shared UI theme audit plan](ui-theme-audit-plan.md). It covers Figma parity, provider behavior and typed settings before the component review.
+
 Use this plan for one component, family, composition or category at a time. Start with **reuse**, then check the owning surface, its nested parts and a real use of the component. Forms was the first category reviewed on December 12, 2026.
 
 `pnpm check:ui-effects` compares current components against the [saved component effects](../../.config/ui-effects-component-baseline.json) from the previous library. Keep this baseline fixed when updating current styles.
@@ -106,7 +108,7 @@ Use the [shared appearance lists and types](../../public-packages/ui/src/theme/v
 
 ### Effects and motion inputs
 
-Compare the live [Effect Variables & Motion Preferences](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mydevstudio?node-id=3168-35248), `effectGroups`, `effectOptions`, [DESIGN.md values and units](../../DESIGN.md#effects-and-motion-variables) and [Effects Showcase](http://localhost:6006/?path=/story/ui-effects-effects-showcase--default). Recount when these sources change.
+Compare the live [Effect Variables & Motion Preferences](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mydevstudio?node-id=3168-35248), `effectGroups`, `effectOptions`, [DESIGN.md values and units](theme-reference.md#effects-and-motion-variables) and [Effects Showcase](http://localhost:6006/?path=/story/ui-effects-effects-showcase--default). Recount when these sources change.
 
 The December 12 check found 46 configurable inputs in 11 groups. For each suffix below, check **both** `--effect-<suffix>` and `data-effect-<suffix>`. For example, `data-effect-glow-blur="14px"` overrides `--effect-glow-blur` locally. Test one value at a time against the recipe that consumes it.
 
@@ -132,13 +134,13 @@ Check only relevant recipes. A Figma WEB binding alone does not establish a save
 
 | Source | Values to trace |
 | --- | --- |
-| [Shared recipe values](../../DESIGN.md#shared-recipe-values) | `--effect-glass-color`, `--effect-glass-border-color`, `--effect-gradient-start`, `--effect-gradient-end`, `--effect-beam-duration`, `--effect-beam-track-opacity`, `--effect-beam-rest-angle`, `--effect-shine-angle`, `--effect-shine-strength`, `--effect-shine-duration`, `--effect-shine-easing`, `--effect-shine-color`, `--effect-iridescent-angle`. These 13 have no individual saved preference. |
+| [Shared recipe values](theme-reference.md#shared-recipe-values) | `--effect-glass-color`, `--effect-glass-border-color`, `--effect-gradient-start`, `--effect-gradient-end`, `--effect-beam-duration`, `--effect-beam-track-opacity`, `--effect-beam-rest-angle`, `--effect-shine-angle`, `--effect-shine-strength`, `--effect-shine-duration`, `--effect-shine-easing`, `--effect-shine-color`, `--effect-iridescent-angle`. These 13 have no individual saved preference. |
 | Effects / Surfaces | `--floating-glass-*` including highlight and shadow layers, `--button-glow-*`, `--background-pattern-dot-*`, `--background-pattern-grid-spacing`, `--background-pattern-line-width`, `--background-effect-wash-duration`, `--text-gradient-duration`, `--marquee-duration`, `--crossfade-duration` |
 | Effects / Background effect, Background image, Lighting and Mask | `--background-effect-tint`, `--background-effect-tint-soft`, `--background-effect-tint-fade`, `--background-effect-detail`, `--background-image-opacity`, `--background-image-duration`, `--lighting-strength`, `--lighting-falloff`, `--mask-solid`, `--mask-clear` |
 | Motion / Timing scale and Easing preference | `--transition-fast`, `--transition-base`, `--transition-medium`, `--transition-smooth`, `--transition-slow` (150, 200, 300, 400, 500ms), `--easing-standard`, `--easing-emphasized`, `data-ease` and `--ease-in-out` |
 | Motion / Transition preference and Animation preference | `data-transition`, `--transition-duration`, `--transition-ease`, `--motion-scale` for functional motion. `data-animation`, `--anim-speed`, `--anim-ease`, `--motion-decor` for decoration. The transform scale `--effect-motion-scale` serves a different purpose. |
 
-**December 12 reconciliation.** The 56 intensity and nine accessibility variables include 46 editable settings and 15 other WEB bindings. Four have no WEB binding (shadow X offset, reduced-motion flag and two preview switches). The shared [ambient color](../../DESIGN.md#ambient-shadow) resolves foreground and opacity once. `--spacing-section-gutter-compact` follows density at 16/20/24px. Use it only where Figma binds that gutter. The Compact Section master uses `spacing/lg`.
+**December 12 reconciliation.** The 56 intensity and nine accessibility variables include 46 editable settings and 15 other WEB bindings. Four have no WEB binding (shadow X offset, reduced-motion flag and two preview switches). The shared [ambient color](theme-reference.md#ambient-shadow) resolves foreground and opacity once. `--spacing-section-gutter-compact` follows density at 16/20/24px. Use it only where Figma binds that gutter. The Compact Section master uses `spacing/lg`.
 
 ## 4. Effects in code
 

@@ -39,7 +39,7 @@ export function Brand({
     >
       {kind !== "portfolio" ? <BrandMark className="size-8 shrink-0 text-primary" /> : null}
       {kind === "platform" ? (
-        <span className="truncate text-[length:calc(1.1875rem*var(--text-scale))] leading-none font-semibold tracking-tighter text-foreground">
+        <span className="truncate text-[calc(1.1875rem*var(--text-scale))] leading-none font-semibold tracking-tighter text-foreground">
           {label === "mystudio." ? (
             <>
               mydev<span className="font-normal">studio</span>
@@ -51,7 +51,7 @@ export function Brand({
         </span>
       ) : null}
       {kind === "portfolio" ? (
-        <span className="truncate text-[length:calc(2rem*var(--text-scale))] leading-none font-bold tracking-tight text-foreground">
+        <span className="truncate text-[calc(2rem*var(--text-scale))] leading-none font-bold tracking-tight text-foreground">
           {initials}
         </span>
       ) : null}

@@ -101,7 +101,7 @@ function SetupProgress({ active }: { active: number }) {
       </Button>
       <ol
         aria-label="Setup progress"
-        className="m-0 flex w-full list-none flex-nowrap overflow-x-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="m-0 flex w-full list-none flex-nowrap overflow-x-auto px-3 scrollbar-none [&::-webkit-scrollbar]:hidden"
         onScroll={readEdges}
         ref={list}
       >

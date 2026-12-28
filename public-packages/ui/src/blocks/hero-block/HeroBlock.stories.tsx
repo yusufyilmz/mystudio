@@ -4,6 +4,7 @@ import { expect } from "storybook/test";
 import { StoryGallery } from "../../__mocks__/StoryGallery";
 import { Button } from "../../actions/button";
 import { Media } from "../../displays/media";
+import { ThemeScopeProvider } from "../../theme/providers/theme-scope";
 import { HeroBlock } from "./HeroBlock";
 
 const visual = <Media imageUrl="/examples/atlas-interface.svg" title="Atlas interface" />;
@@ -91,7 +92,19 @@ export const AllVariants: Story = {
   ),
 };
 
-export const OrbitFoldedLight: Story = { args: { layout: "hero-orbit", light: "fold" } };
+export const OrbitFoldedLight: Story = {
+  args: { layout: "hero-orbit", light: "fold" },
+  play: async ({ canvasElement }) => {
+    const backdrop = canvasElement.querySelector(".hero-orbit-backdrop");
+    if (!backdrop) throw new Error("Missing orbit backdrop");
+    await expect(backdrop.querySelector('[data-background-effect="aurora"]')).toBeNull();
+  },
+  render: (args) => (
+    <ThemeScopeProvider appearance={{ effect: "aurora" }}>
+      <HeroBlock {...args} />
+    </ThemeScopeProvider>
+  ),
+};
 
 export const Orbit: Story = {
   args: {
@@ -120,4 +133,30 @@ export const OrbitTypedHeadline: Story = {
     await expect(title.closest("header")).toHaveAttribute("data-page-heading", "landing");
     await expect(title).toHaveStyle({ fontWeight: "550" });
   },
+};
+
+export const ScopeMotion: Story = {
+  args: Orbit.args,
+  play: async ({ canvasElement }) => {
+    const active = canvasElement.querySelector(".hero-orbit-copy > :not(h1, h2)");
+    const quiet = canvasElement.querySelector(
+      '[data-animation="none"] .hero-orbit-copy > :not(h1, h2)',
+    );
+    if (!active || !quiet) throw new Error("Missing animated block");
+    await expect(getComputedStyle(quiet).animationName).toBe("none");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    await expect(getComputedStyle(active).animationName).toBe(
+      reduced ? "none" : "hero-orbit-enter",
+    );
+  },
+  render: (args) => (
+    <div>
+      <HeroBlock {...args} />
+      <ThemeScopeProvider appearance={{ animation: "none" }}>
+        <ThemeScopeProvider appearance={{ animation: "smooth" }}>
+          <HeroBlock {...args} headingId="quiet-heading" />
+        </ThemeScopeProvider>
+      </ThemeScopeProvider>
+    </div>
+  ),
 };

@@ -2,38 +2,21 @@
 
 Original design approved 2026-12-24. Updated for route layouts in DevStudio.
 
-## Why
-
-Every app should be built the same way: MyStudio's public pages, Studio, published sites, MyDevPortfolio, and later apps such as Mezatonline and a fitness app. The model is [magic-portfolio's root layout](https://github.com/once-ui-system/magic-portfolio/blob/main/src/app/layout.tsx): one place draws the document, providers, background, header, `<main>` and footer. Pages return content only.
-
-## Goals
-
-- One document per app and one shared page frame per route.
-- Exactly one `<main>` on every page. No page or renderer draws its own.
-- Header and footer are props. Leave one out and it is not drawn.
-
-## Not goals
-
-- No `variant="platform" | "studio"`.
-- No new header or footer design.
-- Mezatonline and the fitness app are not built here.
-
-## Must never happen
-
-- MyStudio's header or footer on a user's published site or custom domain.
-- A Studio header showing stale account or site data after navigation.
-- Two `<main>` elements on one page.
-
-## Constraints
-
-- `@mystudio/ui` is published and never imports `@internal/*`.
-- A Next root layout does not re-render on client navigation.
-- Page metadata stays in `page.tsx` and `layout.tsx`. Only JSON-LD can be a component.
-- Removing the old layouts is a major release of `@mystudio/ui`, which is accepted.
-
 ## Layout ownership
 
-Use `PageLayout` when the whole app has one layout. When routes need different navigation, keep `PageShell` at the root and use `PageFrame` in the route layouts. Both use the same landmarks and effects. Reserve parallel routes for independent navigation such as sign-in and chat dialogs.
+Choose the frame based on whether navigation changes between routes. In both cases the frame owns the skip link and the only `<main>`. Pages supply content and set its width.
+
+| App structure | Root layout | Route layout | Example |
+| --- | --- | --- | --- |
+| The same navigation across the app | Wrap `PageLayout` in `PageProviders`. Pass the header and footer once. | Return the page content inside the existing frame. | [DevPortfolio root](../../apps/devportfolio/src/app/layout.tsx) |
+| Different navigation for public pages, the editor and published sites | Keep the document and providers in [AppLayout](../../apps/devstudio/src/components/layout/AppLayout.tsx) with `PageShell`. | Use [RouteFrame](../../apps/devstudio/src/components/layout/RouteFrame.tsx) to supply `PageFrame` with the current header and footer. | [DevStudio route map](#devstudio) |
+
+### Check a new route
+
+- Follow the route from the root to the page. A [PageLayout](../../public-packages/ui/src/layout/page-shell/PageLayout.tsx) already includes a shell and frame. Nesting another frame duplicates landmarks.
+- Omit the platform header and footer on published sites, custom domains and full-screen previews. Keep host-specific navigation and account data in the app. The public package cannot depend on `@internal/*`.
+- Navigate between accounts or sites without a full reload and check the active title and navigation. The root layout persists across client navigation.
+- Reserve parallel routes for independent navigation such as sign-in and chat dialogs. Keep metadata in `page.tsx` or `layout.tsx`. JSON-LD may live in a component.
 
 ## The component
 

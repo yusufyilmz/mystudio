@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { borderEffects } from "./effect-presets";
 import { cleanThemePreferences } from "./preferences";
+import { updateAppearance } from "./update";
 
 describe("cleanThemePreferences", () => {
   it("offers only distinct edges and upgrades saved background borders", () => {
@@ -25,6 +26,7 @@ describe("cleanThemePreferences", () => {
         "effect-allow-parallax": true,
         "effect-glass-opacity": "20px",
         "effect-glow-color": "url(example)",
+        "effect-motion-duration": "8px",
       }),
     ).toEqual(saved);
   });
@@ -44,5 +46,24 @@ describe("cleanThemePreferences", () => {
       radius: "square",
       spacing: "spacious",
     });
+  });
+});
+
+it("keeps zero motion limits when changing theme without retaining cosmetic settings", () => {
+  expect(
+    updateAppearance(
+      {
+        "effect-distance-multiplier": "0",
+        "effect-duration-multiplier": "0",
+        "effect-glow-blur": "8px",
+        "effect-pattern-opacity": "0%",
+      },
+      "theme",
+      "paper",
+    ),
+  ).toEqual({
+    "effect-distance-multiplier": "0",
+    "effect-duration-multiplier": "0",
+    theme: "paper",
   });
 });

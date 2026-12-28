@@ -62,7 +62,7 @@ export const Saving: Story = { args: { saving: true }, globals: { mode: "dark", 
 export const SaveFailed: Story = {
   decorators: [
     (Story) => (
-      <div className="mx-auto max-w-[22rem]">
+      <div className="mx-auto max-w-88">
         <Story />
       </div>
     ),

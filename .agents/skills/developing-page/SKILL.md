@@ -1,11 +1,15 @@
 ---
 name: developing-page
-description: "Use when adding or restructuring a page, choosing PageState or ViewState for loading, errors, 404s, empty results or custom messages, setting a page width, heading or background, building an app's root layout or AppLayout, configuring PageLayout, PageFrame, PageProviders or JSON-LD, a site header or footer, adding page effects such as confetti, scroll progress or a mouse glow, or replacing hand-written main and header markup, in Studio, product pages, public sites or another app that uses @mystudio/ui."
+description: "Use when adding or restructuring a page, choosing PageState or ViewState for loading, errors, 404s, empty results or custom messages, setting a page width, heading or background, building an app's root layout or AppLayout, configuring PageLayout, PageShell, PageFrame, PageMain, PageProviders or JSON-LD, a site header or footer, adding page effects such as confetti, scroll progress or a mouse glow, or replacing hand-written main and header markup, in Studio, product pages, public sites or another app that uses @mystudio/ui."
 ---
 
 # Develop a page
 
-Use `PageLayout` in the root or combine a root `PageShell` with one `PageFrame` in a route layout. Pages render their content alone.
+Trace the root and every parent layout before adding a wrapper. Use one `PageProviders` for context. Choose one composition from `@mystudio/ui/page-shell` for the active page.
+
+- For shared navigation, render `PageLayout` once at the root. It combines `PageShell` and `PageFrame`.
+- For different route frames, render one root `PageShell` and one active `PageFrame` in the route tree. Nested layouts and parallel slots reuse that frame.
+- Inside the frame, use the host's content wrapper or `PageMain` only if the parent has not supplied spacing. `PageMain` renders a div. Full-width sections can own their spacing.
 
 ## Name the job
 
@@ -25,6 +29,8 @@ Then open a reference only when the task needs it:
 | Add a background, light, scroll, pointer, navigator, confetti or marquee effect | [Backgrounds and effects](references/backgrounds-and-effects.md) |
 
 Find a page component's import and story in the catalog of the `using-mystudio-ui` skill, or in the installed package's types. Take spacing, backgrounds and heading styles from the [design guide](../../../DESIGN.md).
+
+For page chrome, check shared options and existing callers first. Keep routing, labels and session decisions in thin app adapters. Add missing reusable behaviors and variants to the UI package. Style chrome through public props and tokens.
 
 ## Who renders what
 

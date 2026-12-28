@@ -20,6 +20,6 @@ describe("NavigationMenuPanel", () => {
     expect(panel?.children).toHaveLength(2);
     expect(panel?.className).toContain("lg:divide-x");
     // Rounded columns would curl the ends of the divider.
-    expect(panel?.className).toContain("[&>*]:rounded-none");
+    expect(panel?.className).toContain("*:rounded-none");
   });
 });

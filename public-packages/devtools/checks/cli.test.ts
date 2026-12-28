@@ -174,6 +174,7 @@ describe("workspace verification scripts", () => {
         "//#check:docs:format",
         "//#lint:docs",
         "//#check:security",
+        "//#check:security:scan",
         "//#check:secrets",
         "//#verify:types",
         "//#verify:tests",
@@ -192,6 +193,7 @@ describe("workspace verification scripts", () => {
     expect(scripts["typecheck:affected"]).toBe("turbo run typecheck --affected --continue");
     expect(turboConfig.global.ui).toBe("tui");
     expect(turboConfig.tasks["//#check:security"].cache).toBe(false);
+    expect(turboConfig.tasks["//#check:security:scan"].cache).toBe(false);
     expect(turboConfig.tasks["//#check:secrets"].cache).toBe(false);
     expect(scripts["build:verify"]).toBe("turbo run build storybook-app#build-storybook");
     // `check` and `verify` are the only two commands a change needs.

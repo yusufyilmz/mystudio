@@ -107,13 +107,13 @@ export function CompositionSection({
     <Section
       aria-labelledby={heading ? headingId : undefined}
       className={cn(
-        "my-0 grid min-w-0 gap-lg p-0 @min-[64rem]:gap-xl",
+        "my-0 grid min-w-0 gap-lg p-0 @5xl:gap-xl",
         width === "reading" && "mx-auto w-full max-w-prose",
         width === "bleed" &&
           surface !== "card" &&
-          "px-md py-(--spacing-2xl) @min-[64rem]:px-xl @min-[64rem]:py-(--spacing-3xl)",
+          "px-md py-(--spacing-2xl) @5xl:px-xl @5xl:py-(--spacing-3xl)",
         surface === "muted" && "bg-muted",
-        surface === "card" && "rounded-xl border border-border bg-card p-md @min-[64rem]:p-lg",
+        surface === "card" && "rounded-xl border border-border bg-card p-md @5xl:p-lg",
         ((section.kind === "hero" && variant === "centered") ||
           (section.kind === "list" && centeredListVariants.has(variant))) &&
           "text-center",

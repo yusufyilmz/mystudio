@@ -254,15 +254,20 @@
 
 /* Decorative motion. Durations scale with --motion-decor; 0 turns every loop off. */
 [data-slot="agent-companion"] {
+  --agent-loop: calc(
+    var(--motion-decor, 1) *
+    var(--motion-loop, 1) *
+    var(--effect-duration-multiplier, 1)
+  );
   animation: agent-appear calc(380ms * var(--motion-decor, 1)) ease-out both;
 }
 
 [data-slot="agent-companion"][data-activity="idle"] [data-slot="agent-avatar"] {
-  animation: agent-float calc(3.6s * var(--motion-decor, 1)) ease-in-out infinite;
+  animation: agent-float calc(3.6s * var(--agent-loop)) ease-in-out infinite;
 }
 
 [data-agent="fitness"][data-activity="idle"] [data-slot="agent-avatar"] {
-  animation: agent-bounce calc(2.9s * var(--motion-decor, 1)) ease-in-out infinite;
+  animation: agent-bounce calc(2.9s * var(--agent-loop)) ease-in-out infinite;
 }
 
 [data-agent="portfolio"][data-activity="idle"] [data-slot="agent-avatar"] {
@@ -270,32 +275,32 @@
 }
 
 [data-agent="studio"][data-activity="idle"] [data-part="arm"] {
-  animation: agent-wave calc(3.6s * var(--motion-decor, 1)) ease-in-out infinite;
+  animation: agent-wave calc(3.6s * var(--agent-loop)) ease-in-out infinite;
 }
 
 [data-slot="agent-companion"] [data-part="eyes"] {
-  animation: agent-blink calc(5.4s * var(--motion-decor, 1)) ease-in-out infinite;
+  animation: agent-blink calc(5.4s * var(--agent-loop)) ease-in-out infinite;
 }
 
 [data-slot="agent-companion"][data-activity="listening"] [data-slot="agent-avatar"] {
-  animation: agent-attentive calc(2.4s * var(--motion-decor, 1)) ease-in-out infinite;
+  animation: agent-attentive calc(2.4s * var(--agent-loop)) ease-in-out infinite;
 }
 
 [data-slot="agent-companion"][data-activity="thinking"] [data-slot="agent-avatar"] {
-  animation: agent-ponder calc(2.8s * var(--motion-decor, 1)) ease-in-out infinite;
+  animation: agent-ponder calc(2.8s * var(--agent-loop)) ease-in-out infinite;
 }
 
 [data-slot="agent-companion"][data-activity="thinking"] [data-part="thoughts"] {
-  animation: agent-thought calc(1.5s * var(--motion-decor, 1)) ease-in-out infinite;
+  animation: agent-thought calc(1.5s * var(--agent-loop)) ease-in-out infinite;
 }
 
 [data-slot="agent-companion"][data-activity="writing"] [data-slot="agent-avatar"] {
-  animation: agent-attentive calc(1s * var(--motion-decor, 1)) ease-in-out infinite;
+  animation: agent-attentive calc(1s * var(--agent-loop)) ease-in-out infinite;
 }
 
 [data-slot="agent-companion"][data-activity="writing"]
   :is([data-part="pencil"], [data-part="arm"]) {
-  animation: agent-scribble calc(350ms * var(--motion-decor, 1)) ease-in-out infinite alternate;
+  animation: agent-scribble calc(350ms * var(--agent-loop)) ease-in-out infinite alternate;
 }
 
 [data-slot="agent-companion"][data-activity="happy"] [data-slot="agent-avatar"] {

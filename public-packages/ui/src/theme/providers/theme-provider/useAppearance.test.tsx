@@ -2,12 +2,14 @@
 import type { ReactNode } from "react";
 
 import { act, cleanup, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
+
+import type { AppearancePatch, EffectPreference } from "@mystudio/ui/theme/appearance";
+import { useAppearance } from "@mystudio/ui/theme/providers";
 
 import { ThemeProvider } from "./ThemeProvider";
 import { ThemeContext } from "./theme-context";
 import { createThemeStore } from "./theme-store";
-import { useAppearance } from "./useAppearance";
 
 const hostKey = { storageKey: "appearance:theme", version: 1 };
 let store = createThemeStore(hostKey);
@@ -58,6 +60,25 @@ describe("useAppearance", () => {
     act(() => result.current.setAppearanceVariables({ radius: "pill", spacing: undefined }));
 
     expect(result.current.values).toEqual({ font: "serif", radius: "pill" });
+  });
+
+  it("applies typed effect settings together and clears just the motion override", () => {
+    const { result } = mount();
+    const effects = {
+      "effect-glow-blur": "8px",
+      "effect-intensity": "subtle",
+    } satisfies Pick<AppearancePatch, EffectPreference>;
+    const quick = {
+      "effect-motion-duration": "150ms",
+    } satisfies Pick<AppearancePatch, Extract<EffectPreference, `effect-motion-${string}`>>;
+
+    expectTypeOf<"8px">().not.toExtend<AppearancePatch["effect-motion-duration"]>();
+    act(() => result.current.setAppearanceVariables({ ...effects, ...quick }));
+    expect(root().style.getPropertyValue("--effect-motion-duration")).toBe("150ms");
+
+    act(() => result.current.setAppearanceVariables({ "effect-motion-duration": undefined }));
+    expect(saved()).toEqual(effects);
+    expect(root().style.getPropertyValue("--effect-motion-duration")).toBe("");
   });
 
   it("starts fresh when the theme changes, keeping the choices made with it", () => {

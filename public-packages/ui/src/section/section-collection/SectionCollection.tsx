@@ -58,7 +58,7 @@ export function SectionCollection({
           {items.map((item) =>
             plainMasonry ? (
               <Card asChild key={item.id} layout="plain">
-                <article className="grid gap-xs p-[1.25rem]">
+                <article className="grid gap-xs p-5">
                   <h3>{item.title}</h3>
                   {item.content}
                 </article>

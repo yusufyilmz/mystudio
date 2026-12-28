@@ -39,7 +39,7 @@ export const Subscribed: Story = {
 export const IOSInstallation: Story = {
   args: { canInstall: false, requiresHomeScreen: true },
   render: (args) => (
-    <div className="max-w-[343px]">
+    <div className="max-w-85.75">
       <NotificationPreferences {...args} />
     </div>
   ),

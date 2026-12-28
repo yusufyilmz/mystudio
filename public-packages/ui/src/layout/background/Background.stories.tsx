@@ -289,6 +289,51 @@ export const Lines: Story = {
 
 export const Mask: Story = { render: () => groups.mask };
 
+export const CursorMaskPermission: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const disabled = canvas.getByLabelText("Fixed cursor mask");
+    const enabled = canvas.getByLabelText("Following cursor mask");
+    const disabledMask = disabled.querySelector<HTMLElement>('[data-mask="cursor-spotlight"]');
+    const enabledMask = enabled.querySelector<HTMLElement>('[data-mask="cursor-spotlight"]');
+    if (!disabledMask || !enabledMask) throw new Error("Missing cursor mask layer");
+
+    const move = (target: HTMLElement, pointerType: "mouse" | "touch") => {
+      const { left, top } = target.getBoundingClientRect();
+      target.dispatchEvent(
+        new PointerEvent("pointermove", { clientX: left, clientY: top, pointerType }),
+      );
+    };
+    const x = (mask: HTMLElement) => mask.style.getPropertyValue("--background-mask-x");
+
+    await expect(
+      getComputedStyle(disabledMask).getPropertyValue("--effect-allow-pointer-effects"),
+    ).toBe("0");
+    move(disabled, "mouse");
+    await expect(x(disabledMask)).toBe("50%");
+
+    move(enabled, "mouse");
+    await expect(x(enabledMask)).toBe("0%");
+    move(enabled, "touch");
+    await expect(x(enabledMask)).toBe("50%");
+
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Continue" })).toHaveFocus();
+    await expect(x(disabledMask)).toBe("50%");
+  },
+  render: () => (
+    <div className="grid gap-md sm:grid-cols-2">
+      <div data-effect-allow-pointer-effects="0">
+        <Background aria-label="Fixed cursor mask" className={frame} mask="cursor-spotlight">
+          <Button>Continue</Button>
+        </Background>
+      </div>
+      <Background aria-label="Following cursor mask" className={frame} mask="cursor-spotlight">
+        Move the pointer
+      </Background>
+    </div>
+  ),
+};
+
 export const Blur: Story = {
   play: async ({ canvasElement }) => {
     const layers = canvasElement.querySelectorAll('[data-layer="blur"]');
@@ -300,6 +345,28 @@ export const Blur: Story = {
 };
 
 export const Overlay: Story = { render: () => groups.overlay };
+
+export const ScopedPattern: Story = {
+  play: async ({ canvasElement }) => {
+    const [scoped, sibling] = canvasElement.querySelectorAll('[data-layer="pattern"]');
+    if (!scoped || !sibling) throw new Error("Missing grid layers");
+    await expect(getComputedStyle(scoped).backgroundSize).toBe("32px 32px");
+    await expect(getComputedStyle(scoped).opacity).toBe("0.15");
+    await expect(getComputedStyle(sibling).backgroundSize).toBe("20px 20px");
+  },
+  render: () => (
+    <div className="grid gap-md sm:grid-cols-2">
+      <div data-effect-pattern-opacity="15%" data-effect-pattern-size="32px">
+        <Background className={frame} pattern="grid">
+          Scoped grid
+        </Background>
+      </div>
+      <Background className={frame} pattern="grid">
+        Inherited grid
+      </Background>
+    </div>
+  ),
+};
 
 export const Animation: Story = {
   play: async ({ canvasElement, canvas }) => {

@@ -34,7 +34,7 @@ function NotebookSection({ language, section }: SectionProps) {
   return (
     <Section
       aria-labelledby={headingId}
-      className="@container min-w-0 scroll-mt-24 py-xl @min-[64rem]:py-2xl data-[alignment=center]:text-center data-[alignment=right]:text-end data-[alignment=center]:[&_.section-frame-heading_p]:mx-auto data-[alignment=right]:[&_.section-frame-heading_p]:ms-auto"
+      className="@container min-w-0 scroll-mt-24 py-xl @5xl:py-2xl data-[alignment=center]:text-center data-[alignment=right]:text-end data-[alignment=center]:[&_.section-frame-heading_p]:mx-auto data-[alignment=right]:[&_.section-frame-heading_p]:ms-auto"
       data-alignment={section.options?.alignment ?? "left"}
       data-section-layout={layout}
       data-section-type="custom"
@@ -44,12 +44,11 @@ function NotebookSection({ language, section }: SectionProps) {
       <div
         className={cn(
           "grid min-w-0 gap-lg",
-          !specimenBoard &&
-            "@min-[56rem]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] @min-[56rem]:gap-xl",
+          !specimenBoard && "@4xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] @4xl:gap-xl",
         )}
       >
         <SectionHeading
-          className="[&_[data-heading-size]]:font-serif [&_[data-heading-size]]:font-normal @min-[40rem]:[&_[data-heading-size]]:text-[3.25rem]"
+          className="**:data-heading-size:font-serif **:data-heading-size:font-normal @min-[40rem]:**:data-heading-size:text-[3.25rem]"
           description={section.options?.description}
           id={headingId}
           level={2}
@@ -96,7 +95,7 @@ function NotebookItem({
     <Card asChild className="grid gap-md p-sm" interaction="static" layout="plain">
       <article>
         {item.imageUrl && (
-          <div className="mx-auto w-full max-w-[30.5rem] [&_.work-media_img]:aspect-[3/2] [&_.work-media_img]:object-cover">
+          <div className="mx-auto w-full max-w-122 [&_.work-media_img]:aspect-3/2 [&_.work-media_img]:object-cover">
             <ItemMedia item={item} language={language} video={false} />
           </div>
         )}

@@ -19,21 +19,27 @@
 }
 
 [data-slot="marquee"][data-decorated="true"] > [data-slot="button"] {
-  background: color-mix(in srgb, currentColor 12%, transparent);
-  border-color: color-mix(in srgb, currentColor 25%, transparent);
+  background: color-mix(in srgb, currentColor var(--marquee-control-fill), transparent);
+  border-color: color-mix(in srgb, currentColor var(--marquee-control-border), transparent);
 }
 
 [data-slot="marquee"][data-decorated="true"] > [data-slot="button"]:hover {
-  background: color-mix(in srgb, currentColor 24%, transparent);
+  background: color-mix(in srgb, currentColor var(--marquee-control-hover), transparent);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   [data-slot="marquee"]:not(
+    [data-animation="none"],
+    [data-transition="none"],
+    [data-effect-allow-motion="0"],
+    [data-effect-allow-continuous="0"],
+    [data-effect-duration-multiplier="0"],
     :is(
         [data-animation="none"],
         [data-transition="none"],
         [data-effect-allow-motion="0"],
-        [data-effect-allow-continuous="0"]
+        [data-effect-allow-continuous="0"],
+        [data-effect-duration-multiplier="0"]
       )
       *
   ) {
@@ -70,7 +76,13 @@
     }
 
     &[data-fade-edges="true"] [data-slot="marquee-viewport"]:not(:has(:focus-visible)) {
-      mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        black var(--marquee-fade-size),
+        black calc(100% - var(--marquee-fade-size)),
+        transparent
+      );
     }
   }
 }

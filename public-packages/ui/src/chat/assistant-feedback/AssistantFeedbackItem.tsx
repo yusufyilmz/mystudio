@@ -41,9 +41,7 @@ export function AssistantFeedbackItem({
   ...props
 }: AssistantFeedbackItemProps) {
   const uiText = useUiText("assistantFeedbackItem");
-  const editLabel =
-    editLabelProp ??
-    uiText("editLabel", "Open editor to review {field}", { field: field.toLowerCase() });
+  const editLabel = editLabelProp ?? uiText("editLabel", { field: field.toLowerCase() });
 
   const needsInput = resolution === "needs-input";
   const action = onEdit
@@ -75,9 +73,7 @@ export function AssistantFeedbackItem({
       </Typography>
       <Typography as="p" color="muted" variant="small">
         {resolutionLabel ??
-          (needsInput
-            ? uiText("needsFactsOrDecision", "Needs your facts or decision")
-            : uiText("supportedImprovement", "Supported improvement"))}
+          (needsInput ? uiText("needsFactsOrDecision") : uiText("supportedImprovement"))}
       </Typography>
       {showEditAction && action && (
         <div>

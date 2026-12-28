@@ -7,6 +7,7 @@ import { CalendarDays, ChevronRight } from "lucide-react";
 import { Button } from "../../actions/button";
 import { Checkbox } from "../../forms/checkbox";
 import { useUiText } from "../../layout/locale";
+import { defaultUiMessages } from "../../layout/locale/default-messages";
 import { cn } from "../../styles/cn";
 
 export type AgendaEntryState = "pending" | "completed" | "read-only" | "busy" | "skipped" | "focus";
@@ -28,10 +29,10 @@ export type AgendaEntryProps = {
 };
 
 const stateNotes: Partial<Record<AgendaEntryState, string>> = {
-  busy: "Saving…",
-  completed: "Completed",
-  "read-only": "Read only",
-  skipped: "Skipped",
+  busy: defaultUiMessages.agendaEntry.busy,
+  completed: defaultUiMessages.agendaEntry.completed,
+  "read-only": defaultUiMessages.agendaEntry["read-only"],
+  skipped: defaultUiMessages.agendaEntry.skipped,
 };
 
 /** One agenda item with a time, details, an optional completion control and an open action. */
@@ -50,8 +51,7 @@ export function AgendaEntry({
   className,
 }: AgendaEntryProps) {
   const uiText = useUiText("agendaEntry");
-  const openLabel =
-    openLabelProp === undefined ? uiText("openLabel", "Open details") : openLabelProp;
+  const openLabel = openLabelProp === undefined ? uiText("openLabel") : openLabelProp;
 
   const completed = state === "completed";
   const stateNote = stateNotes[state];
@@ -92,7 +92,7 @@ export function AgendaEntry({
       {completionVisible ? (
         <span className="flex h-11 w-10 shrink-0 items-center justify-center">
           <Checkbox
-            aria-label={uiText("markTitleComplete", "Mark {title} complete", { title })}
+            aria-label={uiText("markTitleComplete", { title })}
             checked={completed}
             disabled={state === "busy"}
             onCheckedChange={(checked) => onCompletedChange?.(checked === true)}

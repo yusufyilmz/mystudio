@@ -7,7 +7,7 @@ html {
 }
 body {
   margin: 0;
-  font-family: var(--font-geist-sans), sans-serif;
+  font-family: var(--font-geist-sans, system-ui), sans-serif;
   -webkit-font-smoothing: antialiased;
   color: var(--foreground);
   background: var(--background);

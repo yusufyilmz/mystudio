@@ -1,12 +1,13 @@
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, existsSync, readFileSync, symlinkSync } from "node:fs";
 import { delimiter, join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
 import { project } from "../agents/skills/fixture.ts";
 
-function client() {
+function client(extraEnv: NodeJS.ProcessEnv = {}) {
   const f = project();
   f.write("package.json", JSON.stringify({ name: "sample-client", private: true }));
   f.write("README.md", "# Client\n\nIndependent application.\n");
@@ -14,7 +15,9 @@ function client() {
     return spawnSync(process.execPath, [join(import.meta.dirname, "index.ts"), ...args], {
       cwd: f.root,
       encoding: "utf8",
-      env: { ...process.env, PATH: f.root + delimiter + process.env.PATH },
+      env: { ...process.env, PATH: f.root + delimiter + process.env.PATH, ...extraEnv },
+      maxBuffer: 4 * 1024 * 1024,
+      timeout: 20000,
     });
   }
   return { ...f, run };
@@ -107,6 +110,237 @@ describe("standalone client", () => {
         "two words",
       ]);
     }
+  });
+
+  it("streams text command output as JSON or clean AI text, retaining stderr and status", ({
+    onTestFinished,
+  }) => {
+    const f = client();
+    onTestFinished(f.cleanup);
+    chmodSync(
+      f.write(
+        "pnpm",
+        '#!/bin/sh\nprintf "\\033[31mfailed\\033[0m\\n%s\\n" "$*"\nprintf "diagnostic\\n" >&2\nexit 17\n',
+      ),
+      0o755,
+    );
+    const json = f.run("--format=json", "check", "unit");
+    expect(json.status, json.stderr).toBe(17);
+    expect(json.stderr).toBe("diagnostic\n");
+    expect(JSON.parse(json.stdout)).toEqual({ exitCode: 17, output: ["failed", "run test"] });
+    const ai = f.run("check", "--format", "ai", "unit");
+    expect(ai.status, ai.stderr).toBe(17);
+    expect(ai.stdout).toBe("failed\nrun test\n");
+    expect(ai.stderr).toBe("diagnostic\n");
+  });
+
+  it("forwards child options after the literal boundary and selects bare lint format once", ({
+    onTestFinished,
+  }) => {
+    const f = client();
+    onTestFinished(f.cleanup);
+    chmodSync(f.write("pnpm", '#!/bin/sh\nprintf "%s\\n" "$*"\n'), 0o755);
+    expect(
+      JSON.parse(f.run("check", "unit", "--format=json", "--", "--format", "other").stdout),
+    ).toEqual({ exitCode: 0, output: ["run test --format other"] });
+    for (const [args, expected] of [
+      [["--format", "--format", "json"], "exec biome format ."],
+      [["--format", "src/sample.ts", "--format=json"], "exec biome format . src/sample.ts"],
+      [["--format", "--format=json", "--", "json"], "exec biome format . json"],
+    ] as const) {
+      const result = f.run("check", "lint", ...args);
+      expect(result.status, result.stderr).toBe(0);
+      expect(JSON.parse(result.stdout)).toEqual({ exitCode: 0, output: [expected] });
+    }
+  });
+
+  it("completes large Unicode output, blank lines, and the final line without a newline", ({
+    onTestFinished,
+  }) => {
+    const f = client();
+    onTestFinished(f.cleanup);
+    const long = "x".repeat(1024 * 1024 + 30);
+    const output = f.write("output.txt", `ilk satır 🌿\r\n\n${long}\nlast "\\`);
+    chmodSync(f.write("pnpm", `#!/bin/sh\ncat "${output}"\n`), 0o755);
+    const result = f.run("check", "unit", "--format=json", "--pretty");
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout.slice(0, 20)).toContain('\n  "output": [');
+    expect(JSON.parse(result.stdout)).toEqual({
+      exitCode: 0,
+      output: ["ilk satır 🌿", "", long, 'last "\\'],
+    });
+  });
+
+  it("completes a document for empty output, stderr-only failures and invalid child options", ({
+    onTestFinished,
+  }) => {
+    const f = client();
+    onTestFinished(f.cleanup);
+    chmodSync(f.write("pnpm", "#!/bin/sh\nexit 0\n"), 0o755);
+    expect(JSON.parse(f.run("check", "unit", "--format=json").stdout)).toEqual({
+      exitCode: 0,
+      output: [],
+    });
+    chmodSync(f.write("pnpm", '#!/bin/sh\nprintf "diagnostic\\n" >&2\nexit 17\n'), 0o755);
+    const stderrOnly = f.run("check", "unit", "--format=json");
+    expect(stderrOnly.stderr).toBe("diagnostic\n");
+    expect(JSON.parse(stderrOnly.stdout)).toEqual({ exitCode: 17, output: [] });
+    const invalid = f.run("check", "verify", "--format=json", "--no-such-option");
+    expect(invalid.status).toBe(1);
+    expect(invalid.stderr).toContain("unknown option");
+    expect(JSON.parse(invalid.stdout)).toEqual({ exitCode: 1, output: [] });
+  });
+
+  it("preserves a child signal as a nonzero result and keeps configuration out of tool env", ({
+    onTestFinished,
+  }) => {
+    const f = client();
+    onTestFinished(f.cleanup);
+    chmodSync(
+      f.write(
+        "pnpm",
+        '#!/bin/sh\ntest -z "$MYSTUDIO_DEVTOOLS_CHILD_OUTPUT" || exit 29\nprintf "stopping\\n"\nkill -TERM "$PPID"\n',
+      ),
+      0o755,
+    );
+    const result = f.run("check", "unit", "--format=json");
+    expect(result.status).toBe(143);
+    expect(JSON.parse(result.stdout)).toEqual({ exitCode: 143, output: ["stopping"] });
+  });
+
+  it("preserves lookup payloads, accounting and no-match status in all formats", ({
+    onTestFinished,
+  }) => {
+    const f = client({ FORCE_COLOR: "1", NO_COLOR: undefined, TERM: "xterm" });
+    onTestFinished(f.cleanup);
+    const original = JSON.parse(f.run("lookup", "Independent").stdout);
+    for (const flags of [
+      ["--format", "json", "--pretty", "--no-color"],
+      ["--format=json", "--no-pretty"],
+      ["--format=ai", "--pretty", "--color"],
+    ]) {
+      const result = f.run("lookup", "Independent", ...flags);
+      expect(result.status, result.stderr).toBe(0);
+      expect(result.stdout).not.toContain("\x1b[");
+      expect(JSON.parse(result.stdout)).toEqual(original);
+      expect(result.stdout.startsWith("{\n")).toBe(flags[0] === "--format");
+    }
+    const absent = f.run("lookup", "Unfindable", "--format=json");
+    expect(absent.status).toBe(3);
+    expect(JSON.parse(absent.stdout).status).toBe("no_match");
+    expect(absent.stderr).toContain("No match");
+  });
+
+  it("preserves failing convention arrays and renders concise findings", ({ onTestFinished }) => {
+    const f = client();
+    onTestFinished(f.cleanup);
+    f.write("repo-cli.json", JSON.stringify({ sourceFolders: { src: [] } }));
+    f.write("src/Bad_Name.ts", "export const example = 1;");
+    const legacy = f.run("check", "conventions", "--path", ".", "--json");
+    const result = f.run("check", "--format=json", "conventions", "--path", ".");
+    expect(result.status).toBe(1);
+    expect(legacy.status).toBe(1);
+    expect(JSON.parse(result.stdout)).toEqual(JSON.parse(legacy.stdout));
+    expect(f.run("check", "conventions", "--json", "--format=ai").stderr).toContain("conflict");
+    const ai = f.run("check", "conventions", "--format=ai", "--errors");
+    expect(ai.status).toBe(1);
+    expect(ai.stdout).toMatch(
+      /^src\/Bad_Name.ts error \[file-naming\] Use kebab-case for modules\n1 error, 0 warnings, 0 info\n$/,
+    );
+    expect(ai.stderr).toBe("");
+  });
+
+  it("keeps skill reports and the list alias native, including empty selections", ({
+    onTestFinished,
+  }) => {
+    const f = client();
+    onTestFinished(f.cleanup);
+    const git = (...args: string[]) => execFileSync("git", args, { cwd: f.root });
+    git("init", "-q");
+    git("add", ".");
+    git(
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.com",
+      "-c",
+      "commit.gpgsign=false",
+      "commit",
+      "-qm",
+      "fixture",
+    );
+    const empty = f.run("check", "skills", "--affected", "--base", "HEAD", "--format=json");
+    expect(empty.status, empty.stderr).toBe(0);
+    expect(JSON.parse(empty.stdout)).toMatchObject({ findings: [], scope: "changed" });
+    f.entry();
+    const flags = ["--project", "--search", "example"];
+    const legacy = f.run("skills", "list", ...flags, "--json");
+    const inventory = f.run("skills", "ls", ...flags, "--format=ai");
+    expect(inventory.status, inventory.stderr).toBe(0);
+    expect(JSON.parse(inventory.stdout)).toEqual(JSON.parse(legacy.stdout));
+    const fix = f.run("check", "skills", "--fix", "--dry-run", "--format=json");
+    expect(JSON.parse(fix.stdout)).toMatchObject({
+      exitCode: fix.status,
+      output: expect.any(Array),
+    });
+    expect(f.run("check", "skills", "--fix", "--json").status).toBe(1);
+  });
+
+  it("never starts dashboards in machine modes and rejects explicit web options", ({
+    onTestFinished,
+  }) => {
+    const extraEnv: NodeJS.ProcessEnv = {};
+    const f = client(extraEnv);
+    onTestFinished(f.cleanup);
+    f.write("AGENTS.md", "# Client guidance");
+    const guard = pathToFileURL(
+      f.write(
+        "guard.mjs",
+        'import { Server } from "node:net"; Server.prototype.listen = () => { throw new Error("unexpected server start"); };',
+      ),
+    ).href;
+    Object.assign(extraEnv, {
+      CLAUDE_CONFIG_DIR: join(f.root, ".claude"),
+      CODEX_HOME: join(f.root, ".codex"),
+      HOME: f.root,
+      NODE_OPTIONS: `--import=${guard}`,
+    });
+    const agents = f.run("agents", "--format=json");
+    expect(agents.status, agents.stderr).toBe(0);
+    expect(JSON.parse(agents.stdout)).toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: "Client guidance" })]),
+    );
+    const skills = f.run("skills", "--format=ai");
+    expect(skills.status, skills.stderr).toBe(0);
+    expect(Array.isArray(JSON.parse(skills.stdout))).toBe(true);
+    const usage = f.run("ai-report", "--format=ai");
+    expect(usage.status, usage.stderr).toBe(0);
+    expect(JSON.parse(usage.stdout)).toMatchObject({ sessions: 0 });
+    for (const [command, flag] of [
+      ["agents", "--web"],
+      ["skills", "--no-open"],
+      ["ai-report", "--web"],
+    ]) {
+      const rejected = f.run(command!, "--format=json", flag!);
+      expect(rejected.status).toBe(1);
+      expect(rejected.stderr).toContain("Choose either web or terminal options");
+      expect(rejected.stdout).toBe("");
+    }
+  });
+
+  it("keeps Figma passthrough options separate from the diff JSON flag", ({ onTestFinished }) => {
+    const f = client();
+    onTestFinished(f.cleanup);
+    chmodSync(f.write("pnpm", '#!/bin/sh\nprintf "%s\\n" "$@"\n'), 0o755);
+    const result = f.run("figma", "--format=json", "parse");
+    expect(result.status, result.stderr).toBe(0);
+    const { output, exitCode } = JSON.parse(result.stdout);
+    expect(output.slice(0, 4)).toEqual(["exec", "figma", "connect", "parse"]);
+    expect(output).not.toContain("--json");
+    expect(exitCode).toBe(0);
+    const literal = f.run("figma", "--format=json", "parse", "--", "--format", "other");
+    expect(literal.status, literal.stderr).toBe(0);
+    expect(JSON.parse(literal.stdout).output.slice(-3)).toEqual(["--", "--format", "other"]);
   });
 
   it("uses the npm lockfile for dependency checks without invoking pnpm", ({ onTestFinished }) => {

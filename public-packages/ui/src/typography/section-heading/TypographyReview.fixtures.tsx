@@ -79,7 +79,7 @@ export function TypographyAppearances() {
                     actions={
                       <div className="grid justify-items-start gap-s">
                         <Button
-                          className="h-[2.875rem] gap-3 px-6 font-semibold"
+                          className="h-11.5 gap-3 px-6 font-semibold"
                           endIcon={<ArrowUpRight />}
                         >
                           Open your studio
@@ -107,7 +107,7 @@ export function TypographyAppearances() {
                   <Typography variant="caption">Body one — readable content</Typography>
                 </div>
               </div>
-              <div className="grid min-w-0 max-w-[780px] gap-lg">
+              <div className="grid min-w-0 max-w-195 gap-lg">
                 <Typography as="p" className="text-sm text-muted-foreground" variant="inherit">
                   SectionHeading · Medium / Wide
                 </Typography>
@@ -120,13 +120,13 @@ export function TypographyAppearances() {
                   title={title}
                 />
               </div>
-              <div className="grid min-w-0 max-w-[1200px] gap-lg">
+              <div className="grid min-w-0 max-w-300 gap-lg">
                 <Typography as="p" className="text-sm text-muted-foreground" variant="inherit">
                   SectionHeading · Numbered / Wide
                 </Typography>
                 <NumberedHeading id={`typography-review-${mode}-wide`} />
               </div>
-              <div className="grid min-w-0 max-w-[680px] gap-lg">
+              <div className="grid min-w-0 max-w-170 gap-lg">
                 <Typography as="p" className="text-sm text-muted-foreground" variant="inherit">
                   ContentText
                 </Typography>

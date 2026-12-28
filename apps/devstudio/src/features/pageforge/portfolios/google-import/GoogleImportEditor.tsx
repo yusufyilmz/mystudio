@@ -81,7 +81,7 @@ function GoogleImportWorkspace({ profile, onChange }: GoogleImportWorkspaceOptio
         <div className="grid gap-sm sm:grid-cols-2">
           {googleProfileCategories.map((category) => (
             <Label
-              className="min-h-10 rounded-md border border-border p-sm has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/10"
+              className="min-h-10 rounded-md border border-border p-sm has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/10"
               key={category}
             >
               <Checkbox

@@ -143,7 +143,7 @@ function itemTitle({ title, url }: ListItem, className = "underline-offset-4 hov
 
 function Features({ items }: { items: readonly ListItem[] }) {
   return (
-    <ul className="grid gap-md @min-[40rem]:grid-cols-2 @min-[64rem]:grid-cols-3">
+    <ul className="grid gap-md @min-[40rem]:grid-cols-2 @5xl:grid-cols-3">
       {keyed(items).map(({ item, key }) => (
         <Card asChild className={cn(tile, "content-start gap-sm")} key={key}>
           <li>
@@ -170,7 +170,7 @@ function Pricing({ items, labels }: ViewProps) {
       className={cn(
         "mx-auto grid w-full gap-md text-left",
         items.length > 1 && "@min-[40rem]:grid-cols-2",
-        items.length > 2 && "@min-[64rem]:grid-cols-3",
+        items.length > 2 && "@5xl:grid-cols-3",
         items.length === 1 && "max-w-md",
       )}
     >
@@ -189,9 +189,7 @@ function Pricing({ items, labels }: ViewProps) {
               <h3 className="wrap-break-word text-lg font-semibold">{item.title}</h3>
               {item.highlight && (
                 <Badge>
-                  {labels?.popular ?? (
-                    <UiText english="Most popular" group="listContent" message="mostPopular" />
-                  )}
+                  {labels?.popular ?? <UiText group="listContent" message="mostPopular" />}
                 </Badge>
               )}
             </div>
@@ -217,9 +215,7 @@ function Pricing({ items, labels }: ViewProps) {
                 href={item.url}
                 variant={item.highlight ? "primary" : "outline"}
               >
-                {labels?.choose ?? (
-                  <UiText english="Get started" group="listContent" message="getStarted" />
-                )}
+                {labels?.choose ?? <UiText group="listContent" message="getStarted" />}
               </Button>
             )}
           </li>
@@ -231,7 +227,7 @@ function Pricing({ items, labels }: ViewProps) {
 
 function Testimonials({ items }: { items: readonly ListItem[] }) {
   return (
-    <ul className="grid gap-md @min-[40rem]:grid-cols-2 @min-[64rem]:grid-cols-3">
+    <ul className="grid gap-md @min-[40rem]:grid-cols-2 @5xl:grid-cols-3">
       {keyed(items).map(({ item, key }) => (
         <li key={key}>
           <Card asChild className={cn(tile, "h-full content-between")}>
@@ -273,14 +269,14 @@ function Stats({ items }: { items: readonly ListItem[] }) {
     <dl
       className={cn(
         "grid gap-lg text-center @min-[40rem]:grid-cols-2",
-        items.length >= 3 && "@min-[64rem]:grid-cols-3",
-        items.length >= 4 && "@min-[64rem]:grid-cols-4",
+        items.length >= 3 && "@5xl:grid-cols-3",
+        items.length >= 4 && "@5xl:grid-cols-4",
       )}
     >
       {keyed(items).map(({ item, key }) => (
         <div className="grid gap-xs" key={key}>
           <dt className="order-2 wrap-break-word text-muted-foreground">{item.title}</dt>
-          <dd className="order-1 wrap-break-word text-4xl font-semibold tracking-tight @min-[64rem]:text-5xl">
+          <dd className="order-1 wrap-break-word text-4xl font-semibold tracking-tight @5xl:text-5xl">
             {item.meta ?? "—"}
           </dd>
         </div>

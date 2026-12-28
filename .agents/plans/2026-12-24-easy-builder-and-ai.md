@@ -211,7 +211,7 @@ Add an optional `description` to `selected`. When it is present, the request edi
 
 ### Findings for P1.1
 
-[The study card](https://app.notion.com/p/44031f7bdb5681118cc6e87406ca9eaa) asks for one clickable path through Create site, Make it yours, the simple editor and Now and Suggested. Each already has a React implementation. Their stories run separately and the setup links leave Storybook. Connect the real components in a story using the starter catalog, sample artwork, an in-memory draft and prepared answers. Keep app pages, provider calls and publication out of the study. Automated checks cannot replace the five participants in P1.2.
+[The study card](https://app.notion.com/p/44031f7bdb5681118cc6e87406ca9eaa) asks for one clickable path through Create site, Make it yours, the simple editor and Now and Suggested. Each already has a React implementation. Their stories run separately and the setup links leave Storybook. Connect the real components in a story using the starter catalog, sample artwork, an in-memory draft and prepared answers. Keep app pages, provider calls and publication out of the study. Automated checks cannot replace the five participants in P1.2. Include two or three first-time users from outside the project and record where each stops, as requested in the [simple editor handoff](https://app.notion.com/p/44431f7bdb5681ad91bec617ee0a395b) (P3.2). Keep the real-phone check separate under P2.6.
 
 ## Execution checklist
 

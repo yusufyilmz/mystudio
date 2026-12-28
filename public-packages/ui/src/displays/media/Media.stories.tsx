@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
 
 import { GroupedVariantGallery } from "../../__mocks__/VariantGallery";
+import { ThemeScopeProvider } from "../../theme/providers/theme-scope";
 import { Media } from "./Media";
 
 const meta = {
@@ -9,7 +10,7 @@ const meta = {
   component: Media,
   parameters: { layout: "padded" },
   render: (args) => (
-    <div className="max-w-[22.5rem]">
+    <div className="max-w-90">
       <Media {...args} />
     </div>
   ),
@@ -73,7 +74,7 @@ export const CoverHover: Story = {
     }
   },
   render: (args) => (
-    <div className="max-w-[22.5rem]">
+    <div className="max-w-90">
       <Media {...args} data-state="cover-hover" />
     </div>
   ),
@@ -82,6 +83,34 @@ export const CoverHover: Story = {
 export const CoverReducedMotion: Story = {
   ...CoverHover,
   globals: { motion: "reduced" },
+};
+
+export const ScopedBorder: Story = {
+  play: async ({ canvas }) => {
+    const border = (id: string) => getComputedStyle(canvas.getByTestId(id)).borderTopColor;
+    const platform = canvas.getByTestId("platform-dark");
+    await expect(platform).toHaveStyle({
+      borderColor: getComputedStyle(platform).getPropertyValue("--clr-platform-dark-border-strong"),
+    });
+    await expect(border("platform-light")).toBe(border("light-border-reference"));
+    await expect(border("studio-dark")).toBe(border("dark-border-reference"));
+  },
+  render: () => (
+    <ThemeScopeProvider className="grid max-w-sm gap-md p-md" mode="dark" theme="platform">
+      <Media data-testid="platform-dark">Platform</Media>
+      <ThemeScopeProvider className="p-md" mode="light" theme="platform">
+        <Media data-testid="platform-light">Light preview</Media>
+        <div
+          className="border-[color-mix(in_srgb,var(--border)_75%,transparent)]"
+          data-testid="light-border-reference"
+        />
+      </ThemeScopeProvider>
+      <ThemeScopeProvider className="p-md" mode="dark" theme="studio">
+        <Media data-testid="studio-dark">Studio preview</Media>
+        <div className="border-border" data-testid="dark-border-reference" />
+      </ThemeScopeProvider>
+    </ThemeScopeProvider>
+  ),
 };
 
 export const WithCaption: Story = {
@@ -171,7 +200,7 @@ export const NativeVideo: Story = {
     await expect(canvasElement.querySelector("video")).toHaveAttribute("controls");
   },
   render: ({ caption, title = "Studio walkthrough" }) => (
-    <div className="max-w-[22.5rem]">
+    <div className="max-w-90">
       <Media caption={caption} title={title} videoUrl="/walkthrough.mp4" />
     </div>
   ),
@@ -200,7 +229,7 @@ export const PortfolioPreview: Story = {
     );
   },
   render: (args) => (
-    <div className="max-w-[54rem]">
+    <div className="max-w-216">
       <Media {...args} />
     </div>
   ),
@@ -216,7 +245,7 @@ export const AllVariants: Story = {
   },
   render: () => (
     <div className="grid min-w-0 grid-cols-1 gap-lg">
-      <section aria-label="Portfolio preview" className="grid min-w-0 max-w-[54rem] gap-sm">
+      <section aria-label="Portfolio preview" className="grid min-w-0 max-w-216 gap-sm">
         <h2 className="text-xl font-semibold">Portfolio preview</h2>
         <Media {...portfolio} />
       </section>

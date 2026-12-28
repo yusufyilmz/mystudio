@@ -10,6 +10,7 @@ import {
   interfaceThemePresets,
   themeBackground,
 } from "../../variables";
+import { effectMotionLimits } from "../../variables/effects";
 import { BackgroundContext } from "../background-context";
 import { themeScopeAttributes } from "./attributes";
 import { ThemeScopeContext, useThemeScopeValue } from "./theme-scope-context";
@@ -47,12 +48,21 @@ export function ThemeScopeProvider({
   const rootTransition = useRootAttribute("data-transition");
   const value = useMemo(() => {
     const defaults = theme ? interfaceThemePresets[theme] : parent?.appearance;
-    const preferences = {
-      ...defaults,
-      ...backgroundPreferences(isolated ? undefined : inheritedBackground),
+    const inheritedOverrides = isolated ? undefined : parent?.overrides;
+    const localOverrides = {
       ...cleanThemePreferences(appearance),
       ...backgroundPreferences(background),
     };
+    const preferences = {
+      ...defaults,
+      ...inheritedOverrides,
+      ...backgroundPreferences(isolated ? undefined : inheritedBackground),
+      ...localOverrides,
+    };
+    // A portal leaves the ancestor selector behind. Carry explicit limits across that boundary.
+    for (const key of effectMotionLimits) {
+      if (parent?.appearance[key] === "0") preferences[key] = "0";
+    }
     // A nested theme cannot opt a visitor back into motion.
     if (parent?.appearance.animation === "none" || rootAnimation === "none")
       preferences.animation = "none";
@@ -64,6 +74,7 @@ export function ThemeScopeProvider({
       brand: resolvedBrand,
       isolated: independent,
       mode: resolvedMode,
+      overrides: { ...inheritedOverrides, ...localOverrides },
       theme: resolvedTheme,
     };
   }, [

@@ -130,7 +130,7 @@ export const IndependentScopes: Story = {
 };
 export const Compact: Story = {
   render: () => (
-    <div className="max-w-[343px]">
+    <div className="max-w-85.75">
       <ScopedAppearance scope="Section appearance" startingMode="dark" viewport="compact" />
     </div>
   ),

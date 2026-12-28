@@ -43,10 +43,7 @@ function LayoutPreview({ layout }: { layout: Layout }) {
   return (
     <span aria-hidden="true" className={cn("grid h-16 gap-1 rounded-md bg-muted p-1", diagram)}>
       {areas.map((area) => (
-        <span
-          className="rounded-sm bg-border group-has-[:checked]/tile:first:bg-primary"
-          key={area}
-        />
+        <span className="rounded-sm bg-border group-has-checked/tile:first:bg-primary" key={area} />
       ))}
     </span>
   );

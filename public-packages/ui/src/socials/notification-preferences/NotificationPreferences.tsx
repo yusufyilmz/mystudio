@@ -21,45 +21,29 @@ import { useUiText } from "../../layout/locale";
 import type { NotificationPreferencesProps } from "./types";
 
 function guidance(props: NotificationPreferencesProps, uiText: ReturnType<typeof useUiText>) {
-  if (props.requiresHomeScreen)
-    return uiText(
-      "installHelp",
-      "On iPhone or iPad, open the browser’s Share menu, choose Add to Home Screen, and open the installed app. Then enable notifications here.",
-    );
-  if (props.permission === "denied")
-    return uiText(
-      "permissionDenied",
-      "Notifications are blocked. Allow notifications in your browser settings, then try again.",
-    );
-  if (!props.supported) return uiText("unsupported", "Browser push is unavailable on this device.");
-  if (!props.configured)
-    return uiText("notConfigured", "Background notifications have not been configured yet.");
+  if (props.requiresHomeScreen) return uiText("installHelp");
+  if (props.permission === "denied") return uiText("permissionDenied");
+  if (!props.supported) return uiText("unsupported");
+  if (!props.configured) return uiText("notConfigured");
   return undefined;
 }
 
 function permissionLabel(permission: string, uiText: ReturnType<typeof useUiText>) {
   switch (permission) {
     case "default":
-      return uiText("askFirst", "Ask first");
+      return uiText("askFirst");
     case "granted":
-      return uiText("allowed", "Allowed");
+      return uiText("allowed");
     case "denied":
-      return uiText("blocked", "Blocked");
+      return uiText("blocked");
     case "unsupported":
-      return uiText("unavailable", "Unavailable");
+      return uiText("unavailable");
     default:
       return permission;
   }
 }
 
-const success = {
-  allow: "Open-app reminders allowed on this device.",
-  disable: "Notifications disabled on this device.",
-  enable: "Notifications enabled on this device.",
-  install: "Installation prompt opened.",
-  test: "Test sent. Check this device for the notification.",
-};
-type Action = keyof typeof success;
+type Action = "allow" | "disable" | "enable" | "install" | "test";
 
 /** The host supplies device state and rejects actions that did not complete. */
 export function NotificationPreferences(props: NotificationPreferencesProps) {
@@ -77,14 +61,11 @@ export function NotificationPreferences(props: NotificationPreferencesProps) {
       const result = await task();
       if (action === "install" && result === "dismissed") return;
       if (result === false || result === "unavailable") throw new Error();
-      setFeedback({ failed: false, title: uiText(action, success[action]) });
+      setFeedback({ failed: false, title: uiText(action) });
     } catch {
       setFeedback({
         failed: true,
-        title: uiText(
-          "couldNotCompleteRequest",
-          "Could not complete the request. Please try again.",
-        ),
+        title: uiText("couldNotCompleteRequest"),
       });
     } finally {
       setPending(undefined);
@@ -95,8 +76,8 @@ export function NotificationPreferences(props: NotificationPreferencesProps) {
   const enableBlocked = Boolean(help) || props.permission === "unsupported";
   return (
     <section
-      aria-label={uiText("notificationsDevice", "Notifications on this device")}
-      className="grid w-full min-w-0 max-w-[440px] grid-cols-1 gap-md rounded-xl border border-border bg-card p-md text-sm text-card-foreground shadow-sm"
+      aria-label={uiText("notificationsDevice")}
+      className="grid w-full min-w-0 max-w-110 grid-cols-1 gap-md rounded-xl border border-border bg-card p-md text-sm text-card-foreground shadow-sm"
       data-slot="notification-preferences"
     >
       <header className="flex items-start gap-sm">
@@ -104,9 +85,7 @@ export function NotificationPreferences(props: NotificationPreferencesProps) {
           <Bell aria-hidden="true" className="size-5" />
         </span>
         <div className="grid min-w-0 gap-xs">
-          <h3 className="text-base leading-tight font-semibold">
-            {uiText("notificationsDevice", "Notifications on this device")}
-          </h3>
+          <h3 className="text-base leading-tight font-semibold">{uiText("notificationsDevice")}</h3>
           <p className="text-muted-foreground">{props.liveStatus}</p>
         </div>
       </header>
@@ -119,16 +98,14 @@ export function NotificationPreferences(props: NotificationPreferencesProps) {
       <div className="grid gap-sm text-muted-foreground">
         <p className="flex flex-wrap items-center gap-s">
           <Globe aria-hidden="true" className="size-4" />
-          {uiText("browserPermission", "Browser permission")}
+          {uiText("browserPermission")}
           <Badge className="ms-auto" variant="secondary">
             {permissionLabel(props.permission, uiText)}
           </Badge>
         </p>
         <p className="flex items-center gap-s">
           <Smartphone aria-hidden="true" className="size-4 shrink-0" />
-          {props.enabled
-            ? uiText("deviceSubscribed", "This device is subscribed.")
-            : uiText("deviceNotSubscribed", "This device is not subscribed.")}
+          {props.enabled ? uiText("deviceSubscribed") : uiText("deviceNotSubscribed")}
         </p>
       </div>
       {feedback && (
@@ -152,7 +129,7 @@ export function NotificationPreferences(props: NotificationPreferencesProps) {
               variant="primary"
             >
               <BellRing aria-hidden="true" />
-              {uiText("sendTestNotification", "Send test notification")}
+              {uiText("sendTestNotification")}
             </Button>
             <Button
               disabled={busy}
@@ -161,7 +138,7 @@ export function NotificationPreferences(props: NotificationPreferencesProps) {
               variant="outline"
             >
               <BellOff aria-hidden="true" />
-              {uiText("disableDevice", "Disable this device")}
+              {uiText("disableDevice")}
             </Button>
           </>
         ) : (
@@ -169,12 +146,12 @@ export function NotificationPreferences(props: NotificationPreferencesProps) {
             className="basis-full"
             disabled={busy || enableBlocked}
             loading={pending === "enable"}
-            loadingLabel={uiText("enablingNotifications", "Enabling notifications…")}
+            loadingLabel={uiText("enablingNotifications")}
             onClick={() => run("enable", props.onEnable)}
             variant={enableBlocked ? "ghost" : "primary"}
           >
             <BellPlus aria-hidden="true" />
-            {uiText("enableNotificationsDevice", "Enable notifications on this device")}
+            {uiText("enableNotificationsDevice")}
           </Button>
         )}
         {showForeground && (
@@ -185,7 +162,7 @@ export function NotificationPreferences(props: NotificationPreferencesProps) {
             variant={enableBlocked && !props.enabled ? "primary" : "outline"}
           >
             <Volume2 aria-hidden="true" />
-            {uiText("allowOpenAppReminders", "Allow open-app reminders")}
+            {uiText("allowOpenAppReminders")}
           </Button>
         )}
         {props.canInstall && !props.installed && (
@@ -196,7 +173,7 @@ export function NotificationPreferences(props: NotificationPreferencesProps) {
             variant="outline"
           >
             <Download aria-hidden="true" />
-            {uiText("installApp", "Install app")}
+            {uiText("installApp")}
           </Button>
         )}
       </div>

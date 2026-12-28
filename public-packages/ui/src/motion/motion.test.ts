@@ -46,7 +46,8 @@ describe("motion foundation", () => {
       expect(css).toContain(`--transition-${name}: ${value}ms;`);
     }
     expect(css).toContain(`--easing-standard: cubic-bezier(${motionEasings.standard.join(", ")})`);
-    expect(css).toContain(`cubic-bezier(${motionEasings.emphasized.join(", ")})`);
+    expect(css).toContain(`--easing-bouncy: cubic-bezier(${motionEasings.emphasized.join(", ")})`);
+    expect(css).toContain("--easing-emphasized: cubic-bezier(0.4, 0, 0.6, 1)");
   });
 
   it.each([

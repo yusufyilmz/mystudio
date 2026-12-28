@@ -26,7 +26,7 @@ export function HomeHeroSection({ action, createHref, locale = "en" }: HomeActio
         </>
       }
       // The backdrop starts behind the sticky header.
-      className="mt-[calc(-1*var(--home-header-offset))] pt-(--home-header-offset) [--home-header-offset:73px] max-[760px]:[--home-header-offset:65px]"
+      className="-mt-(--home-header-offset) pt-(--home-header-offset) [--home-header-offset:73px] max-[760px]:[--home-header-offset:65px]"
       description={copy.description}
       eyebrow={copy.eyebrow}
       headingId="home-title"

@@ -247,7 +247,7 @@ function ReviewSidebar({
   return (
     <Sidebar
       aria-label={words[variant]}
-      className={variant === "page" ? "h-[660px]" : undefined}
+      className={variant === "page" ? "h-165" : undefined}
       footer={footer && <NavUser email="ada@example.com" initials="AL" name="Ada Lovelace" />}
       header={
         header && (
@@ -511,7 +511,7 @@ export function NavigationDarkReview() {
           <div className="grid min-w-0 flex-1 basis-72 gap-lg">
             <Header
               actions={<PortfolioMenu />}
-              className="min-h-[68px] w-full gap-md px-md"
+              className="min-h-17 w-full gap-md px-md"
               context="portfolio"
               leading={<Wordmark initials="ST" />}
               viewport="mobile"

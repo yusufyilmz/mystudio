@@ -161,14 +161,17 @@ export const Playable: Story = {
 
 export const ControlledStep: Story = {
   play: async ({ canvas, userEvent }) => {
-    const navigator = canvas.queryByRole("navigation");
-    if (!navigator) return;
+    const navigator = canvas.getByRole("navigation");
     await userEvent.click(canvas.getByRole("button", { name: "Select last step" }));
     await expect(canvas.getByRole("button", { current: "step" })).toHaveTextContent(
       "Make it yours",
     );
     const orbit = navigator.querySelector<HTMLElement>('[data-slot="scroll-process-orbit"]');
-    await waitFor(() => expect(orbit?.style.transform).toContain("rotate(-80deg)"));
+    // The browser rounds the requested scroll offset to a device pixel.
+    await waitFor(() => {
+      const degrees = orbit?.style.transform.match(/rotate\((-?[\d.]+)deg\)/)?.[1];
+      expect(Number(degrees)).toBeCloseTo(-80, 1);
+    });
   },
   render: function ControlledStepDemo(args) {
     const ref = useRef<HTMLDivElement>(null);
@@ -178,7 +181,7 @@ export const ControlledStep: Story = {
         <Button className="justify-self-start" onClick={() => setStep(args.steps.length - 1)}>
           Select last step
         </Button>
-        <div className="h-[500px] overflow-y-auto" ref={ref}>
+        <div className="h-125 overflow-y-auto" ref={ref}>
           <ScrollProcess {...args} container={ref} onStepChange={setStep} step={step} />
         </div>
       </div>
@@ -253,7 +256,7 @@ function NestedPreview({ label, steps }: { label: string; steps: ScrollProcessSt
   const ref = useRef<HTMLDivElement>(null);
   return (
     <div
-      className="relative h-[600px] overflow-y-auto rounded-lg border border-border bg-background p-lg text-foreground"
+      className="relative h-150 overflow-y-auto rounded-lg border border-border bg-background p-lg text-foreground"
       data-testid={label}
       ref={ref}
     >
@@ -298,15 +301,15 @@ function OrbitPreview({ continuous = false }: { continuous?: boolean }) {
   return (
     <section
       aria-label={`${label} preview`}
-      className="relative rounded-xl border border-border bg-card has-[[data-mode=pinned]]:h-[26rem] has-[[data-mode=pinned]]:overflow-y-auto has-[[data-mode=static]]:py-sm"
+      className="relative rounded-xl border border-border bg-card has-data-[mode=pinned]:h-104 has-data-[mode=pinned]:overflow-y-auto has-data-[mode=static]:py-sm"
       ref={ref}
       // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard visitors can scroll the preview independently.
       tabIndex={0}
     >
       <ScrollProcess
         className={cn(
-          "px-sm sm:px-lg [&_[data-slot=scroll-process-step]]:grid [&_[data-slot=scroll-process-step]]:content-center",
-          "[&_[data-slot=scroll-process-orbit]]:rounded-full [&_[data-slot=scroll-process-orbit]]:ring-1 [&_[data-slot=scroll-process-orbit]]:ring-primary/30",
+          "px-sm sm:px-lg **:data-[slot=scroll-process-step]:grid **:data-[slot=scroll-process-step]:content-center",
+          "**:data-[slot=scroll-process-orbit]:rounded-full **:data-[slot=scroll-process-orbit]:ring-1 **:data-[slot=scroll-process-orbit]:ring-primary/30",
           "[&_nav_button]:bg-card [&_nav_button]:ring-1 [&_nav_button]:ring-border",
           "[&_nav_button[aria-current=step]]:bg-accent [&_nav_button[aria-current=step]]:pe-4 [&_nav_button[aria-current=step]]:ring-primary/60",
         )}

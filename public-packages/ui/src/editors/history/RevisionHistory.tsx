@@ -23,45 +23,36 @@ export function RevisionHistory({
 
   return (
     <section
-      aria-label={uiText("savedRevisionHistory", "Saved revision history")}
-      className="editor-card mb-[18px] rounded-[14px] border border-border bg-card p-7 max-[767px]:p-[18px] editor-fields grid grid-cols-2 gap-6 max-[767px]:grid-cols-1 max-[767px]:gap-[18px]"
+      aria-label={uiText("savedRevisionHistory")}
+      className="editor-card mb-4.5 rounded-[14px] border border-border bg-card p-7 max-[767px]:p-4.5 editor-fields grid grid-cols-2 gap-6 max-[767px]:grid-cols-1 max-[767px]:gap-4.5"
     >
-      <h2>{uiText("savedRevisionHistory", "Saved revision history")}</h2>
-      <p>
-        {uiText(
-          "description",
-          "Inspect earlier saved work, then restore it into your draft for review. Restoring does not save or publish it.",
-        )}
-      </p>
+      <h2>{uiText("savedRevisionHistory")}</h2>
+      <p>{uiText("description")}</p>
       {list && (
         <p>
-          {uiText("up", "Up to")} {list.retention.count}{" "}
-          {uiText("savedRevisionsFromLast", "saved revisions from the last")} {list.retention.days}{" "}
-          {uiText("daysAreAvailableCurrent", "days are available. Current saved revision:")}{" "}
-          {list.currentRevision}.
+          {uiText("up")} {list.retention.count} {uiText("savedRevisionsFromLast")}{" "}
+          {list.retention.days} {uiText("daysAreAvailableCurrent")} {list.currentRevision}.
         </p>
       )}
       {busy && (
         <p className="flex items-center gap-xs text-sm text-muted-foreground" role="status">
           <Spinner aria-hidden="true" />
-          {list
-            ? uiText("inspectingSavedRevision", "Inspecting saved revision…")
-            : uiText("loadingSavedRevisions", "Loading saved revisions…")}
+          {list ? uiText("inspectingSavedRevision") : uiText("loadingSavedRevisions")}
         </p>
       )}
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
       <fieldset disabled={busy}>
-        <legend>{uiText("chooseSavedWork", "Choose saved work")}</legend>
+        <legend>{uiText("chooseSavedWork")}</legend>
         <SelectField
-          emptyLabel={uiText("chooseRevision", "Choose a revision")}
-          label={uiText("savedRevision", "Saved revision")}
+          emptyLabel={uiText("chooseRevision")}
+          label={uiText("savedRevision")}
           onValueChange={onSelect}
           value={selected}
         >
           {list?.revisions.map((item) => (
             <SelectItem key={item.revision} value={String(item.revision)}>
-              {uiText("revision", "Revision")} {item.revision} · {item.created_at}
+              {uiText("revision")} {item.revision} · {item.created_at}
             </SelectItem>
           ))}
         </SelectField>
@@ -72,28 +63,21 @@ export function RevisionHistory({
           type="button"
           variant="outline"
         >
-          {uiText("inspectRevision", "Inspect revision")}
+          {uiText("inspectRevision")}
         </Button>
       </fieldset>
       {review && (
         <>
           <h3>
-            {uiText("reviewRevision", "Review revision")} {review.revision}
+            {uiText("reviewRevision")} {review.revision}
           </h3>
           <ProposalComparison after={review.after} before={review.before} />
-          {stale && (
-            <p role="alert">
-              {uiText(
-                "conflictHelp",
-                "Your draft or saved revision changed. Inspect again against the current draft before restoring; reload if another tab saved.",
-              )}
-            </p>
-          )}
+          {stale && <p role="alert">{uiText("conflictHelp")}</p>}
           <Button disabled={busy || stale} onClick={onRestore} type="button">
-            {uiText("restoreReviewedRevisionDraft", "Restore reviewed revision to draft")}
+            {uiText("restoreReviewedRevisionDraft")}
           </Button>
           <Button onClick={onCancel} type="button" variant="outline">
-            {uiText("cancelRestore", "Cancel restore")}
+            {uiText("cancelRestore")}
           </Button>
         </>
       )}

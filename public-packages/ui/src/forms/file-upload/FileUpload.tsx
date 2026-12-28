@@ -66,10 +66,8 @@ export function FileUpload({
   onChange,
 }: FileUploadProps) {
   const uiText = useUiText("fileUpload");
-  const browseLabel =
-    browseLabelProp === undefined ? uiText("browseLabel", "Choose file") : browseLabelProp;
-  const emptyLabel =
-    emptyLabelProp === undefined ? uiText("emptyLabel", "No file selected") : emptyLabelProp;
+  const browseLabel = browseLabelProp === undefined ? uiText("browseLabel") : browseLabelProp;
+  const emptyLabel = emptyLabelProp === undefined ? uiText("emptyLabel") : emptyLabelProp;
 
   const uid = useId();
   const inputId = id ?? uid;

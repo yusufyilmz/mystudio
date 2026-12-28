@@ -23,7 +23,7 @@ export function LoginMesh() {
   return (
     <Background
       aria-hidden="true"
-      className="pointer-events-none absolute! -inset-x-4 -inset-y-12 -z-10 opacity-30 [mask-image:radial-gradient(closest-side,black_35%,transparent)]"
+      className="pointer-events-none absolute! -inset-x-4 -inset-y-12 -z-10 opacity-30 mask-[radial-gradient(closest-side,black_35%,transparent)]"
       data-light="mesh"
       effect="mesh"
       fill="transparent"
@@ -36,7 +36,7 @@ export function LoginMesh() {
 export function LoginEditorialLights() {
   return (
     <>
-      <FoldLight className="-inset-x-4 -top-8 -bottom-4 [mask-image:radial-gradient(closest-side,black_35%,transparent)]" />
+      <FoldLight className="-inset-x-4 -top-8 -bottom-4 mask-[radial-gradient(closest-side,black_35%,transparent)]" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-4 right-0 -z-10 aspect-square w-[min(36rem,90%)]"

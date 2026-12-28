@@ -103,7 +103,7 @@ function CardContentMedia({
         <div
           className={cn(
             layout === "overlay" && "absolute inset-0",
-            "motion-safe:transition-transform motion-safe:duration-[calc(var(--transition-medium)*var(--motion-scale,1))] motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover/content:[scale:calc(1_+_0.03*var(--motion-scale,1))] motion-safe:group-has-focus-visible/content:[scale:calc(1_+_0.03*var(--motion-scale,1))]",
+            "motion-safe:transition-transform motion-safe:duration-[calc(var(--transition-medium)*var(--motion-scale,1))] motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover/content:scale-[calc(1+0.03*var(--motion-scale,1))] motion-safe:group-has-focus-visible/content:scale-[calc(1+0.03*var(--motion-scale,1))]",
           )}
         >
           {media}

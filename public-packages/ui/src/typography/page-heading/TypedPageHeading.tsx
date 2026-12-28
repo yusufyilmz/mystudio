@@ -38,8 +38,8 @@ export function TypedPageHeading({
               size="icon-lg"
               tooltip={
                 paused
-                  ? (phraseLabels?.play ?? uiText("play", "Play headline"))
-                  : (phraseLabels?.pause ?? uiText("pause", "Pause headline"))
+                  ? (phraseLabels?.play ?? uiText("play"))
+                  : (phraseLabels?.pause ?? uiText("pause"))
               }
             >
               <Icon aria-hidden="true" />

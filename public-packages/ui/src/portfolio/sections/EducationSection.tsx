@@ -15,7 +15,7 @@ export function EducationsSection({
   return (
     <SectionWithHeading
       className={cn(
-        "mx-auto w-full max-w-[75rem] px-2xl max-[761px]:px-md",
+        "mx-auto w-full max-w-300 px-2xl max-[761px]:px-md",
         portfolioSplitClass,
         className,
       )}

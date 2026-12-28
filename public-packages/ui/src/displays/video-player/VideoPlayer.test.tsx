@@ -52,6 +52,6 @@ describe("VideoPlayer", () => {
     );
 
     const figure = container.querySelector('[data-slot="video-player"]') as HTMLElement;
-    expect(figure.className).toContain("max-w-[20.5rem]");
+    expect(figure.className).toContain("max-w-82");
   });
 });

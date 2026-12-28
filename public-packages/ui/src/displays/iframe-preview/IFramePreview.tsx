@@ -32,9 +32,7 @@ export function IFramePreview({
 }: IFramePreviewProps) {
   const uiText = useUiText("iFramePreview");
   const invalidMessage =
-    invalidMessageProp === undefined
-      ? uiText("invalidMessage", "Enter a website URL to preview it.")
-      : invalidMessageProp;
+    invalidMessageProp === undefined ? uiText("invalidMessage") : invalidMessageProp;
 
   if (!safeUrl.test(url)) {
     return (
@@ -101,7 +99,7 @@ function IFrameContent({
           src={url}
           style={frameStyle}
           tabIndex={-1}
-          title={uiText("websitePreview", "Website preview")}
+          title={uiText("websitePreview")}
         />
       )}
     </IFramePreviewSurface>
@@ -142,13 +140,13 @@ export function IFramePreviewSurface({
       <div className="flex flex-wrap items-center justify-between gap-sm border-b border-border p-s">
         <div className="flex items-center gap-xs text-sm text-muted-foreground">
           <Label htmlFor={selectId} unstyled>
-            {uiText("zoom", "Zoom")}
+            {uiText("zoom")}
           </Label>
           <Select onValueChange={(value) => onZoomChange(Number(value))} value={String(zoom)}>
             <SelectTrigger className="text-foreground" id={selectId}>
               <SelectValue />
             </SelectTrigger>
-            <SelectContent aria-label={uiText("zoom", "Zoom")}>
+            <SelectContent aria-label={uiText("zoom")}>
               {levels.map((level) => (
                 <SelectItem key={level} value={String(level)}>
                   {Math.round(level * 100)}%
@@ -163,7 +161,7 @@ export function IFramePreviewSurface({
           rel="noopener noreferrer"
           target="_blank"
         >
-          {uiText("openWebsitePreview", "Open website preview")}
+          {uiText("openWebsitePreview")}
           <ExternalLink aria-hidden="true" />
         </a>
       </div>
@@ -181,18 +179,13 @@ export function IFramePreviewSurface({
               <span aria-hidden="true" className="text-primary">
                 <Spinner />
               </span>
-              <span>{uiText("loadingWebsite", "Loading website…")}</span>
+              <span>{uiText("loadingWebsite")}</span>
             </>
           )}
           {status === "error" && (
             <>
               <CircleAlert aria-hidden="true" className="size-5 text-destructive-text" />
-              <span className="max-w-64">
-                {uiText(
-                  "unableLoadPreviewOpen",
-                  "Unable to load this preview. Open the website to view it.",
-                )}
-              </span>
+              <span className="max-w-64">{uiText("unableLoadPreviewOpen")}</span>
             </>
           )}
         </div>

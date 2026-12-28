@@ -1,6 +1,7 @@
 /* Load intensity and per-attribute defaults before the opt-in recipes. */
 @import "./intensity.css";
 @import "./presets.css";
+@import "./artwork.css";
 @import "./materials.css";
 @import "./borders.css";
 @import "./elevation.css";

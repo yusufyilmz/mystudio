@@ -15,16 +15,17 @@ import { ArrowLeftRight, MoveDiagonal } from "lucide-react";
 
 import { Button } from "../../actions/button";
 import { useUiText } from "../../layout/locale";
+import { defaultUiMessages } from "../../layout/locale/default-messages";
 import { cn } from "../../styles/cn";
 import { AgentAvatar, type AgentAvatarActivity, type AgentAvatarAgent } from "./AgentAvatar";
 import { compactLauncherSize, launcherZoomStep } from "./sizing";
 import { useCompanionDock } from "./useCompanionDock";
 
 const controlLabels = {
-  moveLeft: "Move companion to the left",
-  moveRight: "Move companion to the right",
-  zoomIn: "Zoom in",
-  zoomOut: "Zoom out",
+  moveLeft: defaultUiMessages.agentCompanion.moveLeft,
+  moveRight: defaultUiMessages.agentCompanion.moveRight,
+  zoomIn: defaultUiMessages.agentCompanion.zoomIn,
+  zoomOut: defaultUiMessages.agentCompanion.zoomOut,
 };
 
 export type AgentCompanionProps = Omit<ComponentProps<"div">, "children"> & {
@@ -59,10 +60,10 @@ export type AgentCompanionProps = Omit<ComponentProps<"div">, "children"> & {
 };
 
 const names = {
-  fitness: "Fitness assistant",
-  neutral: "Assistant",
-  portfolio: "Portfolio assistant",
-  studio: "Studio assistant",
+  fitness: defaultUiMessages.agentCompanion.fitness,
+  neutral: defaultUiMessages.agentCompanion.neutral,
+  portfolio: defaultUiMessages.agentCompanion.portfolio,
+  studio: defaultUiMessages.agentCompanion.studio,
 } as const;
 
 type Dock = ReturnType<typeof useCompanionDock>;
@@ -114,7 +115,7 @@ function Launcher({
   }
   return (
     <Button
-      aria-label={href ? label : uiText("openTitle", "Open {title}", { title: label })}
+      aria-label={href ? label : uiText("openTitle", { title: label })}
       {...(href ? { href, linkAs: linkAs ?? "a" } : { type: "button" as const })}
       data-slot="agent-companion-launcher"
       draggable={false}
@@ -172,7 +173,7 @@ function Controls({
         type="button"
         unstyled
       >
-        <ArrowLeftRight aria-hidden="true" className="size-[15px]" />
+        <ArrowLeftRight aria-hidden="true" className="size-3.75" />
       </Button>
       {zoom ? (
         [-launcherZoomStep, launcherZoomStep].map((delta) => (
@@ -192,7 +193,7 @@ function Controls({
         ))
       ) : (
         <Button
-          aria-label={uiText("resizeCompanion", "Resize companion")}
+          aria-label={uiText("resizeCompanion")}
           data-control="resize"
           data-slot="agent-companion-control"
           onClick={(event) => {
@@ -208,14 +209,11 @@ function Controls({
           onPointerDown={(event) => dock.start(event, true)}
           onPointerMove={dock.move}
           onPointerUp={dock.finish}
-          title={uiText(
-            "resizeHelp",
-            "Drag up to enlarge or down to shrink. Use the Up and Down arrow keys to resize.",
-          )}
+          title={uiText("resizeHelp")}
           type="button"
           unstyled
         >
-          <MoveDiagonal aria-hidden="true" className="size-[15px]" />
+          <MoveDiagonal aria-hidden="true" className="size-3.75" />
         </Button>
       )}
       {extra}

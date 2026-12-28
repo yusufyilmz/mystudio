@@ -26,7 +26,6 @@ export function SectionItemCard({ item, accordion = false, defaultOpen }: Sectio
   return (
     <Card
       className={accordion ? "section-disclosure-card" : "section-item-card block!"}
-      interaction={accordion ? "static" : "lift"}
       layout="custom"
     >
       {content}

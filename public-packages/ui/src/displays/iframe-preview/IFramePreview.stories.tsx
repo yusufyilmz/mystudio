@@ -48,7 +48,7 @@ function PreviewStatesExample() {
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [zoom, setZoom] = useState(1);
   return (
-    <div className="grid max-w-[640px] gap-sm">
+    <div className="grid max-w-160 gap-sm">
       <IFramePreviewSurface
         onZoomChange={setZoom}
         status={status}
@@ -58,7 +58,7 @@ function PreviewStatesExample() {
         {status === "ready" && (
           <div className="grid size-full place-items-center overflow-hidden p-md">
             <article
-              className="grid w-full max-w-[450px] origin-center gap-sm rounded-md border border-border bg-card p-md text-card-foreground"
+              className="grid w-full max-w-112.5 origin-center gap-sm rounded-md border border-border bg-card p-md text-card-foreground"
               style={{ scale: zoom }}
             >
               <p className="border-b border-border pb-xs text-sm font-semibold">my space.</p>

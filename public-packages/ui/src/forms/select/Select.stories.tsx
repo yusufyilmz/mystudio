@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 
 import { VariantGallery } from "../../__mocks__/VariantGallery";
+import { ThemeScopeProvider } from "../../theme/providers/theme-scope";
 import {
   Select,
   SelectContent,
@@ -120,6 +121,40 @@ export const Interaction: Story = {
       </SelectTrigger>
       <DensityOptions />
     </Select>
+  ),
+};
+
+export const ScopedPortal: Story = {
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const trigger = canvas.getByRole("combobox", { name: "Display density" });
+    const scopedBackground = getComputedStyle(
+      canvas.getByTestId("popover-surface"),
+    ).backgroundColor;
+    const defaultBackground = getComputedStyle(
+      canvas.getByTestId("default-surface"),
+    ).backgroundColor;
+    await expect(scopedBackground).not.toBe(defaultBackground);
+    trigger.focus();
+    await userEvent.keyboard("{ArrowDown}");
+    const listbox = await screen.findByRole("listbox");
+    await expect(canvasElement.contains(listbox)).toBe(false);
+    await expect(getComputedStyle(listbox).backgroundColor).toBe(scopedBackground);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+  render: () => (
+    <div className="bg-popover" data-testid="default-surface">
+      <ThemeScopeProvider mode="dark" theme="paper">
+        <div className="bg-popover p-md" data-testid="popover-surface">
+          <Select>
+            <SelectTrigger aria-label="Display density">
+              <SelectValue placeholder="Select a density" />
+            </SelectTrigger>
+            <DensityOptions />
+          </Select>
+        </div>
+      </ThemeScopeProvider>
+    </div>
   ),
 };
 
@@ -245,7 +280,10 @@ export const InsideDialog: Story = {
     await userEvent.click(trigger);
     await userEvent.click(await dialog.findByRole("option", { name: "Compact" }));
     await expect(trigger).toHaveTextContent("Compact");
-    await userEvent.click(dialog.getByRole("button", { name: "Close" }));
+    const close = await dialog.findByRole("button", { name: "Close" });
+    await waitFor(() => expect(getComputedStyle(close).pointerEvents).not.toBe("none"));
+    await userEvent.click(close);
+    await expect(canvas.queryByRole("dialog")).toBeNull();
   },
   render: () => <DialogSelect />,
 };
@@ -261,6 +299,7 @@ export const FormField: Story = {
     };
     await choose("Projects");
     await expect(new FormData(form).getAll("tag")).toEqual(["projects"]);
+    await waitFor(() => expect(getComputedStyle(field).pointerEvents).not.toBe("none"));
     await choose("All tags");
     await expect(new FormData(form).getAll("tag")).toEqual([""]);
   },

@@ -40,7 +40,7 @@ const meta = {
   component: ChatInput,
   decorators: [
     (Story) => (
-      <div className="mx-auto w-full max-w-[726px]">
+      <div className="mx-auto w-full max-w-181.5">
         <Story />
       </div>
     ),

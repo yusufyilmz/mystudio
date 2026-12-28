@@ -6,6 +6,7 @@ import { ThumbsUp, X } from "lucide-react";
 
 import { Button } from "../../actions/button";
 import { useUiText } from "../../layout/locale";
+import { defaultUiMessages } from "../../layout/locale/default-messages";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
 import { ActivityItem, ActivityItemLoading } from "../activity";
@@ -44,8 +45,8 @@ export type CommentReactionsProps = {
 };
 
 const filterLabel: Record<CommentReactionsFilter, string> = {
-  all: "All",
-  likes: "Likes",
+  all: defaultUiMessages.commentReactions.all,
+  likes: defaultUiMessages.commentReactions.likes,
 };
 
 function ReactionFilters({
@@ -61,7 +62,7 @@ function ReactionFilters({
 
   return (
     <fieldset className="m-0 flex min-w-0 flex-wrap gap-s border-0 p-0">
-      <legend className="sr-only">{uiText("filterReactions", "Filter reactions")}</legend>
+      <legend className="sr-only">{uiText("filterReactions")}</legend>
       {(Object.keys(filterLabel) as CommentReactionsFilter[]).map((key) => {
         const active = filter === key;
         return (
@@ -98,7 +99,7 @@ export function CommentReactions({
   onRetry,
 }: CommentReactionsProps) {
   const uiText = useUiText("commentReactions");
-  const title = titleProp === undefined ? uiText("reactions", "Reactions") : titleProp;
+  const title = titleProp === undefined ? uiText("reactions") : titleProp;
 
   const [internalFilter, setInternalFilter] = useState<CommentReactionsFilter>(defaultFilter);
   const filter = controlledFilter ?? internalFilter;
@@ -128,7 +129,7 @@ export function CommentReactions({
       aria-label={label}
       aria-labelledby={label ? undefined : titleId}
       className={cn(
-        "motion-fade flex w-full max-w-[344px] flex-col gap-sm rounded-xl border border-border bg-card p-md text-card-foreground shadow-md",
+        "motion-fade flex w-full max-w-86 flex-col gap-sm rounded-xl border border-border bg-card p-md text-card-foreground shadow-md",
         className,
       )}
       data-slot="comment-reactions"
@@ -138,7 +139,7 @@ export function CommentReactions({
       <header className="flex items-center justify-between gap-s">
         <Typography
           as="h2"
-          className="text-2xl leading-[29px] font-semibold text-foreground"
+          className="text-2xl leading-7.25 font-semibold text-foreground"
           id={titleId}
           variant="inherit"
         >
@@ -148,7 +149,7 @@ export function CommentReactions({
           <Button
             onClick={onClose}
             size="icon-sm"
-            tooltip={uiText("closeReactions", "Close reactions")}
+            tooltip={uiText("closeReactions")}
             variant="ghost"
           >
             <X />
@@ -161,10 +162,10 @@ export function CommentReactions({
           <ReactionFilters counts={counts} filter={filter} onSelect={selectFilter} />
           <span className="sr-only" role="status">
             {visible.length === 1
-              ? uiText("reactionCount", "{count} reaction shown", {
+              ? uiText("reactionCount", {
                   count: visible.length,
                 })
-              : uiText("reactionsCount", "{count} reactions shown", {
+              : uiText("reactionsCount", {
                   count: visible.length,
                 })}
           </span>
@@ -174,9 +175,7 @@ export function CommentReactions({
               className="py-lg text-center text-sm text-muted-foreground"
               variant="inherit"
             >
-              {filter === "likes"
-                ? uiText("noLikesYet", "No likes yet")
-                : uiText("noReactionsYet", "No reactions yet")}
+              {filter === "likes" ? uiText("noLikesYet") : uiText("noReactionsYet")}
             </Typography>
           ) : (
             <ul className="flex flex-col gap-xs">
@@ -198,7 +197,7 @@ export function CommentReactions({
 
       {state === "loading" ? (
         <div role="status">
-          <span className="sr-only">{uiText("loadingReactions", "Loading reactions")}</span>
+          <span className="sr-only">{uiText("loadingReactions")}</span>
           <div aria-hidden="true" className="flex flex-col gap-xs">
             <ActivityItemLoading />
             <ActivityItemLoading />
@@ -210,11 +209,11 @@ export function CommentReactions({
       {state === "error" ? (
         <div className="flex flex-col items-center gap-s py-lg text-center" role="alert">
           <Typography as="p" className="text-sm text-muted-foreground" variant="inherit">
-            {uiText("couldNotLoadReactions", "Could not load reactions.")}
+            {uiText("couldNotLoadReactions")}
           </Typography>
           {onRetry ? (
             <Button onClick={onRetry} size="sm" variant="outline">
-              {uiText("tryAgain", "Try again")}
+              {uiText("tryAgain")}
             </Button>
           ) : null}
         </div>

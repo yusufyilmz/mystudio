@@ -16,6 +16,7 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "nod
 import { stripVTControlCharacters } from "node:util";
 
 export type Collection = "skills" | "agents";
+export type SkillScope = "Project" | "User" | "Folder" | "System";
 export interface Item {
   description: string;
   enabled: boolean;
@@ -24,7 +25,7 @@ export interface Item {
   name: string;
   note: string;
   path: string;
-  scope: string;
+  scope: SkillScope;
   sources: string[];
 }
 
@@ -33,15 +34,16 @@ export function inside(root: string, file: string) {
   return !isAbsolute(part) && part !== ".." && !part.startsWith(`..${sep}`);
 }
 
-export function workspace(folder: string, home = homedir()) {
+export function workspace(folder: string, homeDir = homedir()) {
   const cwd = realpathSync(folder);
+  const home = realpathSync(homeDir);
   if (!statSync(cwd).isDirectory()) throw new Error("Expected a directory");
-  const levels = [cwd];
+  let levels = [cwd];
   let root = cwd;
   while (!existsSync(join(root, ".git"))) {
     if (dirname(root) === root) {
       root = cwd;
-      levels.length = 1;
+      levels = [cwd];
       break;
     }
     root = dirname(root);
@@ -49,7 +51,7 @@ export function workspace(folder: string, home = homedir()) {
   }
   const codex = resolve(process.env.CODEX_HOME || join(home, ".codex"));
   const claude = resolve(process.env.CLAUDE_CONFIG_DIR || join(home, ".claude"));
-  return { claude, codex, cwd, home, levels, root };
+  return { claude, codex, cwd, home, levels, root, systemSkills: "/etc/codex/skills" };
 }
 export type Workspace = ReturnType<typeof workspace>;
 
@@ -109,11 +111,37 @@ function entries(path: string) {
   }
 }
 
-const suffix = ".devtools-disabled";
+export const suffix = ".devtools-disabled";
 const present = (file: string) => lstatSync(file, { throwIfNoEntry: false });
-export function inventory(kind: Collection, ws: Workspace) {
+const clients: Record<string, { id: string; label: string }> = {
+  claude: { id: "claude-code", label: "Claude Code" },
+  codex: { id: "codex", label: "Codex" },
+  cursor: { id: "cursor", label: "Cursor" },
+  github: { id: "github-copilot", label: "GitHub Copilot" },
+  grok: { id: "grok", label: "Grok Build" },
+};
+
+export function localSkillAgents(item: Item) {
+  return item.sources.flatMap((source) => (clients[source] ? [clients[source]] : []));
+}
+
+export interface SkillLocation {
+  folder: string;
+  root: string;
+  scope: SkillScope;
+}
+
+function scanInventory(kind: Collection, ws: Workspace) {
   const items = new Map<string, Item>();
-  function add(dir: string, file: string, scope: string, source: string, boundary: string) {
+  const locations = new Map<string, SkillLocation[]>();
+  function add(
+    dir: string,
+    file: string,
+    scope: SkillScope,
+    source: string,
+    boundary: string,
+    skillRoot?: string,
+  ) {
     let path: string;
     try {
       path = join(realpathSync(dir), file);
@@ -123,18 +151,23 @@ export function inventory(kind: Collection, ws: Workspace) {
     const original = present(path);
     const backup = present(path + suffix);
     if (!original && !backup) return false;
+    if (skillRoot) {
+      const knownLocations = locations.get(path) ?? [];
+      knownLocations.push({ folder: dir, root: skillRoot, scope });
+      locations.set(path, knownLocations);
+    }
     const enabled = !!original;
-    const current = enabled ? path : path + suffix;
+    const current = enabled ? original : backup;
     const known = items.get(path);
     if (known) {
       if (!known.sources.includes(source)) known.sources.push(source);
-      if (scope === "User" && known.scope !== "System") {
-        known.scope = "User";
-        if (
-          known.note === "Linked outside scope" &&
-          inside(boundary, path) &&
-          !(original && backup)
-        ) {
+      if (scope === "System") {
+        known.scope = scope;
+        known.note = "Managed skill";
+        known.locked = true;
+      } else if (known.scope !== "System" && inside(boundary, path)) {
+        if (scope === "User" || (skillRoot && join(dir, file) === path)) known.scope = scope;
+        if (known.note === "Linked outside scope") {
           known.locked = false;
           known.note = "";
         }
@@ -143,14 +176,15 @@ export function inventory(kind: Collection, ws: Workspace) {
     }
     let text = "";
     let note = "";
-    try {
-      if (!statSync(current).isFile()) return false;
-      text = preview(current);
-    } catch {
-      note = "Unreadable";
+    if (!current?.isFile()) note = "Non-regular entry file";
+    else {
+      try {
+        text = preview(enabled ? path : path + suffix);
+      } catch {
+        note = "Unreadable";
+      }
     }
-    const external = !inside(boundary, path);
-    if (external) note = "Linked outside scope";
+    if (!note && !inside(boundary, path)) note = "Linked outside scope";
     if (scope === "System") note = "Managed skill";
     if (original && backup) note = "Both filenames exist";
     const locked = Boolean(note);
@@ -161,7 +195,7 @@ export function inventory(kind: Collection, ws: Workspace) {
     return enabled && !!text.trim();
   }
 
-  function instructions(dir: string, scope: string) {
+  function instructions(dir: string, scope: SkillScope) {
     const override = add(dir, "AGENTS.override.md", scope, "Codex", dir);
     const before = items.size;
     add(dir, "AGENTS.md", scope, "Codex", dir);
@@ -175,17 +209,24 @@ export function inventory(kind: Collection, ws: Workspace) {
     )
       current.note = "Shadowed by AGENTS.override.md";
   }
-  function skills(dir: string, scope: string, source: string, boundary: string, depth = 0) {
+  function skills(
+    dir: string,
+    scope: SkillScope,
+    source: string,
+    boundary: string,
+    depth = 0,
+    skillRoot = dir,
+  ) {
     if (depth > 8) return;
     for (const child of entries(dir)) {
       if (child.name.startsWith(".") && child.name !== ".system") continue;
       if (!child.isDirectory() && !child.isSymbolicLink()) continue;
       const folder = join(dir, child.name);
       const group = child.name === ".system" ? "System" : scope;
-      if (existsSync(join(folder, "SKILL.md")) || existsSync(join(folder, `SKILL.md${suffix}`))) {
-        add(folder, "SKILL.md", group, source, boundary);
+      if (present(join(folder, "SKILL.md")) || present(join(folder, `SKILL.md${suffix}`))) {
+        add(folder, "SKILL.md", group, source, boundary, skillRoot);
       } else if (child.isDirectory() && child.name !== "node_modules") {
-        skills(folder, group, source, boundary, depth + 1);
+        skills(folder, group, source, boundary, depth + 1, skillRoot);
       }
     }
   }
@@ -194,7 +235,7 @@ export function inventory(kind: Collection, ws: Workspace) {
     for (const level of ws.levels) instructions(level, level === ws.root ? "Project" : "Folder");
   } else {
     for (const level of ws.levels.toReversed()) {
-      for (const tool of ["agents", "claude", "codex", "cursor"]) {
+      for (const tool of ["agents", "claude", "codex", "cursor", "github", "grok"]) {
         skills(
           join(level, `.${tool}`, "skills"),
           level === ws.root ? "Project" : "Folder",
@@ -217,9 +258,37 @@ export function inventory(kind: Collection, ws: Workspace) {
       inside(ws.home, ws.codex) ? ws.home : ws.codex,
     );
     skills(join(ws.home, ".cursor/skills"), "User", "cursor", ws.home);
-    skills("/etc/codex/skills", "System", "codex", "/etc/codex");
+    skills(join(ws.home, ".github/skills"), "User", "github", ws.home);
+    skills(join(ws.home, ".grok/skills"), "User", "grok", ws.home);
+    skills(ws.systemSkills, "System", "codex", dirname(ws.systemSkills));
   }
-  return [...items.values()];
+  return { items: [...items.values()], locations };
+}
+
+export function inventory(kind: Collection, ws: Workspace) {
+  return scanInventory(kind, ws).items;
+}
+
+export function skillInventory(ws: Workspace) {
+  return scanInventory("skills", ws);
+}
+
+export function renameSkillEntry(path: string, enabled: boolean) {
+  const backup = path + suffix;
+  const from = enabled ? backup : path;
+  const to = enabled ? path : backup;
+  linkSync(from, to);
+  try {
+    unlinkSync(from);
+  } catch (error) {
+    // Roll back our new link only if both paths still point at that entry.
+    const source = present(from);
+    const destination = present(to);
+    if (source && destination && source.ino === destination.ino && source.dev === destination.dev) {
+      unlinkSync(to);
+    }
+    throw error;
+  }
 }
 
 // Only a freshly discovered id can be changed. Link before unlink so an existing
@@ -228,10 +297,6 @@ export function toggle(kind: Collection, ws: Workspace, id: string, enabled: boo
   const item = inventory(kind, ws).find((row) => row.id === id);
   if (!item || item.locked || item.enabled === enabled)
     throw new Error("Item changed or read only. Refresh and retry.");
-  const backup = item.path + suffix;
-  const from = enabled ? backup : item.path;
-  const to = enabled ? item.path : backup;
-  linkSync(from, to);
-  unlinkSync(from);
+  renameSkillEntry(item.path, enabled);
   return item.path;
 }

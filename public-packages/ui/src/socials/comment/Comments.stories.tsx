@@ -65,7 +65,7 @@ const threadStory = {
     state: { control: "inline-radio", options: ["ready", "loading", "error"] },
   },
   render: (args) => (
-    <div className="w-[752px] max-w-full">
+    <div className="w-188 max-w-full">
       <Comments {...args} />
     </div>
   ),
@@ -95,7 +95,7 @@ export const Compact: ThreadStory = {
   ...threadStory,
   args: { ...threadStory.args, compact: true, defaultExpanded: true },
   render: (args) => (
-    <div className="w-[375px] max-w-full">
+    <div className="w-93.75 max-w-full">
       <Comments {...args} />
     </div>
   ),
@@ -176,7 +176,7 @@ function PostingComments() {
   const [submitting, setSubmitting] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   return (
-    <div className="w-[752px] max-w-full">
+    <div className="w-188 max-w-full">
       <Comments
         announcement={announcement}
         comments={comments}
@@ -325,7 +325,7 @@ export const Item: ItemStory = {
   ...itemStory,
   args: { ...itemStory.args, likeCount: 3, onLike: fn(), onReply: fn(), onShowReactions: fn() },
   render: (args) => (
-    <div className="w-[672px] max-w-full">
+    <div className="w-2xl max-w-full">
       <CommentItem {...args} />
     </div>
   ),
@@ -334,7 +334,7 @@ export const Item: ItemStory = {
 export const ItemVariants: ItemStory = {
   ...itemStory,
   render: (args) => (
-    <div className="flex w-[672px] max-w-full flex-col gap-md">
+    <div className="flex w-2xl max-w-full flex-col gap-md">
       <p className="text-xs text-muted-foreground">Text only</p>
       <CommentItem {...args} />
       <p className="text-xs text-muted-foreground">With like count and actions</p>
@@ -358,7 +358,7 @@ export const ItemInteraction: ItemStory = {
     const [liked, setLiked] = useState(false);
     const [count, setCount] = useState(3);
     return (
-      <div className="w-[672px] max-w-full">
+      <div className="w-2xl max-w-full">
         <CommentItem
           {...args}
           likeCount={count}
@@ -383,7 +383,7 @@ const composerStory = {
     placeholder: "Write a comment...",
   },
   render: (args) => (
-    <div className="w-[720px] max-w-full">
+    <div className="w-180 max-w-full">
       <CommentComposer {...args} />
     </div>
   ),
@@ -398,11 +398,11 @@ export const Composer: ComposerStory = {
 export const ComposerVariants: ComposerStory = {
   ...composerStory,
   render: (args) => (
-    <div className="flex w-[720px] max-w-full flex-col gap-lg">
+    <div className="flex w-180 max-w-full flex-col gap-lg">
       <p className="text-xs text-muted-foreground">Desktop</p>
       <CommentComposer {...args} />
       <p className="text-xs text-muted-foreground">Compact (mobile)</p>
-      <div className="w-[343px] max-w-full">
+      <div className="w-85.75 max-w-full">
         <CommentComposer {...args} compact />
       </div>
     </div>
@@ -426,7 +426,7 @@ export const ComposerWithError: ComposerStory = {
 function ControlledComposer() {
   const [value, setValue] = useState("");
   return (
-    <div className="w-[720px] max-w-full">
+    <div className="w-180 max-w-full">
       <CommentComposer onSubmit={() => setValue("")} onValueChange={setValue} value={value} />
     </div>
   );

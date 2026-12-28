@@ -30,7 +30,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Hero: Story = {
   render: () => (
-    <div className="pt-[73px]">
+    <div className="pt-18.25">
       <HomeHeroSection action={action} createHref={createHref} />
     </div>
   ),
@@ -45,7 +45,7 @@ export const HeroSignedIn: Story = {
     await expect(canvas.getByRole("link", { name: "Open your studio" })).toBeVisible();
   },
   render: () => (
-    <div className="pt-[73px]">
+    <div className="pt-18.25">
       <HomeHeroSection
         action={{ href: "/studio", label: "Open your studio", signedIn: true }}
         createHref={createHref}

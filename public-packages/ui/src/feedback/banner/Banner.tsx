@@ -12,16 +12,16 @@ export const bannerVariants = cva(
     variants: {
       tone: {
         default:
-          "border-border [&_[data-slot=banner-icon]]:bg-primary/14 [&_[data-slot=banner-icon]]:text-primary",
+          "border-border **:data-[slot=banner-icon]:bg-primary/14 **:data-[slot=banner-icon]:text-primary",
         destructive:
-          "border-destructive [&_[data-slot=banner-icon]]:bg-destructive/14 [&_[data-slot=banner-icon]]:text-destructive-text",
+          "border-destructive **:data-[slot=banner-icon]:bg-destructive/14 **:data-[slot=banner-icon]:text-destructive-text",
         error:
-          "border-destructive [&_[data-slot=banner-icon]]:bg-destructive/14 [&_[data-slot=banner-icon]]:text-destructive-text",
-        info: "border-status-info [&_[data-slot=banner-icon]]:bg-status-info/14 [&_[data-slot=banner-icon]]:text-status-info-icon dark:[&_[data-slot=banner-icon]]:text-status-info",
+          "border-destructive **:data-[slot=banner-icon]:bg-destructive/14 **:data-[slot=banner-icon]:text-destructive-text",
+        info: "border-status-info **:data-[slot=banner-icon]:bg-status-info/14 **:data-[slot=banner-icon]:text-status-info-icon dark:**:data-[slot=banner-icon]:text-status-info",
         success:
-          "border-status-success [&_[data-slot=banner-icon]]:bg-status-success/14 [&_[data-slot=banner-icon]]:text-status-success-icon dark:[&_[data-slot=banner-icon]]:text-status-success",
+          "border-status-success **:data-[slot=banner-icon]:bg-status-success/14 **:data-[slot=banner-icon]:text-status-success-icon dark:**:data-[slot=banner-icon]:text-status-success",
         warning:
-          "border-[color:var(--callout-border)] bg-[var(--feedback-warning-surface)] text-foreground [&_[data-slot=banner-icon]]:text-warning-text",
+          "border-callout-border bg-feedback-warning-surface text-foreground **:data-[slot=banner-icon]:text-warning-text",
       },
     },
   },

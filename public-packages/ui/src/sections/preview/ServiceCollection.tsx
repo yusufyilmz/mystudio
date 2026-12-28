@@ -47,7 +47,7 @@ export function ServiceCollection({
   if (layout === "tabs")
     return (
       <ContentTabs
-        className="[&_[role=tab]]:basis-48"
+        className="**:[[role=tab]]:basis-48"
         data-renderer="tabs"
         items={items.map((item) => ({
           ...item,

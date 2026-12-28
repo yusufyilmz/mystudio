@@ -79,7 +79,7 @@ function ChatInputActions({
       <Button
         className={cn(
           "ms-auto [@media(hover:none)]:size-11 motion-reduce:transition-none",
-          stacked && "size-[39px] @max-[600px]/composer:size-11",
+          stacked && "size-9.75 @max-[600px]/composer:size-11",
         )}
         disabled={busy ? !onStop : !canSend}
         onClick={(event) => {
@@ -121,14 +121,10 @@ export function ChatInput({
 }: ChatInputProps) {
   const uiText = useUiText("chatInput");
   const placeholder =
-    placeholderProp === undefined
-      ? uiText("askStudioHelpPortfolio", "Ask Studio to help with your portfolio…")
-      : placeholderProp;
-  const label = labelProp === undefined ? uiText("message", "Your message") : labelProp;
-  const sendLabel =
-    sendLabelProp === undefined ? uiText("sendLabel", "Send message") : sendLabelProp;
-  const stopLabel =
-    stopLabelProp === undefined ? uiText("stopLabel", "Stop generating") : stopLabelProp;
+    placeholderProp === undefined ? uiText("askStudioHelpPortfolio") : placeholderProp;
+  const label = labelProp === undefined ? uiText("message") : labelProp;
+  const sendLabel = sendLabelProp === undefined ? uiText("sendLabel") : sendLabelProp;
+  const stopLabel = stopLabelProp === undefined ? uiText("stopLabel") : stopLabelProp;
 
   const localRef = useRef<HTMLTextAreaElement>(null);
   const field = inputRef ?? localRef;
@@ -163,7 +159,7 @@ export function ChatInput({
         className={cn(
           "relative flex min-w-0 flex-1 items-end gap-2 rounded-2xl border-(length:--motion-border-outset) border-border bg-card p-2 shadow-md [--motion-border-outset:1px] focus-within:border-ring motion-safe:transition-colors motion-safe:duration-150",
           stacked &&
-            "@container/composer flex-col items-stretch gap-[9px] rounded-3xl border-transparent px-[15px] pt-3.5 pb-[13px] [--motion-border-outset:2px] focus-within:ring-2 focus-within:ring-ring/50",
+            "@container/composer flex-col items-stretch gap-2.25 rounded-3xl border-transparent px-3.75 pt-3.5 pb-3.25 [--motion-border-outset:2px] focus-within:ring-2 focus-within:ring-ring/50",
           inlineControls && "flex-wrap",
         )}
         data-busy={busy || undefined}

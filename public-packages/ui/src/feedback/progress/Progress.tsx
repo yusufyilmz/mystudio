@@ -52,7 +52,7 @@ export function ProgressSegment({ active, className }: { active: boolean; classN
     <span
       aria-hidden="true"
       className={cn(
-        "block h-1.5 rounded-xs transition-[width,background-color] [transition-duration:calc(var(--transition-medium)*var(--motion-scale,1))] motion-reduce:transition-none",
+        "block h-1.5 rounded-xs transition-[width,background-color] duration-[calc(var(--transition-medium)*var(--motion-scale,1))] motion-reduce:transition-none",
         active ? "w-10 bg-primary" : "w-3 bg-border",
         className,
       )}
@@ -72,7 +72,7 @@ function ProgressSegments({
   const uiText = useUiText("progress");
 
   const current = Math.min(Math.max(active, 1), count);
-  const text = uiText("slideCurrentCount", "Slide {current} of {count}", { count, current });
+  const text = uiText("slideCurrentCount", { count, current });
 
   return (
     <div
@@ -138,7 +138,7 @@ function ProgressBar({
             aria-hidden="true"
             className={cn(
               "absolute inset-0 flex items-center justify-center gap-0.5 bg-[repeating-linear-gradient(135deg,color-mix(in_srgb,var(--primary)_45%,transparent)_0_2px,transparent_2px_6px)] [&>span]:size-0.75 [&>span]:bg-primary",
-              indeterminate === "animated" && "opacity-[calc(1_-_var(--motion-decor,1))]",
+              indeterminate === "animated" && "opacity-[calc(1-var(--motion-decor,1))]",
             )}
             data-slot="progress-static-mark"
           >
@@ -150,7 +150,7 @@ function ProgressBar({
       ) : (
         <span
           aria-hidden="true"
-          className="absolute inset-y-0 left-0 rounded-full bg-primary transition-[width] [transition-duration:calc(var(--transition-medium)*var(--motion-scale,1))]"
+          className="absolute inset-y-0 left-0 rounded-full bg-primary transition-[width] duration-[calc(var(--transition-medium)*var(--motion-scale,1))]"
           style={{ width: `${clamped}%` }}
         />
       )}

@@ -19,19 +19,11 @@ export function CvJobReview({
   const uiText = useUiText("cvJobReview");
 
   return (
-    <section
-      aria-label={uiText("jobSpecificCvReview", "Job-specific CV review")}
-      className="grid min-w-0 gap-s"
-    >
-      <h3>{uiText("findRelevantEvidenceJob", "Find relevant evidence for a job")}</h3>
-      <p>
-        {uiText(
-          "description",
-          "Review keyword matches against your existing CV. A word match does not establish that you meet a requirement.",
-        )}
-      </p>
+    <section aria-label={uiText("jobSpecificCvReview")} className="grid min-w-0 gap-s">
+      <h3>{uiText("findRelevantEvidenceJob")}</h3>
+      <p>{uiText("description")}</p>
       <Label>
-        {uiText("jobDescription", "Job description")}
+        {uiText("jobDescription")}
         <Input
           className="min-h-16 max-h-none resize-y"
           maxLength={20000}
@@ -41,20 +33,14 @@ export function CvJobReview({
         />
       </Label>
       <Button disabled={!job.trim() || disabled} onClick={onReview} type="button" variant="outline">
-        {uiText("reviewMatchingEvidence", "Review matching evidence")}
+        {uiText("reviewMatchingEvidence")}
       </Button>
       {review && (
         <>
           <p>
             {review.length
-              ? uiText(
-                  "chooseExistingItemsSeparate",
-                  "Choose existing items for a separate version. Nothing is selected automatically.",
-                )
-              : uiText(
-                  "noMatchingEvidenceFound",
-                  "No matching evidence found. No qualifications have been added.",
-                )}
+              ? uiText("chooseExistingItemsSeparate")
+              : uiText("noMatchingEvidenceFound")}
           </p>
           {review.map((item) => {
             const key = item.key;
@@ -71,13 +57,12 @@ export function CvJobReview({
                   }
                   type="checkbox"
                 />
-                {item.title} {uiText("matchingTerms", "— Matching terms:")}{" "}
-                {item.matched.join(", ")}
+                {item.title} {uiText("matchingTerms")} {item.matched.join(", ")}
               </Label>
             );
           })}
           <Button disabled={disabled || !selected.length} onClick={onCreate} type="button">
-            {uiText("createReviewedJobVersion", "Create reviewed job version")}
+            {uiText("createReviewedJobVersion")}
           </Button>
           {children}
         </>

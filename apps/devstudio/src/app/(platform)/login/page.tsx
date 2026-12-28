@@ -13,7 +13,7 @@ export default async function LoginPage({
 }) {
   return (
     <LoginScreen
-      {...getLoginOptions(await searchParams, signInWithGoogle)}
+      {...(await getLoginOptions(await searchParams, signInWithGoogle))}
       locale={await getInterfaceLocale("/login")}
     />
   );

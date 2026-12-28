@@ -17,6 +17,7 @@
       "generate:design-md": "Refill the DESIGN.md values from the CSS",
       "generate:exports": "Refill the UI and services exports from their folders",
       "lookup": "Add a query to search all repository references",
+      "skills:update": "Refresh installed shared skills. For inventory, audits, updates and toggles, use [manage-skills](public-packages/devtools/agents/skills/shared/manage-skills/SKILL.md)",
       "storybook": "Start Storybook on port 6006",
       "supabase:env:dev": "Use the shared hosted dev database in local apps",
       "supabase:start": "Start the shared local database",
@@ -62,6 +63,16 @@
       "public-packages/ui/src/styles/foundation.css",
       "public-packages/ui/src/layout/portfolio/pages/portfolio.css"
     ],
+    "motion": {
+      "state-change": {
+        "duration": "--transition-fast",
+        "timingFunction": "--easing-standard"
+      },
+      "surface-enter": {
+        "duration": "--transition-base",
+        "timingFunction": "--easing-standard"
+      }
+    },
     "rounded": ["xs", "sm", "md", "lg", "xl", "2xl", "full"],
     "spacing": ["unit", "xs", "s", "sm", "md", "lg", "xl", "2xl", "3xl"],
     "themes": {
@@ -71,6 +82,71 @@
       "platform-light": { "mode": "light", "theme": "platform" },
       "portfolio": { "mode": "dark", "portfolio-theme": "studio" },
       "portfolio-light": { "mode": "light", "portfolio-theme": "studio" }
+    },
+    "typography": {
+      "body": {
+        "fontFamily": "var(--font-geist-sans), Geist, system-ui, sans-serif",
+        "fontSize": "--text-base",
+        "fontWeight": 400,
+        "letterSpacing": 0,
+        "lineHeight": 1.625
+      },
+      "body-sm": {
+        "fontFamily": "var(--font-geist-sans), Geist, system-ui, sans-serif",
+        "fontSize": "--text-sm",
+        "fontWeight": 400,
+        "letterSpacing": 0,
+        "lineHeight": 1.625
+      },
+      "button": {
+        "fontFamily": "var(--font-geist-sans), Geist, system-ui, sans-serif",
+        "fontSize": "--text-sm",
+        "fontWeight": 500,
+        "letterSpacing": 0,
+        "lineHeight": 1.25
+      },
+      "caption": {
+        "fontFamily": "var(--font-geist-sans), Geist, system-ui, sans-serif",
+        "fontSize": "--text-xs",
+        "fontWeight": 400,
+        "letterSpacing": 0,
+        "lineHeight": 1.5
+      },
+      "code": {
+        "fontFamily": "var(--font-mono, ui-monospace), monospace",
+        "fontSize": "--text-sm",
+        "fontWeight": 400,
+        "letterSpacing": 0,
+        "lineHeight": 1.5
+      },
+      "h2": {
+        "fontFamily": "var(--font-geist-sans), Geist, system-ui, sans-serif",
+        "fontSize": "--text-3xl",
+        "fontWeight": 700,
+        "letterSpacing": "-0.025em",
+        "lineHeight": 1.25
+      },
+      "h3": {
+        "fontFamily": "var(--font-geist-sans), Geist, system-ui, sans-serif",
+        "fontSize": "--text-2xl",
+        "fontWeight": 600,
+        "letterSpacing": "-0.025em",
+        "lineHeight": 1.25
+      },
+      "h4": {
+        "fontFamily": "var(--font-geist-sans), Geist, system-ui, sans-serif",
+        "fontSize": "--text-xl",
+        "fontWeight": 600,
+        "letterSpacing": "-0.025em",
+        "lineHeight": 1.25
+      },
+      "lead": {
+        "fontFamily": "var(--font-geist-sans), Geist, system-ui, sans-serif",
+        "fontSize": "--text-lg",
+        "fontWeight": 500,
+        "letterSpacing": 0,
+        "lineHeight": 1.625
+      }
     }
   },
   "exports": {
@@ -110,6 +186,9 @@
   },
   "pr": {
     "verify": "verify"
+  },
+  "security": {
+    "forbiddenFiles": ["**/.env.local", "**/.env.*.local", "**/*.p12", "**/*.pfx"]
   },
   "skills": {
     "optionalAliases": [".cursor/skills"],

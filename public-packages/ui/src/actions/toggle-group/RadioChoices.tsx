@@ -80,7 +80,7 @@ export function RadioChoices({
       {box ? (
         <span
           aria-hidden
-          className="absolute rounded-md bg-card shadow-xs motion-safe:transition-[left,top,width,height] ease-(--ease-in-out) [transition-duration:calc(var(--transition-fast)*var(--motion-scale,1))]"
+          className="absolute rounded-md bg-card shadow-xs motion-safe:transition-[left,top,width,height] ease-in-out duration-[calc(var(--transition-fast)*var(--motion-scale,1))]"
           data-slot="toggle-group-indicator"
           style={box}
         />

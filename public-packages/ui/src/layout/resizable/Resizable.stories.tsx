@@ -31,9 +31,7 @@ const meta = {
       ) : (
         <div
           className={
-            args.orientation === "vertical"
-              ? "h-[7.375rem] w-60 max-w-full"
-              : "h-22 w-60 max-w-full"
+            args.orientation === "vertical" ? "h-29.5 w-60 max-w-full" : "h-22 w-60 max-w-full"
           }
         >
           <Story />

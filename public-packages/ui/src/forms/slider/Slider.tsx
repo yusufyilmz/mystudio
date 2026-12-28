@@ -46,9 +46,9 @@ export function Slider({
   return (
     <SliderPrimitive.Root
       className={cn(
-        "relative flex w-full touch-none items-center select-none data-[disabled]:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-44 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col",
+        "relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-44 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col",
         // Radix owns the inline position of the range and of each thumb's wrapper.
-        "data-[keyboard-motion=true]:[&>:has(>[data-slot=slider-thumb])]:transition-[inset] data-[keyboard-motion=true]:[&>:has(>[data-slot=slider-thumb])]:motion-duration-fast data-[keyboard-motion=true]:[&_[data-slot=slider-range]]:transition-[inset] data-[keyboard-motion=true]:[&_[data-slot=slider-range]]:motion-duration-fast",
+        "data-[keyboard-motion=true]:[&>:has(>[data-slot=slider-thumb])]:transition-[inset] data-[keyboard-motion=true]:[&>:has(>[data-slot=slider-thumb])]:motion-duration-fast data-[keyboard-motion=true]:**:data-[slot=slider-range]:transition-[inset] data-[keyboard-motion=true]:**:data-[slot=slider-range]:motion-duration-fast",
         className,
       )}
       data-keyboard-motion={(!disabled && keyboardMotion) || undefined}
@@ -72,7 +72,7 @@ export function Slider({
       {...props}
     >
       <SliderPrimitive.Track
-        className="relative grow overflow-hidden rounded-full border border-muted-foreground bg-muted data-[disabled]:border-transparent data-[orientation=horizontal]:h-1.5 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5"
+        className="relative grow overflow-hidden rounded-full border border-muted-foreground bg-muted data-disabled:border-transparent data-[orientation=horizontal]:h-1.5 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5"
         data-slot="slider-track"
       >
         <SliderPrimitive.Range

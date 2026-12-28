@@ -37,7 +37,7 @@ export const Default: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="w-[560px] max-w-full">
+      <div className="w-140 max-w-full">
         <Story />
       </div>
     ),

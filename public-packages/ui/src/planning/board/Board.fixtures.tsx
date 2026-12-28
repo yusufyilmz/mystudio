@@ -106,7 +106,7 @@ export function BoardExample() {
 
   return (
     <Board
-      className="max-w-[934px]"
+      className="max-w-233.5"
       heading={{
         description: "Track work from backlog to done.",
         level: 2,
@@ -121,7 +121,7 @@ export function BoardExample() {
         return (
           <fieldset
             aria-label={title}
-            className="w-[284px] min-w-0 max-w-full rounded-lg focus-visible:outline-2 focus-visible:outline-ring"
+            className="w-71 min-w-0 max-w-full rounded-lg focus-visible:outline-2 focus-visible:outline-ring"
             key={id}
             onDragOver={(event) => {
               if (canDrop) event.preventDefault();

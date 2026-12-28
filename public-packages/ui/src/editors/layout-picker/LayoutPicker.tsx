@@ -47,7 +47,7 @@ export function LayoutPicker({
         {title}
       </legend>
       <ChoiceTiles
-        className={cn("grid-cols-2", viewport === "wide" && "@min-[36rem]:grid-cols-4")}
+        className={cn("grid-cols-2", viewport === "wide" && "@xl:grid-cols-4")}
         labelledBy={`${id}-title`}
         onValueChange={onValueChange}
         options={options}

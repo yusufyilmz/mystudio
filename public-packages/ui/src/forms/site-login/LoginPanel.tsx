@@ -20,11 +20,13 @@ import { Eyebrow } from "../../typography/eyebrow";
 import { Input } from "../input";
 import { Label } from "../label";
 import { LoginEditorialLights, LoginGrain, LoginMesh } from "./LoginLights";
-import { loginLabels } from "./labels";
+import type { loginLabels } from "./labels";
 
 // The browser accepts "name@host", which no account here can have.
 const emailShape = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const emailErrorId = "login-email-error";
+
+export type InitialLoginCredentials = { email: string; password: string };
 
 function LoginVisualPreview() {
   return (
@@ -124,7 +126,7 @@ function BrandedLogin({
           <div className="grid gap-md">
             <LockKeyhole aria-hidden="true" className="size-8 text-primary" />
             <Eyebrow className="text-xs tracking-[0.08em]">{brand}</Eyebrow>
-            <p className="max-w-md font-heading text-[clamp(2.5rem,4.5vw,3.5rem)] leading-[1.15] tracking-[-0.025em] wrap-anywhere">
+            <p className="max-w-md font-heading text-[clamp(2.5rem,4.5vw,3.5rem)] leading-[1.15] tracking-tight wrap-anywhere">
               {copy.visualTitle}
             </p>
             <p className="max-w-prose text-base leading-relaxed text-muted-foreground">
@@ -156,7 +158,7 @@ function LoginHeading({
   return (
     <div className={showHeading ? "grid gap-xs" : "sr-only"}>
       <Eyebrow className={cn("text-xs tracking-[0.08em]", dialog && "pe-10")}>{eyebrow}</Eyebrow>
-      <Heading className="font-heading text-[clamp(1.75rem,2.5vw,2rem)] leading-[1.15] tracking-[-0.025em] wrap-anywhere">
+      <Heading className="font-heading text-[clamp(1.75rem,2.5vw,2rem)] leading-[1.15] tracking-tight wrap-anywhere">
         {title}
       </Heading>
       <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">{description}</p>
@@ -213,33 +215,34 @@ function LoginCard({
 
 function useLoginPanelText() {
   const uiText = useUiText("loginPanel");
-  const eyebrow = uiText("eyebrow", "WELCOME BACK");
-  const submitLabel = uiText("submitLabel", "Sign in");
+  const eyebrow = uiText("eyebrow");
+  const submitLabel = uiText("submitLabel");
 
-  const backLabel = uiText("backLabel", "← Back");
+  const backLabel = uiText("backLabel");
   const copy = {
-    ...loginLabels,
-    access: uiText("access", loginLabels.access),
-    email: uiText("email", loginLabels.email),
-    failure: uiText("failure", loginLabels.failure),
-    google: uiText("google", loginLabels.google),
-    hidePassword: uiText("hidePassword", loginLabels.hidePassword),
-    invalidEmail: uiText("invalidEmail", loginLabels.invalidEmail),
-    invalidEmailHint: uiText("invalidEmailHint", loginLabels.invalidEmailHint),
-    localFailure: uiText("localFailure", loginLabels.localFailure),
-    localLogin: uiText("localLogin", loginLabels.localLogin),
-    localNotice: uiText("localNotice", loginLabels.localNotice),
-    orEmail: uiText("orEmail", loginLabels.orEmail),
-    password: uiText("password", loginLabels.password),
-    showPassword: uiText("showPassword", loginLabels.showPassword),
-    signingIn: uiText("signingIn", loginLabels.signingIn),
-    visualDescription: uiText("visualDescription", loginLabels.visualDescription),
-    visualTitle: uiText("visualTitle", loginLabels.visualTitle),
+    access: uiText("access"),
+    email: uiText("email"),
+    emailPlaceholder: uiText("emailPlaceholder"),
+    failure: uiText("failure"),
+    google: uiText("google"),
+    hidePassword: uiText("hidePassword"),
+    invalidEmail: uiText("invalidEmail"),
+    invalidEmailHint: uiText("invalidEmailHint"),
+    localFailure: uiText("localFailure"),
+    localLogin: uiText("localLogin"),
+    localNotice: uiText("localNotice"),
+    orEmail: uiText("orEmail"),
+    password: uiText("password"),
+    showPassword: uiText("showPassword"),
+    signingIn: uiText("signingIn"),
+    visualDescription: uiText("visualDescription"),
+    visualTitle: uiText("visualTitle"),
   };
   return { backLabel, copy, eyebrow, submitLabel };
 }
 
 export function LoginPanel({
+  initialCredentials,
   initialError = "",
   labels,
   googleAction,
@@ -262,6 +265,7 @@ export function LoginPanel({
   showProviderIcon = true,
   ...textOverrides
 }: {
+  initialCredentials?: InitialLoginCredentials;
   initialError?: string;
   labels?: Partial<typeof loginLabels>;
   googleAction?: string | ((formData: FormData) => Promise<void>);
@@ -379,6 +383,7 @@ export function LoginPanel({
               aria-invalid={emailIssue || rejected || undefined}
               autoComplete="username"
               className="h-10 text-base sm:text-sm"
+              defaultValue={initialCredentials?.email}
               name="email"
               onChange={() => setEmailIssue(false)}
               onInvalid={(event) => {
@@ -404,6 +409,7 @@ export function LoginPanel({
               aria-invalid={rejected || undefined}
               autoComplete="current-password"
               className="h-10 pe-12 text-base sm:text-sm"
+              defaultValue={initialCredentials?.password}
               name="password"
               placeholder="••••••••"
               required
@@ -411,7 +417,7 @@ export function LoginPanel({
             />
           </Label>
           <Button
-            className="absolute end-1 bottom-1"
+            className="absolute inset-e-1 bottom-1"
             onClick={() => setShowPassword(!showPassword)}
             size="icon-sm"
             tooltip={showPassword ? copy.hidePassword : copy.showPassword}

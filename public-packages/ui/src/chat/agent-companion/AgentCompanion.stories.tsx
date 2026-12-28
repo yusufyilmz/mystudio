@@ -30,7 +30,15 @@ type Story = StoryObj<typeof meta>;
 export const Neutral: Story = {
   args: { agent: "neutral" },
   play: async ({ canvas, userEvent, args }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Open Assistant" }));
+    const button = canvas.getByRole("button", { name: "Open Assistant" });
+    const avatar = button.querySelector('[data-slot="agent-avatar"]');
+    if (!avatar) throw new Error("Missing assistant avatar");
+    for (const part of ["body", "eye", "face"]) {
+      await expect(
+        getComputedStyle(avatar).getPropertyValue(`--agent-${part}`).trim(),
+      ).toBeTruthy();
+    }
+    await userEvent.click(button);
     await expect(args.onOpen).toHaveBeenCalledOnce();
   },
 };
@@ -67,7 +75,7 @@ function Screen({
   title: string;
 }) {
   return (
-    <div className="flex min-h-[520px] w-[320px] flex-col rounded-xl border border-border bg-background p-4 text-foreground">
+    <div className="flex min-h-130 w-[320px] flex-col rounded-xl border border-border bg-background p-4 text-foreground">
       <div className="border-b border-border pb-3">
         <p className="text-sm font-semibold">Mystudio</p>
         <p className="text-xs text-muted-foreground">{kicker}</p>
@@ -186,7 +194,7 @@ export const AccessAndEditing: Story = {
         (["right", "left"] as const).flatMap((side) =>
           ([true, false] as const).map((tips) => (
             <div
-              className="flex min-h-[300px] w-[220px] flex-col rounded-lg border border-border bg-card p-3"
+              className="flex min-h-75 w-55 flex-col rounded-lg border border-border bg-card p-3"
               key={`${size}-${side}-${tips}`}
             >
               <span className="text-xs text-muted-foreground">{`${size} px · ${side} · tips ${tips ? "on" : "off"}`}</span>
@@ -231,7 +239,7 @@ export const Themes: Story = {
       ).map(([mode, brand, label]) => (
         <ThemeScopeProvider
           brand={brand}
-          className="grid min-h-[320px] w-[320px] content-between justify-items-end rounded-lg border border-border bg-background p-4"
+          className="grid min-h-80 w-[320px] content-between justify-items-end rounded-lg border border-border bg-background p-4"
           key={label}
           mode={mode}
         >
@@ -261,7 +269,7 @@ export const Floating: Story = {
     await expect(root).toHaveAttribute("data-side", before === "left" ? "right" : "left");
   },
   render: (args) => (
-    <div className="min-h-[640px] bg-background p-6">
+    <div className="min-h-160 bg-background p-6">
       <p className="text-sm text-muted-foreground">
         Drag the robot, use the arrows to dock it, or the resize handle to change its size.
       </p>

@@ -49,11 +49,7 @@ export type EventCalendarProps = Omit<ComponentProps<"section">, "children"> &
     onOpenDay?: (isoDate: string) => void;
   };
 
-const viewOptions = [
-  { label: "Day", value: "day" },
-  { label: "Week", value: "week" },
-  { label: "Month", value: "month" },
-];
+const viewOptions = [{ value: "day" }, { value: "week" }, { value: "month" }];
 
 const compactMonthLimit = 2;
 
@@ -91,10 +87,10 @@ function CalendarHeader({
             className={compact ? "size-10" : "h-10"}
             onClick={onAddEvent}
             size={compact ? "icon-md" : "lg"}
-            tooltip={uiText("newEvent", "New event")}
+            tooltip={uiText("newEvent")}
           >
             <Plus aria-hidden />
-            {compact ? null : uiText("newEvent", "New event")}
+            {compact ? null : uiText("newEvent")}
           </Button>
         ) : null}
       </div>
@@ -109,7 +105,7 @@ function CalendarHeader({
             className="h-10 w-8"
             onClick={() => onNavigate?.("previous")}
             size="icon-lg"
-            tooltip={uiText("previous", "Previous")}
+            tooltip={uiText("previous")}
             variant="ghost"
           >
             <ChevronLeft />
@@ -118,25 +114,25 @@ function CalendarHeader({
             className="h-10 w-8"
             onClick={() => onNavigate?.("next")}
             size="icon-lg"
-            tooltip={uiText("next", "Next")}
+            tooltip={uiText("next")}
             variant="ghost"
           >
             <ChevronRight />
           </Button>
           <Button className="h-10 px-md" onClick={() => onNavigate?.("today")} variant="outline">
-            {uiText("today", "Today")}
+            {uiText("today")}
           </Button>
         </div>
         <ToggleGroup
-          aria-label={uiText("calendarView", "Calendar view")}
+          aria-label={uiText("calendarView")}
           className={cn(
-            compact && "flex [&>[data-slot=toggle-group-item]]:flex-1",
+            compact && "flex *:data-[slot=toggle-group-item]:flex-1",
             "max-w-full flex-wrap gap-xs p-1",
           )}
           onValueChange={(value) => onViewChange?.(value as EventCalendarView)}
           options={viewOptions.map((option) => ({
             ...option,
-            label: uiText(option.value, option.label),
+            label: uiText(option.value),
           }))}
           type="required"
           value={view}
@@ -272,7 +268,7 @@ function CalendarFooter({
   if (view !== "month") {
     return timezone ? (
       <footer className="text-xs leading-4.5 text-muted-foreground">
-        {uiText("allTimes", "All times in")} {timezone}
+        {uiText("allTimes")} {timezone}
       </footer>
     ) : null;
   }
@@ -281,26 +277,23 @@ function CalendarFooter({
   if (!compact) {
     summary =
       count === 1
-        ? uiText("dateItem", "{date} · {count} item", {
+        ? uiText("dateItem", {
             count,
             date: longDay(selectedDate),
           })
-        : uiText("dateItems", "{date} · {count} items", {
+        : uiText("dateItems", {
             count,
             date: longDay(selectedDate),
           });
   } else if (footerSummary !== undefined) {
     summary = footerSummary;
   } else if (hideMonthAgenda) {
-    summary =
-      count === 1
-        ? uiText("dayItem", "{count} item in the day view", { count })
-        : uiText("dayItems", "{count} items in the day view", { count });
+    summary = count === 1 ? uiText("dayItem", { count }) : uiText("dayItems", { count });
   } else if (remaining > 0) {
     summary =
       remaining === 1
-        ? uiText("dayMoreItem", "{count} more item in the day view", { count: remaining })
-        : uiText("dayMoreItems", "{count} more items in the day view", { count: remaining });
+        ? uiText("dayMoreItem", { count: remaining })
+        : uiText("dayMoreItems", { count: remaining });
   }
   if (!summary && !onOpenDay) return null;
   return (
@@ -312,7 +305,7 @@ function CalendarFooter({
       ) : null}
       {onOpenDay ? (
         <Button className="ms-auto h-10" onClick={() => onOpenDay(selectedDate)} variant="ghost">
-          {uiText("openDay", "Open day")}
+          {uiText("openDay")}
         </Button>
       ) : null}
     </footer>

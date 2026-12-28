@@ -36,7 +36,7 @@ function SettingsTabs({
 }) {
   return (
     <Tabs
-      className="max-w-[20.75rem] data-[orientation=horizontal]:min-h-[6.625rem] data-[orientation=vertical]:min-h-[6.75rem]"
+      className="max-w-83 data-[orientation=horizontal]:min-h-26.5 data-[orientation=vertical]:min-h-27"
       defaultValue={defaultValue}
       orientation={orientation}
     >
@@ -46,8 +46,8 @@ function SettingsTabs({
           orientation === "vertical"
             ? undefined
             : variant === "line"
-              ? "w-[14.6875rem] [&>button]:flex-1"
-              : "w-[14.1875rem] [&>button]:flex-1"
+              ? "w-58.75 [&>button]:flex-1"
+              : "w-56.75 [&>button]:flex-1"
         }
         variant={variant}
       >
@@ -58,14 +58,14 @@ function SettingsTabs({
         </TabsTrigger>
       </TabsList>
       <TabsContent value="account">
-        <h3 className="text-body font-semibold leading-[1.3125rem]">Account settings</h3>
-        <p className="mt-xs text-[calc(0.8125rem*var(--text-scale))] leading-[1.1875rem] text-muted-foreground">
+        <h3 className="text-body font-semibold leading-5.25">Account settings</h3>
+        <p className="mt-xs text-[calc(0.8125rem*var(--text-scale))] leading-4.75 text-muted-foreground">
           Update your profile and preferences.
         </p>
       </TabsContent>
       <TabsContent value="security">
-        <h3 className="text-body font-semibold leading-[1.3125rem]">Security settings</h3>
-        <p className="mt-xs text-[calc(0.8125rem*var(--text-scale))] leading-[1.1875rem] text-muted-foreground">
+        <h3 className="text-body font-semibold leading-5.25">Security settings</h3>
+        <p className="mt-xs text-[calc(0.8125rem*var(--text-scale))] leading-4.75 text-muted-foreground">
           Manage your password and sign-in.
         </p>
       </TabsContent>
@@ -238,7 +238,7 @@ const contentTabsStory = {
   },
   parameters: { layout: "padded" },
   render: (args) => (
-    <div className="max-w-[1080px]">
+    <div className="max-w-270">
       <ContentTabs {...args} />
     </div>
   ),
@@ -261,7 +261,7 @@ export const ContentTabsNarrow: ContentTabsStory = {
   ...contentTabsStory,
   parameters: { ...contentTabsStory.parameters, design: figmaDesign("2542:1851") },
   render: (args) => (
-    <div className="max-w-[327px]">
+    <div className="max-w-81.75">
       <ContentTabs {...args} />
     </div>
   ),
@@ -284,7 +284,7 @@ export const ContentTabsAllVariants: ContentTabsStory = {
               `${layout} · ${title}`,
               <ContentTabs
                 {...args}
-                className={layout === "Wide" ? "max-w-[1080px]" : "max-w-[327px]"}
+                className={layout === "Wide" ? "max-w-270" : "max-w-81.75"}
                 defaultSelectedId={id}
                 key={`${layout} · ${title}`}
                 label={`Work areas, ${layout}, ${title}`}

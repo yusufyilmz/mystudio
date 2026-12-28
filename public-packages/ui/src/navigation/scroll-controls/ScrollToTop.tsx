@@ -44,7 +44,7 @@ export function ScrollToTop({
     box: HTMLElement | null;
     visible: boolean;
   }>({ atEnd: false, box: null, visible: false });
-  const { transitions } = useMotionPreference();
+  const { decorative, transitions } = useMotionPreference();
   const read = useCallback(
     (scroller: HTMLElement | null) => {
       const { top, max } = readScrollMetrics(scroller);
@@ -60,8 +60,7 @@ export function ScrollToTop({
   );
   const ref = useScroll<HTMLDivElement>(read);
   const arrow = atEnd || children == null;
-  const name =
-    label ?? (typeof children === "string" ? children : uiText("scrollTop", "Scroll to top"));
+  const name = label ?? (typeof children === "string" ? children : uiText("scrollTop"));
 
   return (
     <div
@@ -78,7 +77,7 @@ export function ScrollToTop({
           scrollControl,
           "me-md mb-[max(var(--spacing-md),env(safe-area-inset-bottom))] motion-safe:transition-opacity",
           arrow ? "size-10 pointer-coarse:size-11 [&_svg]:size-4" : "h-10 px-sm",
-          atEnd && bounce && transitions && "motion-safe:animate-bounce",
+          atEnd && bounce && decorative && transitions && "motion-safe:animate-bounce",
           visible ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
           className,
         )}

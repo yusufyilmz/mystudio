@@ -117,7 +117,7 @@ export const Choose: Story = {
 };
 export const Compact: Story = {
   render: () => (
-    <div className="max-w-[343px]">
+    <div className="max-w-85.75">
       <Example initial="flow" viewport="compact" />
     </div>
   ),

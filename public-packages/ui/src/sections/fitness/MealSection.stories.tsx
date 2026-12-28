@@ -66,7 +66,7 @@ export const Logged: Story = {
   args: { logged: true },
   decorators: [
     (Story) => (
-      <div className="mx-auto w-full max-w-[375px]" data-testid="phone">
+      <div className="mx-auto w-full max-w-93.75" data-testid="phone">
         <Story />
       </div>
     ),

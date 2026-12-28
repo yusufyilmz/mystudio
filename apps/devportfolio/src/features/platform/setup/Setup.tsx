@@ -195,7 +195,7 @@ export function Setup(props: DraftProps & { layout?: string }) {
                 >
                   {labels[key][tr ? 1 : 0]}
                 </Button>
-                <p className="whitespace-pre-line text-sm text-muted-foreground [overflow-wrap:anywhere]">
+                <p className="whitespace-pre-line text-sm text-muted-foreground wrap-anywhere">
                   {details[key].join("\n")}
                 </p>
               </div>

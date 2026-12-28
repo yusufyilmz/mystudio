@@ -42,10 +42,8 @@ export function SchedulingAvailabilityDay({
 }: SchedulingAvailabilityDayProps) {
   const uiText = useUiText("schedulingAvailabilityDay");
   const unavailableLabel =
-    unavailableLabelProp === undefined
-      ? uiText("unavailableLabel", "Unavailable")
-      : unavailableLabelProp;
-  const addLabel = addLabelProp === undefined ? uiText("addLabel", "Add hours") : addLabelProp;
+    unavailableLabelProp === undefined ? uiText("unavailableLabel") : unavailableLabelProp;
+  const addLabel = addLabelProp === undefined ? uiText("addLabel") : addLabelProp;
 
   const isEnabled = enabled ?? state !== "unavailable";
 
@@ -77,7 +75,7 @@ export function SchedulingAvailabilityDay({
       <div className={cn("flex flex-col gap-sm", isWide && "@xl:flex-row @xl:items-start")}>
         <div className={cn("flex min-h-10 shrink-0 items-center gap-sm", isWide && "@xl:w-39.5")}>
           <Switch
-            aria-label={uiText("availableDay", "Available on {day}", { day })}
+            aria-label={uiText("availableDay", { day })}
             checked={isEnabled}
             onCheckedChange={(checked) => onEnabledChange?.(checked)}
           />

@@ -177,6 +177,22 @@ export const Statuses: EditorStory = {
 
 export const WithoutPages: EditorStory = { args: { ...editor, showPages: false } };
 
+export const SavingWithoutAnimation: EditorStory = {
+  args: { ...editor, status: "saving" },
+  play: async ({ canvas }) => {
+    const status = canvas.getByRole("status");
+    await expect(status).toHaveTextContent("Saving…");
+    const spinner = status.querySelector("svg");
+    if (!spinner) throw new Error("Missing toolbar saving indicator");
+    await expect(getComputedStyle(spinner).animationDuration).toBe("0s");
+  },
+  render: (args) => (
+    <ThemeScopeProvider appearance={{ animation: "none" }}>
+      <Toolbar {...args} />
+    </ThemeScopeProvider>
+  ),
+};
+
 const reviewStatuses = ["unsaved", "saving", "saved", "failed", "stale"] as const;
 
 function PageExample(props: ToolbarEditorProps) {
@@ -228,7 +244,7 @@ export const ReviewedSaveStates: EditorStory = {
     <div className="flex flex-wrap gap-lg">
       {(["light", "dark"] as const).map((mode) => (
         <ThemeScopeProvider
-          className="grid w-full max-w-[440px] gap-md rounded-lg border p-s sm:p-4"
+          className="grid w-full max-w-110 gap-md rounded-lg border p-s sm:p-4"
           key={mode}
           mode={mode}
         >
@@ -252,7 +268,7 @@ function SaveLifecycleExample(props: ToolbarEditorProps) {
   const [status, setStatus] = useState<EditorSaveStatus>("unsaved");
 
   return (
-    <div className="grid w-full max-w-[375px] gap-sm">
+    <div className="grid w-full max-w-93.75 gap-sm">
       <Toolbar {...props} onSave={() => setStatus("saving")} status={status} />
       {status === "saving" && (
         <fieldset

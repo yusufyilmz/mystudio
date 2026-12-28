@@ -70,6 +70,13 @@ describe("UI foundation entry points", () => {
       "dark:block",
       "bg-primary",
       "border-status-success",
+      "border-callout-border",
+      "bg-feedback-warning-surface",
+      "fill-(--agent-body)",
+      "fill-(--agent-face)",
+      "stroke-(--agent-eye)",
+      "max-w-82",
+      "max-w-145",
       "bg-status-neutral",
       "bg-status-error",
       "text-status-info-icon",
@@ -79,6 +86,19 @@ describe("UI foundation entry points", () => {
     ]);
 
     expect(output).toContain("padding: var(--spacing-md)");
+    expect(output).toContain("border-color: var(--callout-border, var(--warning))");
+    expect(output.replace(/\s+/g, " ")).toMatch(
+      /background-color: var\(\s*--feedback-warning-surface, color-mix\(in oklab, var\(--warning\) 10%, var\(--card\)\)/,
+    );
+    expect(output).toContain("fill: var(--agent-body)");
+    expect(output).toContain("fill: var(--agent-face)");
+    expect(output).toContain("stroke: var(--agent-eye)");
+    expect(output).toContain("--agent-body: color-mix(in srgb, var(--primary) 62%, white)");
+    expect(output).toContain("--agent-face: color-mix(in srgb, var(--primary) 35%, black)");
+    expect(output).toContain("--agent-eye: color-mix(in srgb, var(--primary) 28%, white)");
+    for (const width of [82, 145]) {
+      expect(output).toContain(`max-width: calc(var(--spacing) * ${width})`);
+    }
     expect(output).toContain("background-color: var(--primary)");
     expect(output).toContain("border-color: var(--status-success, var(--success))");
     expect(output).toContain("border-color: var(--status-info, var(--info))");
@@ -90,6 +110,9 @@ describe("UI foundation entry points", () => {
       expect(icon).toContain("var(--foreground)");
     }
     expect(output).toContain('[data-mode="dark"]');
+    expect(output).toMatch(
+      /:root:where\(\[data-mode="light"\]\)\s*\{\s*--bg-rgb: var\(--clr-platform-light-background-rgb\);/,
+    );
     expect(output).toContain('[data-spacing="spacious"]');
     for (const [density, gutter] of [
       ["compact", "1rem"],

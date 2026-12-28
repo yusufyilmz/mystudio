@@ -53,7 +53,7 @@ describe("Media", () => {
     const image = screen.getByRole("img");
     expect(image.getAttribute("loading")).toBe("lazy");
     expect(image.hasAttribute("fetchpriority")).toBe(false);
-    expect(image.className).toContain("max-w-[36.25rem]");
+    expect(image.className).toContain("max-w-145");
   });
 
   it("uses the elevated preview surface without repeating image alt text", () => {

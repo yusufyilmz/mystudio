@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
 
-import { type AppearanceRestore, applyDocumentTheme } from "./apply-theme";
+import { type AppearanceRestore, applyDocumentTheme, readAppearanceRestore } from "./apply-theme";
 
 const root = () => document.documentElement;
 
@@ -59,6 +59,19 @@ describe("applyDocumentTheme", () => {
 
     expect(root().dataset.radius).toBeUndefined();
     expect(root().dataset.theme).toBe("platform");
+  });
+
+  it("keeps the document's own theme when a saved theme is invalid", () => {
+    applyDocumentTheme(root(), { preferences: { theme: "obsolete" }, theme: "platform" }, {});
+    expect(root().dataset.theme).toBe("platform");
+  });
+
+  it("ignores damaged records of the document defaults", () => {
+    root().dataset.appearanceDefaults = "null";
+    expect(readAppearanceRestore(root())).toEqual({});
+
+    root().dataset.appearanceDefaults = JSON.stringify({ other: 1, radius: "base", scale: false });
+    expect(readAppearanceRestore(root())).toEqual({ radius: "base" });
   });
 
   it.each(["emerald", "burgundy", "graphite", "copper", "aurora", "cyan"])(

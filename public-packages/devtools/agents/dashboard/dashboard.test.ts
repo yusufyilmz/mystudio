@@ -3,8 +3,9 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { it } from "vitest";
+import { describe, it } from "vitest";
 
+import type { EnrichedSkill } from "../skills/registry.ts";
 import { inventory, toggle, workspace } from "./inventory.ts";
 import { report } from "./report.ts";
 import { listView } from "./view.ts";
@@ -23,6 +24,7 @@ function fixture() {
     ...workspace(join(home, "repo/app"), home),
     claude: join(home, ".claude"),
     codex: join(home, ".codex"),
+    systemSkills: join(home, "system/skills"),
   };
   return { cleanup: () => rmSync(home, { force: true, recursive: true }), write, ws };
 }
@@ -54,6 +56,25 @@ it("resolves overrides in order, rejects stale toggles and restores the original
   }
 });
 
+describe("skill inventory outside a Git checkout", () => {
+  it("finds the project's installed skills without including parent folders", () => {
+    const { ws, write, cleanup } = fixture();
+    try {
+      write(".agents/skills/parent-only/SKILL.md", "# Parent");
+      write("sample/.agents/skills/manage-skills/SKILL.md", "# Manage skills");
+      const standalone = workspace(join(ws.home, "sample"), ws.home);
+      const rows = inventory("skills", standalone).filter((row) => row.scope === "Project");
+      assert.deepEqual(standalone.levels, [standalone.cwd]);
+      assert.deepEqual(
+        rows.map((row) => row.name),
+        ["Manage skills"],
+      );
+    } finally {
+      cleanup();
+    }
+  });
+});
+
 it("combines symlinked skill directories and escapes HTML in descriptions", () => {
   const { ws, write, cleanup } = fixture();
   try {
@@ -68,6 +89,53 @@ it("combines symlinked skill directories and escapes HTML in descriptions", () =
     assert.deepEqual(rows[0]?.sources, ["agents", "claude"]);
     assert.match(listView("skills", rows), /Build &lt;script&gt;/);
     assert.throws(() => toggle("skills", ws, "../unsafe", false));
+  } finally {
+    cleanup();
+  }
+});
+
+it("renders selection and individual removal only for modifiable skill cards", () => {
+  const { ws, write, cleanup } = fixture();
+  try {
+    write("repo/.agents/skills/editable/SKILL.md", "# Editable");
+    write("repo/.codex/skills/.system/locked/SKILL.md", "# Locked");
+    const html = listView("skills", inventory("skills", ws));
+    assert.match(html, /Select all visible/);
+    assert.match(html, /Select Editable/);
+    assert.match(html, /Remove Editable/);
+    assert.doesNotMatch(html, /Select Locked|Remove Locked/);
+  } finally {
+    cleanup();
+  }
+});
+
+it("renders independent scope, source, status and agent metadata on compact cards", () => {
+  const { ws, write, cleanup } = fixture();
+  try {
+    write("repo/.agents/skills/project/SKILL.md", "# Project");
+    write("repo/app/.agents/skills/folder/SKILL.md", "# Folder");
+    write(".agents/skills/user/SKILL.md.devtools-disabled", "# User");
+    write(".codex/skills/.system/system/SKILL.md", "# System");
+    const rows: EnrichedSkill[] = inventory("skills", ws).map((item) => ({
+      ...item,
+      agentIds: item.scope === "User" ? ["grok", "github-copilot"] : [],
+      agents: item.scope === "User" ? ["Grok Build", "GitHub Copilot"] : [],
+      registrySource: item.scope === "User" ? "example/registry" : null,
+      registryStatus: item.scope === "User" ? "tracked" : "unknown",
+      sourceKey: item.scope === "User" ? "example/registry" : "unknown",
+    }));
+    const html = listView("skills", rows);
+    for (const scope of ["Project", "User", "System", "Folder"]) {
+      assert.match(html, new RegExp(`data-scope="${scope}"`));
+      assert.match(html, new RegExp(`>${scope}</span>`));
+    }
+    assert.match(html, /aria-label="Source \/ Repository"/);
+    assert.match(html, /<option value="example\/registry">example\/registry/);
+    assert.match(html, /data-enabled="false" data-scope="User"/);
+    assert.match(html, /Installed for.*Grok Build.*GitHub Copilot/s);
+    assert.match(html, /Agents unknown/);
+    assert.match(html, /Read-only/);
+    assert.match(html, /Find &amp; Install/);
   } finally {
     cleanup();
   }

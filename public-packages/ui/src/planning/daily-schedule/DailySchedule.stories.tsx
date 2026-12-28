@@ -113,7 +113,7 @@ export const ActivityRow: ActivityRowStory = { ...activityRowStory };
 export const ActivityRowVariants: ActivityRowStory = {
   ...activityRowStory,
   render: (args) => (
-    <div className="flex w-[640px] max-w-full flex-col gap-s">
+    <div className="flex w-160 max-w-full flex-col gap-s">
       <SchedulingActivityRow {...args} layout="wide" state="pending" />
       <SchedulingActivityRow {...args} layout="wide" state="completed" />
       <SchedulingActivityRow {...args} layout="compact" state="pending" />

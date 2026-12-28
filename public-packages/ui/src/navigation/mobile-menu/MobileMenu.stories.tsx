@@ -78,7 +78,7 @@ export const DarkStatic: Story = {
     (Story) => (
       <ThemeScopeProvider
         appearance={{ transition: "none" }}
-        className="w-full max-w-[375px] p-md"
+        className="w-full max-w-93.75 p-md"
         mode="dark"
       >
         <Story />

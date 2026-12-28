@@ -32,11 +32,6 @@ export type ChatStartersProps = {
   className?: string;
 };
 
-const defaultLabel = {
-  portfolio: "Or try a question",
-  studio: "Or try a starter",
-} as const;
-
 /** A labelled set of suggested first messages. Choosing one hands its prompt to `onPick`. */
 export function ChatStarters({
   starters,
@@ -66,7 +61,7 @@ export function ChatStarters({
           id={headingId}
           variant="inherit"
         >
-          {label ?? uiText(context, defaultLabel[context])}
+          {label ?? uiText(context)}
         </Typography>
         <span aria-hidden="true" className="h-px flex-1 bg-border" />
       </div>

@@ -74,7 +74,7 @@ export function MetricCard({
       </dl>
       {showChart ? (
         <div
-          aria-label={`${typeof label === "string" ? label : uiText("trend", "Trend")}: ${entries
+          aria-label={`${typeof label === "string" ? label : uiText("trend")}: ${entries
             .map((entry) => `${entry.label} ${entry.value}`)
             .join(", ")}`}
           className={cn(

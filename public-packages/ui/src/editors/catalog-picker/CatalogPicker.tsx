@@ -51,8 +51,7 @@ export function CatalogPicker({
   ...sectionProps
 }: CatalogPickerProps) {
   const uiText = useUiText("catalogPicker");
-  const emptyMessage =
-    emptyMessageProp === undefined ? uiText("emptyMessage", "No matches.") : emptyMessageProp;
+  const emptyMessage = emptyMessageProp === undefined ? uiText("emptyMessage") : emptyMessageProp;
 
   const filterId = useId();
   const isCompact = viewport === "compact" || viewport === "mobile";
@@ -108,7 +107,7 @@ export function CatalogPicker({
                     type="button"
                     variant="outline"
                   >
-                    {uiText("clearFilter", "Clear filter")}
+                    {uiText("clearFilter")}
                   </Button>
                 )}
               </div>

@@ -99,7 +99,7 @@ export function DatePicker({
         hidden: cn("invisible", defaultClassNames.hidden),
         month: cn("flex w-full flex-col gap-s", defaultClassNames.month),
         month_caption: cn(
-          "flex w-full min-w-[calc(7*var(--cell-size)+--spacing(1))] items-center justify-center px-(--cell-size)",
+          "flex w-full min-w-[calc(7*var(--cell-size)+(--spacing(1)))] items-center justify-center px-(--cell-size)",
           captionHeight,
           defaultClassNames.month_caption,
         ),

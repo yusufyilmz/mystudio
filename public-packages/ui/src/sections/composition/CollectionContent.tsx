@@ -25,7 +25,7 @@ export function CollectionList({ title, entries, layout, browseHref }: Collectio
   return (
     <div className="grid gap-md" data-collection-layout={layout}>
       <h2 className="text-2xl font-semibold">{title}</h2>
-      {!entries.length && <p>{uiText("noEntriesAreAvailable", "No entries are available.")}</p>}
+      {!entries.length && <p>{uiText("noEntriesAreAvailable")}</p>}
       <ul
         className={cn(
           "grid gap-md",
@@ -50,7 +50,7 @@ export function CollectionList({ title, entries, layout, browseHref }: Collectio
       </ul>
       {browseHref && (
         <a className="underline underline-offset-4" href={browseHref}>
-          {uiText("browse", "Browse")} {title}
+          {uiText("browse")} {title}
         </a>
       )}
     </div>

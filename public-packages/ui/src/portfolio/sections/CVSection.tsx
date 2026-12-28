@@ -19,7 +19,7 @@ export function CVSection({ cvHref = "/cv.pdf", cvFileName = "cv.pdf" }: CVSecti
           href={cvHref}
           variant="primary"
         >
-          <UiText english="Download CV" group="cvSection" message="downloadCv" />
+          <UiText group="cvSection" message="downloadCv" />
         </Button>
         <div aria-hidden="true" className={cvSectionStyles.preview} data-slot="cv-document-preview">
           <div className={cvSectionStyles.paper}>

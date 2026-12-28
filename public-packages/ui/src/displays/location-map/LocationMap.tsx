@@ -79,12 +79,12 @@ function MapPreview({
   return (
     <LocationMapSurface
       className={className}
-      loadingLabel={loadingLabel ?? uiText("loadingMap", "Loading map…")}
-      loadLabel={loadLabel ?? uiText("loadLocationMap", "Load location map")}
+      loadingLabel={loadingLabel ?? uiText("loadingMap")}
+      loadLabel={loadLabel ?? uiText("loadLocationMap")}
       onLoadMap={() => setStatus("loading")}
       status={status}
       title={title}
-      viewLabel={viewLabel ?? uiText("viewLocationOpenstreetmap", "View location on OpenStreetMap")}
+      viewLabel={viewLabel ?? uiText("viewLocationOpenstreetmap")}
       viewUrl={viewUrl}
       {...props}
     >
@@ -137,7 +137,7 @@ export function LocationMapSurface({
         className={cn(
           "grid min-h-44 min-w-0 grid-cols-1 grid-rows-[1fr_auto] overflow-hidden rounded-xl border border-border bg-muted shadow-sm",
           // Reserve the map ratio across both rows while allowing long labels to increase the height.
-          "before:pointer-events-none before:col-start-1 before:row-span-2 before:row-start-1 before:aspect-[44/23] before:w-full",
+          "before:pointer-events-none before:col-start-1 before:row-span-2 before:row-start-1 before:aspect-44/23 before:w-full",
         )}
         data-slot="location-map-frame"
       >

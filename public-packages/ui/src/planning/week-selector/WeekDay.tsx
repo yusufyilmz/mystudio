@@ -15,8 +15,8 @@ export const weekDayVariants = cva(
         true: "border-primary bg-primary text-primary-foreground",
       },
       size: {
-        compact: "min-h-[67px] w-11 items-center justify-center gap-px rounded-lg py-[9px]",
-        wide: "min-h-[114px] w-[158px] gap-xs rounded-xl px-sm py-3.5 wrap-anywhere",
+        compact: "min-h-16.75 w-11 items-center justify-center gap-px rounded-lg py-2.25",
+        wide: "min-h-28.5 w-39.5 gap-xs rounded-xl px-sm py-3.5 wrap-anywhere",
       },
     },
   },
@@ -71,7 +71,7 @@ export function WeekDay({
       <span
         className={cn(
           "font-semibold",
-          resolvedSize === "compact" ? "text-xl leading-[26px]" : "text-[30px] leading-9",
+          resolvedSize === "compact" ? "text-xl leading-6.5" : "text-[30px] leading-9",
         )}
       >
         {date}

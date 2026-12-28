@@ -20,10 +20,8 @@ export function ListItem({ children, className, onClick }: ListItemProps) {
 
   const content = isDisc ? (
     <>
-      <span aria-hidden="true" className="size-[5px] shrink-0 rounded-full bg-muted-foreground" />
-      <span className="min-w-0 wrap-anywhere text-sm leading-[18px] text-foreground">
-        {children}
-      </span>
+      <span aria-hidden="true" className="size-1.25 shrink-0 rounded-full bg-muted-foreground" />
+      <span className="min-w-0 wrap-anywhere text-sm leading-4.5 text-foreground">{children}</span>
     </>
   ) : (
     children

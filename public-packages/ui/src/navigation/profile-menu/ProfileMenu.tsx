@@ -34,8 +34,7 @@ export function ProfileMenu({
   ...props
 }: ProfileMenuProps) {
   const uiText = useUiText("profileMenu");
-  const ariaLabel =
-    ariaLabelProp === undefined ? uiText("ariaLabel", "Profile menu") : ariaLabelProp;
+  const ariaLabel = ariaLabelProp === undefined ? uiText("ariaLabel") : ariaLabelProp;
 
   if (presentation === "panel") {
     return (
@@ -56,7 +55,7 @@ export function ProfileMenu({
       trigger={
         <UserMenuTrigger
           aria-label={props.initials ? `${ariaLabel}, ${props.initials}` : ariaLabel}
-          className="size-[40px] shrink-0 justify-center p-0 [&_[data-slot=avatar]]:size-[32px]"
+          className="size-10 shrink-0 justify-center p-0 **:data-[slot=avatar]:size-8"
           imageSrc={props.imageSrc}
           initials={props.initials}
           layout="compact"
@@ -121,15 +120,14 @@ function ProfileMenuPanel({
   ...props
 }: ProfileMenuPanelProps) {
   const uiText = useUiText("profileMenu");
-  const ariaLabel =
-    ariaLabelProp === undefined ? uiText("ariaLabel", "Profile menu") : ariaLabelProp;
+  const ariaLabel = ariaLabelProp === undefined ? uiText("ariaLabel") : ariaLabelProp;
 
   return (
     <section
       aria-label={ariaLabel}
       className={cn(
         "relative isolate flex max-w-full flex-col gap-s overflow-hidden rounded-2xl border border-border bg-popover p-sm text-popover-foreground",
-        "[&_[data-slot=menu-item]]:shadow-none",
+        "**:data-[slot=menu-item]:shadow-none",
         navigationMenuShadow,
         viewport === "desktop" ? "w-80" : "max-h-[calc(100dvh-var(--spacing-lg))] w-full",
         className,
@@ -140,7 +138,7 @@ function ProfileMenuPanel({
     >
       <ProfileMenuBackdrop className="-z-10" />
       <div
-        className="flex min-h-0 flex-col gap-s overflow-y-auto overscroll-contain [&>*]:shrink-0"
+        className="flex min-h-0 flex-col gap-s overflow-y-auto overscroll-contain *:shrink-0"
         data-slot="profile-menu-body"
       >
         <div className="flex shrink-0 flex-col items-center gap-s p-sm text-center">

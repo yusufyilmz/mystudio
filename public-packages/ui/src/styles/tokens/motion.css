@@ -40,6 +40,15 @@
   }
 }
 
+/* Legacy decorative utilities are already opt-in. Honor an explicit loop veto without
+ * enabling new recipes, whose permission still defaults to zero. */
+:root {
+  --motion-loop: 1;
+}
+[data-effect-allow-continuous="0"] {
+  --motion-loop: 0;
+}
+
 /* Per-scope motion, scroll and spring inputs. Keep the four intensity presets in effects/intensity.css.
  * Easing accepts CSS functions such as cubic-bezier(), as well as keywords. */
 @supports (opacity: attr(data-effect-glow-opacity type(<percentage>))) {
@@ -221,7 +230,14 @@
       linear-gradient(white 0 0) content-box,
       linear-gradient(white 0 0);
     mask-composite: exclude;
-    animation: motion-border-shimmer calc(12s * var(--motion-decor, 1)) linear infinite;
+    animation: motion-border-shimmer
+      calc(
+        12s *
+        var(--motion-decor, 1) *
+        var(--motion-loop, 1) *
+        var(--effect-duration-multiplier, 1)
+      )
+      linear infinite;
   }
 }
 
@@ -365,21 +381,43 @@
 
 /* Decorative loops. Their durations belong to each effect, not to the token scale. */
 @utility motion-float {
-  animation: motion-float calc(3s * var(--motion-decor, 1)) ease-in-out infinite;
+  animation: motion-float
+    calc(3s * var(--motion-decor, 1) * var(--motion-loop, 1) * var(--effect-duration-multiplier, 1))
+    ease-in-out infinite;
 }
 
 @utility motion-pulse {
-  animation: motion-pulse calc(var(--motion-pulse-duration, 2s) * var(--motion-decor, 1))
+  animation: motion-pulse
+    calc(
+      var(--motion-pulse-duration, 2s) *
+      var(--motion-decor, 1) *
+      var(--motion-loop, 1) *
+      var(--effect-duration-multiplier, 1)
+    )
     ease-in-out infinite;
 }
 
 /* Card / Motion reaches its extreme at 1.5s, then settles over 0.5s. */
 @utility motion-card-float {
-  animation: motion-card-float calc(2s * var(--motion-decor, 1)) var(--ease-in-out) infinite;
+  animation: motion-card-float
+    calc(
+      var(--surface-loop-duration) *
+      var(--motion-decor, 1) *
+      var(--motion-loop, 1) *
+      var(--effect-duration-multiplier, 1)
+    )
+    var(--ease-in-out) infinite;
 }
 
 @utility motion-tool-wave {
-  animation: motion-tool-wave calc(800ms * var(--motion-decor, 1)) ease-in-out infinite;
+  animation: motion-tool-wave
+    calc(
+      800ms *
+      var(--motion-decor, 1) *
+      var(--motion-loop, 1) *
+      var(--effect-duration-multiplier, 1)
+    )
+    ease-in-out infinite;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
@@ -393,18 +431,25 @@
 }
 
 @utility motion-card-pulse {
-  animation: motion-card-pulse calc(2s * var(--motion-decor, 1)) var(--ease-in-out) infinite;
+  animation: motion-card-pulse
+    calc(
+      var(--surface-loop-duration) *
+      var(--motion-decor, 1) *
+      var(--motion-loop, 1) *
+      var(--effect-duration-multiplier, 1)
+    )
+    var(--ease-in-out) infinite;
 }
 
 @keyframes motion-card-float {
   75% {
-    translate: 0 -12px;
+    translate: 0 calc(var(--artwork-float-distance) * var(--effect-distance-multiplier));
   }
 }
 
 @keyframes motion-card-pulse {
   75% {
-    opacity: 0.55;
+    opacity: var(--artwork-pulse-opacity);
   }
 }
 
@@ -433,7 +478,14 @@
     var(--color-primary) 6px 12px
   );
   background-size: 15px 100%;
-  animation: motion-progress-stripes calc(1.2s * var(--motion-decor, 1)) linear infinite;
+  animation: motion-progress-stripes
+    calc(
+      1.2s *
+      var(--motion-decor, 1) *
+      var(--motion-loop, 1) *
+      var(--effect-duration-multiplier, 1)
+    )
+    linear infinite;
 }
 
 @keyframes motion-progress-stripes {
@@ -443,24 +495,38 @@
 }
 
 @utility motion-glow {
-  animation: motion-glow calc(3s * var(--motion-decor, 1)) ease-in-out infinite;
+  animation: motion-glow
+    calc(3s * var(--motion-decor, 1) * var(--motion-loop, 1) * var(--effect-duration-multiplier, 1))
+    ease-in-out infinite;
 }
 
 @utility motion-spin {
-  animation: motion-spin calc(var(--motion-spin-duration, 1s) * var(--motion-decor, 1)) linear
-    infinite;
+  animation: motion-spin
+    calc(
+      var(--motion-spin-duration, 1s) *
+      var(--motion-decor, 1) *
+      var(--motion-loop, 1) *
+      var(--effect-duration-multiplier, 1)
+    )
+    linear infinite;
 }
 
 @utility motion-bounce {
-  animation: motion-bounce calc(1s * var(--motion-decor, 1)) ease-in-out infinite;
+  animation: motion-bounce
+    calc(1s * var(--motion-decor, 1) * var(--motion-loop, 1) * var(--effect-duration-multiplier, 1))
+    ease-in-out infinite;
 }
 
 @utility motion-ping {
-  animation: motion-ping calc(1s * var(--motion-decor, 1)) cubic-bezier(0, 0, 0.2, 1) infinite;
+  animation: motion-ping
+    calc(1s * var(--motion-decor, 1) * var(--motion-loop, 1) * var(--effect-duration-multiplier, 1))
+    cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 @utility motion-wiggle {
-  animation: motion-wiggle calc(1s * var(--motion-decor, 1)) ease-in-out infinite;
+  animation: motion-wiggle
+    calc(1s * var(--motion-decor, 1) * var(--motion-loop, 1) * var(--effect-duration-multiplier, 1))
+    ease-in-out infinite;
 }
 
 @keyframes motion-fade {

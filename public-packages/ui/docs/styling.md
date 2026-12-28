@@ -60,6 +60,42 @@ export function BackgroundPreview() {
 
 The provider writes `data-effect`, `data-fill` and `data-bg-gradient` in this example. Animation, blur, border, gradient, lighting and surface use `data-bg-*` to keep existing theme controls and CSS recipes independent. Use the [setting names](../src/theme/variables/background-settings.ts) with `appearance` or `setAppearanceVariables`. Saved choices override document defaults. Pass custom gradients and layer measurements directly to `Background`.
 
+## Token ownership and precedence
+
+| Decision | Owner | Example |
+| --- | --- | --- |
+| Palette or measurement | Foundation scale | Color channels, density and timing steps |
+| Purpose and contrast | Semantic pair or Tailwind mapping | Use `bg-primary text-primary-foreground` together. Give optional palette roles a fallback in the mapping. |
+| User preference | Typed appearance options | Use `effect-pattern-opacity` or `effect-motion-tilt`. Clear the key to inherit. Keep motion permissions out of inline styles. |
+| Component default | [Artwork tokens](../src/styles/tokens/effects/artwork.css) and [presets](../src/styles/tokens/effects/presets.css) | A card grid starts at 35% and a background grid at 9%. Both use a 20px tile. |
+| Instance state | Component | Keep measured coordinates, artwork geometry, keyframes and pause state local. |
+
+Use the narrowest owner that can express the decision. Set a recipe default on a containing element to customize one subtree. Explicit appearance choices map to recipes at their scope. Inline instance options such as a positive Marquee `duration` in seconds win over inherited defaults. A zero duration multiplier, blocked motion or reduced motion still takes priority.
+
+```tsx
+import { Background } from "@mystudio/ui/background";
+import { Marquee } from "@mystudio/ui/marquee";
+import { ThemeScopeProvider } from "@mystudio/ui/theme/providers";
+
+export function Services() {
+  return (
+    <ThemeScopeProvider
+      appearance={{ "effect-pattern-size": "32px", "effect-pattern-opacity": "15%" }}
+      className="[--marquee-duration:27s] [--marquee-fade-size:6%]"
+    >
+      <Background pattern="grid">
+        <Marquee label="Services" fadeEdges>
+          <span>Design</span>
+          <span>Development</span>
+        </Marquee>
+      </Background>
+    </ThemeScopeProvider>
+  );
+}
+```
+
+Use the typed settings for values that must travel to a detached portal. Custom CSS on an ancestor follows DOM inheritance. Set bespoke variables on the portal container too if it mounts elsewhere. A local duration of zero is an invalid Marquee prop. Choose `effect-allow-continuous="0"` in appearance to show a wrapped, static list.
+
 ## Check a host integration
 
 - Switch between light and dark, then try another brand. Check text, disabled controls and keyboard focus.

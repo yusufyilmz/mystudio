@@ -2,9 +2,10 @@
 
 import type { ReactNode } from "react";
 
-import { LoginPanel } from "./LoginPanel";
+import { useUiText } from "../../layout/locale";
+import { type InitialLoginCredentials, LoginPanel } from "./LoginPanel";
 import { LoginTitle } from "./LoginTitle";
-import { type loginLabels, loginLegal, siteLoginText } from "./labels";
+import type { loginLabels, loginLegal, siteLoginText } from "./labels";
 
 export type LoginRoutes = {
   backHref: string;
@@ -28,6 +29,7 @@ export function SiteLoginScreen({
   siteText: overrides,
   legal: legalOverrides,
   labels,
+  initialCredentials,
   initialError,
   errorCode,
   brandActions,
@@ -43,6 +45,7 @@ export function SiteLoginScreen({
   siteText?: Partial<Omit<typeof siteLoginText, "errors">> & { errors?: Record<string, string> };
   legal?: Partial<typeof loginLegal>;
   labels?: Partial<typeof loginLabels>;
+  initialCredentials?: InitialLoginCredentials;
   initialError?: string;
   errorCode?: string;
   brandActions?: ReactNode;
@@ -52,12 +55,31 @@ export function SiteLoginScreen({
   authFailed?: boolean;
   googleAction?: string | ((formData: FormData) => Promise<void>);
 }) {
+  const pageText = useUiText("siteLoginScreen");
+  const policyText = useUiText("siteLoginLegal");
   const siteText = {
-    ...siteLoginText,
+    backLabel: pageText("backLabel"),
+    brand: pageText("brand"),
+    description: pageText("description"),
+    eyebrow: pageText("eyebrow"),
+    submitLabel: pageText("submitLabel"),
+    titleLines: [pageText("titleFirst"), pageText("titleSecond")] as const,
     ...overrides,
-    errors: { ...siteLoginText.errors, ...overrides?.errors },
+    errors: {
+      google_failed: pageText("googleFailed"),
+      not_owner: pageText("notOwner"),
+      setup: pageText("setupError"),
+      ...overrides?.errors,
+    },
   };
-  const legal = { ...loginLegal, ...legalOverrides };
+  const legal = {
+    and: policyText("and"),
+    googleNotice: policyText("googleNotice"),
+    notice: policyText("notice"),
+    privacy: { title: policyText("privacyTitle") },
+    terms: { title: policyText("termsTitle") },
+    ...legalOverrides,
+  };
   const resolvedError =
     initialError ?? resolveLoginError(siteText.errors, authFailed ? "google_failed" : errorCode);
 
@@ -72,6 +94,7 @@ export function SiteLoginScreen({
       description={siteText.description}
       eyebrow={siteText.eyebrow}
       googleAction={googleAction}
+      initialCredentials={initialCredentials}
       initialError={resolvedError}
       labels={labels}
       layout={layout}

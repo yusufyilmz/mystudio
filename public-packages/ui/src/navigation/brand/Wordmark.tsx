@@ -16,7 +16,7 @@ export function Wordmark({ className, initials = "ST", size = "md", ...props }: 
         "inline-flex items-baseline font-bold tracking-tight text-foreground",
         size === "lg"
           ? "text-3xl leading-[1.3]"
-          : "text-[length:calc(2rem*var(--text-scale))] leading-[1.3125]",
+          : "text-[calc(2rem*var(--text-scale))] leading-[1.3125]",
         className,
       )}
       data-size={size}

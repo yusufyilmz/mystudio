@@ -18,7 +18,7 @@ export function GalleryGridSection(
     <SectionFrame
       className={cn(
         "scroll-mt-24",
-        editorialLayout && "@container gap-sm @min-[64rem]:gap-lg",
+        editorialLayout && "@container gap-sm @5xl:gap-lg",
         alignment === "center" && "text-center",
         alignment === "right" && "text-end",
       )}

@@ -1,7 +1,12 @@
 /* Cards fade up as they scroll into view, where the browser supports scroll timelines. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .feature-block-card:not(:focus-within) {
+    .feature-block-card:not(
+      :focus-within,
+      :where(
+        :is([data-transition="none"], [data-animation="none"], [data-effect-allow-motion="0"]) *
+      )
+    ) {
       animation: feature-block-enter linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 75%;

@@ -69,8 +69,8 @@ Use the repository [skill map](../../AGENTS.md#skill-map) to choose a skill for 
 
 ### Placement
 
-- Keep Next.js entry points and route-bound Server Actions in `apps/devportfolio/src/app`. Pass fetched data, navigation and actions into screens. Colocate tests.
-- Group screens by domain under `src/features`, shared UI under `src/components`, shared server actions under `src/actions`, server bindings and code used across domains under `src/lib`, and static content under `src/config`.
+- Keep only Next.js route entry files and metadata in `apps/devportfolio/src/app`. Mirror route folders in `tests/app` for route tests. Pass fetched data, navigation and actions into screens.
+- Group screens by domain under `src/features`, shared UI under `src/components`, Server Actions under `src/actions/<domain>`, server bindings and code used across domains under `src/lib`, and static content under `src/config`.
 - Keep client hooks in `src/hooks`, client stores in `src/stores`, providers in `src/providers`, global CSS in `src/styles` and pure helpers in `src/utils`.
 
 ### MyDevPortfolio Rules

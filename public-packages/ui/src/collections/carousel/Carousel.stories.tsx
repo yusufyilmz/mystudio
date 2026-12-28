@@ -3,6 +3,7 @@ import { expect, waitFor } from "storybook/test";
 
 import { VariantGallery } from "../../__mocks__/VariantGallery";
 import { VideoPlayer } from "../../displays/video-player/VideoPlayer";
+import { ThemeScopeProvider } from "../../theme/providers/theme-scope";
 import { ReviewTimeline } from "../timeline/Timeline.fixtures";
 import type { CarouselProps } from "./Carousel";
 import {
@@ -36,7 +37,7 @@ const slides = [
 
 function CarouselExample(args: CarouselProps) {
   return (
-    <div className="mx-auto max-w-[1200px]">
+    <div className="mx-auto max-w-300">
       <Carousel {...args}>
         <CarouselContent>
           {slides.map((slide) => (
@@ -82,7 +83,7 @@ const items = [
 /** Narrow slides, so that there are enough of them to loop. */
 function GlideExample(args: CarouselProps) {
   return (
-    <div className="mx-auto max-w-[1200px]">
+    <div className="mx-auto max-w-300">
       <Carousel {...args} autoplay="glide">
         <CarouselContent>
           {items.map((item) => (
@@ -179,6 +180,31 @@ export const Glide: CarouselStory = {
   render: (args) => <GlideExample {...args} />,
 };
 
+export const GlideOptOut: CarouselStory = {
+  ...carouselStory,
+  play: async ({ canvas, userEvent }) => {
+    const region = canvas.getByRole("region", { name: "Featured projects" });
+    const next = canvas.getByRole("button", { name: "Next slide" });
+    await waitFor(() => expect(next).toBeEnabled());
+    await expect(region).not.toHaveAttribute("data-autoplay");
+    await expect(canvas.queryByRole("button", { name: "Pause autoplay" })).toBeNull();
+    await userEvent.click(next);
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Go to slide 2" })).toHaveAttribute(
+        "aria-current",
+        "true",
+      ),
+    );
+  },
+  render: (args) => (
+    <ThemeScopeProvider appearance={{ "effect-allow-continuous": "0" }}>
+      <ThemeScopeProvider appearance={{ "effect-allow-continuous": "1" }}>
+        <GlideExample {...args} />
+      </ThemeScopeProvider>
+    </ThemeScopeProvider>
+  ),
+};
+
 export const AllVariants: CarouselStory = {
   ...carouselStory,
   render: () => (
@@ -202,7 +228,7 @@ const contentCarouselStory = {
     label: "Selected work",
   },
   render: (args) => (
-    <div className="max-w-[1080px]">
+    <div className="max-w-270">
       <ContentCarousel {...args} />
     </div>
   ),

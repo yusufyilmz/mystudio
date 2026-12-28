@@ -16,6 +16,7 @@ import {
 import { ActionGroup } from "../../actions/action-group";
 import { Button } from "../../actions/button";
 import { useUiText } from "../../layout/locale";
+import { defaultUiMessages } from "../../layout/locale/default-messages";
 import { cn } from "../../styles/cn";
 import { Card, CardContent, type CardContentProps } from "../card";
 
@@ -66,15 +67,15 @@ const kindIcons = {
 };
 
 const kindLabels: Record<CatalogItemKind, string> = {
-  app: "App",
-  content: "Content",
-  page: "Page",
-  template: "Template",
+  app: defaultUiMessages.catalogCard.app,
+  content: defaultUiMessages.catalogCard.content,
+  page: defaultUiMessages.catalogCard.page,
+  template: defaultUiMessages.catalogCard.template,
 };
 const stateLabels: Record<CatalogItemState, string | undefined> = {
   default: undefined,
-  selected: "Selected",
-  unavailable: "Unavailable",
+  selected: defaultUiMessages.catalogCard.selected,
+  unavailable: defaultUiMessages.catalogCard.unavailable,
 };
 
 /** Show a template, page, app or content item with its kind, state, preview and actions. */
@@ -147,7 +148,7 @@ export function CatalogItemCard({
         className={cn(
           "wrap-anywhere",
           unavailable &&
-            "[&>[data-slot=card-content-media]]:opacity-70 [&>[data-slot=card-content-media]]:grayscale",
+            "*:data-[slot=card-content-media]:opacity-70 *:data-[slot=card-content-media]:grayscale",
         )}
         description={summary}
         embedded
@@ -198,7 +199,7 @@ function CatalogAction({
       {icon ? (
         <span
           aria-hidden
-          className="motion-safe:transition-transform motion-duration-fast motion-safe:group-focus-visible/tool:-translate-y-0.5 motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover/tool:-translate-y-0.5 [&_svg]:size-4.5"
+          className="motion-safe:transition-transform motion-duration-fast [--tool-lift:calc(-0.5*var(--spacing)*var(--motion-scale,1))] motion-safe:group-focus-visible/tool:translate-y-(--tool-lift) motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover/tool:translate-y-(--tool-lift) [&_svg]:size-4.5"
         >
           {icon}
         </span>

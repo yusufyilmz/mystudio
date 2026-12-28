@@ -12,7 +12,7 @@ export function PortfolioSources({ sources, compact }: PortfolioSourcesProps) {
   if (compact && !links.length) return null;
   return (
     <Flex
-      aria-label={uiText("publishedPortfolioSources", "Published portfolio sources")}
+      aria-label={uiText("publishedPortfolioSources")}
       as="nav"
       className={compact ? "published-sources mb-sm shrink-0 overflow-x-auto text-xs" : "mb-sm"}
       gap={compact ? "xs" : "md"}

@@ -94,13 +94,13 @@ export function EditorTreeItem({
       {hidden && (
         <>
           <EyeOff aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-          <span className="sr-only">{uiText("hidden", "Hidden")}</span>
+          <span className="sr-only">{uiText("hidden")}</span>
         </>
       )}
       {locked && (
         <>
           <Lock aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-          <span className="sr-only">{uiText("locked", "Locked")}</span>
+          <span className="sr-only">{uiText("locked")}</span>
         </>
       )}
       {action && (

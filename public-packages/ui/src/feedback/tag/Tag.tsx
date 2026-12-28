@@ -94,7 +94,7 @@ export function Tag({
         focused && "-outline-offset-1 outline-2 outline-solid outline-ring",
         onClick &&
           !onRemove &&
-          "has-[:focus-visible]:-outline-offset-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-ring",
+          "has-focus-visible:-outline-offset-1 has-focus-visible:outline-2 has-focus-visible:outline-solid has-focus-visible:outline-ring",
         selected === false && "bg-transparent",
         selected === false && (variant === "neutral" || variant == null) && "text-muted-foreground",
         selected !== undefined && "transition-colors motion-duration-fast",
@@ -130,8 +130,8 @@ export function Tag({
         <Button
           aria-label={
             removeLabel ??
-            uiText("removeLabel", "Remove {label}", {
-              label: typeof label === "string" ? label : uiText("tag", "tag"),
+            uiText("removeLabel", {
+              label: typeof label === "string" ? label : uiText("tag"),
             })
           }
           className={cn(actionBase, actionFocus, "-me-1 grid size-6 shrink-0 place-items-center")}

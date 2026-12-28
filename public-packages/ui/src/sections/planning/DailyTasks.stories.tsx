@@ -81,7 +81,7 @@ export const InlineEdit: Story = {
 export const SaveFailed: Story = {
   decorators: [
     (Story) => (
-      <div className="mx-auto max-w-[22rem]">
+      <div className="mx-auto max-w-88">
         <Story />
       </div>
     ),

@@ -65,4 +65,18 @@ describe("FolderStack", () => {
 
     expect(container.firstChild).toBeNull();
   });
+
+  it("uses distinct elevation levels for the reset control, tabs and active sheet", () => {
+    render(<FolderStack entries={entries} label="Folders" resetLabel="Reset order" />);
+
+    expect(
+      screen.getByRole("button", { name: "Reset order" }).classList.contains("shadow-sm"),
+    ).toBe(true);
+    expect(
+      screen.getByRole("button", { name: /Sign designs/ }).classList.contains("shadow-md"),
+    ).toBe(true);
+    expect(
+      screen.getByText("Sign designs body").parentElement?.classList.contains("shadow-lg"),
+    ).toBe(true);
+  });
 });

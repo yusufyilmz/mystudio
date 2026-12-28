@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 
 import { siteFixtures } from "../../__mocks__/site.fixtures";
+import { ThemeScopeProvider } from "../../theme/providers/theme-scope";
 import { ShowcaseBlock } from "./ShowcaseBlock";
 
 const meta = {
@@ -31,7 +32,11 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: /Show example 2/ }));
+    const indicator = canvas.getByRole("button", { name: /Show example 2: / });
+    const target = indicator.getBoundingClientRect();
+    await expect(target.width).toBeGreaterThanOrEqual(24);
+    await expect(target.height).toBeGreaterThanOrEqual(24);
+    await userEvent.click(indicator);
     await expect(await canvas.findByText("2 / 5")).toBeVisible();
   },
 };
@@ -60,5 +65,46 @@ export const Bleed: Story = {
     await expect(getComputedStyle(viewport).maskImage).toContain("linear-gradient");
     await userEvent.click(canvas.getByRole("button", { name: /Show example 2/ }));
     await expect(await canvas.findByText("2 / 5")).toBeVisible();
+  },
+};
+
+export const PauseGlide: Story = {
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const carousel = canvasElement.querySelector('[data-slot="carousel"]');
+    if (!carousel) throw new Error("Missing carousel");
+    const status = canvas.getByRole("status");
+    await waitFor(() => expect(carousel).toHaveAttribute("data-autoplay", "playing"));
+    await expect(status).toHaveAttribute("aria-live", "off");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Pause autoplay" }));
+    await userEvent.click(canvas.getByRole("heading", { level: 2 }));
+    await expect(carousel).toHaveAttribute("data-autoplay", "paused");
+    await expect(status).not.toHaveAttribute("aria-live", "off");
+    await userEvent.click(canvas.getByRole("button", { name: "Start autoplay" }));
+    await userEvent.click(canvas.getByRole("heading", { level: 2 }));
+    await waitFor(() => expect(carousel).toHaveAttribute("data-autoplay", "playing"));
+  },
+};
+
+export const ScopedMotionOff: Story = {
+  decorators: [
+    (Story) => (
+      <ThemeScopeProvider appearance={{ transition: "none" }}>
+        <Story />
+      </ThemeScopeProvider>
+    ),
+  ],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const indicator = canvas.getByRole("button", { name: /Show example 2: / });
+    const dot = indicator.firstElementChild;
+    const slide = canvasElement.querySelector(".showcase-slide");
+    const preview = canvasElement.querySelector('[data-slot="site-mockup"]');
+    if (!dot || !slide || !preview) throw new Error("Missing rendered showcase");
+    for (const element of [dot, slide, preview]) {
+      await expect(getComputedStyle(element).transitionDuration).toBe("0s");
+    }
+    await expect(canvas.queryByRole("button", { name: "Pause autoplay" })).toBeNull();
+    await userEvent.click(indicator);
+    await expect(indicator).toHaveAttribute("aria-current", "true");
   },
 };

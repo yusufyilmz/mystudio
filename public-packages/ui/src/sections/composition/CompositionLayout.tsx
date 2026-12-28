@@ -36,14 +36,12 @@ export function CompositionLayout({ layout, children, ...regions }: CompositionL
     <>
       {renderRegion("header")}
       {renderRegion("hero")}
-      <div
-        className={cn("grid min-w-0 gap-xl", aside && "@min-[48rem]:grid-cols-[2fr_minmax(0,1fr)]")}
-      >
+      <div className={cn("grid min-w-0 gap-xl", aside && "@3xl:grid-cols-[2fr_minmax(0,1fr)]")}>
         <div className="grid min-w-0 content-start gap-xl">{renderRegion("main")}</div>
         {aside && (
           <aside
-            aria-label={uiText("relatedContent", "Related content")}
-            className="min-w-0 @min-[48rem]:sticky @min-[48rem]:top-(--spacing-xl) @min-[48rem]:self-start print:static"
+            aria-label={uiText("relatedContent")}
+            className="min-w-0 @3xl:sticky @3xl:top-(--spacing-xl) @3xl:self-start print:static"
           >
             {aside}
           </aside>

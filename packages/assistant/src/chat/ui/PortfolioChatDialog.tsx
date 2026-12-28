@@ -18,7 +18,7 @@ export type PortfolioChatProps = {
 export function PortfolioChat(props: PortfolioChatProps) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="fixed right-4 bottom-4 z-[100]">
+    <div className="fixed right-4 bottom-4 z-100">
       <Button
         className="max-w-[calc(100vw-2rem)] rounded-full"
         onClick={() => setOpen(true)}

@@ -95,7 +95,7 @@ function PinnedColumn({ children }: { children: ReactNode }) {
   return (
     <div className="min-w-0 wrap-anywhere">
       <div
-        className={offset !== undefined ? "@min-[48rem]:sticky" : undefined}
+        className={offset !== undefined ? "@3xl:sticky" : undefined}
         data-pinned-column=""
         ref={rail}
         style={{ top: `calc(var(--spacing-xl) + ${offset ?? 0}px)` }}
@@ -144,7 +144,7 @@ export function PageRow(props: PageRowProps) {
   );
   const grid = cn(
     "grid min-w-0",
-    slots.length === 2 && "@min-[48rem]:grid-cols-(--columns)",
+    slots.length === 2 && "@3xl:grid-cols-(--columns)",
     width === "reading" && "mx-auto w-full max-w-prose",
     minHeight && slots.length === 1 && "content-center",
   );

@@ -9,6 +9,8 @@ If this skill's folder has `references/host.md`, read it for this repository's p
 
 Follow root and scoped `AGENTS.md` and the repository's engineering conventions. Trace the requested behavior from each caller to its owner. Confirm the public export, implementation and nearest test before editing.
 
+For UI, start with the shared component and its supported props and variants. Add missing reusable behavior in the UI package with coverage. Keep routes, translations, permissions and persistence in thin app adapters.
+
 For stored fields, check that older documents still load before changing a shape. Keep authorization and ownership checks on the server.
 
 Use fictional fixtures and stub providers. Run focused tests, affected typechecks and the verification gates in `AGENTS.md`. Report results and gaps.

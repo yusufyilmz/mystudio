@@ -52,7 +52,7 @@ export function WeekSelector({
   ...props
 }: WeekSelectorProps) {
   const uiText = useUiText("weekSelector");
-  const label = labelProp === undefined ? uiText("chooseDay", "Choose a day") : labelProp;
+  const label = labelProp === undefined ? uiText("chooseDay") : labelProp;
 
   const headingId = useId();
   const compact = size === "compact";
@@ -60,7 +60,7 @@ export function WeekSelector({
     <section
       className={cn(
         "flex w-full min-w-0 flex-col",
-        compact ? "gap-5 px-md py-7" : "gap-lg px-[clamp(1rem,50%_-_40rem,5rem)] py-12",
+        compact ? "gap-5 px-md py-7" : "gap-lg px-[clamp(1rem,50%-40rem,5rem)] py-12",
         className,
       )}
       data-size={size}

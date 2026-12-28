@@ -25,7 +25,7 @@ function ReadingText({ language, section }: SectionProps) {
     <SectionFrame
       className={cn(
         "@container scroll-mt-24",
-        pullQuote ? "py-xl @min-[64rem]:py-2xl" : "max-w-[48rem]",
+        pullQuote ? "py-xl @5xl:py-2xl" : "max-w-3xl",
         alignment === "center" && "text-center [&_.section-frame-heading_p]:mx-auto",
         alignment === "right" && "text-end [&_.section-frame-heading_p]:ms-auto",
       )}
@@ -37,14 +37,11 @@ function ReadingText({ language, section }: SectionProps) {
       width={pullQuote ? "contained" : "reading"}
     >
       <div
-        className={cn(
-          "grid min-w-0 items-start gap-lg",
-          quote && "@min-[56rem]:grid-cols-2 @min-[56rem]:gap-xl",
-        )}
+        className={cn("grid min-w-0 items-start gap-lg", quote && "@4xl:grid-cols-2 @4xl:gap-xl")}
       >
         <div className="grid min-w-0 content-start gap-md">
           <SectionHeading
-            className="@min-[40rem]:[&_[data-heading-size]]:text-6xl"
+            className="@min-[40rem]:**:data-heading-size:text-6xl"
             description={section.options?.description}
             id={headingId}
             level={2}
@@ -73,7 +70,7 @@ function ReadingText({ language, section }: SectionProps) {
           ))}
         </div>
         {quote && (
-          <aside className="grid min-w-0 gap-md border-t border-primary/60 pt-md leading-relaxed wrap-anywhere [&_a]:underline [&_blockquote]:grid [&_blockquote]:gap-s [&_blockquote]:font-serif [&_blockquote]:text-2xl [&_blockquote]:leading-tight [&_blockquote]:italic @min-[56rem]:[&_blockquote]:text-4xl [&_pre]:overflow-x-auto">
+          <aside className="grid min-w-0 gap-md border-t border-primary/60 pt-md leading-relaxed wrap-anywhere [&_a]:underline [&_blockquote]:grid [&_blockquote]:gap-s [&_blockquote]:font-serif [&_blockquote]:text-2xl [&_blockquote]:leading-tight [&_blockquote]:italic @4xl:[&_blockquote]:text-4xl [&_pre]:overflow-x-auto">
             <SectionItemContent item={quote} language={language} quote />
           </aside>
         )}

@@ -26,16 +26,16 @@ function EditorVisual({ sections }: { sections: readonly string[] }) {
       aria-hidden="true"
       className={cn(
         spacing,
-        "grid grid-cols-[0.8fr_1.6fr] gap-[10px] rounded-[var(--radius)] border border-border p-[10px]",
+        "grid grid-cols-[0.8fr_1.6fr] gap-2.5 rounded-(--radius) border border-border p-2.5",
         wash,
       )}
     >
-      <ul className="m-0 grid list-none gap-[5px] p-0 text-[10px]">
+      <ul className="m-0 grid list-none gap-1.25 p-0 text-[10px]">
         {sections.slice(0, 4).map((name, index) => (
           <li
             className={cn(
               inner,
-              "border border-border px-[8px] py-[5px] text-muted-foreground data-active:border-primary data-active:text-primary",
+              "border border-border px-2 py-1.25 text-muted-foreground data-active:border-primary data-active:text-primary",
             )}
             data-active={index === 1 || undefined}
             key={name}
@@ -44,15 +44,15 @@ function EditorVisual({ sections }: { sections: readonly string[] }) {
           </li>
         ))}
       </ul>
-      <div className={cn(inner, "grid content-start gap-[7px] bg-card p-[10px]")}>
+      <div className={cn(inner, "grid content-start gap-1.75 bg-card p-2.5")}>
         <i
           className={cn(
             line,
-            "h-[10px] w-[70%] bg-[color-mix(in_srgb,var(--foreground)_45%,transparent)]",
+            "h-2.5 w-[70%] bg-[color-mix(in_srgb,var(--foreground)_45%,transparent)]",
           )}
         />
         <i className={line} />
-        <span className="h-[44px] rounded-[calc(var(--radius)-4px)] bg-[color-mix(in_srgb,var(--primary)_22%,transparent)]" />
+        <span className="h-11 rounded-[calc(var(--radius)-4px)] bg-[color-mix(in_srgb,var(--primary)_22%,transparent)]" />
       </div>
     </div>
   );
@@ -60,14 +60,14 @@ function EditorVisual({ sections }: { sections: readonly string[] }) {
 
 function DocumentVisual({ label }: { label: string }) {
   return (
-    <div aria-hidden="true" className={cn(spacing, "flex items-center gap-[22px]")}>
-      <div className="flex h-[90px] w-[70px] shrink-0 items-end justify-between rounded-[5px_15px_5px_5px] border border-[color-mix(in_srgb,var(--primary)_45%,transparent)] bg-[color-mix(in_srgb,var(--primary)_6%,transparent)] p-[12px] text-[20px] text-primary max-[761px]:h-[65px] max-[761px]:w-[48px] max-[761px]:p-[8px] max-[761px]:text-[14px]">
+    <div aria-hidden="true" className={cn(spacing, "flex items-center gap-5.5")}>
+      <div className="flex h-22.5 w-17.5 shrink-0 items-end justify-between rounded-[5px_15px_5px_5px] border border-[color-mix(in_srgb,var(--primary)_45%,transparent)] bg-[color-mix(in_srgb,var(--primary)_6%,transparent)] p-3 text-[20px] text-primary max-[761px]:h-16.25 max-[761px]:w-12 max-[761px]:p-2 max-[761px]:text-[14px]">
         <span className={cn(mono, "text-[12px] leading-[normal] max-[761px]:text-[9px]")}>
           {label}
         </span>
         ↗
       </div>
-      <div className="grid flex-1 gap-[8px]">
+      <div className="grid flex-1 gap-2">
         <i className={line} />
         <i className={cn(line, "w-[80%]")} />
         <i className={cn(line, "w-[55%]")} />
@@ -80,7 +80,7 @@ function AddressVisual({ base, label, path }: { base: string; label: string; pat
   return (
     <div
       aria-hidden="true"
-      className="my-[24px] flex items-center gap-[16px] rounded-[7px] border border-border bg-[color-mix(in_srgb,var(--background)_40%,transparent)] p-[20px]"
+      className="my-6 flex items-center gap-4 rounded-[7px] border border-border bg-[color-mix(in_srgb,var(--background)_40%,transparent)] p-5"
     >
       <span className="text-[25px] text-primary">↗</span>
       <div className="min-w-0">
@@ -95,7 +95,7 @@ function AddressVisual({ base, label, path }: { base: string; label: string; pat
         <p
           className={cn(
             mono,
-            "mt-[5px] max-w-[390px] text-[10px] leading-[1.7] wrap-anywhere text-muted-foreground",
+            "mt-1.25 max-w-97.5 text-[10px] leading-[1.7] wrap-anywhere text-muted-foreground",
           )}
         >
           {base}
@@ -113,10 +113,10 @@ export function FeatureVisual(props: FeatureVisualProps) {
   if (props.kind === "address") return <AddressVisual {...props} />;
   if (props.kind === "themes") {
     return (
-      <div aria-hidden="true" className={cn(spacing, "grid grid-cols-4 gap-[8px]")}>
+      <div aria-hidden="true" className={cn(spacing, "grid grid-cols-4 gap-2")}>
         {props.themes.map((theme) => (
           <span
-            className="grid aspect-square place-items-center rounded-[var(--radius)] border text-[18px]"
+            className="grid aspect-square place-items-center rounded-(--radius) border text-[18px]"
             data-portfolio-theme={theme}
             key={theme}
             style={swatch(theme)}
@@ -129,10 +129,10 @@ export function FeatureVisual(props: FeatureVisualProps) {
   }
   if (props.kind === "chips") {
     return (
-      <div aria-hidden="true" className={cn(spacing, "flex flex-wrap gap-[6px]")}>
+      <div aria-hidden="true" className={cn(spacing, "flex flex-wrap gap-1.5")}>
         {props.items.map((name) => (
           <span
-            className="rounded-[99px] border border-border px-[10px] py-[4px] text-[11px] nth-2:border-primary nth-2:text-primary"
+            className="rounded-[99px] border border-border px-2.5 py-1 text-[11px] nth-2:border-primary nth-2:text-primary"
             key={name}
           >
             {name}
@@ -142,14 +142,14 @@ export function FeatureVisual(props: FeatureVisualProps) {
     );
   }
   return (
-    <ul aria-hidden="true" className={cn(spacing, "grid list-none gap-[6px] p-0")}>
+    <ul aria-hidden="true" className={cn(spacing, "grid list-none gap-1.5 p-0")}>
       {props.items.map((entry) => (
         <li
           className={cn(
             inner,
             mono,
             wash,
-            "border-l-[3px] border-l-primary px-[10px] py-[7px] text-[11px] leading-[normal]",
+            "border-l-[3px] border-l-primary px-2.5 py-1.75 text-[11px] leading-[normal]",
           )}
           key={entry}
         >

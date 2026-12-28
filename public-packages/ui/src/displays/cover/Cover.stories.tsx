@@ -19,10 +19,10 @@ const meta = {
     <div
       className={
         args.viewport === "mobile"
-          ? "max-w-[23.4375rem]"
+          ? "max-w-93.75"
           : args.viewport === "tablet"
             ? "max-w-3xl"
-            : "max-w-[62rem]"
+            : "max-w-248"
       }
     >
       <Cover {...args} />

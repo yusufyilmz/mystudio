@@ -1,23 +1,27 @@
 @media (prefers-reduced-motion: no-preference) {
-  .hero-orbit-copy > :not(h1, h2),
-  .hero-orbit-copy + div {
-    animation: hero-orbit-enter var(--transition-slow, 550ms) cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
+  .hero-orbit-copy:not(
+    :where(:is([data-transition="none"], [data-animation="none"], [data-effect-allow-motion="0"]) *)
+  ) {
+    & > :not(h1, h2),
+    & + div {
+      animation: hero-orbit-enter var(--transition-slow, 550ms) var(--ease-out-expo) both;
+    }
 
-  .hero-orbit-copy > :nth-child(3) {
-    animation-delay: 55ms;
-  }
+    & > :nth-child(3) {
+      animation-delay: 55ms;
+    }
 
-  .hero-orbit-copy > :nth-child(4) {
-    animation-delay: 110ms;
-  }
+    & > :nth-child(4) {
+      animation-delay: 110ms;
+    }
 
-  .hero-orbit-copy + div {
-    animation-delay: 165ms;
-  }
+    & + div {
+      animation-delay: 165ms;
+    }
 
-  .hero-orbit-copy > :focus-within {
-    animation: none;
+    & > :focus-within {
+      animation: none;
+    }
   }
 }
 

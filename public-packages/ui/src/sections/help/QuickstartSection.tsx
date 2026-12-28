@@ -22,14 +22,14 @@ function TerminalSteps({ section, language }: SectionProps) {
   return (
     <Section
       aria-labelledby={headingId}
-      className="@container/quickstart min-w-0 scroll-mt-24 py-xl @min-[64rem]:py-2xl data-[alignment=center]:[&_.section-frame-heading]:text-center data-[alignment=center]:[&_.section-frame-heading_p]:mx-auto data-[alignment=right]:[&_.section-frame-heading]:text-end data-[alignment=right]:[&_.section-frame-heading_p]:ms-auto"
+      className="@container/quickstart min-w-0 scroll-mt-24 py-xl @5xl:py-2xl data-[alignment=center]:[&_.section-frame-heading]:text-center data-[alignment=center]:[&_.section-frame-heading_p]:mx-auto data-[alignment=right]:[&_.section-frame-heading]:text-end data-[alignment=right]:[&_.section-frame-heading_p]:ms-auto"
       data-alignment={section.options?.alignment ?? "left"}
       data-section-type="quickstart"
       id={section.id}
       layout="custom"
     >
       <SectionHeading
-        className="mb-lg @min-[40rem]/quickstart:[&_[data-heading-size]]:text-6xl"
+        className="mb-lg @min-[40rem]/quickstart:**:data-heading-size:text-6xl"
         description={section.options?.description}
         id={headingId}
         level={2}

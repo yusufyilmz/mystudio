@@ -24,7 +24,7 @@ export function NativeCoverVideo({
   title,
 }: NativeCoverVideoOptions & { className: string; playLabel?: string; title: string }) {
   const uiText = useUiText("nativeCoverVideo");
-  const playLabel = playLabelProp === undefined ? uiText("playLabel", "Play video") : playLabelProp;
+  const playLabel = playLabelProp === undefined ? uiText("playLabel") : playLabelProp;
 
   const passive = useContext(PassiveSectionPreview);
   const video = useRef<HTMLVideoElement>(null);

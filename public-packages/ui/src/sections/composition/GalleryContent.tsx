@@ -53,8 +53,8 @@ export function GalleryContent({
 
   const [index, setIndex] = useState<number | null>(null);
   const text = labels ?? {
-    empty: uiText("empty", "Add photos in the page editor"),
-    open: uiText("open", "Open photo"),
+    empty: uiText("empty"),
+    open: uiText("open"),
   };
   const layout = layouts[(Object.hasOwn(layouts, variant) ? variant : "grid") as Variant];
   const seen = new Map<string, number>();
@@ -76,7 +76,7 @@ export function GalleryContent({
               className={cn(
                 layout.item(position),
                 "grid place-items-center rounded-lg border border-border border-dashed bg-muted text-muted-foreground",
-                layout.tile(position) || (position % 2 ? "aspect-[3/4]" : "aspect-[4/3]"),
+                layout.tile(position) || (position % 2 ? "aspect-3/4" : "aspect-4/3"),
               )}
               // biome-ignore lint/suspicious/noArrayIndexKey: Static placeholder tiles have no identity.
               key={position}
@@ -203,7 +203,7 @@ export function GalleryCover({
       }
       trigger={
         <Button
-          aria-label={uiText("viewTitle", "View {title}", { title: photo.title })}
+          aria-label={uiText("viewTitle", { title: photo.title })}
           className="relative aspect-video h-auto w-full overflow-hidden"
           variant="outline"
         >

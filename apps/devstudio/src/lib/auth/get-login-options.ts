@@ -7,15 +7,18 @@ import { appConfig } from "@/config/app";
 import { env } from "@/env";
 import { pageForgeCreationReturn } from "@/lib/pageforge/access/creation-return";
 
+import { readDevAccount } from "./dev-account";
+
 export type LoginSearchParams = { error?: string; next?: string };
 
-export function getLoginOptions(
+export async function getLoginOptions(
   { error, next }: LoginSearchParams,
   signInWithGoogle: (next?: string) => Promise<void>,
 ) {
   const googleEnabled =
     supabaseConfigured(env) &&
     (!env.GOOGLE_AUTH_ORIGIN || !!googleAuthOrigin(env.GOOGLE_AUTH_ORIGIN));
+  const initialCredentials = await readDevAccount();
 
   return {
     authFailed: error === "failed",
@@ -23,6 +26,7 @@ export function getLoginOptions(
     googleAction: googleEnabled
       ? signInWithGoogle.bind(null, pageForgeCreationReturn(next))
       : undefined,
+    ...(initialCredentials && { initialCredentials }),
     routes: {
       backHref: "/",
       localTestEndpoint: localTestLoginEnabled(env)
@@ -36,4 +40,4 @@ export function getLoginOptions(
   };
 }
 
-export type LoginOptions = ReturnType<typeof getLoginOptions>;
+export type LoginOptions = Awaited<ReturnType<typeof getLoginOptions>>;

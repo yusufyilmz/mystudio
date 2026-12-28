@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
 
 import { StoryGallery } from "../../__mocks__/StoryGallery";
+import { ThemeScopeProvider } from "../../theme/providers/theme-scope";
 import { HeroSurface } from "./HeroSurface";
 
 const meta = {
@@ -66,5 +67,15 @@ export const AllVariants: Story = {
       stories={{ Cinematic, Default, default: meta, StrongOverlay, WithoutMedia }}
       wide
     />
+  ),
+};
+
+export const ScopedPlayback: Story = {
+  ...Cinematic,
+  args: { ...Cinematic.args, autoPlay: true },
+  render: (args) => (
+    <ThemeScopeProvider appearance={{ animation: "none" }}>
+      <HeroSurface {...args} />
+    </ThemeScopeProvider>
   ),
 };

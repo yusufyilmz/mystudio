@@ -4,10 +4,11 @@
 
 Find a reusable React component, load its styles or check how it works across themes.
 
-`@mystudio/ui` has no runtime workspace dependencies; its tests use the shared devtools Vitest config. Your app supplies routes, translations, session state and storage.
+`@mystudio/ui` supplies React components and theme styles. Your app supplies routes, translations, session state and storage. To change the package itself, start with the [UI maintainer guide](docs/README.md).
 
 | Task | Start here |
 | --- | --- |
+| Install the package in an app | [Next.js setup](#use-it-in-a-nextjs-app) and [npm example](docs/npm.md) |
 | Find an existing control, story or public import | [Component catalog](../../.agents/skills/using-mystudio-ui/references/CATALOG.md#component-index) and [package exports](package.json) |
 | Load CSS, diagnose missing utilities or scope a preview theme | [Styling and themes](docs/styling.md) |
 | Compare a story with its Figma master or check Code Connect | [Storybook and Code Connect](docs/storybook.md) |
@@ -15,30 +16,19 @@ Find a reusable React component, load its styles or check how it works across th
 
 ## Translate shared controls
 
-Pass your catalog as `messages` to `PageProviders` or to `LocaleProvider` for standalone controls. Group `messages.ui` by component and message key. For example, set `ui: { pagination: { next: "Sonraki" } }`. Components keep their English text as the fallback. Preserve named placeholders such as `{current}` and `{count}` in translations. Explicit component labels take precedence.
+Pass your catalog as `messages` to `PageProviders` or to `LocaleProvider` for standalone controls. Group `messages.ui` by component and message key. For example, set `ui: { pagination: { next: "Sonraki" } }`. [The English catalog](src/layout/locale/default-messages.ts) is also available as `defaultUiMessages` from `@mystudio/ui/locale`.
+
+Explicit component props take precedence over locale messages and English defaults. Keep contextual content such as button actions, form labels, option names and document titles with the caller. Use the catalog for built-in control text such as loading, search, close and pagination.
+
+When adding a shared message, add its English value to the catalog and read it with `useUiText("component")("message")`. Pass named values as the second argument for placeholders, for example `text("summary", { current, count })`. Host-defined keys can still supply an explicit English fallback. Preserve placeholder names in translations. Appearance settings read `messages.appearance`.
 
 ## Use it in a Next.js app
 
-The workspace uses TypeScript source for local imports. `pnpm build:public` compiles the npm packages, including the UI JavaScript, declarations and CSS. Run `pnpm test:publish` from the repository root to verify the packaged exports in fresh projects. The [npm guide](docs/npm.md) includes an example. Use React and React DOM 19, Next.js 16 and Tailwind CSS 4. To try the package locally, run `pnpm pack` in the UI directory and install the archive with `pnpm add /path/to/archive.tgz`.
+1. Follow the [npm setup and component example](docs/npm.md) for Next.js 16, React 19 and Tailwind CSS 4. In this workspace, imports already resolve to the package source.
+2. [Load the foundation](docs/styling.md#load-the-foundation) once in your root stylesheet. Check the same guide if styles or utilities are missing.
+3. Choose a [page layout](../../docs/designs/page-layout.md#layout-ownership) and use the [public imports](package.json) in the examples below.
 
-Supply your own image and video URLs. Studio and Storybook load their media from `src/assets` in this repository. The archive excludes that directory, story examples and test helpers.
-
-1. Configure Tailwind CSS 4 with `@tailwindcss/postcss`.
-2. Load `@import "@mystudio/ui/foundation.css";` once in the app’s main Tailwind stylesheet. Import that stylesheet in the root layout.
-3. Import each component from its [public entry point](package.json). The [styling guide](docs/styling.md) covers document defaults, source detection and theme inheritance.
-
-```tsx
-import { Button } from "@mystudio/ui/button";
-import { ThemeScopeProvider } from "@mystudio/ui/theme/providers";
-
-export function BidPreview() {
-  return (
-    <ThemeScopeProvider mode="dark" brand="emerald" appearance={{ spacing: "comfortable" }}>
-      <Button type="button">Place bid</Button>
-    </ThemeScopeProvider>
-  );
-}
-```
+Supply your own image and video URLs. The npm archive excludes the repository’s media, stories and test helpers.
 
 ## SEO
 
@@ -192,7 +182,7 @@ The session endpoint receives a JSON POST with the email and password. Only supp
 | `FAQList` from `@mystudio/ui/faq-list` | Questions and answers. Keep the page heading and links outside the list. |
 | `LibraryPicker` from `@mystudio/ui/library-picker` | Items with stable IDs, titles and previews, plus search and empty-state labels. Use `mode="editor"` for a list without search. |
 | `ThemeChoices` from `@mystudio/ui/theme-choices` | Options, value and `onValueChange`. Use `variant="swatch"` for colors. The app decides when to save. |
-| `PageProviders` and `PageLayout` from `@mystudio/ui/page-shell` | Theme store, `header`, `footer`, `companion`, effects and skip link words, once in the root layout. |
+| `PageProviders` and `PageLayout` from `@mystudio/ui/page-shell` | For a single layout, pass the theme store, header, footer, companion, effects and skip link label at the root. For route-specific navigation, use [PageShell and PageFrame](../../docs/designs/page-layout.md#layout-ownership). |
 
 ## Sections with a heading
 
@@ -254,54 +244,9 @@ For a floating companion, `CompanionLayoutContext` from `@mystudio/ui/agent-comp
 
 ## Theme
 
-`variables/` says what can be set. The other folders use it, so add a setting, value or rule there.
+Use `ThemeProvider` for document defaults and `ThemeScopeProvider` for a preview or section. A scoped choice applies to its descendants. Clear the choice to inherit again. A `Background` draws the selected layers. Passing options directly to the component takes precedence over provider defaults.
 
-| Folder | Job |
-| --- | --- |
-| [`variables/`](src/theme/variables/index.ts) | Setting names, values, types, presets and labels. No React |
-| [`apply/`](src/theme/apply) | Puts the settings on an element |
-| [`provider/`](src/theme/providers/index.ts) | Holds the visitor's choice |
-| [`appearance/`](src/theme/appearance/index.ts) | The controls a visitor uses |
-| [`demo/`](src/theme/preview) | Demo frames and theme samples that ship with blocks |
-| `__mocks__/` | Story and test helpers. Left out of the published package |
-
-## `variables/`
-
-| File | What is in it |
-| --- | --- |
-| [`options.ts`](src/theme/variables/options.ts) | Every saved setting and its allowed values, grouped like the panel's tabs |
-| [`sections.ts`](src/theme/variables/sections.ts) | Which settings the panel shows under each heading |
-| [`background.ts`](src/theme/variables/background.ts) | Background layers, values and custom options |
-| [`background-settings.ts`](src/theme/variables/background-settings.ts) | Named background defaults for the [theme providers](docs/styling.md#background-defaults) |
-| [`effect-presets.ts`](src/theme/variables/effect-presets.ts) | Presets that combine artwork, lighting, surface and border |
-| [`effects.ts`](src/theme/variables/effects.ts) | Single effect overrides |
-| [`presets.ts`](src/theme/variables/presets.ts) | The value of each setting in each theme |
-| [`portfolio-themes.ts`](src/theme/variables/portfolio-themes.ts) | Portfolio themes (generated, do not edit) |
-| [`preferences.ts`](src/theme/variables/preferences.ts) | Cleaning saved choices and renaming retired values |
-| [`attributes.ts`](src/theme/variables/attributes.ts) | Which `data-*` attributes and CSS variables a setting becomes |
-| [`update.ts`](src/theme/variables/update.ts) | Changing one or many settings |
-| [`labels.ts`](src/theme/variables/labels.ts) | English names |
-
-## `apply/`
-
-| Folder | Job |
-| --- | --- |
-| [`page/`](src/theme/apply/page/index.ts) | The whole page: before first paint and after each change. Owns the saved record |
-| [`scope/`](src/theme/providers/theme-scope/index.ts) | One section, with `ThemeScopeProvider`. Menus and popovers read its context to keep the theme |
-
-## `provider/`
-
-`ThemeProvider`, the store and `useAppearance`. [`appearanceLabel`](src/theme/variables/labels.ts) provides English names for settings and options.
-
-## `appearance/`
-
-| File | Job |
-| --- | --- |
-| `AppearanceOptions.tsx` | The panel bound to the saved preferences |
-| `ControlledAppearanceOptions.tsx` | The panel with values from the host |
-| `AppearanceToolbar.tsx`, `AppearanceSteps.tsx`, `categories.ts`, `search.ts` | Search, tabs and layout of the panel |
-| `PreferenceField.tsx`, `ModeField.tsx`, `EffectOverrides.tsx` | The control for one setting |
-| `AppearanceDialog.tsx`, `AppearanceCustomizer.tsx` | The panel in a dialog, or beside a preview |
-| [`pickers/`](src/theme/pickers/index.ts) | Palette, color and portfolio theme pickers |
-
-Portfolio editor controls live in PageForge, under `editor/portfolio/appearance`.
+- [Choose a theme](docs/styling.md#choose-a-theme) for the page or an embedded preview.
+- [Set background defaults](docs/styling.md#background-defaults) and override one instance.
+- [Check token precedence](docs/styling.md#token-ownership-and-precedence) when a local value appears to be ignored.
+- [Change the theme implementation](docs/README.md#theme-implementation) when the package needs a new setting.

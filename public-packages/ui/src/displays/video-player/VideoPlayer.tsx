@@ -45,7 +45,7 @@ export function VideoPlayer({
       caption={caption}
       className={cn(
         "grid min-w-0 gap-sm rounded-none border-0 bg-transparent p-0 shadow-none [&>figcaption]:px-0 [&>figcaption]:leading-normal",
-        narrow ? "max-w-[20.5rem]" : "w-full",
+        narrow ? "max-w-82" : "w-full",
         className,
       )}
       data-slot="video-player"
@@ -56,7 +56,7 @@ export function VideoPlayer({
       {source === "embed" || !nativeSource ? (
         youtubeId ? (
           <Media
-            className="[[data-slot=media]_&]:rounded-none [[data-slot=media]_&]:border-0 [[data-slot=media]_&]:p-0 [[data-slot=media]_&]:shadow-none"
+            className="in-data-[slot=media]:rounded-none in-data-[slot=media]:border-0 in-data-[slot=media]:p-0 in-data-[slot=media]:shadow-none"
             loadLabel={loadLabel}
             title={title}
             unloadLabel={unloadLabel}
@@ -66,7 +66,7 @@ export function VideoPlayer({
       ) : (
         <Media
           captionsUrl={captionsUrl}
-          className="gap-0 overflow-hidden rounded-2xl border-border p-0 [[data-slot=media]_&]:shadow-none [&>video]:rounded-none [&>video]:object-cover [&>video]:ring-0"
+          className="gap-0 overflow-hidden rounded-2xl border-border p-0 in-data-[slot=media]:shadow-none [&>video]:rounded-none [&>video]:object-cover [&>video]:ring-0"
           imageUrl={poster}
           title={title}
           videoUrl={src}

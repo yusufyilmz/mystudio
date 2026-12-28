@@ -38,7 +38,7 @@ function sectionItems(
           <>
             {item.coverImage && (
               <Media
-                className="aspect-[4/3] w-full max-w-[800px]"
+                className="aspect-4/3 w-full max-w-200"
                 imageUrl={item.coverImage}
                 presentation="cover"
                 title={item.name}
@@ -148,7 +148,7 @@ export function ConfiguredSectionView({
         <p>
           {educationPlaceholders.institution}{" "}
           <span className="text-muted-foreground">
-            <UiText english="(example)" group="configuredSectionView" message="example" />
+            <UiText group="configuredSectionView" message="example" />
           </span>
         </p>
       ),
@@ -169,7 +169,7 @@ export function ConfiguredSectionView({
       <Languages
         className={
           !engineer
-            ? "folio-section scroll-mt-6 border-t border-border py-14 max-[600px]:py-[38px]"
+            ? "folio-section scroll-mt-6 border-t border-border py-14 max-[600px]:py-9.5"
             : undefined
         }
         direction={direction}

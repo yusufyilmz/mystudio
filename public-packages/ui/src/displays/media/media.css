@@ -1,17 +1,9 @@
 /* Media's cover and preview share the same 200ms Smart Animate transition. */
 [data-slot="media"] {
-  --media-stroke: color-mix(in srgb, var(--border) 75%, transparent);
+  --media-stroke: light-dark(color-mix(in srgb, var(--border) 75%, transparent), var(--border));
   --media-active: 0;
   --media-motion: calc(var(--media-active) * var(--motion-scale, 1) * var(--motion-decor, 1));
   --media-duration: calc(var(--transition-base) * var(--motion-scale, 1));
-
-  :where([data-mode="dark"]) & {
-    --media-stroke: var(--border);
-  }
-
-  :where([data-mode="dark"][data-theme="platform"]) & {
-    --media-stroke: var(--clr-platform-dark-border-strong);
-  }
 
   &:has(> [data-slot="media-cover"]) {
     transition-timing-function: ease-out;
@@ -43,5 +35,15 @@
   @media (prefers-reduced-motion: reduce) {
     --media-motion: 0;
     --media-duration: 0ms;
+  }
+}
+
+/* Platform's stronger dark border stops at the next theme scope. */
+@scope ([data-theme="platform"]) to ([data-theme]) {
+  [data-slot="media"] {
+    --media-stroke: light-dark(
+      color-mix(in srgb, var(--border) 75%, transparent),
+      var(--clr-platform-dark-border-strong)
+    );
   }
 }

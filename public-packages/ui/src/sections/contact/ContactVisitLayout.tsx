@@ -63,7 +63,7 @@ function ContactLocation({
         <div className="contact-visit-map">
           <PreviewEmbed>
             <LocationMap
-              className="[&>div:first-child]:h-[230px]"
+              className="[&>div:first-child]:h-57.5"
               latitude={latitude}
               loadingLabel={loadingLabels[language ?? "en"]}
               loadLabel={labels.loadMap}

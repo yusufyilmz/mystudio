@@ -1,10 +1,14 @@
+import { defaultUiMessages } from "../../layout/locale/default-messages";
 import type { NavigatorDiscovery, NavigatorEntry } from "./types";
 
-export function discoverEntries({
-  selector = "main section, main [data-page-section]",
-  headingSelector = "h1, h2",
-  getFallbackId,
-}: NavigatorDiscovery = {}): NavigatorEntry[] {
+export function discoverEntries(
+  {
+    selector = "main section, main [data-page-section]",
+    headingSelector = "h1, h2",
+    getFallbackId,
+  }: NavigatorDiscovery = {},
+  defaultTitle = defaultUiMessages.navigator.section,
+): NavigatorEntry[] {
   return Array.from(document.querySelectorAll<HTMLElement>(selector))
     .filter((node) => {
       const parent = node.parentElement?.closest(selector);
@@ -40,7 +44,7 @@ export function discoverEntries({
           ?.textContent?.trim()
           .slice(0, 160),
         id: node.id,
-        title: node.querySelector(headingSelector)?.textContent?.trim() || "Section",
+        title: node.querySelector(headingSelector)?.textContent?.trim() || defaultTitle,
       };
     });
 }

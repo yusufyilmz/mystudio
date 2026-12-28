@@ -45,7 +45,7 @@ function ItemMenu({ name, children }: { name: string; children: ReactNode }) {
   return (
     <FloatingPanel
       align="start"
-      aria-label={uiText("actionsName", "Actions for {name}", { name })}
+      aria-label={uiText("actionsName", { name })}
       className={cn("rounded-lg", navigationMenuShadow)}
       mode="menu"
       side="right"
@@ -53,7 +53,7 @@ function ItemMenu({ name, children }: { name: string; children: ReactNode }) {
         <Button
           className="[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/row:opacity-100 [@media(hover:hover)]:group-focus-within/row:opacity-100 [@media(hover:hover)]:data-[state=open]:opacity-100"
           size="icon-sm"
-          tooltip={uiText("moreActionsName", "More actions for {name}", { name })}
+          tooltip={uiText("moreActionsName", { name })}
           variant="ghost"
         >
           <Ellipsis aria-hidden="true" />
@@ -110,7 +110,7 @@ export function SidebarNavigationList({
             className={rowClassName}
             href={more.href}
             icon={<Ellipsis aria-hidden="true" />}
-            label={more.label ?? uiText("more", "More")}
+            label={more.label ?? uiText("more")}
             linkAs={linkAs}
             onClick={more.onSelect}
           />

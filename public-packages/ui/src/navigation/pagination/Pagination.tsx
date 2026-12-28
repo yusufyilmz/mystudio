@@ -47,10 +47,9 @@ export function Pagination({
   ...props
 }: PaginationProps) {
   const uiText = useUiText("pagination");
-  const previousLabel =
-    previousLabelProp === undefined ? uiText("previous", "Previous") : previousLabelProp;
-  const nextLabel = nextLabelProp === undefined ? uiText("next", "Next") : nextLabelProp;
-  const ariaLabel = ariaLabelProp === undefined ? uiText("label", "Pagination") : ariaLabelProp;
+  const previousLabel = previousLabelProp === undefined ? uiText("previous") : previousLabelProp;
+  const nextLabel = nextLabelProp === undefined ? uiText("next") : nextLabelProp;
+  const ariaLabel = ariaLabelProp === undefined ? uiText("label") : ariaLabelProp;
 
   const last = Math.max(1, pageCount);
   const current = Math.min(Math.max(1, page), last);
@@ -80,7 +79,7 @@ export function Pagination({
 
       {viewport === "narrow" ? (
         <span aria-live="polite" className="px-s text-sm text-muted-foreground">
-          {uiText("summary", "Page {current} of {count}", { count: last, current })}
+          {uiText("summary", { count: last, current })}
         </span>
       ) : (
         pageItems(current, last).map((item) =>

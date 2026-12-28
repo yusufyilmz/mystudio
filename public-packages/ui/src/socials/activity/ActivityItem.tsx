@@ -64,16 +64,15 @@ export function ActivityItem({
   unreadLabel: unreadLabelProp,
 }: ActivityItemProps) {
   const uiText = useUiText("activityItem");
-  const unreadLabel =
-    unreadLabelProp === undefined ? uiText("unreadLabel", "Unread") : unreadLabelProp;
+  const unreadLabel = unreadLabelProp === undefined ? uiText("unreadLabel") : unreadLabelProp;
 
   const isUnread = state === "unread";
   const content = (
     <>
       <Avatar alt="" initials={initials} src={avatarSrc} />
       <span className="flex min-w-0 flex-1 flex-col gap-xs">
-        <span className="text-sm leading-[21px] text-foreground wrap-anywhere">{title}</span>
-        <span className="text-xs leading-[18px] text-muted-foreground">{time}</span>
+        <span className="text-sm leading-5.25 text-foreground wrap-anywhere">{title}</span>
+        <span className="text-xs leading-4.5 text-muted-foreground">{time}</span>
       </span>
       {isUnread ? (
         <span
@@ -89,7 +88,7 @@ export function ActivityItem({
   const base = cn(
     activityItemVariants({ state }),
     isNew &&
-      "motion-slide [--motion-y:6px] [animation-duration:calc(var(--transition-base)*var(--motion-scale,1))]",
+      "motion-slide [--motion-y:6px] animation-duration-[calc(var(--transition-base)*var(--motion-scale,1))]",
     className,
   );
 

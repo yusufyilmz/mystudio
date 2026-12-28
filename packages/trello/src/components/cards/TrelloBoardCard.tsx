@@ -62,7 +62,7 @@ export const TrelloBoardCard: FC<TrelloBoardCardProps> = ({
     <>
       <Card
         borderAccent={{ gradient: getBoardColor(), position: "top", size: 3 }}
-        className="trello-board-card relative min-h-[200px] cursor-pointer overflow-hidden rounded-md"
+        className="trello-board-card relative min-h-50 cursor-pointer overflow-hidden rounded-md"
         layout="custom"
         onClick={handleCardClick}
       >

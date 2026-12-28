@@ -22,7 +22,7 @@ const items = (
 
 function Demo() {
   return (
-    <div className="w-[364px] max-w-full">
+    <div className="w-91 max-w-full">
       <Accordion collapsible type="single">
         {items}
       </Accordion>
@@ -51,7 +51,7 @@ export const Default: AccordionStory = {
 export const Multiple: AccordionStory = {
   ...accordionStory,
   render: () => (
-    <div className="w-[364px] max-w-full">
+    <div className="w-91 max-w-full">
       <Accordion type="multiple">{items}</Accordion>
     </div>
   ),
@@ -128,7 +128,7 @@ const accordionCollectionStory = {
     presentation: "plain",
   },
   render: (args) => (
-    <div className={args.presentation === "numbered" ? "max-w-[1080px]" : "max-w-[720px]"}>
+    <div className={args.presentation === "numbered" ? "max-w-270" : "max-w-180"}>
       <AccordionCollection {...args} />
     </div>
   ),

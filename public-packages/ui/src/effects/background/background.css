@@ -1,6 +1,18 @@
 /* Background effect layer classes for the Background component. The data-background-effect and
  * data-background-image recipes live in theme effects/backgrounds.css. */
 
+.artwork-tile {
+  background-size: var(--artwork-pattern-size) var(--artwork-pattern-size);
+}
+
+.artwork-pattern {
+  opacity: calc(var(--artwork-pattern-opacity) * var(--artwork-enabled));
+}
+
+[data-slot="card-pattern"] {
+  opacity: calc(var(--card-pattern-opacity) * var(--artwork-enabled));
+}
+
 /* Fit the orbit to the smaller dimension without stretching its rings. */
 [data-background-effect="orbit"] {
   container-type: size;
@@ -49,12 +61,10 @@
 /* Animated artwork 2609:44552. Two primary orbs use the same radial alpha mask.
  * The centers and radii scale independently with the 720 by 360 master. */
 .background-artwork {
-  --motion-float-distance: -12px;
-  --motion-pulse-duration: 3s;
-  --motion-pulse-opacity: 0.55;
-  --motion-spin-duration: 3s;
-  --orb-main: color-mix(in srgb, var(--primary) 18%, transparent);
-  --orb-secondary: color-mix(in srgb, var(--primary) 10%, transparent);
+  --motion-float-distance: calc(var(--artwork-float-distance) * var(--effect-distance-multiplier));
+  --motion-pulse-opacity: var(--artwork-pulse-opacity);
+  --orb-main: color-mix(in srgb, var(--primary) var(--artwork-tint), transparent);
+  --orb-secondary: color-mix(in srgb, var(--primary) var(--artwork-tint-soft), transparent);
   background:
     radial-gradient(
       ellipse 27.778% 55.556% at 88.889% 33.333%,
@@ -70,6 +80,12 @@
       color-mix(in srgb, var(--orb-secondary) 18%, transparent) 70%,
       transparent
     );
+  animation-duration: calc(
+    var(--artwork-duration) *
+    var(--motion-decor, 1) *
+    var(--effect-duration-multiplier) *
+    var(--artwork-enabled)
+  );
 }
 
 /* Spin uses an 840px square centered in the clipped 720 × 360 frame. */
@@ -80,16 +96,14 @@
   translate: -50% -50%;
 }
 
-/* Artwork recipes also respect the nearest decorative motion preference. */
-:is([data-slot="background"], [data-slot="card"]) > [data-background-image]::before {
-  animation-duration: calc(var(--background-image-duration) * var(--motion-decor, 1));
+[data-effect-allow-continuous="0"] .background-artwork {
+  animation: none;
 }
 
 .background-bounce,
 .background-glow,
 .background-ping,
 .background-wiggle {
-  animation-duration: calc(3s * var(--motion-decor, 1));
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
 }
@@ -114,7 +128,7 @@
   16.667%,
   50%,
   83.333% {
-    translate: 0 -24px;
+    translate: 0 calc(-24px * var(--effect-distance-multiplier));
   }
   33.333%,
   66.667% {
@@ -125,7 +139,7 @@
 @keyframes background-glow {
   0%,
   100% {
-    opacity: 0.55;
+    opacity: var(--artwork-pulse-opacity);
   }
   50% {
     opacity: 1;

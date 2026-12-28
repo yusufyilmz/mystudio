@@ -44,7 +44,7 @@ function PersonalReview({
   onChange: (profile: PortfolioProfile) => void;
 }) {
   return (
-    <div className="editor-fields grid grid-cols-2 gap-6 max-[767px]:grid-cols-1 max-[767px]:gap-[18px]">
+    <div className="editor-fields grid grid-cols-2 gap-6 max-[767px]:grid-cols-1 max-[767px]:gap-4.5">
       {personalFields.map(([key, label]) => (
         <EditorField
           key={key}
@@ -78,7 +78,7 @@ export function CvImportReview({
   return (
     <section
       aria-labelledby="cv-review-title"
-      className="cv-import-review [display:grid] [gap:1.25rem] [min-width:0] [&_details]:[padding-block:1rem] [border-top:1px_solid_var(--border)] [&_summary]:[padding-block:0.5rem] [cursor:pointer] [&_.editor-fields]:[margin-block:1rem]"
+      className="cv-import-review grid gap-5 min-w-0 [&_details]:py-4 [border-top:1px_solid_var(--border)] [&_summary]:py-2 cursor-pointer [&_.editor-fields]:my-4"
     >
       <h3 id="cv-review-title">Review your CV details</h3>
       <p>
@@ -90,7 +90,7 @@ export function CvImportReview({
           <li key={note}>{note}</li>
         ))}
       </ul>
-      <div className="cv-import-groups [display:flex] [flex-wrap:wrap] [gap:1rem] [&_label]:[display:flex] [gap:0.5rem] [align-items:center] [min-height:44px]">
+      <div className="cv-import-groups flex flex-wrap gap-4 [&_label]:flex gap-2 items-center min-h-11">
         {cvImportGroups.map((group) => (
           <LibraryLabel key={group}>
             <Checkbox

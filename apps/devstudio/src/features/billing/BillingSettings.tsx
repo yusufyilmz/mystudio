@@ -49,7 +49,7 @@ export function BillingSettings({
           readProfile={readProfileAction}
           readSummary={readSummaryAction}
         />
-        <a className="text-[var(--primary)] underline-offset-4" href="/studio">
+        <a className="text-(--primary) underline-offset-4" href="/studio">
           Back to your portfolio
         </a>
       </BillingPanel>

@@ -4,6 +4,7 @@ import { expect, fn, waitFor, within } from "storybook/test";
 import { StoryGallery } from "../../__mocks__/StoryGallery";
 import { Dialog, DialogPanel, DialogTitle } from "../../overlays/dialog";
 import { ThemeSettingsToggle } from "../../theme/controls/theme-settings-toggle";
+import { ThemeScopeProvider } from "../../theme/providers/theme-scope";
 import { SiteLoginScreen } from "./SiteLoginScreen";
 
 const meta = {
@@ -57,6 +58,22 @@ export const InDialog: Story = {
 
 export const SignInError: Story = { args: { errorCode: "google_failed" } };
 export const PasswordOnly: Story = { args: { googleAction: undefined } };
+
+export const StaticScopedPreview: Story = {
+  parameters: { viewport: { defaultViewport: "desktop" } },
+  play: async ({ canvasElement }) => {
+    const preview = canvasElement.querySelector<HTMLElement>(".login-preview-cv");
+    if (!preview) throw new Error("Missing sign-in preview artwork");
+    const styles = getComputedStyle(preview);
+    await expect(styles.animationDuration).toBe("0s");
+    await expect(styles.animationDelay).toBe("0s");
+  },
+  render: (args) => (
+    <ThemeScopeProvider appearance={{ animation: "none" }}>
+      <SiteLoginScreen {...args} />
+    </ThemeScopeProvider>
+  ),
+};
 
 export const CustomCopy: Story = {
   args: {

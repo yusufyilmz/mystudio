@@ -67,7 +67,7 @@ export const Phone: Story = {
     await expect(getComputedStyle(featured, "::after").animationDuration).toBe("0s");
   },
   render: (args) => (
-    <div className="max-w-[287px]" data-animation="none" data-testid="phone">
+    <div className="max-w-71.75" data-animation="none" data-testid="phone">
       <ComposedSection {...args} />
     </div>
   ),

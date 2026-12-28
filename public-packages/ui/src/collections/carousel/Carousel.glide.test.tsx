@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+
+import type { ComponentType, PropsWithChildren } from "react";
+
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -17,6 +20,7 @@ const { api, engine, glide, listeners, useEmblaCarousel } = vi.hoisted(() => {
   const listeners = new Map<string, Set<() => void>>();
   const engine = { options: { loop: true } };
   const glide = { isPlaying: vi.fn(), play: vi.fn(), reset: vi.fn(), stop: vi.fn() };
+  let root: HTMLElement | null = null;
   const api = {
     canScrollNext: () => true,
     canScrollPrev: () => true,
@@ -30,13 +34,16 @@ const { api, engine, glide, listeners, useEmblaCarousel } = vi.hoisted(() => {
       return api;
     },
     plugins: () => ({ autoScroll: glide }),
+    rootNode: () => root,
     scrollNext: vi.fn(),
     scrollPrev: vi.fn(),
     scrollSnapList: () => [0, 1, 2, 3],
     scrollTo: vi.fn(),
     selectedScrollSnap: () => 0,
   };
-  const ref = () => {};
+  const ref = (element: HTMLElement | null) => {
+    root = element;
+  };
   const useEmblaCarousel = vi.fn((_options?: { loop?: boolean }, _plugins?: { name: string }[]) => [
     ref,
     api,
@@ -47,7 +54,7 @@ const { api, engine, glide, listeners, useEmblaCarousel } = vi.hoisted(() => {
 // jsdom has no layout, so a stand-in hands over the controls Embla would. The story runs the real one.
 vi.mock(import("embla-carousel-react"), () => ({ default: useEmblaCarousel }) as any);
 
-function show(props: Partial<CarouselProps> = {}) {
+function show(props: Partial<CarouselProps> = {}, wrapper?: ComponentType<PropsWithChildren>) {
   return render(
     <Carousel aria-label="Projects" autoplay="glide" {...props}>
       <CarouselContent>
@@ -60,6 +67,7 @@ function show(props: Partial<CarouselProps> = {}) {
       <CarouselNext />
       <CarouselAutoplayToggle />
     </Carousel>,
+    { wrapper },
   );
 }
 
@@ -168,4 +176,22 @@ describe("Carousel gliding", () => {
     expect(screen.queryByRole("button", { name: /autoplay/ })).toBeNull();
     expect(screen.getByRole("status").getAttribute("aria-live")).toBeNull();
   });
+
+  it.each(["data-effect-allow-continuous", "data-effect-allow-motion"])(
+    "stops when an ancestor switches %s off and ignores a nested opt-in",
+    async (attribute) => {
+      show({}, ({ children }) => (
+        <div data-testid="scope">
+          <div {...{ [attribute]: "1" }}>{children}</div>
+        </div>
+      ));
+      expect(gliding()).toBe(true);
+      const scope = screen.getByTestId("scope");
+      await act(async () => scope.setAttribute(attribute, "0"));
+      expect(gliding()).toBe(false);
+      expect(screen.queryByRole("button", { name: /autoplay/ })).toBeNull();
+      await act(async () => scope.removeAttribute(attribute));
+      expect(gliding()).toBe(true);
+    },
+  );
 });

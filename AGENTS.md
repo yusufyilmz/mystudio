@@ -84,6 +84,7 @@ For a first run, use `pnpm dev:setup` to create the app's local environment file
 - `pnpm generate:design-md` — Refill the DESIGN.md values from the CSS
 - `pnpm generate:exports` — Refill the UI and services exports from their folders
 - `pnpm lookup` — Add a query to search all repository references
+- `pnpm skills:update` — Refresh installed shared skills. For inventory, audits, updates and toggles, use [manage-skills](public-packages/devtools/agents/skills/shared/manage-skills/SKILL.md)
 - `pnpm storybook` — Start Storybook on port 6006
 - `pnpm supabase:env:dev` — Use the shared hosted dev database in local apps
 - `pnpm supabase:start` — Start the shared local database
@@ -138,6 +139,7 @@ When the Superpowers skills are installed, use `brainstorming` for open design c
 | Integrate @mystudio/services or replace a local helper | [using-mystudio-services](.agents/skills/using-mystudio-services/SKILL.md) |
 | Add or restructure a page, its heading, width or background, or set up an app layout and page effects | [developing-page](.agents/skills/developing-page/SKILL.md) |
 | Build UI and document its states | [repo-ui](.agents/skills/repo-ui/SKILL.md) → [repo-storybook](.agents/skills/repo-storybook/SKILL.md) |
+| Audit Figma tokens, ThemeProvider and effect or motion usage across UI | [repo-ui-theme-audit](.agents/skills/repo-ui-theme-audit/SKILL.md) |
 | Change site sections or PageForge blocks | [repo-sections](.agents/skills/repo-sections/SKILL.md) |
 | Plan, design, review or organize work in Figma | [design-review](.agents/skills/design-review/SKILL.md) |
 | Build from Figma, compare code with a design or use Code Connect | [design-implementation](.agents/skills/design-implementation/SKILL.md) |
@@ -166,6 +168,8 @@ Read [engineering conventions](docs/conventions.md) before changing code or pack
 Name a file that exports only hooks in camelCase with the `use` prefix (e.g. `useIsMobile.ts`); use `.tsx` only for JSX and preserve the basename in companions. Join module roles with a hyphen (`chat-store.ts`, `chat-context.ts`), even when the module also exports a hook. A dot marks a companion of another file (`chat-store.test.ts`). Run `pnpm exec devtools check conventions --changed` to check naming and source layout. See [convention checks](public-packages/devtools/README.md#convention-checks) for flags. Prefer explicit folder index.ts public exports for cross-folder imports; allow direct imports within the same folder, test support and barrel implementation. Respect package and server/client boundaries. Use `pnpm exec devtools check conventions --rule import-paths` to review relative imports; review deep-import warnings by hand.
 
 ### Placement and Shared Code
+
+Keep each Next.js app's `src/app` for framework route entry files and metadata. Put app frames and helpers in their owning role folders, Server Actions in `src/actions/<domain>`, and App Router tests in the app's `tests/app`, mirroring the route folders. See [route placement](docs/conventions.md#srcapp--routes-only).
 
 Packages never import apps, and `public-packages/` never imports `@internal/*`. Search the [component catalog](.agents/skills/using-mystudio-ui/references/CATALOG.md#component-index) before building UI, and consult the owning catalog before changing exports. Before adding or moving code, exports, dependencies or PageForge sections, read [placement and public interfaces](docs/conventions.md#placement-and-public-interfaces) and [shared UI and PageForge](docs/conventions.md#shared-ui-and-pageforge).
 
@@ -206,7 +210,7 @@ Other checks: `pnpm lint`, `pnpm build`.
 
 ### Testing
 
-Colocate same-basename tests and stories with source, including `route.test.ts`. Put cases and lifecycle hooks inside `describe` and helpers at module scope. Start DOM view tests with `// @vitest-environment jsdom`. For browser tests, use the owning app's guide for its commands and CI status. Use fictional fixtures. Report local, hosted and provider verification separately.
+Keep App Router tests in each app's `tests/app`. Colocate other same-basename tests and stories with source. Put cases and lifecycle hooks inside `describe` and helpers at module scope. Start DOM view tests with `// @vitest-environment jsdom`. For browser tests, use the owning app's guide for its commands and CI status. Use fictional fixtures. Report local, hosted and provider verification separately.
 
 ### Required Manual Feature Documentation
 

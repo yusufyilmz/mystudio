@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 
 import { ChatBubble } from "./ChatBubble";
 
@@ -102,7 +102,7 @@ export const Sent: Story = {
 
 export const Conversation: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("Alex")).toBeVisible();
+    await waitFor(() => expect(canvas.getByText("Alex")).toBeVisible());
     await expect(canvas.getByText("online")).toBeVisible();
     await expect(canvas.getByText("read")).toBeVisible();
   },

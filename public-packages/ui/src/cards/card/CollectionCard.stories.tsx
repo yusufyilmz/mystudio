@@ -27,7 +27,7 @@ const meta = {
   component: CollectionCard,
   parameters: { layout: "padded" },
   render: (args) => (
-    <div className="mx-auto max-w-[27.125rem]">
+    <div className="mx-auto max-w-108.5">
       <CollectionCard {...args} />
     </div>
   ),

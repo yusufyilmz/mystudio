@@ -2,7 +2,7 @@
 
 [Migration plan](../../.agents/plans/2026-12-12-ui-design-library.md) · [Figma foundations](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mydevstudio?node-id=3845-22151) · [Token reconciliation](https://app.notion.com/p/43131f7bdb568126acc6e335451aa23f) · [Shared theme extraction](https://app.notion.com/p/43131f7bdb568183884cd58966b2b6f7)
 
-December 13, 2026 · Design Library at `0f67e05d` plus local work. Use [DESIGN.md](../../DESIGN.md#03-theme-and-token-foundations) for current theme rules and [effects and motion](../../DESIGN.md#effects-and-motion-variables). This register records the Figma comparison, migration decisions and checks.
+December 13, 2026 · Design Library at `0f67e05d` plus local work. Use [Design guidance](theme-reference.md#theme-and-token-foundations) for current theme rules and [effects and motion](theme-reference.md#effects-and-motion-variables). This register records the Figma comparison, migration decisions and checks.
 
 ## Figma and runtime
 
@@ -25,7 +25,7 @@ The local Chromium comparison passed 96 elevation checks. Nine other pilot compa
 
 ### December 12 comparison baseline
 
-Use the [live Figma lookup](../../public-packages/devtools/mystudio/design-library/design-library.md#look-up-one-variable-or-frame) for the relevant layer and mode. Preserve alias IDs and opacity modifiers. Compare WEB bindings to [the shared theme](../../public-packages/ui/src/styles) and [the theme mapping](../../DESIGN.md#effects-and-motion-variables). The December 12 Appearance audit covered 46 variables across 172 mode values.
+Use the [live Figma lookup](../../public-packages/devtools/mystudio/design-library/design-library.md#look-up-one-variable-or-frame) for the relevant layer and mode. Preserve alias IDs and opacity modifiers. Compare WEB bindings to [the shared theme](../../public-packages/ui/src/styles) and [the theme mapping](theme-reference.md#effects-and-motion-variables). The December 12 Appearance audit covered 46 variables across 172 mode values.
 
 Chromium matched 567 palette samples across Copper, Platform, Violet, Emerald, Sand, Slate, Graphite, White and Aurora in Light and Dark. Read computed RGB with alpha set to one and measure alpha independently to avoid premultiplied rounding. Allow one 8-bit step. The 144 numeric effect comparisons also passed at None, Subtle, Balanced and Expressive. Other products and unrepresented brand modes are outside this pass.
 
@@ -70,9 +70,9 @@ Semantic bindings were present on all five foundation groups. Sample fills on Co
 
 ## Compatibility follow-up
 
-- Figma Layout uses px. CSS uses rem. Compare density values at a 16px root using the [spacing reference](../../DESIGN.md#spacing).
+- Figma Layout uses px. CSS uses rem. Compare density values at a 16px root using the [spacing reference](theme-reference.md#spacing).
 - Figma Pill uses a fixed 9999px. Tailwind scales the base pill radius, so the browser comparison uses the visually clamped radius.
-- Legacy Soft blur was 8px versus 4px for `--blur-level`. Legacy medium opacity was 0.8 versus 0.5 for `--opacity-level`. See the [theming pipeline](../../DESIGN.md#theming-pipeline) for current usage.
+- Legacy Soft blur was 8px versus 4px for `--blur-level`. Legacy medium opacity was 0.8 versus 0.5 for `--opacity-level`. See the [theming pipeline](theme-reference.md#theming-pipeline) for current usage.
 - UIV2-004 tracks root-only typography selectors and preview inheritance. Verify that the config `container` preference reaches `data-container-size` before changing persisted behavior.
 
 ## Stylesheet disposition
@@ -106,6 +106,6 @@ Run `pnpm --filter @mystudio/ui exec vitest run src/styles/tokens src/theme/them
 
 ## Effect intensity reconciliation (UIV2-044)
 
-The Figma intensity modes map to the [shared effect presets](../../DESIGN.md#effects-and-motion-variables). Figma has separate preset collections for Background effect, Background image, Lighting and Mask. Platform and Login orbit share one mode and CSS rule. Effects / Surfaces holds single-value presets for floating glass, button glow, pattern, wash, text gradient, marquee and crossfade. A zero duration in a Background effect or Lighting mode marks an unused input for that recipe.
+The Figma intensity modes map to the [shared effect presets](theme-reference.md#effects-and-motion-variables). Figma has separate preset collections for Background effect, Background image, Lighting and Mask. Platform and Login orbit share one mode and CSS rule. Effects / Surfaces holds single-value presets for floating glass, button glow, pattern, wash, text gradient, marquee and crossfade. A zero duration in a Background effect or Lighting mode marks an unused input for that recipe.
 
 The December 12 refresh covers the variable inventory and raw intensity values. Full visual checks of combinations, missing brand modes and publication remain open. See [token tests](../../public-packages/ui/src/motion/effect-tokens.test.ts) and the [browser checklist](../testing/manual-testing.md#ui-design-library-pilot).

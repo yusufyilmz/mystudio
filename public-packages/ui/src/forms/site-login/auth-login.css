@@ -76,10 +76,16 @@
 }
 @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
   .login-preview-portfolio {
-    animation: login-preview-portfolio 2.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: login-preview-portfolio
+      calc(2.6s * var(--motion-decor, 1) * var(--effect-duration-multiplier, 1))
+      var(--ease-out-expo) both;
   }
   .login-preview-cv {
-    animation: login-preview-cv 2.2s 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: login-preview-cv
+      calc(2.2s * var(--motion-decor, 1) * var(--effect-duration-multiplier, 1))
+      var(--ease-out-expo)
+      calc(var(--transition-smooth) * var(--motion-decor, 1) * var(--effect-duration-multiplier, 1))
+      both;
   }
 }
 @keyframes login-preview-portfolio {
@@ -111,12 +117,19 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-login-background="float"]:not([data-animation="none"] *)
     [data-background-effect="orbs"]::before {
-    animation: login-background-float 2s var(--ease-in-out) infinite;
+    animation: login-background-float
+      calc(
+        var(--surface-loop-duration) *
+        var(--motion-decor, 1) *
+        var(--motion-loop, 1) *
+        var(--effect-duration-multiplier, 1)
+      )
+      var(--ease-in-out) infinite;
   }
 }
 
 @keyframes login-background-float {
   75% {
-    translate: 0 -12px;
+    translate: 0 calc(var(--artwork-float-distance) * var(--effect-distance-multiplier));
   }
 }

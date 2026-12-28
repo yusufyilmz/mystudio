@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ThemeScopeProvider } from "../../theme/providers/theme-scope";
 import { HeroSurface } from "./HeroSurface";
 import type { HeroSurfaceOptions } from "./types";
 
@@ -81,6 +82,21 @@ describe("HeroSurface", () => {
     render(<HeroSurface media={video}>Intro</HeroSurface>);
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Play background video" })).toBeTruthy();
+  });
+
+  it("uses the nearest animation preference for autoplay and still allows manual playback", () => {
+    const renderSurface = (animation: "smooth" | "none") => (
+      <ThemeScopeProvider appearance={{ animation }}>
+        <HeroSurface media={video}>Intro</HeroSurface>
+      </ThemeScopeProvider>
+    );
+    const { rerender } = render(renderSurface("smooth"));
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+    rerender(renderSurface("none"));
+    expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Play background video" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Play background video" }));
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2);
   });
 
   it("falls back to the poster when the video fails", () => {

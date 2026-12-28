@@ -17,7 +17,7 @@ export function ToastViewport({ className, ...props }: ToastViewportProps) {
   return (
     <div
       className={cn(
-        "pointer-events-none fixed inset-x-0 bottom-0 z-[130] flex justify-center p-md [&>*]:pointer-events-auto",
+        "pointer-events-none fixed inset-x-0 bottom-0 z-130 flex justify-center p-md *:pointer-events-auto",
         className,
       )}
       data-slot="notification-viewport"

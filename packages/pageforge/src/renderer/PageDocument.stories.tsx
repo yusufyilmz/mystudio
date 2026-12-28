@@ -415,7 +415,7 @@ export const NarrowCollections: StoryObj<typeof meta> = {
     }
   },
   render: (args) => (
-    <div className="w-full max-w-[287px]" data-testid="narrow-page">
+    <div className="w-full max-w-71.75" data-testid="narrow-page">
       <PageDocument {...args} />
     </div>
   ),

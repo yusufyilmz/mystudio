@@ -1,0 +1,112 @@
+/*
+ * Inheritable recipe defaults. Keep raw values here and resolve palette references and
+ * multipliers at the painted element so a nested theme never captures its parent's colors.
+ */
+:root {
+  --artwork-pattern-size: 20px;
+  --artwork-pattern-opacity: 9%;
+  --card-pattern-opacity: 35%;
+  --artwork-ink-opacity: 12%;
+  --artwork-duration: 3s;
+  --surface-loop-duration: 2s;
+  --artwork-float-distance: -12px;
+  --artwork-pulse-opacity: 0.55;
+  --artwork-tint: 18%;
+  --artwork-tint-soft: 10%;
+
+  --surface-glow-opacity: 20%;
+  --surface-tilt: 3deg;
+  --surface-perspective: 900px;
+  --spotlight-radius: 220px;
+  --spotlight-opacity: 15%;
+  --spotlight-falloff: 75%;
+
+  --orbit-light-opacity: 14%;
+  --orbit-ring-duration: 38s;
+  --orbit-inner-duration: 50s;
+  --orbit-outer-duration: 65s;
+  --orbit-ring-opacity: 24%;
+  --orbit-inner-opacity: 28%;
+  --orbit-outer-opacity: 13%;
+  --orbit-glow-blur: 70px;
+  --orbit-inset-blur: 50px;
+
+  --marquee-duration: 18s;
+  --marquee-fade-size: 8%;
+  --marquee-control-fill: 12%;
+  --marquee-control-hover: 24%;
+  --marquee-control-border: 25%;
+}
+
+/* Explicit settings override the artwork defaults. The provider also supplies inline
+ * values for engines without typed attr(). Card textures use a different ink and alpha. */
+[data-effect-pattern-size] {
+  --artwork-pattern-size: var(--effect-pattern-size);
+}
+[data-effect-pattern-opacity] {
+  --artwork-pattern-opacity: var(--effect-pattern-opacity);
+  --card-pattern-opacity: var(--effect-pattern-opacity);
+}
+[data-effect-glow-opacity] {
+  --surface-glow-opacity: var(--effect-glow-opacity);
+}
+[data-effect-glow-blur] {
+  --surface-glow-blur: var(--effect-glow-blur);
+}
+[data-effect-motion-tilt] {
+  --surface-tilt: var(--effect-motion-tilt);
+}
+[data-effect-motion-perspective] {
+  --surface-perspective: var(--effect-motion-perspective);
+}
+
+/* "none" suppresses decorative paint and movement, never content or focus outlines. */
+:root,
+[data-effect-intensity] {
+  --artwork-enabled: 1;
+}
+[data-effect-intensity="none"] {
+  --artwork-enabled: 0;
+}
+
+/* Recompute on the owner, including a card slotted onto an anchor. */
+:is([data-hover-effect="tilt"], [data-hover-effect="glow-and-tilt"]) {
+  --recipe-tilt: calc(
+    var(--surface-tilt) *
+    var(--motion-scale, 1) *
+    var(--effect-distance-multiplier) *
+    var(--artwork-enabled)
+  );
+  --surface-transform: perspective(var(--surface-perspective)) rotateX(var(--recipe-tilt))
+    rotateY(calc(-1 * var(--recipe-tilt)));
+}
+
+:is([data-hover-effect="glow"], [data-hover-effect="glow-and-tilt"]) {
+  --hover-glow: drop-shadow(
+    0 0 var(--surface-glow-blur, var(--blur-lg))
+      color-mix(
+        in srgb,
+        var(--effect-glow-color)
+          calc(
+            var(--surface-glow-opacity) *
+            min(1, var(--shadow-level, 1)) *
+            var(--motion-decor, 1) *
+            var(--artwork-enabled)
+          ),
+        transparent
+      )
+  );
+}
+
+[data-slot="hover-spotlight"] {
+  --spotlight-visible: calc(
+    var(--motion-decor, 1) *
+    var(--effect-allow-pointer-effects) *
+    var(--artwork-enabled)
+  );
+  background-image: radial-gradient(
+    circle var(--spotlight-radius) at var(--spot-x, 50%) var(--spot-y, 50%),
+    color-mix(in srgb, var(--effect-glow-color) var(--spotlight-opacity), transparent),
+    transparent var(--spotlight-falloff)
+  );
+}

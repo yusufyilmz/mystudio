@@ -10,7 +10,7 @@ For any app that installs `@mystudio/ui`, inside or outside this repository. Adj
 
 The root layout wraps every page in the providers and the frame. Follow [app layout](../references/app-layout.md) for a complete example and every prop. If the app already has this, skip to the page.
 
-- For one frame across the app, use `PageLayout`. For different headers by route, use a root `PageShell` with `lang` and put one `PageFrame` in each route layout. Both arrangements provide the skip link and the only `<main>`.
+- For one frame across the app, use `PageLayout`. For different headers by route, use a root `PageShell` with `lang` and mount `PageFrame` once along each active route path. Both arrangements provide the skip link and the only `<main>`.
 - Set shared artwork on the layout or shell. Use `PageMain` for a single page. On `PageLayout` or `PageFrame`, group floating effects in `foreground`, for example `foreground={{ pointerCircle: true, scrollProgress: true }}`. Pass `navigator` and `scrollVariant` directly.
 - A page that brings its own skip link hides the app's. A workspace that only previews such a page marks its wrapper with `data-keep-skip-link`.
 

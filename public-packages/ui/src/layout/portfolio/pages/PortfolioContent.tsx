@@ -25,7 +25,7 @@ export function PortfolioWork({
       <div
         className={
           visual
-            ? "folio-gallery grid grid-cols-2 gap-x-8 gap-y-[50px] max-[600px]:grid-cols-1 max-[600px]:[&_.folio-project:first-child]:col-auto [&_.folio-project:first-child]:col-span-full [&_.folio-project:first-child_.folio-cover]:aspect-video"
+            ? "folio-gallery grid grid-cols-2 gap-x-8 gap-y-12.5 max-[600px]:grid-cols-1 max-[600px]:[&_.folio-project:first-child]:col-auto [&_.folio-project:first-child]:col-span-full [&_.folio-project:first-child_.folio-cover]:aspect-video"
             : "folio-project-list [&_.folio-project]:border-b [&_.folio-project]:border-[color-mix(in_srgb,var(--border)_50%,transparent)] [&_.folio-project]:py-7"
         }
       >
@@ -33,7 +33,7 @@ export function PortfolioWork({
           <Card asChild interaction="lift" key={project.id} layout="plain">
             <article className="folio-project">
               {visual && (
-                <div className="folio-cover mb-6 grid aspect-[4/3] place-items-center overflow-hidden [--pattern-ink:color-mix(in_srgb,currentColor_12%,transparent)] border border-border bg-[linear-gradient(135deg,color-mix(in_srgb,var(--primary)_10%,transparent),var(--card))] [&_span]:font-[300_clamp(60px,12vw,180px)_var(--font-geist-mono),monospace] [&_span]:text-[color-mix(in_srgb,var(--primary)_25%,transparent)]">
+                <div className="folio-cover mb-6 grid aspect-4/3 place-items-center overflow-hidden [--pattern-ink:color-mix(in_srgb,currentColor_12%,transparent)] border border-border bg-[linear-gradient(135deg,color-mix(in_srgb,var(--primary)_10%,transparent),var(--card))] [&_span]:font-[300_clamp(60px,12vw,180px)_var(--font-geist-mono,ui-monospace),monospace] [&_span]:text-[color-mix(in_srgb,var(--primary)_25%,transparent)]">
                   {project.coverImage ? (
                     <Media
                       className="size-full"
@@ -46,7 +46,7 @@ export function PortfolioWork({
                   )}
                 </div>
               )}
-              <div className="folio-project-copy max-w-[800px] [&_.folio-eyebrow]:mb-2">
+              <div className="folio-project-copy max-w-200 [&_.folio-eyebrow]:mb-2">
                 <p className={layoutStyles.eyebrow}>{project.company}</p>
                 <h3>{project.name}</h3>
                 <p>{project.description}</p>
@@ -97,7 +97,7 @@ export function PortfolioExperienceList({ experiences, title }: PortfolioExperie
       <h2 id="folio-experience">{title}</h2>
       {experiences.map((experience) => (
         <article className={layoutStyles.experience} key={experience.id}>
-          <div className="folio-row flex justify-between gap-6 max-[600px]:mb-[15px] max-[600px]:flex-col max-[600px]:gap-0 [&_span]:shrink-0 [&_span]:pt-1.5 [&_span]:text-xs [&_span]:text-muted-foreground">
+          <div className="folio-row flex justify-between gap-6 max-[600px]:mb-3.75 max-[600px]:flex-col max-[600px]:gap-0 [&_span]:shrink-0 [&_span]:pt-1.5 [&_span]:text-xs [&_span]:text-muted-foreground">
             <h3>{experience.position}</h3>
             <span>{experience.period}</span>
           </div>

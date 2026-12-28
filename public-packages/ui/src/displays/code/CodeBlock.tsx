@@ -41,15 +41,15 @@ function CopyCodeButton({ code }: { code: string }) {
         type="button"
         variant="outline"
       >
-        {status === "copied" ? uiText("copied", "Copied") : uiText("copyCode", "Copy code")}
+        {status === "copied" ? uiText("copied") : uiText("copyCode")}
         {status === "copied" && <Check aria-hidden="true" />}
       </Button>
       <span
         className={status === "failed" ? "text-sm text-destructive-text" : "sr-only"}
         role="status"
       >
-        {status === "copied" && uiText("copied", "Copied")}
-        {status === "failed" && uiText("couldNotCopyCode", "Could not copy code.")}
+        {status === "copied" && uiText("copied")}
+        {status === "failed" && uiText("couldNotCopyCode")}
       </span>
     </div>
   );
@@ -61,7 +61,7 @@ export function CodeBlock({ children, className, copyable = false, ...props }: C
 
   return (
     <section
-      aria-label={props["aria-label"] || uiText("codeSample", "Code sample")}
+      aria-label={props["aria-label"] || uiText("codeSample")}
       className="grid min-w-0 gap-xs"
       data-slot="code-block-region"
     >

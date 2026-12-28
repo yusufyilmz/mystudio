@@ -183,7 +183,7 @@ export function DialogContent({
       ) : null}
       {actions ? (
         <div
-          className={cn("flex flex-wrap gap-s", compact ? "[&>*]:flex-1" : "justify-end")}
+          className={cn("flex flex-wrap gap-s", compact ? "*:flex-1" : "justify-end")}
           data-slot="dialog-actions"
         >
           {actions}
@@ -218,7 +218,7 @@ export function DialogPanel({
   ...props
 }: DialogPanelProps) {
   const uiText = useUiText("dialog");
-  const closeLabel = closeLabelProp === undefined ? uiText("close", "Close") : closeLabelProp;
+  const closeLabel = closeLabelProp === undefined ? uiText("close") : closeLabelProp;
 
   const variant = useContext(VariantContext);
   const alert = variant === "alert";

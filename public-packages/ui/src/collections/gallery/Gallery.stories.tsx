@@ -19,7 +19,7 @@ function GalleryExample({
   ...args
 }: GalleryProps & { visibleWorks?: readonly (typeof works)[number][] }) {
   return (
-    <div className={args.layout === "mosaic" ? "mx-auto max-w-[1376px]" : "mx-auto max-w-[1080px]"}>
+    <div className={args.layout === "mosaic" ? "mx-auto max-w-344" : "mx-auto max-w-270"}>
       <Gallery {...args}>
         {visibleWorks.map((work, index) => (
           <GalleryItem

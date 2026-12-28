@@ -1,5 +1,13 @@
 import type { Collection, Item } from "./inventory.ts";
 import { money, type Report } from "./report.ts";
+import { skillInteractions } from "./skills-client.ts";
+import {
+  escapeCharacter,
+  installPanel,
+  skillMetadata,
+  skillMetadataLines,
+  sourceFilter,
+} from "./skills-view.ts";
 import { styles } from "./styles.ts";
 
 export type Page = Collection | "ai-report";
@@ -15,39 +23,48 @@ const icons = {
 };
 const icon = (key: keyof typeof icons) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[key]}"/></svg>`;
-const escapeCharacter = (text: string) =>
-  text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
 
 function card(item: Item, kind: Collection) {
   const { name, scope, sources, path, enabled, note, locked } = item;
   const action = enabled ? "Disable" : "Enable";
   const current = path + (enabled ? "" : ".devtools-disabled");
-  return `<article data-enabled="${enabled}" data-scope="${scope}" class="${scope === "User" ? "user" : ""} ${enabled ? "" : "off"}">
+  const modifiable = kind === "skills" && !locked;
+  const isSkill = kind === "skills";
+  return `<article data-enabled="${enabled}" data-scope="${scope}" data-locked="${locked}" data-source="${escapeCharacter(skillMetadata(item).key)}" class="${isSkill ? "skill-card" : scope === "User" ? "user" : ""} ${enabled ? "" : "off"}">
     <div class="line"><span class="symbol">${icon(kind)}</span>
-      <div class="tags"><span>${scope}</span><span>${sources.map(escapeCharacter).join(" · ")}</span></div>
+      ${modifiable ? `<input type="checkbox" class="skill-select" value="${item.id}" aria-label="Select ${escapeCharacter(name)}">` : ""}
+      <div class="tags"><span class="scope-badge">${scope}</span>${
+        isSkill
+          ? locked
+            ? "<span>Read-only</span>"
+            : ""
+          : `<span>${sources.map(escapeCharacter).join(" · ")}</span>`
+      }</div>
     </div>
     <div><h3>${escapeCharacter(name)}</h3><p class="desc">${escapeCharacter(item.description)}</p></div>
+    ${isSkill ? skillMetadataLines(item) : ""}
     <code class="path">${escapeCharacter(current)}</code>
     ${note ? `<p class="note">${escapeCharacter(note)}</p>` : ""}
     <footer class="line"><button class="copy">Copy path</button>
     <button class="switch" role="switch" data-id="${item.id}" aria-label="${action} ${escapeCharacter(name)}" aria-checked="${enabled}" ${locked ? "disabled" : ""}>
       ${enabled ? "Enabled" : "Disabled"}<i></i>
-    </button></footer>
+    </button>
+    ${modifiable ? `<button class="remove" data-id="${item.id}" aria-label="Remove ${escapeCharacter(name)}">Remove</button>` : ""}</footer>
   </article>`;
 }
 
-export function listView(kind: Collection, items: Item[]) {
+export function listView(
+  kind: Collection,
+  items: Item[],
+  agents: Parameters<typeof installPanel>[1] = [],
+) {
   return `<h1>${labels[kind]}</h1>
     <p class="sub">${
       kind === "skills"
         ? "Local skill files for this folder. Linked copies share one switch."
         : "Codex instructions in load order. A shadowed file stays inactive until its override is disabled."
     }</p>
+    ${kind === "skills" ? installPanel(items, agents) : ""}
     <div class="tools">
       <div class="filters">${["All", "Enabled", "Disabled"]
         .map(
@@ -56,8 +73,19 @@ export function listView(kind: Collection, items: Item[]) {
         )
         .join("")}</div>
       <div class="row"><label class="search">${icon("search")}<input type="search" aria-label="Search" placeholder="Search ${kind}"></label>
-      <select aria-label="Scope"><option value="">All scopes</option>${[...new Set(items.map((item) => item.scope))].map((s) => `<option>${s}</option>`).join("")}</select></div>
+      <select aria-label="Scope"><option value="">All scopes</option>${[...new Set(items.map((item) => item.scope))].map((s) => `<option>${s}</option>`).join("")}</select>
+      ${kind === "skills" ? sourceFilter(items) : ""}</div>
     </div>
+    ${
+      kind === "skills"
+        ? `<div class="selection row">
+      <label><input id="select-skills" type="checkbox"> Select all visible</label>
+      <output id="selected-count">0 selected</output><button id="clear-skills">Clear selection</button>
+      <button data-batch="enable" disabled>Enable</button><button data-batch="disable" disabled>Disable</button>
+      <button data-batch="remove" disabled>Remove</button>
+    </div>`
+        : ""
+    }
     <div class="grid">${items.map((item) => card(item, kind)).join("")}
     <p class="empty" hidden>No matching ${kind}. ${items.length ? "Try another search or filter." : "Check the selected folder."}</p></div>`;
 }
@@ -115,11 +143,15 @@ export function shell(page: Page, nonce: string, days: number) {
     <div class="local"><span class="dot"></span>Local workspace</div></aside>
     <main><header class="line">${icon("folder")}<span></span><button id="refresh">${icon("refresh")} Refresh</button></header>
     <div class="wrap"></div></main><div role="status" id="notice" hidden></div>
+    <dialog id="confirm-changes" aria-labelledby="confirm-title">
+      <h2 id="confirm-title"></h2><ul></ul>
+      <div class="row"><button class="cancel" autofocus>Cancel</button><button class="confirm"></button></div>
+    </dialog>
     <script nonce="${nonce}">
     const one = selector => document.querySelector(selector);
     const all = selector => Array.from(document.querySelectorAll(selector));
     const area = one(".wrap"), notice = one("#notice");
-    let page = "${page}", days = ${days}, filter = "all", query = "", scope = "", generation = 0, timer;
+    let page = "${page}", days = ${days}, filter = "all", query = "", scope = "", source = "", generation = 0, timer;
     const token = location.hash.slice(1) || sessionStorage.getItem("devtools");
     sessionStorage.setItem("devtools", token);
     history.replaceState(null, "", "/");
@@ -129,11 +161,12 @@ export function shell(page: Page, nonce: string, days: number) {
       clearTimeout(timer);
       timer = setTimeout(() => notice.hidden = true, 4500);
     }
+    ${skillInteractions}
     function apply() {
       const counts = { all: 0, true: 0, false: 0 };
       for (const card of all("article")) {
         const state = card.dataset.enabled;
-        const match = (!scope || scope === card.dataset.scope) && ["h3", ".desc", ".path"].some(
+        const match = (!scope || scope === card.dataset.scope) && (!source || source === card.dataset.source) && ["h3", ".desc", ".path"].some(
           selector => card.querySelector(selector).textContent.toLowerCase().includes(query.toLowerCase()));
         if (match) { counts.all++; counts[state]++; }
         card.hidden = !match || (filter !== "all" && state !== filter);
@@ -143,15 +176,19 @@ export function shell(page: Page, nonce: string, days: number) {
         button.setAttribute("aria-pressed", button.dataset.filter === filter);
         button.querySelector("span").textContent = counts[button.dataset.filter];
       }
+      selectionState();
     }
     async function request(values) {
       const res = await fetch("/", {method:"POST", headers:{"X-Devtools":token,"Content-Type":"application/json"},
         body: JSON.stringify({page, days, ...values})});
-      if (!res.ok) throw new Error(res.status === 403 ? "Open the link printed in your terminal." : "Unable to update. Check permissions and refresh.");
-      return res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(res.status === 403 ? "Open the link printed in your terminal." :
+        data.message || (data.results ? summarize(data.results) : "Unable to update. Check permissions and refresh."));
+      return data;
     }
     async function load() {
       const current = ++generation;
+      const installOpen = one(".install-panel")?.open;
       for (const button of all("[data-page]")) button.setAttribute("aria-current", button.dataset.page === page);
       if (page === "ai-report") area.textContent = "Reading local usage…";
       try {
@@ -163,19 +200,24 @@ export function shell(page: Page, nonce: string, days: number) {
           one("select").onchange = e => { days = Number(e.target.value); load(); };
           return;
         }
-        one("input").value = query;
-        one("input").oninput = e => { query = e.target.value; apply(); };
-        if (!all("select option").some(option => option.value === scope)) scope = "";
-        one("select").value = scope;
-        one("select").onchange = e => { scope = e.target.value; apply(); };
-        for (const button of all("[data-filter]")) button.onclick = () => { filter = button.dataset.filter; apply(); };
+        one(".search input").value = query;
+        one(".search input").oninput = e => { query = e.target.value; clearSelection(); apply(); };
+        if (!all(".tools select[aria-label=Scope] option").some(option => option.value === scope)) scope = "";
+        one(".tools select[aria-label=Scope]").value = scope;
+        one(".tools select[aria-label=Scope]").onchange = e => { scope = e.target.value; clearSelection(); apply(); };
+        for (const button of all("[data-filter]")) button.onclick = () => { filter = button.dataset.filter; clearSelection(); apply(); };
         for (const button of all(".copy")) button.onclick = async () => {
           try { await navigator.clipboard.writeText(button.closest("article").querySelector("code").textContent); notify("Path copied"); }
           catch { notify("Select the path and copy it manually."); }
         };
+        if (page === "skills") {
+          one(".install-panel").open = Boolean(installOpen);
+          initSkills();
+        }
         for (const button of all(".switch")) button.onclick = async () => {
           const card = button.closest("article");
           const enabled = card.dataset.enabled === "false";
+          if (page === "skills") return performSkillAction(enabled ? "enable" : "disable", [button.dataset.id]);
           const message = (enabled ? "Restore " : "Disable ") + card.querySelector("code").textContent +
             "? This renames the file for every linked tool and may change Git status." +
             (card.dataset.scope === "User" ? " This affects all projects." : "");
@@ -191,9 +233,10 @@ export function shell(page: Page, nonce: string, days: number) {
       } catch (error) { if (current === generation) area.textContent = error.message; }
     }
     for (const button of all("[data-page]")) button.onclick = () => {
-      page = button.dataset.page; query = scope = ""; filter = "all"; area.textContent = ""; load();
+      if (busy) return;
+      page = button.dataset.page; query = scope = source = ""; filter = "all"; area.textContent = ""; load();
     };
-    one("#refresh").onclick = load;
+    one("#refresh").onclick = () => { if (!busy) load(); };
     load();
     </script></body></html>`;
 }

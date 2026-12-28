@@ -95,6 +95,52 @@ describe("ThemeScopeProvider", () => {
     expect(root.dataset.effectGlowBlur).toBeUndefined();
   });
 
+  it("keeps effect limits in isolated previews and detached portals until removed", () => {
+    const preview = (blocked: boolean) => (
+      <ThemeScopeProvider
+        appearance={
+          blocked
+            ? {
+                "effect-allow-continuous": "0",
+                "effect-allow-motion": "0",
+                "effect-allow-pointer-effects": "0",
+                "effect-duration-multiplier": "0",
+              }
+            : {}
+        }
+      >
+        <ThemeScopeProvider
+          appearance={{
+            "effect-allow-continuous": "1",
+            "effect-allow-motion": "1",
+            "effect-allow-pointer-effects": "1",
+            "effect-duration-multiplier": "1.5",
+          }}
+          data-testid="child"
+          isolated
+        >
+          <Portal />
+        </ThemeScopeProvider>
+      </ThemeScopeProvider>
+    );
+    const { rerender } = render(preview(true));
+    for (const id of ["child", "portal"]) {
+      expect(screen.getByTestId(id).dataset).toMatchObject({
+        effectAllowContinuous: "0",
+        effectAllowMotion: "0",
+        effectAllowPointerEffects: "0",
+        effectDurationMultiplier: "0",
+      });
+    }
+    rerender(preview(false));
+    expect(screen.getByTestId("portal").dataset).toMatchObject({
+      effectAllowContinuous: "1",
+      effectAllowMotion: "1",
+      effectAllowPointerEffects: "1",
+      effectDurationMultiplier: "1.5",
+    });
+  });
+
   it("isolates a preview and its portals from host branding while respecting reduced motion", () => {
     root.dataset.brand = "blue";
     root.dataset.theme = "studio";
@@ -188,6 +234,32 @@ describe("ThemeScopeProvider", () => {
     const portal = screen.getByTestId("portal");
     expect(portal.dataset).toMatchObject({ mode: "light", theme: "studio" });
     expect(portal.hasAttribute("data-brand")).toBe(false);
+  });
+
+  it("uses a nested theme's defaults while preserving explicit parent overrides", () => {
+    function preview(radius?: string) {
+      return (
+        <ThemeScopeProvider appearance={{ radius: "pill" }} theme="graphite">
+          <ThemeScopeProvider appearance={{ radius }} data-testid="inner" theme="studio">
+            <Portal />
+          </ThemeScopeProvider>
+          <ThemeScopeProvider data-testid="isolated" isolated theme="studio" />
+        </ThemeScopeProvider>
+      );
+    }
+
+    const { rerender } = render(preview("square"));
+    expect(screen.getByTestId("portal").dataset).toMatchObject({
+      font: "sans",
+      radius: "square",
+      theme: "studio",
+    });
+    rerender(preview());
+    for (const element of [screen.getByTestId("inner"), screen.getByTestId("portal")]) {
+      expect(element.dataset).toMatchObject({ font: "sans", radius: "pill", theme: "studio" });
+    }
+    expect(screen.getByTestId("isolated").dataset.radius).toBe("rounded");
+    expect(root.hasAttribute("data-radius")).toBe(false);
   });
 
   it("keeps explicit colors when a full appearance object is passed to the scope", () => {

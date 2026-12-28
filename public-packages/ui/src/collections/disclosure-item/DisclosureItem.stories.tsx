@@ -12,7 +12,7 @@ const disclosureItemStory = {
     title: "Can we start with a small project?",
   },
   render: (args) => (
-    <div className="max-w-[720px]">
+    <div className="max-w-180">
       <DisclosureItem {...args} />
     </div>
   ),
@@ -54,7 +54,7 @@ export const Numbered: DisclosureItemStory = {
     children: "A focused design sprint usually takes two weeks.",
   },
   render: (args) => (
-    <div className="max-w-[744px]">
+    <div className="max-w-186">
       <DisclosureItem {...args} />
     </div>
   ),
@@ -119,7 +119,7 @@ export const ChapterNarrow: DisclosureItemStory = {
     await expect(trigger).not.toHaveClass("numbered-question");
   },
   render: (args) => (
-    <div className="max-w-[343px]">
+    <div className="max-w-85.75">
       <DisclosureItem {...args} />
     </div>
   ),

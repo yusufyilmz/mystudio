@@ -56,6 +56,8 @@ export interface FooterProps extends HTMLAttributes<HTMLElement> {
   profile?: FooterProfile;
   /** Theme mode and language selection. On desktop they sit at the end of the last row. */
   settings?: ReactNode;
+  /** Use the current palette's footer colors, falling back to the card and text colors. */
+  surface?: "themed";
   /** Screen class. Mobile stacks each row. */
   viewport?: FooterViewport;
 }

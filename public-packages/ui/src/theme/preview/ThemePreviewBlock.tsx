@@ -25,7 +25,7 @@ export function ThemePreviewBlock({
   return (
     <Section
       aria-labelledby={headingId}
-      className={cn("themed-frame-raised py-[5rem]", className)}
+      className={cn("themed-frame-raised py-20", className)}
       layout="landing"
       {...props}
     >

@@ -58,7 +58,7 @@ function InteractiveWindow(args: ChatWindowProps) {
   const started = Boolean(args.started || sent.length);
 
   return (
-    <div className={cn("mx-auto w-full", args.fit && "h-[460px]")}>
+    <div className={cn("mx-auto w-full", args.fit && "h-115")}>
       <ChatWindow
         {...args}
         composer={{

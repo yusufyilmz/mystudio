@@ -45,13 +45,10 @@ export function LayoutEditor<Id extends string>({
       <section className="grid min-w-0 gap-lg p-md sm:p-lg">
         <div className="grid min-w-0 gap-s">
           <Typography as="h2" id={titleId} variant="h6">
-            {uiText("choosePortfolioLayout", "Choose your portfolio layout")}
+            {uiText("choosePortfolioLayout")}
           </Typography>
           <Typography as="p" className="text-muted-foreground" id={descriptionId} variant="inherit">
-            {uiText(
-              "layoutDescription",
-              "The same information, presented your way. You can change this later without losing your content.",
-            )}
+            {uiText("layoutDescription")}
           </Typography>
           <ChoiceTiles
             className="sm:grid-cols-2"
@@ -67,10 +64,7 @@ export function LayoutEditor<Id extends string>({
         </div>
         {children}
         <Typography as="p" className="text-muted-foreground" variant="inherit">
-          {uiText(
-            "cvLayoutChosenSeparately",
-            "Your CV layout is chosen separately in the PDF section.",
-          )}
+          {uiText("cvLayoutChosenSeparately")}
         </Typography>
       </section>
     </Card>

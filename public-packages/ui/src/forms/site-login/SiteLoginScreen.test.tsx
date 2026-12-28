@@ -18,6 +18,18 @@ describe("SiteLoginScreen", () => {
     vi.unstubAllGlobals();
   });
 
+  it("prefills editable credentials supplied by the host", () => {
+    const initialCredentials = { email: "studio@example.test", password: "fixture-password" };
+    render(<SiteLoginScreen initialCredentials={initialCredentials} routes={routes} />);
+
+    const email = screen.getByLabelText<HTMLInputElement>("Email");
+    const password = screen.getByLabelText<HTMLInputElement>("Password");
+    expect(email.value).toBe(initialCredentials.email);
+    expect(password.value).toBe(initialCredentials.password);
+    fireEvent.change(email, { target: { value: "another@example.test" } });
+    expect(email.value).toBe("another@example.test");
+  });
+
   it("uses only the host's session, provider, test and return destinations", async () => {
     const fetcher = vi
       .fn()

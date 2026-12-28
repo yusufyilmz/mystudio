@@ -146,7 +146,7 @@ export function SurfaceCard({
   const heading = title ?? fallbackTitle;
   const subtitle = props.showDescription === false ? undefined : description;
   const image = media && (
-    <div className="size-full [&_[data-slot=media]]:size-full" data-slot="collection-media">
+    <div className="size-full **:data-[slot=media]:size-full" data-slot="collection-media">
       {media}
     </div>
   );

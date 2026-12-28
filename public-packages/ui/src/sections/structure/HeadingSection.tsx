@@ -11,7 +11,7 @@ export function HeadingSection(props: SectionProps) {
   return (
     <SectionFrame
       className={cn(
-        "@container scroll-mt-24 py-xl @min-[64rem]:py-2xl",
+        "@container scroll-mt-24 py-xl @5xl:py-2xl",
         alignment === "center" && "text-center",
         alignment === "right" && "text-end",
       )}
@@ -19,7 +19,7 @@ export function HeadingSection(props: SectionProps) {
       heading={
         <SectionHeading
           className={cn(
-            "before:mb-xs before:h-0.5 before:w-14 before:rounded-full before:bg-primary @min-[40rem]:[&_[data-heading-size]]:text-6xl",
+            "before:mb-xs before:h-0.5 before:w-14 before:rounded-full before:bg-primary @min-[40rem]:**:data-heading-size:text-6xl",
             alignment === "center" && "before:justify-self-center [&_p]:mx-auto",
             alignment === "right" && "before:justify-self-end [&_p]:ms-auto",
           )}

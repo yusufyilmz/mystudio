@@ -13,24 +13,19 @@ export function ProfileFields({ value: profile, onChange: update, onImprove }: P
     <section>
       <div className={profileFieldsStyles.heading}>
         <div>
-          <p className={profileFieldsStyles.eyebrow}>{uiText("eyebrow", "THE INTRODUCTION")}</p>
-          <h2>{uiText("profile", "Your profile")}</h2>
-          <p>
-            {uiText(
-              "addProfessionalDetailsWrite",
-              "Add your professional details and write the introduction readers will see first.",
-            )}
-          </p>
+          <p className={profileFieldsStyles.eyebrow}>{uiText("eyebrow")}</p>
+          <h2>{uiText("profile")}</h2>
+          <p>{uiText("addProfessionalDetailsWrite")}</p>
         </div>
       </div>
       <nav
-        aria-label={uiText("profileDetails", "Profile details")}
-        className="editor-profile-navigation [display:flex] [flex-wrap:wrap] [gap:6px] [margin-bottom:24px] max-[767px]:[&_button]:[padding-inline:8px] [font-size:12px]"
+        aria-label={uiText("profileDetails")}
+        className="editor-profile-navigation flex flex-wrap gap-1.5 mb-6 max-[767px]:[&_button]:px-2 text-[12px]"
       >
         {[
-          ["profile-basics", uiText("basicDetails", "Basic details")],
-          ["profile-introduction", uiText("introduction", "Introduction")],
-          ["profile-contact", uiText("contactLinks", "Contact & links")],
+          ["profile-basics", uiText("basicDetails")],
+          ["profile-introduction", uiText("introduction")],
+          ["profile-contact", uiText("contactLinks")],
         ].map(([id, label]) => (
           <Button
             key={id}
@@ -47,26 +42,26 @@ export function ProfileFields({ value: profile, onChange: update, onImprove }: P
         ))}
       </nav>
       <section
-        className="editor-profile-section [padding-block:20px] [scroll-margin-top:100px] [border-top:1px_solid_var(--border)] [&_h3]:[margin-bottom:20px] [font-size:16px] [font-weight:550]"
+        className="editor-profile-section py-5 scroll-mt-25 [border-top:1px_solid_var(--border)] [&_h3]:mb-5 text-[16px] font-[550]"
         id="profile-basics"
       >
-        <h3>{uiText("basicDetails", "Basic details")}</h3>
-        <div className="editor-fields grid grid-cols-2 gap-6 max-[767px]:grid-cols-1 max-[767px]:gap-[18px]">
+        <h3>{uiText("basicDetails")}</h3>
+        <div className="editor-fields grid grid-cols-2 gap-6 max-[767px]:grid-cols-1 max-[767px]:gap-4.5">
           <EditorField
-            label={uiText("fullName", "Full name")}
+            label={uiText("fullName")}
             onChange={(v) => update("name", v)}
             required
             value={profile.name}
           />
           <EditorField
-            label={uiText("location", "Location")}
+            label={uiText("location")}
             onChange={(v) => update("location", v)}
             required
             value={profile.location}
           />
           <div className="full-width col-span-full">
             <EditorField
-              label={uiText("professionalTitle", "Professional title")}
+              label={uiText("professionalTitle")}
               onChange={(v) => update("title", v)}
               required
               value={profile.title}
@@ -75,13 +70,13 @@ export function ProfileFields({ value: profile, onChange: update, onImprove }: P
         </div>
       </section>
       <section
-        className="editor-profile-section [padding-block:20px] [scroll-margin-top:100px] [border-top:1px_solid_var(--border)] [&_h3]:[margin-bottom:20px] [font-size:16px] [font-weight:550]"
+        className="editor-profile-section py-5 scroll-mt-25 [border-top:1px_solid_var(--border)] [&_h3]:mb-5 text-[16px] font-[550]"
         id="profile-introduction"
       >
-        <h3>{uiText("introduction", "Introduction")}</h3>
-        <div className="editor-fields grid grid-cols-2 gap-6 max-[767px]:grid-cols-1 max-[767px]:gap-[18px]">
+        <h3>{uiText("introduction")}</h3>
+        <div className="editor-fields grid grid-cols-2 gap-6 max-[767px]:grid-cols-1 max-[767px]:gap-4.5">
           <EditorField
-            label={uiText("shortIntroduction", "Short introduction")}
+            label={uiText("shortIntroduction")}
             multiline
             onChange={(v) => update("summary", v)}
             required
@@ -89,39 +84,39 @@ export function ProfileFields({ value: profile, onChange: update, onImprove }: P
           />
           <LinesField
             hint="One paragraph per line. These also inform your AI assistant."
-            label={uiText("about", "About you")}
+            label={uiText("about")}
             onChange={(v) => update("about", v)}
             value={profile.about}
           />
         </div>
         {onImprove && (
           <Button onClick={onImprove} type="button" variant="outline">
-            {uiText("improveAi", "Improve with AI")}
+            {uiText("improveAi")}
           </Button>
         )}
       </section>
       <section
-        className="editor-profile-section [padding-block:20px] [scroll-margin-top:100px] [border-top:1px_solid_var(--border)] [&_h3]:[margin-bottom:20px] [font-size:16px] [font-weight:550]"
+        className="editor-profile-section py-5 scroll-mt-25 [border-top:1px_solid_var(--border)] [&_h3]:mb-5 text-[16px] font-[550]"
         id="profile-contact"
       >
-        <h3>{uiText("contactLinks", "Contact & links")}</h3>
-        <div className="editor-fields grid grid-cols-2 gap-6 max-[767px]:grid-cols-1 max-[767px]:gap-[18px]">
+        <h3>{uiText("contactLinks")}</h3>
+        <div className="editor-fields grid grid-cols-2 gap-6 max-[767px]:grid-cols-1 max-[767px]:gap-4.5">
           <EditorField
-            label={uiText("publicEmail", "Public email")}
+            label={uiText("publicEmail")}
             onChange={(v) => update("email", v)}
             required
             type="email"
             value={profile.email}
           />
           <EditorField
-            label={uiText("phone", "Phone")}
+            label={uiText("phone")}
             onChange={(v) => update("phone", v)}
             type="tel"
             value={profile.phone}
           />
           <EditorField
             hint="Stored privately if set. Birthdate is excluded from public website and CV snapshots."
-            label={uiText("birthdateOptional", "Birthdate (optional)")}
+            label={uiText("birthdateOptional")}
             onChange={(value) => {
               update("birthDate", value || undefined);
             }}
@@ -129,26 +124,26 @@ export function ProfileFields({ value: profile, onChange: update, onImprove }: P
             value={profile.birthDate ?? ""}
           />
           <EditorField
-            label={uiText("portfolioUrl", "Portfolio URL")}
+            label={uiText("portfolioUrl")}
             onChange={(v) => update("website", v)}
             type="url"
             value={profile.website}
           />
           <EditorField
-            label={uiText("githubUrl", "GitHub URL")}
+            label={uiText("githubUrl")}
             onChange={(v) => update("github", v)}
             type="url"
             value={profile.github}
           />
           <EditorField
-            label={uiText("linkedinUrl", "LinkedIn URL")}
+            label={uiText("linkedinUrl")}
             onChange={(v) => update("linkedin", v)}
             type="url"
             value={profile.linkedin}
           />
           <EditorField
             hint="Private source CV link. Public CV downloads use the last explicitly published CV snapshot."
-            label={uiText("cvLink", "CV link")}
+            label={uiText("cvLink")}
             onChange={(v) => update("cvUrl", v)}
             value={profile.cvUrl ?? "/cv.pdf"}
           />

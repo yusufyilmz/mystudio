@@ -8,8 +8,8 @@ export function CvContentPreview(cv: CvContentPreviewProps) {
 
   return (
     <article
-      aria-label={uiText("cvContentPreview", "CV content preview")}
-      className="editor-cv-content [padding:24px] [background:var(--card)] [border:1px_solid_var(--border)] [border-radius:8px] [&_h3]:[margin-block:20px_12px] [font-size:14px] [font-weight:600] [&_h2]:[font-size:24px] [&_p]:[font-size:12px] [line-height:1.7] [overflow-wrap:anywhere] [&_li]:[font-size:12px] [&_article]:[margin-block:16px] [&_ul]:[padding-left:18px] [list-style:disc]"
+      aria-label={uiText("cvContentPreview")}
+      className="editor-cv-content p-6 [background:var(--card)] [border:1px_solid_var(--border)] rounded-[8px] [&_h3]:my-[20px_12px] text-[14px] font-semibold [&_h2]:text-[24px] [&_p]:text-[12px] leading-[1.7] wrap-anywhere [&_li]:text-[12px] [&_article]:my-4 [&_ul]:pl-4.5 [list-style:disc]"
     >
       <h2>{cv.name}</h2>
       <p>{cv.title}</p>

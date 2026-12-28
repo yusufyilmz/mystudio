@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 
+import { ThemeScopeProvider } from "../../theme/providers/theme-scope";
 import { FeatureBlock } from "./FeatureBlock";
 import { FeatureVisual } from "./FeatureVisual";
 
@@ -88,6 +89,30 @@ export const Variants: Story = {
     <div className="grid gap-xl">
       <FeatureBlock {...args} />
       <FeatureBlock cards={args.cards.slice(0, 1)} />
+    </div>
+  ),
+};
+
+export const ScopeMotion: Story = {
+  play: async ({ canvasElement }) => {
+    const active = canvasElement.querySelector(".feature-block-card");
+    const quiet = canvasElement.querySelector('[data-animation="none"] .feature-block-card');
+    if (!active || !quiet) throw new Error("Missing animated block");
+    await expect(getComputedStyle(quiet).animationName).toBe("none");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const scrollTimelineSupported = CSS.supports("animation-timeline", "view()");
+    await expect(getComputedStyle(active).animationName).toBe(
+      reduced || !scrollTimelineSupported ? "none" : "feature-block-enter",
+    );
+  },
+  render: (args) => (
+    <div>
+      <FeatureBlock {...args} />
+      <ThemeScopeProvider appearance={{ animation: "none" }}>
+        <ThemeScopeProvider appearance={{ animation: "smooth" }}>
+          <FeatureBlock {...args} headingId="quiet-heading" title={meta.args.title} />
+        </ThemeScopeProvider>
+      </ThemeScopeProvider>
     </div>
   ),
 };

@@ -16,7 +16,7 @@ export const cardVariants = cva(
         ghost: "border-transparent bg-transparent shadow-none",
         glass: "shadow-lg",
         gradient:
-          "border-border/75 bg-gradient-to-br from-primary/35 via-card to-accent/40 shadow-md",
+          "border-border/75 bg-linear-to-br from-primary/35 via-card to-accent/40 shadow-md",
         outline: "border-border bg-transparent shadow-md",
         subtle: "border-border/50 bg-muted shadow-md",
       },
@@ -43,17 +43,17 @@ export const cardAppearanceVariants = cva("", {
   variants: {
     appearance: {
       default: "",
-      header: "bg-gradient-to-b from-primary/40 to-card",
-      muted: "bg-gradient-to-br from-foreground/15 to-muted",
+      header: "bg-linear-to-b from-primary/40 to-card",
+      muted: "bg-linear-to-br from-foreground/15 to-muted",
       none: "border-dashed bg-transparent shadow-none",
-      subtle: "bg-gradient-to-br from-accent/55 to-card",
+      subtle: "bg-linear-to-br from-accent/55 to-card",
     },
   },
 });
 
 /** Figma `pattern`. A faint dot or grid texture behind the content. */
 export const cardPatternVariants = cva(
-  "pointer-events-none absolute inset-0 -z-10 bg-center bg-[length:20px_20px] opacity-35",
+  "pointer-events-none absolute inset-0 -z-10 bg-center artwork-tile",
   {
     variants: {
       pattern: {

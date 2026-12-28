@@ -60,10 +60,9 @@ export function SectionSplitLayout({
           {...heading}
           className={cn(
             layout !== "stacked" && headingDividerClass,
-            layout === "aside-left" &&
-              "md:after:block after:[inset-inline-end:calc(-1*var(--spacing-sm))]",
+            layout === "aside-left" && "md:after:block after:inset-e-[calc(-1*var(--spacing-sm))]",
             layout === "aside-right" &&
-              "md:order-last md:after:block after:[inset-inline-start:calc(-1*var(--spacing-sm))]",
+              "md:order-last md:after:block after:inset-s-[calc(-1*var(--spacing-sm))]",
           )}
           id={headingId}
           level={heading?.level ?? 2}

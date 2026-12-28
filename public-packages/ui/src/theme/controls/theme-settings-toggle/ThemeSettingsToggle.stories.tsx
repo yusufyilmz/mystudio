@@ -6,6 +6,7 @@ import { expect, screen, waitFor } from "storybook/test";
 import { StoryGallery } from "../../../__mocks__/StoryGallery";
 import { Button } from "../../../actions/button";
 import { type ResolvedTheme, ThemeContext } from "../../providers";
+import { ThemeScopeProvider } from "../../providers/theme-scope";
 import { ThemeSettingsToggle } from "./ThemeSettingsToggle";
 
 function ThemeExample() {
@@ -129,6 +130,24 @@ export const Settings: Story = {
     );
     await expect(canvas.queryByRole("button", { name: "Theme settings" })).toBeNull();
   },
+};
+
+export const WithoutTransitions: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: "Appearance controls" });
+    await userEvent.click(trigger);
+    const launcher = trigger.closest(".appearance-launcher");
+    const actions = launcher?.querySelector(".appearance-quick-actions");
+    if (!launcher || !actions) throw new Error("Missing appearance launcher");
+    await expect(getComputedStyle(launcher, "::before").transitionDuration).toBe("0s, 0s");
+    await expect(getComputedStyle(actions).transitionDuration).toBe("0s");
+    await expect(canvas.getByRole("button", { name: "Theme settings" })).toBeVisible();
+  },
+  render: () => (
+    <ThemeScopeProvider appearance={{ transition: "none" }}>
+      <ThemeExample />
+    </ThemeScopeProvider>
+  ),
 };
 
 export const AllVariants: Story = {

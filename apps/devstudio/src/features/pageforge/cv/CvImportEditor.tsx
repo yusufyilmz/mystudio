@@ -90,7 +90,7 @@ export function CvImportEditor({
       <section
         aria-label={embedded ? "CV upload" : undefined}
         aria-labelledby={embedded ? undefined : "cv-import-title"}
-        className="editor-card mb-[18px] rounded-[14px] border border-border bg-card p-7 max-[767px]:p-[18px] cv-import-panel [display:grid] [gap:1rem] [&_input[type='file']]:[max-width:100%]"
+        className="editor-card mb-4.5 rounded-[14px] border border-border bg-card p-7 max-[767px]:p-4.5 cv-import-panel grid gap-4 [&_input[type='file']]:max-w-full"
       >
         {!embedded && (
           <>
@@ -140,7 +140,7 @@ export function CvImportEditor({
           The file is sent for this request. OpenAI’s API data retention policies apply. Review the
           result for mistakes before saving.
         </p>
-        <div className="cv-import-actions [display:flex] [flex-wrap:wrap] [gap:1rem] [&_button]:[min-height:44px]">
+        <div className="cv-import-actions flex flex-wrap gap-4 [&_button]:min-h-11">
           <Button disabled={!enabled || !file || !consent || busy} onClick={extract} type="button">
             {busy ? "Reading your CV…" : "Process CV"}
           </Button>

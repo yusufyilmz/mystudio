@@ -63,8 +63,8 @@ export function PageBanner({
         highlight ? "content-start" : "p-[clamp(1.125rem,4vw,2.25rem)]",
         sticky && !highlight && "p-md",
         sticky
-          ? "gap-xs max-[761px]:gap-xs [&>:is(h1,h2,h3)]:text-[length:clamp(1.375rem,3vw,2rem)] [&>:is(h1,h2,h3)]:tracking-tight [&>p]:max-w-none [&>p]:leading-normal"
-          : "@max-[18rem]:[&>:is(h1,h2,h3)]:text-[length:max(1.75rem,20cqi)]",
+          ? "gap-xs max-[761px]:gap-xs [&>:is(h1,h2,h3)]:text-[clamp(1.375rem,3vw,2rem)] [&>:is(h1,h2,h3)]:tracking-tight [&>p]:max-w-none [&>p]:leading-normal"
+          : "@max-2xs:[&>:is(h1,h2,h3)]:text-[max(1.75rem,20cqi)]",
         media && "flex-1 basis-80",
         headerProps.className,
       )}
@@ -94,7 +94,7 @@ export function PageBanner({
       className={cn(
         !cardProps.allowOverflow && "overflow-hidden",
         highlight ? highlightClass : workspaceClass,
-        sticky && "sticky top-[var(--page-banner-top,0px)] z-20 w-full shrink-0 self-start",
+        sticky && "sticky top-(--page-banner-top,0px) z-20 w-full shrink-0 self-start",
         sticky && !cardProps.allowOverflow && "max-h-[50svh] overflow-y-auto",
         cardProps.className,
       )}

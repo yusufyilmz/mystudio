@@ -91,7 +91,7 @@ function LoadingMapExample({
   const [status, setStatus] = useState(initialStatus);
   const ready = status === "ready";
   return (
-    <div className="grid max-w-[450px] gap-sm">
+    <div className="grid max-w-112.5 gap-sm">
       <LocationMapSurface
         loadingLabel="Loading map…"
         loadLabel="Load location map"

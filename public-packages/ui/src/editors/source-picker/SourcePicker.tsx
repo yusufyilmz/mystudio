@@ -55,19 +55,13 @@ export function SourcePicker<Id extends string>({
   title: titleProp,
 }: SourcePickerProps<Id>) {
   const uiText = useUiText("sourcePicker");
-  const emptyMessage =
-    emptyMessageProp === undefined
-      ? uiText("emptyMessage", "No saved items yet. Add an item or write your own content.")
-      : emptyMessageProp;
-  const title = titleProp === undefined ? uiText("contentSource", "Content source") : titleProp;
+  const emptyMessage = emptyMessageProp === undefined ? uiText("emptyMessage") : emptyMessageProp;
+  const title = titleProp === undefined ? uiText("contentSource") : titleProp;
 
   const name = useId();
   if (!options.length) return null;
 
-  const choices = [
-    { icon: <FileText />, id: undefined, label: uiText("ownContent", "Own content") },
-    ...options,
-  ];
+  const choices = [{ icon: <FileText />, id: undefined, label: uiText("ownContent") }, ...options];
 
   return (
     <fieldset
@@ -82,7 +76,7 @@ export function SourcePicker<Id extends string>({
           <Label className={sourceChoice} key={id === undefined ? "own" : `source-${id}`} unstyled>
             <Input
               checked={source === id}
-              className="sr-only start-0 top-0"
+              className="sr-only inset-s-0 top-0"
               name={name}
               onChange={() => onSourceChange(id)}
               type="radio"
@@ -127,19 +121,16 @@ function SourceItems({
           checked={itemIds === undefined}
           onCheckedChange={(checked) => onItemIdsChange(checked === true ? undefined : [])}
         />
-        <span>{uiText("allCurrentFutureItems", "All current and future items")}</span>
+        <span>{uiText("allCurrentFutureItems")}</span>
       </Label>
       {items.map(({ id, thumbnail, title }) => (
         <Label
-          className="flex min-h-[43px] min-w-0 cursor-pointer items-center gap-2.5 rounded-[9px] border border-border bg-background px-2.5 py-xs text-sm has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-muted"
+          className="flex min-h-10.75 min-w-0 cursor-pointer items-center gap-2.5 rounded-[9px] border border-border bg-background px-2.5 py-xs text-sm has-data-[state=checked]:border-primary has-data-[state=checked]:bg-muted"
           key={id}
           unstyled
         >
           {thumbnail && (
-            <span
-              aria-hidden="true"
-              className="h-[31px] w-[51px] shrink-0 overflow-hidden rounded-sm"
-            >
+            <span aria-hidden="true" className="h-7.75 w-12.75 shrink-0 overflow-hidden rounded-sm">
               {thumbnail}
             </span>
           )}

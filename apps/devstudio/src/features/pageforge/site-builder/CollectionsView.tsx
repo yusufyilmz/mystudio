@@ -91,7 +91,7 @@ function Entries({
                 <span className="text-sm font-medium text-primary">{labels[status]}</span>
                 <HoverPrefetchLink
                   aria-current={entry?.slug === slug ? "page" : undefined}
-                  className="break-words text-lg font-semibold underline underline-offset-4"
+                  className="wrap-break-word text-lg font-semibold underline underline-offset-4"
                   href={`${collectionsPath(siteId, collection.slug, slug)}#entry-form`}
                 >
                   {title}

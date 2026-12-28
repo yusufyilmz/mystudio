@@ -16,6 +16,8 @@ export type NavigationMenuItemProps = {
   /** Marks the item as the section the reader is in. */
   active?: boolean;
   className?: string;
+  /** Classes on the list item that contains the link or trigger. */
+  itemClassName?: string;
 } & (
   | {
       /** A direct destination renders a link. */
@@ -44,10 +46,11 @@ export function NavigationMenuItem({
   showChevron = false,
   children,
   className,
+  itemClassName,
 }: NavigationMenuItemProps) {
   if (href !== undefined) {
     return (
-      <NavigationMenuPrimitive.Item value={value}>
+      <NavigationMenuPrimitive.Item className={itemClassName} value={value}>
         <NavigationMenuPrimitive.Link active={active} asChild>
           <MenuItem
             className={className}
@@ -63,7 +66,7 @@ export function NavigationMenuItem({
     );
   }
   return (
-    <NavigationMenuPrimitive.Item value={value}>
+    <NavigationMenuPrimitive.Item className={itemClassName} value={value}>
       <NavigationMenuPrimitive.Trigger asChild>
         <MenuItem
           className={cn("group data-[state=open]:text-foreground", className)}

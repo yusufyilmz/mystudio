@@ -61,7 +61,7 @@ const ChatControls: React.FC<ChatSectionProps & { leading?: React.ReactNode }> =
           label="Portfolio assistant"
         />
       )}
-      <div className="fixed bottom-6 right-4 flex flex-col items-end gap-3 z-[200] sm:right-8">
+      <div className="fixed bottom-6 right-4 flex flex-col items-end gap-3 z-200 sm:right-8">
         {leading}
         {!portfolioChatHref && (
           <Button

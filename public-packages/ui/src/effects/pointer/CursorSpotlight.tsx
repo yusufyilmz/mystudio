@@ -41,7 +41,8 @@ export function CursorSpotlight({
     const move = (event: PointerEvent) => {
       if (
         event.pointerType !== "mouse" ||
-        root.closest("[data-animation]")?.getAttribute("data-animation") === "none"
+        root.closest("[data-animation]")?.getAttribute("data-animation") === "none" ||
+        getComputedStyle(layer).getPropertyValue("--effect-allow-pointer-effects").trim() === "0"
       ) {
         reset();
         return;

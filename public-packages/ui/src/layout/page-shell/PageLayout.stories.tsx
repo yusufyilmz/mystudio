@@ -31,7 +31,7 @@ function SaveButton() {
 }
 
 const content = (
-  <div className="mx-auto grid max-w-[1200px] gap-lg px-md py-2xl">
+  <div className="mx-auto grid max-w-300 gap-lg px-md py-2xl">
     <h1 className="text-3xl font-semibold">Website examples</h1>
     {sections.map(({ id, title }) => (
       <section className="min-h-48" id={id} key={id}>
@@ -42,7 +42,7 @@ const content = (
 );
 
 const heading = (title: string) => (
-  <div className="mx-auto max-w-[1200px] px-lg py-2xl">
+  <div className="mx-auto max-w-300 px-lg py-2xl">
     <h1 className="text-3xl font-semibold">{title}</h1>
   </div>
 );
@@ -264,7 +264,7 @@ export const RouteState: Story = {
   args: recoveryFrame,
   play: async ({ canvas }) => checkRecoveryFrame(canvas.getByTestId("preview")),
   render: (args) => (
-    <div className="h-[667px] w-[375px] max-w-full" data-testid="preview">
+    <div className="h-166.75 w-93.75 max-w-full" data-testid="preview">
       <PageLayout {...args} className="h-full" />
     </div>
   ),
@@ -274,7 +274,7 @@ export const RouteStateWithMotion: Story = {
   args: { ...recoveryFrame, scrollVariant: ["reveal", "parallax"] },
   play: async ({ canvas }) => checkRecoveryFrame(canvas.getByTestId("preview")),
   render: (args) => (
-    <div className="h-[900px] w-full max-w-[1440px]" data-testid="preview">
+    <div className="h-225 w-full max-w-360" data-testid="preview">
       <PageLayout {...args} className="h-full" />
     </div>
   ),
@@ -310,7 +310,7 @@ export const RetryRoute: Story = {
     await expect(canvas.getByRole("region").clientHeight).toBeLessThan(main.clientHeight);
   },
   render: () => (
-    <div className="h-[667px]" data-testid="preview">
+    <div className="h-166.75" data-testid="preview">
       <RecoverablePage />
     </div>
   ),

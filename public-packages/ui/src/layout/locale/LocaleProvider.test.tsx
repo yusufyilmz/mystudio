@@ -4,8 +4,10 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { Spinner } from "../../feedback/spinner";
 import { Pagination } from "../../navigation/pagination";
+import { SchedulingTimeWindow } from "../../planning/availability-schedule/SchedulingTimeWindow";
 import { AppearanceOptions } from "../../theme/appearance/appearance-options/AppearanceOptions";
 import { LocaleProvider } from "./LocaleProvider";
+import { UiText } from "./UiText";
 
 const labels = {
   clearSearch: "Aramayı temizle",
@@ -52,6 +54,32 @@ describe("LocaleProvider", () => {
     rerender(controls);
     expect(screen.getByText("Page 2 of 3")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Previous" })).toBeTruthy();
+  });
+
+  it("localizes built-in labels and preserves a host's explicit values", () => {
+    render(
+      <LocaleProvider
+        locale="tr"
+        messages={{
+          ui: { schedulingTimeWindow: { separatorLabel: "ila", startLabel: "Başlangıç" } },
+        }}
+      >
+        <SchedulingTimeWindow endTime="17:00" startTime="09:00" />
+        <SchedulingTimeWindow endTime="18:00" separatorLabel="Host separator" startTime="10:00" />
+        <span>
+          <UiText group="card" message="loading" />
+        </span>
+        <span>
+          <UiText english="Custom fallback" group="host" message="custom" />
+        </span>
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByText("ila")).toBeTruthy();
+    expect(screen.getByText("Host separator")).toBeTruthy();
+    expect(screen.getAllByLabelText("Başlangıç")).toHaveLength(2);
+    expect(screen.getByText("Loading")).toBeTruthy();
+    expect(screen.getByText("Custom fallback")).toBeTruthy();
   });
 
   it("shows and announces the host's text and matches it when searching", () => {

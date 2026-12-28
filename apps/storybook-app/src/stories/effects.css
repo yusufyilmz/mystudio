@@ -1,5 +1,5 @@
 /*
- * Story-only layout for "UI V2/Effects/Effects & Motion". The effects themselves are global
+ * Story-only layout for "Storybook/Effects". The effects themselves are global
  * data-attribute recipes in public-packages/ui/src/styles/tokens/effects/index.css.
  */
 
@@ -40,4 +40,13 @@
 }
 [data-played="true"] .fx-track-dot {
   translate: calc(100cqw - 100%) 0;
+}
+
+/* The shared scope stops JS motion and switches the marquee to a single list.
+ * Stop CSS-only samples too, including border decorations and entry keyframes. */
+.fx-demos[data-playing="false"] *,
+.fx-demos[data-playing="false"] *::before,
+.fx-demos[data-playing="false"] *::after {
+  transition: none;
+  animation: none;
 }

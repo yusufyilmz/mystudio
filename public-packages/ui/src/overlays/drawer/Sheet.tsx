@@ -91,10 +91,7 @@ export function SheetContent({
             ) : null}
           </div>
           {showCloseButton ? (
-            <DialogPrimitive.Close
-              aria-label={uiText("close", "Close")}
-              className={modalCloseClass}
-            >
+            <DialogPrimitive.Close aria-label={uiText("close")} className={modalCloseClass}>
               <X aria-hidden className="size-4" />
             </DialogPrimitive.Close>
           ) : null}

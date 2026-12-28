@@ -69,7 +69,7 @@ export const ReducedMotionPhone: Story = {
     await expect(canvas.getByText(/saniye/i)).toBeVisible();
   },
   render: (args) => (
-    <div className="@container/placement mx-auto w-full max-w-[375px]" data-testid="phone">
+    <div className="@container/placement mx-auto w-full max-w-93.75" data-testid="phone">
       <ComposedSection {...args} />
     </div>
   ),

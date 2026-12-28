@@ -24,21 +24,16 @@ export function PublicationSchedule({
 
   return (
     <div className={publicationStyles.schedule}>
-      <h3>{uiText("scheduledPublication", "Scheduled publication")}</h3>
-      <p>
-        {uiText(
-          "description",
-          "Only the saved revision you review is scheduled. Later draft edits stay private. Immediate publication or withdrawal cancels pending schedules.",
-        )}
-      </p>
+      <h3>{uiText("scheduledPublication")}</h3>
+      <p>{uiText("description")}</p>
       {error && <p role="alert">{error}</p>}
       <Button disabled={busy} onClick={onRefresh} type="button" variant="outline">
-        {uiText("refreshScheduleStatus", "Refresh schedule status")}
+        {uiText("refreshScheduleStatus")}
       </Button>
       {records.map((job) => (
         <div key={job.id}>
           <p>
-            {uiText("revision", "Revision")} {job.revision} · /{job.username} · {job.state}
+            {uiText("revision")} {job.revision} · /{job.username} · {job.state}
           </p>
           <p>
             {new Date(job.run_at).toISOString()} · {job.timezone}
@@ -51,7 +46,7 @@ export function PublicationSchedule({
               type="button"
               variant="outline"
             >
-              {uiText("cancelScheduledPublication", "Cancel scheduled publication")}
+              {uiText("cancelScheduledPublication")}
             </Button>
           )}
         </div>
@@ -59,7 +54,7 @@ export function PublicationSchedule({
       {reviewing ? (
         <div>
           <Input
-            label={uiText("publishDateTimeTimezone", "Publish date and time ({timezone})", {
+            label={uiText("publishDateTimeTimezone", {
               timezone,
             })}
             onChange={(event) => onLocalChange(event.target.value)}
@@ -68,37 +63,20 @@ export function PublicationSchedule({
           />
           <p>
             {instant
-              ? uiText(
-                  "publishSavedRevisionRevision",
-                  "Publish saved revision {revision} at {instant} ({timezone}).",
-                  {
-                    instant,
-                    revision,
-                    timezone,
-                  },
-                )
-              : uiText(
-                  "chooseDateAtLeast",
-                  "Choose a date at least one minute ahead, within the next year.",
-                )}
+              ? uiText("publishSavedRevisionRevision", {
+                  instant,
+                  revision,
+                  timezone,
+                })
+              : uiText("chooseDateAtLeast")}
           </p>
-          <p>
-            {uiText(
-              "timezoneHelp",
-              "The time above is the exact UTC instant. Check it carefully when clocks change. Execution may be delayed until the next scheduler run.",
-            )}
-          </p>
+          <p>{uiText("timezoneHelp")}</p>
           <Button disabled={confirmDisabled} onClick={onConfirm} type="button">
-            {uiText("confirmScheduledPublication", "Confirm scheduled publication")}
+            {uiText("confirmScheduledPublication")}
           </Button>
         </div>
       ) : (
-        <p>
-          {uiText(
-            "reviewHelp",
-            "Use Review publication to review both snapshots and schedule a saved revision. Failed schedules can be replaced after reviewing again.",
-          )}
-        </p>
+        <p>{uiText("reviewHelp")}</p>
       )}
     </div>
   );

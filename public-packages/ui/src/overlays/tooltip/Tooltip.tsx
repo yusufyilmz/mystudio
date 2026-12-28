@@ -127,8 +127,9 @@ export function TooltipContent({
       <TooltipPrimitive.Content
         align={offset ? "start" : "center"}
         alignOffset={offset ? (horizontal ? offset.x : offset.y) : undefined}
+        // Unmount the closed layer so Escape reaches its containing popover.
         className={cn(
-          "z-50 inline-flex items-center rounded-md bg-foreground px-sm py-1.5 text-xs leading-4 text-background shadow-lg motion-anchored",
+          "z-50 inline-flex items-center rounded-md bg-foreground px-sm py-1.5 text-xs leading-4 text-background shadow-lg motion-anchored data-[state=closed]:animate-none",
           className,
           portal.className,
         )}

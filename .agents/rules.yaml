@@ -46,6 +46,7 @@ skillRoutes:
   Integrate @mystudio/services or replace a local helper: [ using-mystudio-services ]
   Add or restructure a page, its heading, width or background, or set up an app layout and page effects: [ developing-page ]
   Build UI and document its states: [ repo-ui, repo-storybook ]
+  Audit Figma tokens, ThemeProvider and effect or motion usage across UI: [ repo-ui-theme-audit ]
   Change site sections or PageForge blocks: [ repo-sections ]
   Plan, design, review or organize work in Figma: [ design-review ]
   Build from Figma, compare code with a design or use Code Connect: [ design-implementation ]
@@ -61,6 +62,8 @@ conventions: |-
   Name a file that exports only hooks in camelCase with the `use` prefix (e.g. `useIsMobile.ts`); use `.tsx` only for JSX and preserve the basename in companions. Join module roles with a hyphen (`chat-store.ts`, `chat-context.ts`), even when the module also exports a hook. A dot marks a companion of another file (`chat-store.test.ts`). Run `pnpm exec devtools check conventions --changed` to check naming and source layout. See [convention checks](public-packages/devtools/README.md#convention-checks) for flags. Prefer explicit folder index.ts public exports for cross-folder imports; allow direct imports within the same folder, test support and barrel implementation. Respect package and server/client boundaries. Use `pnpm exec devtools check conventions --rule import-paths` to review relative imports; review deep-import warnings by hand.
 
   ### Placement and Shared Code
+
+  Keep each Next.js app's `src/app` for framework route entry files and metadata. Put app frames and helpers in their owning role folders, Server Actions in `src/actions/<domain>`, and App Router tests in the app's `tests/app`, mirroring the route folders. See [route placement](docs/conventions.md#srcapp--routes-only).
 
   Packages never import apps, and `public-packages/` never imports `@internal/*`. Search the [component catalog](.agents/skills/using-mystudio-ui/references/CATALOG.md#component-index) before building UI, and consult the owning catalog before changing exports. Before adding or moving code, exports, dependencies or PageForge sections, read [placement and public interfaces](docs/conventions.md#placement-and-public-interfaces) and [shared UI and PageForge](docs/conventions.md#shared-ui-and-pageforge).
 
@@ -95,7 +98,7 @@ gates: |-
 testing: |-
   ### Testing
 
-  Colocate same-basename tests and stories with source, including `route.test.ts`. Put cases and lifecycle hooks inside `describe` and helpers at module scope. Start DOM view tests with `// @vitest-environment jsdom`. For browser tests, use the owning app's guide for its commands and CI status. Use fictional fixtures. Report local, hosted and provider verification separately.
+  Keep App Router tests in each app's `tests/app`. Colocate other same-basename tests and stories with source. Put cases and lifecycle hooks inside `describe` and helpers at module scope. Start DOM view tests with `// @vitest-environment jsdom`. For browser tests, use the owning app's guide for its commands and CI status. Use fictional fixtures. Report local, hosted and provider verification separately.
 
   ### Required Manual Feature Documentation
 

@@ -48,7 +48,7 @@ export function LanguageSelector({
   variant = "outline",
 }: LanguageSelectorProps) {
   const uiText = useUiText("languageSelector");
-  const label = labelProp === undefined ? uiText("language", "Language") : labelProp;
+  const label = labelProp === undefined ? uiText("language") : labelProp;
 
   const [internal, setInternal] = useState(defaultValue ?? options[0]?.value);
   const selected = value ?? internal;

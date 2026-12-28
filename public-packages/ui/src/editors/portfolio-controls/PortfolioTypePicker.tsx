@@ -15,15 +15,8 @@ export function PortfolioTypePicker<Id extends string>({
   className,
 }: PortfolioTypePickerProps<Id>) {
   const uiText = useUiText("portfolioTypePicker");
-  const legend =
-    legendProp === undefined ? uiText("legend", "Choose your portfolio layout") : legendProp;
-  const description =
-    descriptionProp === undefined
-      ? uiText(
-          "layoutDescription",
-          "The same information, presented your way. You can change this later without losing your content.",
-        )
-      : descriptionProp;
+  const legend = legendProp === undefined ? uiText("legend") : legendProp;
+  const description = descriptionProp === undefined ? uiText("layoutDescription") : descriptionProp;
 
   return (
     <fieldset className={cn(portfolioTypePickerStyles.fieldset, className)}>

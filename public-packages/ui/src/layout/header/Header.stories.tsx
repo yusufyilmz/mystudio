@@ -115,7 +115,7 @@ const publicNavigation = (
     <NavigationMenuItem label="Start" value="start" />
     <NavigationMenuItem label="Studio" showChevron value="studio">
       <NavigationMenuPanel>
-        <div className="grid w-[36rem] grid-cols-2 gap-xs">
+        <div className="grid w-xl grid-cols-2 gap-xs">
           {studio.map((item) => (
             <NavigationMenuLink {...item} href={anchor(item.title)} key={item.title} />
           ))}
@@ -393,7 +393,7 @@ function StickyElevationExample() {
   const [scrolled, setScrolled] = useState(false);
 
   return (
-    <div className="grid w-full max-w-[375px] gap-sm">
+    <div className="grid w-full max-w-93.75 gap-sm">
       <section
         aria-label="Sticky header preview"
         className="h-52 overflow-y-auto rounded-lg border border-border bg-background"
@@ -470,7 +470,7 @@ export const StudioMenu: Story = {
     );
   },
   render: (args) => (
-    <div className="w-full max-w-[53.5rem] min-h-96">
+    <div className="w-full max-w-214 min-h-96">
       <PublicHeader {...args} />
     </div>
   ),

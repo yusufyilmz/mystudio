@@ -181,7 +181,7 @@ describe("shared effect tokens", async () => {
       ["data-hover-effect", "button-glow"],
       ["data-lighting", "lighting"],
       ["data-mask", "mask"],
-      ["data-marquee", "marquee"],
+      ["data-marquee", "recipe"],
       ["data-text-effect", "text-gradient|recipe"],
       ["data-transition-effect", "crossfade|recipe"],
       ["data-hover", "recipe"],

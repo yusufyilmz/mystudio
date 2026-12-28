@@ -42,16 +42,14 @@ export function SchedulingTimeWindow({
   validationMessage,
   startLabel: startLabelProp,
   endLabel: endLabelProp,
-  separatorLabel = "to",
+  separatorLabel,
   removeLabel: removeLabelProp,
   className,
 }: SchedulingTimeWindowProps) {
   const uiText = useUiText("schedulingTimeWindow");
-  const startLabel =
-    startLabelProp === undefined ? uiText("startLabel", "Start time") : startLabelProp;
-  const endLabel = endLabelProp === undefined ? uiText("endLabel", "End time") : endLabelProp;
-  const removeLabel =
-    removeLabelProp === undefined ? uiText("removeLabel", "Remove") : removeLabelProp;
+  const startLabel = startLabelProp === undefined ? uiText("startLabel") : startLabelProp;
+  const endLabel = endLabelProp === undefined ? uiText("endLabel") : endLabelProp;
+  const removeLabel = removeLabelProp === undefined ? uiText("removeLabel") : removeLabelProp;
 
   const invalid = state === "invalid";
   const startInvalid = invalid && invalidField !== "end";
@@ -70,17 +68,19 @@ export function SchedulingTimeWindow({
           aria-describedby={startInvalid ? descriptionId : undefined}
           aria-invalid={startInvalid || undefined}
           aria-label={startLabel}
-          className="h-10 w-auto min-w-[5.875rem] max-w-full flex-none px-xs"
+          className="h-10 w-auto min-w-23.5 max-w-full flex-none px-xs"
           onChange={(event) => onStartTimeChange?.(event.currentTarget.value)}
           type="time"
           value={startTime}
         />
-        <span className="text-xs text-muted-foreground">{separatorLabel}</span>
+        <span className="text-xs text-muted-foreground">
+          {separatorLabel ?? uiText("separatorLabel")}
+        </span>
         <Input
           aria-describedby={endInvalid ? descriptionId : undefined}
           aria-invalid={endInvalid || undefined}
           aria-label={endLabel}
-          className="h-10 w-auto min-w-[5.875rem] max-w-full flex-none px-xs"
+          className="h-10 w-auto min-w-23.5 max-w-full flex-none px-xs"
           onChange={(event) => onEndTimeChange?.(event.currentTarget.value)}
           type="time"
           value={endTime}

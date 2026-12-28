@@ -38,14 +38,14 @@ export function TimelineItem({
       aria-current={current ? "step" : undefined}
       className={cn(
         "relative min-w-0 pb-(--spacing-xl) ps-(--spacing-xl) last:pb-0",
-        "before:absolute before:start-[7px] before:top-[22px] before:bottom-0 before:w-0.5 before:rounded-full before:bg-linear-to-b before:from-primary before:to-border before:content-[''] last:before:hidden",
+        "before:absolute before:inset-s-1.75 before:top-5.5 before:bottom-0 before:w-0.5 before:rounded-full before:bg-linear-to-b before:from-primary before:to-border before:content-[''] last:before:hidden",
         className,
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          "absolute start-0 top-1 flex size-4 items-center justify-center rounded-full border-[1.5px] bg-card",
+          "absolute inset-s-0 top-1 flex size-4 items-center justify-center rounded-full border-[1.5px] bg-card",
           current
             ? "border-primary shadow-[0_0_6px_2px_color-mix(in_srgb,var(--primary)_calc(20%*var(--shadow-level,1)),transparent)]"
             : "border-border",
@@ -80,6 +80,6 @@ export function TimelineHeader({ children, className }: TimelineHeaderProps) {
 /** The supporting text of a TimelineItem. */
 export function TimelineBody({ children, className }: TimelineBodyProps) {
   return (
-    <div className={cn("text-sm leading-[22px] text-muted-foreground", className)}>{children}</div>
+    <div className={cn("text-sm leading-5.5 text-muted-foreground", className)}>{children}</div>
   );
 }

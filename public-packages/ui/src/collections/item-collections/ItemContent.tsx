@@ -40,7 +40,7 @@ export function ItemContent({
   ...props
 }: ItemContentProps) {
   const uiText = useUiText("itemContent");
-  const linkLabel = linkLabelProp === undefined ? uiText("linkLabel", "Read more") : linkLabelProp;
+  const linkLabel = linkLabelProp === undefined ? uiText("linkLabel") : linkLabelProp;
 
   const paragraphs = body.split(/\n\s*\n/).filter(Boolean);
   const prose = paragraphs.map((paragraph, index) => (

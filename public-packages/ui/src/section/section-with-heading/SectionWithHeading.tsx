@@ -28,7 +28,7 @@ export function SectionWithHeading({
             className={cn(
               showSeparator && headingDividerClass,
               showSeparator &&
-                "after:[inset-inline-end:calc(-1*var(--spacing-sm))] min-[761px]:[.split-landing>&]:after:block",
+                "after:inset-e-[calc(-1*var(--spacing-sm))] min-[761px]:[.split-landing>&]:after:block",
               headingProps.sticky && "md:z-10 md:py-sm",
               headingProps.sticky &&
                 (frame.surface === "card" || frame.surface === "muted"

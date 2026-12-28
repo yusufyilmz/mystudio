@@ -1,5 +1,7 @@
 // Effect overrides: each CSS effect variable a viewer can change, and how the controls group them.
 
+import { motionDurations } from "../../motion/tokens";
+
 /** Omission inherits the theme's effect. CSS also takes custom values set directly on an element. */
 export const effectOptions = {
   "effect-allow-continuous": ["0", "1"],
@@ -30,7 +32,12 @@ export const effectOptions = {
   "effect-mask-position": ["0%", "25%", "50%", "75%", "100%"],
   "effect-mask-size": ["55%", "65%", "85%", "100%"],
   "effect-motion-delay": ["0ms", "60ms", "100ms"],
-  "effect-motion-duration": ["0ms", "150ms", "300ms", "500ms"],
+  "effect-motion-duration": [
+    "0ms",
+    `${motionDurations.fast}ms`,
+    `${motionDurations.medium}ms`,
+    `${motionDurations.slow}ms`,
+  ],
   "effect-motion-easing": [
     "linear",
     "cubic-bezier(0.4, 0, 0.2, 1)",
@@ -56,9 +63,18 @@ export const effectOptions = {
 
 export type EffectVariable = keyof typeof effectOptions;
 
+export const effectMotionLimits = [
+  "effect-allow-motion",
+  "effect-allow-parallax",
+  "effect-allow-pointer-effects",
+  "effect-allow-continuous",
+  "effect-duration-multiplier",
+  "effect-distance-multiplier",
+] as const satisfies readonly EffectVariable[];
+
 /** Effect settings that CSS also reads as a variable. Motion limits stay under media queries. */
 export const effectStyleKeys = (Object.keys(effectOptions) as EffectVariable[]).filter(
-  (key) => !key.startsWith("effect-allow-") && !key.endsWith("-multiplier"),
+  (key) => !effectMotionLimits.some((limit) => limit === key),
 );
 
 export const effectIntensities = ["none", "subtle", "balanced", "expressive"] as const;
@@ -111,15 +127,5 @@ export const effectGroups = [
   ],
   ["Scroll", ["effect-parallax-speed", "effect-reveal-distance"]],
   ["Spring", ["effect-spring-stiffness", "effect-spring-damping", "effect-spring-mass"]],
-  [
-    "Motion accessibility",
-    [
-      "effect-allow-motion",
-      "effect-allow-parallax",
-      "effect-allow-pointer-effects",
-      "effect-allow-continuous",
-      "effect-duration-multiplier",
-      "effect-distance-multiplier",
-    ],
-  ],
+  ["Motion accessibility", effectMotionLimits],
 ] as const satisfies readonly (readonly [string, readonly EffectVariable[]])[];

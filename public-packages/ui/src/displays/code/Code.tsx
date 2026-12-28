@@ -10,8 +10,8 @@ const codeVariants = cva(
     defaultVariants: { size: "default", type: "default" },
     variants: {
       size: {
-        default: "h-[30px] px-sm text-sm",
-        lg: "h-[37px] px-md text-base",
+        default: "h-7.5 px-sm text-sm",
+        lg: "h-9.25 px-md text-base",
         sm: "h-6 px-s text-xs",
       },
       type: {

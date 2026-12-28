@@ -64,6 +64,7 @@ export const Default: Story = {
   play: async ({ args, canvas, userEvent }) => {
     const starter = canvas.getByRole("button", { name: /Polish project copy/ });
     await expect(starter).toHaveAttribute("data-material", "glass");
+    await expect(getComputedStyle(starter).boxShadow).toContain("0px 1px 3px");
     await userEvent.click(starter);
     await expect(args.onPick).toHaveBeenCalledWith("Polish the copy on my project pages.");
   },
@@ -95,4 +96,9 @@ export const Questions: Story = {
 
 export const Selected: Story = {
   args: { value: "Help me refine my summary." },
+  play: async ({ canvas }) => {
+    const starter = canvas.getByRole("button", { name: /Refine my summary/ });
+    await expect(starter).toHaveAttribute("aria-pressed", "true");
+    await expect(getComputedStyle(starter).boxShadow).toContain("0px 2px 4px");
+  },
 };

@@ -178,7 +178,7 @@ function RevealToggle({
 }) {
   const uiText = useUiText("revealCard");
 
-  const action = open ? uiText("action", "Hide details") : uiText("showDetails", "Show details");
+  const action = open ? uiText("action") : uiText("showDetails");
   const label = toggleLabel?.trim() || (subject ? `${action} for ${subject}` : action);
   const arrow = <ArrowUpRight aria-hidden="true" className={cn(arrowClass, open && "rotate-90")} />;
 
@@ -213,12 +213,10 @@ function RevealToggle({
     >
       <span data-slot="reveal-card-hint">
         <span className="pointer-coarse:hidden group-focus-visible/reveal-toggle:hidden">
-          {hintText.hover || uiText("hoverExplore", "Hover to explore")}
+          {hintText.hover || uiText("hoverExplore")}
         </span>
         <span className="hidden pointer-coarse:inline group-focus-visible/reveal-toggle:hidden">
-          {open
-            ? hintText.close || uiText("tapClose", "Tap to close")
-            : hintText.touch || uiText("tapDetails", "Tap for details")}
+          {open ? hintText.close || uiText("tapClose") : hintText.touch || uiText("tapDetails")}
         </span>
         <span className="hidden group-focus-visible/reveal-toggle:inline">
           {hintText.keyboard || label}

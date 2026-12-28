@@ -1,13 +1,21 @@
-/* A light scope inside a dark page keeps light utilities. `:where` adds no specificity.
-   Only one level is excluded: a dark scope inside that light scope gets no dark utilities. */
-@custom-variant dark (
+@custom-variant dark {
+  /* Keep the selector fallback for browsers without @scope. */
   &:is(.dark, .dark *, [data-mode="dark"], [data-mode="dark"] *):not(
     :where(
       :is(.dark, [data-mode="dark"]) [data-mode="light"],
       :is(.dark, [data-mode="dark"]) [data-mode="light"] *
     )
-  )
-);
+  ) {
+    @slot;
+  }
+
+  /* Each dark scope restarts the rule and stops at its next light boundary. */
+  @scope (:is(.dark, [data-mode="dark"])) to ([data-mode="light"]) {
+    & {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -48,6 +56,11 @@
   --color-success-text: var(--success-text);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-callout-border: var(--callout-border, var(--warning));
+  --color-feedback-warning-surface: var(
+    --feedback-warning-surface,
+    color-mix(in oklab, var(--warning) 10%, var(--card))
+  );
   --color-warning-text: var(--warning-text);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);

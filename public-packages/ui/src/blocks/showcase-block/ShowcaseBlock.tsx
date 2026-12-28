@@ -20,7 +20,7 @@ export function ShowcaseBlock({
   return (
     <Section
       aria-labelledby={headingId}
-      className={cn("py-[5rem]", className)}
+      className={cn("py-20", className)}
       layout="landing"
       {...props}
     >
@@ -35,7 +35,7 @@ export function ShowcaseBlock({
         size="lg"
         title={title}
       />
-      <ShowcaseCarousel bleed={bleed} items={items} labels={labels} />
+      <ShowcaseCarousel bleed={bleed} headingId={headingId} items={items} labels={labels} />
     </Section>
   );
 }

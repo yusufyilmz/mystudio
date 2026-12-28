@@ -131,8 +131,7 @@ export function AvailabilitySchedule({
   ...props
 }: AvailabilityScheduleProps) {
   const uiText = useUiText("availabilitySchedule");
-  const saveLabel =
-    saveLabelProp === undefined ? uiText("saveLabel", "Save availability") : saveLabelProp;
+  const saveLabel = saveLabelProp === undefined ? uiText("saveLabel") : saveLabelProp;
 
   const compact = layout === "compact";
   return (
@@ -164,7 +163,7 @@ export function AvailabilitySchedule({
               color="muted"
               variant="caption"
             >
-              {uiText("timeZone", "Time zone")}
+              {uiText("timeZone")}
               <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted px-md py-s text-sm font-medium text-foreground">
                 <Clock aria-hidden className="size-4" />
                 {timezone}

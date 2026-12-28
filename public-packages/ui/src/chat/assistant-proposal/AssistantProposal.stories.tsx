@@ -29,7 +29,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   decorators: [
     (Story) => (
-      <div className="w-[760px] max-w-full">
+      <div className="w-190 max-w-full">
         <Story />
       </div>
     ),
@@ -48,7 +48,7 @@ export const StackedComparison: Story = {
   args: { layout: "stacked-comparison", suggestedLabel: <strong>Suggested</strong> },
   decorators: [
     (Story) => (
-      <div className="w-[640px] max-w-full">
+      <div className="w-160 max-w-full">
         <Story />
       </div>
     ),
@@ -66,7 +66,7 @@ export const ReviewContent: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="w-[640px] max-w-full">
+      <div className="w-160 max-w-full">
         <Story />
       </div>
     ),

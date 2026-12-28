@@ -86,6 +86,10 @@ describe("Figma release comparison", () => {
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).not.toContain("private");
     const report = JSON.parse(result.stdout);
+    const ai = compare(make("10", 11), make("11", 12), "--format=ai");
+    expect(ai.status, ai.stderr).toBe(0);
+    expect(JSON.parse(ai.stdout)).toEqual(report);
+
     expect(report).toMatchObject({
       changes: [
         {

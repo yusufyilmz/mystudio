@@ -261,7 +261,7 @@ describe("native repository lookup and CLI", () => {
     expect(result.status, result.stderr).toBe(0);
     expect(JSON.parse(result.stdout).sources).toMatchObject({ design: 0, docs: 1, symbol: 1 });
   });
-  it("pipes --pretty output through jq and keeps the exit code", () => {
+  it("formats --pretty in process without running jq and keeps the exit code", () => {
     write("bin/jq", '#!/bin/sh\necho "jq $*"\n/bin/cat\n');
     fs.chmodSync(path.join(root, "bin/jq"), 0o755);
     const run = (query: string) =>
@@ -271,7 +271,8 @@ describe("native repository lookup and CLI", () => {
       });
     const found = run("Button");
     expect(found.status, found.stderr).toBe(0);
-    expect(found.stdout.startsWith("jq .\n{")).toBe(true);
+    expect(found.stdout.startsWith("{\n")).toBe(true);
+    expect(JSON.parse(found.stdout).results[0].import).toBe("@mystudio/ui");
     expect(run("absent").status).toBe(3);
   });
   it("indents --pretty output when jq is not installed", () => {
@@ -283,7 +284,7 @@ describe("native repository lookup and CLI", () => {
     const pretty = run("--pretty");
     expect(pretty.status, pretty.stderr).toBe(0);
     expect(pretty.stdout).toBe(`${JSON.stringify(JSON.parse(run().stdout), null, 2)}\n`);
-    expect(pretty.stderr).toContain("jq not found");
+    expect(pretty.stderr).toBe("");
   });
   it("uses documented CLI exit codes for syntax errors, no match and tiny budgets", async () => {
     const run = (...args: string[]) => runCli(cli, [...args, "--root", root]);

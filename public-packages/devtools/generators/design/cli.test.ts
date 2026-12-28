@@ -105,6 +105,108 @@ describe("DESIGN.md values", () => {
     expect(read()).toContain('background: "#ffffff"');
   });
 
+  it("generates CSS-backed type and timing roles without changing manual siblings or prose", async () => {
+    config({
+      motion: { enter: { duration: "--enter", timingFunction: "--curve" } },
+      typography: { body: { fontFamily: '"Example", serif', fontSize: "--body", fontWeight: 400 } },
+    });
+    write("styles/app.css", `${css}:root { --body: 1rem; --enter: 200ms; --curve: ease-out; }`);
+    write(
+      "DESIGN.md",
+      guide.replace("components:", "typography:\n  custom: {fontSize: 13px}\ncomponents:"),
+    );
+    const result = await run();
+    expect(result.status, result.stderr).toBe(0);
+    expect(read()).toContain("fontSize: 16px");
+    expect(read()).toContain("duration: 200ms");
+    expect(read()).toContain("timingFunction: ease-out");
+    expect(read()).toContain("custom: {fontSize: 13px}");
+    expect(read().endsWith("Own words stay.\n")).toBe(true);
+    expect((await run("--check")).status).toBe(0);
+    write("styles/app.css", `${css}:root { --body: 1rem; --enter: 0.3s; --curve: ease-out; }`);
+    expect((await run("--check")).status).toBe(1);
+    expect(read()).toContain("duration: 200ms");
+    expect((await run("--dry-run")).stdout).toContain("duration: 300ms");
+  });
+
+  it.each([
+    [{ motion: { enter: { duration: "--missing" } } }, "--missing"],
+    [{ motion: { enter: { duration: "fast" } } }, "duration"],
+    [{ typography: { label: { fontSize: "orange" } } }, "fontSize"],
+    [{ typography: { label: { fontWeight: 1100 } } }, "fontWeight"],
+    [{ maxTokens: -1 }, "budget"],
+  ])("rejects invalid role or budget %s", async (changes, reason) => {
+    config(changes);
+    const result = await run();
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain(reason);
+    expect(read()).toBe(guide);
+  });
+
+  it("resolves nested color aliases and skips comments", async () => {
+    write(
+      "DESIGN.md",
+      guide
+        .replace(
+          "components:",
+          'colors:\n  light: {ink: "#fff"}\n  label: "{colors.light.ink}"\n# {colors.retired}\ncomponents:',
+        )
+        .replace("    backgroundColor:", '    textColor: "{colors.label}"\n    backgroundColor:'),
+    );
+    expect((await run()).status).toBe(0);
+  });
+
+  it("warns on budgets without corrupting dry-run output or failing checks", async () => {
+    config({ maxBytes: 40, maxTokens: 10 });
+    const result = await run("--dry-run");
+    expect(result.status).toBe(0);
+    expect(result.stderr).toContain("tokens");
+    expect(result.stderr).toContain("bytes");
+    expect(result.stdout.startsWith("---\n")).toBe(true);
+    expect(read()).toBe(guide);
+    await run();
+    const check = await runCli(join(import.meta.dirname, "../../checks/check-design.ts"), [
+      "--root",
+      project,
+    ]);
+    expect(check.status).toBe(0);
+    expect(check.stderr).toContain("tokens");
+  });
+
+  it("accepts aliases and ignores example headings and links inside fences", async () => {
+    write(
+      "DESIGN.md",
+      guide +
+        "\n## Brand & Style\n\n## Colors\n\n[Top](#colors)\n\n~~~md\n## Colors\n[Example](#absent)\n~~~\n",
+    );
+    expect((await run()).status).toBe(0);
+  });
+
+  it.each([
+    ["nested reference", '  textColor: "{colors.dark.ink}"', "colors.dark.ink"],
+    ["low contrast", '  textColor: "#222"', "contrast"],
+    ["reference cycle", '  textColor: "{components.button.textColor}"', "cycle"],
+  ])("rejects %s before writing", async (_name, field, reason) => {
+    const before = guide.replace("    backgroundColor:", `  ${field}\n    backgroundColor:`);
+    write("DESIGN.md", before);
+    const result = await run();
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain(reason);
+    expect(read()).toBe(before);
+  });
+
+  it.each([
+    ["## Layout\n\n## Colors", "order"],
+    ["## Shapes\n\n## Shapes", "Duplicate"],
+    ["[Missing](#gone)", "#gone"],
+  ])("rejects invalid Markdown %s", async (body, reason) => {
+    write("DESIGN.md", `${guide}\n${body}\n`);
+    const result = await run();
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain(reason);
+    expect(read()).toContain(body);
+  });
+
   it.each([
     ["a token missing from the CSS", () => config({ colors: ["nothing"] }), "--nothing"],
     [

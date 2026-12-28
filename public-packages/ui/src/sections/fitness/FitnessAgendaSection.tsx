@@ -43,7 +43,7 @@ export function FitnessAgendaSection(props: FitnessAgendaSectionProps) {
         className={cn(
           "h-auto min-h-11 w-fit max-w-full justify-start p-0 text-start whitespace-normal wrap-anywhere hover:bg-transparent hover:underline",
           item === focus
-            ? "text-4xl leading-tight font-semibold tracking-tight @min-[56rem]:text-5xl"
+            ? "text-4xl leading-tight font-semibold tracking-tight @4xl:text-5xl"
             : "text-base font-medium @min-[40rem]:text-lg",
         )}
         disabled={props.pending}
@@ -62,11 +62,11 @@ export function FitnessAgendaSection(props: FitnessAgendaSectionProps) {
       <div
         className={cn(
           "grid min-w-0 items-start gap-lg",
-          focus && rows.length > 0 && "@min-[56rem]:grid-cols-[minmax(0,21fr)_minmax(0,19fr)]",
+          focus && rows.length > 0 && "@4xl:grid-cols-[minmax(0,21fr)_minmax(0,19fr)]",
         )}
       >
         {focus && (
-          <Card className="min-w-0 @min-[56rem]:p-xl">
+          <Card className="min-w-0 @4xl:p-xl">
             <div className="flex flex-wrap items-center justify-between gap-xs">
               <p className="flex items-center gap-sm font-mono text-xs font-medium tracking-widest text-primary uppercase">
                 {focus.icon && <span aria-hidden="true">{focus.icon}</span>}
@@ -75,7 +75,7 @@ export function FitnessAgendaSection(props: FitnessAgendaSectionProps) {
               <p className="text-sm text-muted-foreground tabular-nums">{focus.time}</p>
             </div>
             <div className="grid min-w-0 gap-xs">
-              <h3 className="text-4xl leading-tight font-semibold tracking-tight @min-[56rem]:text-5xl">
+              <h3 className="text-4xl leading-tight font-semibold tracking-tight @4xl:text-5xl">
                 {title(focus)}
               </h3>
               {focus.description && <p className="text-muted-foreground">{focus.description}</p>}

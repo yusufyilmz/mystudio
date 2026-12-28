@@ -182,6 +182,9 @@
     "//#check:security:prod": {
       "cache": false
     },
+    "//#check:security:scan": {
+      "cache": false
+    },
     "//#check:skills": {
       "cache": false
     },
@@ -324,6 +327,7 @@
         "//#check:skills",
         "//#test:agent-authoring",
         "//#check:security",
+        "//#check:security:scan",
         "//#check:secrets",
         "//#verify:types",
         "//#verify:tests"

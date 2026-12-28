@@ -24,7 +24,7 @@ export const Welcome: Story = {
     <main className="mx-auto grid max-w-5xl min-w-0 gap-2xl py-lg">
       <header className="grid gap-lg rounded-xl border bg-card p-lg sm:p-xl lg:grid-cols-[1.4fr_1fr] lg:items-center">
         <div className="grid min-w-0 gap-md">
-          <h1 className="max-w-xl text-display font-semibold tracking-tight [overflow-wrap:anywhere]">
+          <h1 className="max-w-xl text-display font-semibold tracking-tight wrap-anywhere">
             MyStudio design system
           </h1>
           <p className="max-w-prose text-lg text-muted-foreground">

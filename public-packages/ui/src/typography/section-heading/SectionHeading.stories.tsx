@@ -301,7 +301,7 @@ export const ActionLayouts: Story = {
 
 export const MobileActions: Story = {
   render: (args) => (
-    <div className="grid w-full max-w-[343px] gap-xl">
+    <div className="grid w-full max-w-85.75 gap-xl">
       {sizes.map((size) => (
         <SectionHeading
           {...args}

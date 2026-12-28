@@ -98,7 +98,7 @@ export function Comments({
   ...commentLabel
 }: CommentsProps) {
   const uiText = useUiText("comments");
-  const { label = uiText("label", "Comments") } = commentLabel;
+  const { label = uiText("label") } = commentLabel;
 
   const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
   const expanded = controlledExpanded ?? internalExpanded;
@@ -118,7 +118,7 @@ export function Comments({
     <section
       aria-label={label}
       className={cn(
-        "flex w-full max-w-[752px] flex-col rounded-xl bg-card p-md text-card-foreground shadow-sm",
+        "flex w-full max-w-188 flex-col rounded-xl bg-card p-md text-card-foreground shadow-sm",
         "gap-sm",
         compact ? "ring-1 ring-inset ring-border" : "border border-border",
         className,
@@ -168,7 +168,7 @@ export function Comments({
           )}
           variant="inherit"
         >
-          {uiText("emptyDescription", "No comments yet. Be the first to share your thoughts.")}
+          {uiText("emptyDescription")}
         </Typography>
       ) : null}
 
@@ -249,9 +249,7 @@ function CommentsToggle({
         ref={toggleRef}
         variant="ghost"
       >
-        {expanded
-          ? uiText("showFewerComments", "Show fewer comments")
-          : uiText("viewMoreComments", "View more comments")}
+        {expanded ? uiText("showFewerComments") : uiText("viewMoreComments")}
       </Button>
     </div>
   );
@@ -262,7 +260,7 @@ function CommentsLoading({ compact }: { compact: boolean }) {
 
   return (
     <div role="status">
-      <span className="sr-only">{uiText("loadingComments", "Loading comments")}</span>
+      <span className="sr-only">{uiText("loadingComments")}</span>
       <div aria-hidden="true" className={cn("flex flex-col", compact ? "gap-sm" : "gap-xs")}>
         <ActivityItemLoading />
         <ActivityItemLoading />
@@ -288,18 +286,18 @@ function CommentsError({ onRetry, compact }: { onRetry?: () => void; compact: bo
         )}
         variant="inherit"
       >
-        {uiText("loadError", "Could not load comments.")}
+        {uiText("loadError")}
       </Typography>
       <Typography
         as="p"
         className={cn("text-sm text-muted-foreground", compact && "leading-normal")}
         variant="inherit"
       >
-        {uiText("retryDescription", "Please try again in a moment.")}
+        {uiText("retryDescription")}
       </Typography>
       {onRetry ? (
         <Button onClick={onRetry} size="md" variant="outline">
-          {uiText("tryAgain", "Try again")}
+          {uiText("tryAgain")}
         </Button>
       ) : null}
     </div>
@@ -328,8 +326,8 @@ function CommentThread({
       className={cn(
         "flex flex-col gap-xs",
         // Include the 1px rule in the fixed 44/20px offset. Cap nesting on narrow screens.
-        depth > 0 && depth <= 3 && "ms-[19px] border-s border-border",
-        depth > 0 && depth <= 3 && !compact && "ps-[24px]",
+        depth > 0 && depth <= 3 && "ms-4.75 border-s border-border",
+        depth > 0 && depth <= 3 && !compact && "ps-6",
       )}
       start={start}
     >

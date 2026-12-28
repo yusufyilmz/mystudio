@@ -79,7 +79,7 @@ export function SectionCountdown({
           <div
             aria-label={labels.countdown}
             aria-live="off"
-            className="grid w-full max-w-2xl grid-cols-2 gap-sm @min-[28rem]:grid-cols-4"
+            className="grid w-full max-w-2xl grid-cols-2 gap-sm @md:grid-cols-4"
             role="timer"
           >
             {units.map(([label, divisor, modulus]) => (
@@ -87,7 +87,7 @@ export function SectionCountdown({
                 className="grid min-w-0 gap-xs border-t border-border pt-sm text-center"
                 key={label}
               >
-                <strong className="text-3xl tracking-tight tabular-nums @min-[36rem]:text-5xl">
+                <strong className="text-3xl tracking-tight tabular-nums @xl:text-5xl">
                   {String(Math.floor(remaining / divisor) % modulus).padStart(2, "0")}
                 </strong>
                 <span className="text-sm text-muted-foreground">{label}</span>

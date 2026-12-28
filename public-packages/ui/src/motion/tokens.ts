@@ -8,6 +8,7 @@ export const motionDurations = {
 } as const;
 
 export const motionEasings = {
+  /** Historical emphasized preference, mapped to --easing-bouncy. */
   emphasized: [0.34, 1.56, 0.64, 1],
   standard: [0.4, 0, 0.2, 1],
 } as const;

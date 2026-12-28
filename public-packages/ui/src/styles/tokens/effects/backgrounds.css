@@ -191,7 +191,11 @@
     [data-background-effect="spotlight"]
   )::before {
     animation: background-effect-wash-in
-      calc(var(--background-effect-wash-duration) * var(--motion-scale, 1) * var(--motion-decor, 1))
+      calc(
+        var(--background-effect-wash-duration) *
+        var(--effect-duration-multiplier) *
+        var(--motion-decor, 1)
+      )
       var(--ease-out-expo) both;
   }
 }
@@ -470,32 +474,43 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  [data-background-image]::before {
+    --recipe-image-duration: calc(
+      var(--background-image-duration) *
+      var(--motion-decor, 1) *
+      var(--effect-duration-multiplier) *
+      var(--artwork-enabled)
+    );
+  }
+
   [data-background-image="topo"]::before {
-    animation: background-image-topo var(--background-image-duration) linear infinite;
+    animation: background-image-topo var(--recipe-image-duration) linear infinite;
   }
 
   [data-background-image="constellation"]::before {
-    animation: background-image-twinkle var(--background-image-duration) ease-in-out infinite
-      alternate;
+    animation: background-image-twinkle var(--recipe-image-duration) ease-in-out infinite alternate;
   }
 
   [data-background-image="triangles"]::before {
-    animation: background-image-spin var(--background-image-duration) linear infinite;
+    animation: background-image-spin var(--recipe-image-duration) linear infinite;
   }
 
   [data-background-image="circuit"]::before {
-    animation: background-image-circuit var(--background-image-duration) linear infinite;
+    animation: background-image-circuit var(--recipe-image-duration) linear infinite;
   }
 
   [data-background-image="rings"]::before {
-    animation: background-image-breathe var(--background-image-duration) ease-in-out infinite
-      alternate;
+    animation: background-image-breathe var(--recipe-image-duration) ease-in-out infinite alternate;
   }
 
   [data-background-image="blobs"]::before {
-    animation: background-image-morph var(--background-image-duration) ease-in-out infinite
-      alternate;
+    animation: background-image-morph var(--recipe-image-duration) ease-in-out infinite alternate;
   }
+}
+
+[data-effect-allow-continuous="0"] [data-background-image]::before,
+[data-effect-allow-continuous="0"][data-background-image]::before {
+  animation: none;
 }
 
 @keyframes background-image-topo {

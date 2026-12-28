@@ -3,6 +3,7 @@
 import { type ReactNode, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { useThemeScope } from "../../theme/providers/theme-scope/theme-scope-context";
 import { ToastViewport } from "./ToastViewport";
 import { ToastContext, type ToastContextProps, type ToastType } from "./toast-context";
 
@@ -17,6 +18,7 @@ export function ToastProvider({
   children: ReactNode;
   viewport?: boolean;
 }) {
+  const scope = useThemeScope();
   const [toast, setToast] = useState<ToastContextProps["toast"]>({
     message: "",
     open: false,
@@ -43,7 +45,7 @@ export function ToastProvider({
     <ToastContext.Provider value={value}>
       {children}
       {/* The provider can wrap the entire HTML document. */}
-      {viewport && toast.open && createPortal(<ToastViewport />, document.body)}
+      {viewport && toast.open && createPortal(<ToastViewport {...scope} />, document.body)}
     </ToastContext.Provider>
   );
 }

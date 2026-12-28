@@ -61,11 +61,11 @@ export function OptionSelectorOption({
         unstyled
         value={value}
       />
-      <span className="inline-flex min-h-[43px] w-full min-w-0 cursor-pointer items-center justify-center gap-s rounded-lg border border-border bg-card px-sm py-s text-center text-sm leading-5 text-card-foreground transition-[color,border-color,box-shadow] motion-duration-fast peer-checked:border-primary peer-checked:bg-linear-to-b peer-checked:from-primary/20 peer-checked:to-primary/10 peer-checked:shadow-xs peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-disabled:cursor-not-allowed peer-disabled:border-border peer-disabled:text-muted-foreground">
+      <span className="inline-flex min-h-10.75 w-full min-w-0 cursor-pointer items-center justify-center gap-s rounded-lg border border-border bg-card px-sm py-s text-center text-sm leading-5 text-card-foreground transition-[color,border-color,box-shadow] motion-duration-fast peer-checked:border-primary peer-checked:bg-linear-to-b peer-checked:from-primary/20 peer-checked:to-primary/10 peer-checked:shadow-xs peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-disabled:cursor-not-allowed peer-disabled:border-border peer-disabled:text-muted-foreground">
         {swatch ? (
           <span
             aria-hidden="true"
-            className="size-[15px] shrink-0 rounded-full border border-border"
+            className="size-3.75 shrink-0 rounded-full border border-border"
             data-slot="product-option-swatch"
             style={{ backgroundColor: swatch }}
           />

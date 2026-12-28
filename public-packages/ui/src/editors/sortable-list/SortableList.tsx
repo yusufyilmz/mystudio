@@ -54,13 +54,10 @@ export function MoveButtons({
   return (["up", "down"] as const).map((direction) => {
     const up = direction === "up";
     const Icon = { down: ArrowDown, up: ArrowUp }[direction];
-    const directionLabel = { down: "Move down", up: "Move up" }[direction];
-    const itemLabel = { down: "Move {label} down", up: "Move {label} up" }[direction];
     const name =
       typeof label === "string"
-        ? uiText({ down: "moveItemDown", up: "moveItemUp" }[direction], itemLabel, { label })
-        : (label?.[direction] ??
-          uiText({ down: "moveDown", up: "moveUp" }[direction], directionLabel));
+        ? uiText({ down: "moveItemDown", up: "moveItemUp" }[direction], { label })
+        : (label?.[direction] ?? uiText({ down: "moveDown", up: "moveUp" }[direction]));
     const action = {
       "aria-label": name,
       className,
@@ -71,7 +68,7 @@ export function MoveButtons({
     };
     return text ? (
       <Button {...action} key={direction} size={size}>
-        {typeof label === "string" ? (up ? uiText("up", "Up") : uiText("down", "Down")) : name}
+        {typeof label === "string" ? (up ? uiText("up") : uiText("down")) : name}
       </Button>
     ) : (
       <Button
@@ -137,7 +134,7 @@ export function SortableList({
       active.current = null;
       setPreview(null);
       setDropIndex(undefined);
-      setAnnouncement(uiText("reorderCancelled", "Reorder cancelled."));
+      setAnnouncement(uiText("reorderCancelled"));
       if (root.current?.hasPointerCapture(current.pointerId))
         root.current.releasePointerCapture(current.pointerId);
     };
@@ -170,7 +167,7 @@ export function SortableList({
     });
     const index = next.findIndex((item) => item.id === id);
     setAnnouncement(
-      uiText("labelMovedPositionIndex", "{label} moved to position {index} of {count}.", {
+      uiText("labelMovedPositionIndex", {
         count: next.length,
         index: index + 1,
         label: next[index]?.label ?? "",
@@ -192,12 +189,7 @@ export function SortableList({
     active.current = { id, items: [...items], pointerId: event.pointerId };
     setPreview(items);
     root.current?.setPointerCapture(event.pointerId);
-    setAnnouncement(
-      uiText(
-        "draggingSectionReleasePlace",
-        "Dragging section. Release to place, or press Escape to cancel.",
-      ),
-    );
+    setAnnouncement(uiText("draggingSectionReleasePlace"));
   }
   function updateContentDrop(current: Drag, rows: Element[], y: number) {
     const source = items.findIndex((item) => item.id === current.id);
@@ -248,7 +240,7 @@ export function SortableList({
     active.current = null;
     setPreview(null);
     setDropIndex(undefined);
-    if (cancel || disabled) setAnnouncement(uiText("reorderCancelled", "Reorder cancelled."));
+    if (cancel || disabled) setAnnouncement(uiText("reorderCancelled"));
     else if (current.items.some((item, index) => item.id !== items[index]?.id))
       commit(current.items, current.id);
     if (root.current?.hasPointerCapture(current.pointerId))
@@ -259,17 +251,11 @@ export function SortableList({
       <p id={helpId}>
         {items.length < 2
           ? items.length === 0
-            ? uiText("noItemsReorderYet", "No items to reorder yet.")
-            : uiText("addAnotherItemReorder", "Add another item to reorder the list.")
+            ? uiText("noItemsReorderYet")
+            : uiText("addAnotherItemReorder")
           : renderContent
-            ? uiText(
-                "handleInstructions",
-                "Drag a section by its handle, or use the move buttons and arrow keys. Press Escape to cancel a drag.",
-              )
-            : uiText(
-                "rowInstructions",
-                "Drag anywhere on a row to reorder. You can also use the move buttons or focus a handle and use the arrow keys. Press Escape to cancel a drag.",
-              )}
+            ? uiText("handleInstructions")
+            : uiText("rowInstructions")}
       </p>
       <ol
         aria-label={label}
@@ -288,7 +274,7 @@ export function SortableList({
             <>
               <Button
                 aria-describedby={helpId}
-                aria-label={uiText("reorderLabel", "Reorder {label}", { label: item.label })}
+                aria-label={uiText("reorderLabel", { label: item.label })}
                 className={sortableListStyles.element3}
                 disabled={disabled}
                 onKeyDown={(event) => {

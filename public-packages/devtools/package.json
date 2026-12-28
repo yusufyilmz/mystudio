@@ -61,6 +61,7 @@
     "oxc-resolver": "catalog:",
     "remark-gfm": "catalog:",
     "remark-parse": "catalog:",
+    "skills": "catalog:",
     "unified": "catalog:",
     "yaml": "catalog:"
   },

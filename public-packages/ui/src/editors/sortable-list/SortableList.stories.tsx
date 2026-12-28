@@ -56,7 +56,7 @@ export const Ready: Story = {
     await expect(handle).toHaveFocus();
   },
   render: () => (
-    <div className="max-w-[343px]">
+    <div className="max-w-85.75">
       <List />
     </div>
   ),

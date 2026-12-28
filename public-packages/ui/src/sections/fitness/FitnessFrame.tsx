@@ -56,9 +56,9 @@ export function FitnessFrame({
           <p role="status">{panel.emptyLabel}</p>
         </>
       ) : actions ? (
-        <div className="grid min-w-0 items-start gap-lg @min-[56rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @min-[56rem]:grid-rows-[min-content_1fr] @min-[56rem]:gap-x-(--spacing-2xl)">
+        <div className="grid min-w-0 items-start gap-lg @4xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @4xl:grid-rows-[min-content_1fr] @4xl:gap-x-(--spacing-2xl)">
           {heading}
-          <div className="min-w-0 @min-[56rem]:col-start-2 @min-[56rem]:row-span-2 @min-[56rem]:row-start-1">
+          <div className="min-w-0 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1">
             {children}
           </div>
           {actions}

@@ -251,7 +251,7 @@ function PagePreview({ initialAppearance }: { initialAppearance: PreviewAppearan
       </Typography>
       <Toolbar
         appearance={appearance}
-        className="max-w-[375px]"
+        className="max-w-93.75"
         device={device}
         onAppearanceChange={changeTheme}
         onDeviceChange={setDevice}
@@ -268,7 +268,7 @@ function PagePreview({ initialAppearance }: { initialAppearance: PreviewAppearan
                 Sign in <ArrowUpRight aria-hidden="true" />
               </Button>
               <Button
-                className="hidden @min-[20rem]:inline-flex"
+                className="hidden @xs:inline-flex"
                 onClick={() => changeTheme(appearance === "light" ? "dark" : "light")}
                 size="icon-sm"
                 tooltip="Toggle preview appearance"
@@ -346,7 +346,7 @@ export function ResponsiveLayoutReview() {
       <Typography as="h1" className="text-2xl font-semibold" variant="inherit">
         Layout · responsive and motion review
       </Typography>
-      <div className="grid items-start gap-lg min-[80rem]:grid-cols-[minmax(0,808px)_minmax(0,407px)]">
+      <div className="grid items-start gap-lg xl:grid-cols-[minmax(0,808px)_minmax(0,407px)]">
         {(["wide", "compact"] as const).map((layout) => {
           const compact = layout === "compact";
           return (

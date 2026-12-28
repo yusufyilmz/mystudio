@@ -31,7 +31,7 @@ export function ItemMedia({ item, video, language }: ItemMediaOptions) {
       <track
         default
         kind="captions"
-        label={uiText("captions", "Captions")}
+        label={uiText("captions")}
         src={item.captionsUrl && isWebLink(item.captionsUrl) ? item.captionsUrl : undefined}
       />
     </video>

@@ -92,10 +92,10 @@ export function BoardCard({
     <article
       className={cn(
         "relative flex min-w-0 max-w-full flex-col rounded-lg border bg-card p-sm text-card-foreground shadow-md ring-0 ring-inset wrap-anywhere motion-safe:transition-[background-color,border-color,box-shadow] motion-duration-fast motion-reduce:transition-none",
-        compact ? "w-full gap-xs" : "w-[260px] gap-1.5",
+        compact ? "w-full gap-xs" : "w-65 gap-1.5",
         stateClasses[state],
         showShimmer && "group/card",
-        onSelectedChange && "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+        onSelectedChange && "has-focus-visible:ring-2 has-focus-visible:ring-ring",
         className,
       )}
       data-layout={layout}
@@ -134,14 +134,14 @@ export function BoardCard({
             {canMove && (
               <FloatingPanel
                 align="end"
-                label={uiText("move", "Move to")}
+                label={uiText("move")}
                 mode="menu"
                 trigger={
                   <Button
-                    aria-label={uiText("moveTitle", "Move {title}", { title })}
+                    aria-label={uiText("moveTitle", { title })}
                     disabled={moving}
                     size="icon-sm"
-                    tooltip={uiText("moveCard", "Move card")}
+                    tooltip={uiText("moveCard")}
                     type="button"
                     variant="ghost"
                   >
@@ -218,7 +218,7 @@ function CardChecklist({
           {due && <span>{due}</span>}
           {checklist.length > 0 && (
             <span aria-live="polite" className="tabular-nums">
-              {completed}/{checklist.length} {uiText("complete", "complete")}
+              {completed}/{checklist.length} {uiText("complete")}
             </span>
           )}
         </div>
@@ -226,7 +226,7 @@ function CardChecklist({
       {checklist.length > 0 && (
         <Progress
           className="pointer-events-none w-full"
-          label={uiText("titleChecklist", "{title} checklist", { title })}
+          label={uiText("titleChecklist", { title })}
           value={(completed * 100) / checklist.length}
         />
       )}
@@ -276,7 +276,7 @@ function CardActivity({
       <div className="flex flex-wrap items-center gap-s">
         {assignee && (
           <Avatar
-            aria-label={uiText("assignedName", "Assigned to {name}", { name: assignee.name })}
+            aria-label={uiText("assignedName", { name: assignee.name })}
             className="shadow-sm"
             initials={assignee.initials}
             role="img"

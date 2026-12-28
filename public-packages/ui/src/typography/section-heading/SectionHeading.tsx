@@ -61,7 +61,7 @@ export function SectionHeading({
             "grid min-w-0 gap-sm",
             layout === "split" &&
               description &&
-              "@min-[48rem]:grid-cols-[3fr_2fr] @min-[48rem]:items-end @min-[48rem]:gap-md",
+              "@3xl:grid-cols-[3fr_2fr] @3xl:items-end @3xl:gap-md",
           )}
         >
           <div className="grid min-w-0 gap-s">
@@ -107,8 +107,8 @@ export function SectionHeading({
       {actions && (
         <div
           className={cn(
-            "flex min-w-0 max-w-full gap-s [&>*]:max-w-full",
-            actionLayout === "compact" ? "w-full flex-col [&>*]:w-full" : "flex-wrap items-center",
+            "flex min-w-0 max-w-full gap-s *:max-w-full",
+            actionLayout === "compact" ? "w-full flex-col *:w-full" : "flex-wrap items-center",
           )}
           data-action-layout={actionLayout}
         >
@@ -131,17 +131,17 @@ function HeadingStat({
       className={cn(
         "grid min-w-0 border-primary wrap-anywhere",
         responsive
-          ? "border-s ps-[calc(1.25rem-1px)] @min-[701px]:ps-[calc(var(--spacing-xl)-1px)]"
-          : "gap-xs border-s-2 ps-[var(--spacing-md)]",
+          ? "border-s ps-4.75 @min-[701px]:ps-[calc(var(--spacing-xl)-1px)]"
+          : "gap-xs border-s-2 ps-(--spacing-md)",
       )}
     >
-      <div className="flex flex-wrap items-baseline gap-x-[var(--spacing-md)] gap-y-1">
+      <div className="flex flex-wrap items-baseline gap-x-(--spacing-md) gap-y-1">
         <Typography
           as="p"
           className={cn(
             "m-0 text-[4rem] leading-none tabular-nums text-primary",
             responsive
-              ? "font-medium tracking-[-0.07em] @min-[48rem]:text-7xl @min-[72rem]:text-8xl"
+              ? "font-medium tracking-[-0.07em] @3xl:text-7xl @6xl:text-8xl"
               : "font-semibold tracking-tight",
           )}
           variant="inherit"
@@ -162,7 +162,7 @@ function HeadingStat({
           className={cn(
             "m-0 text-sm text-muted-foreground",
             responsive &&
-              "max-w-[15.3125rem] py-[0.625rem] text-[15px] leading-[1.6] text-foreground @min-[48rem]:pt-md @min-[48rem]:pb-lg @min-[48rem]:text-lg @min-[48rem]:leading-[1.6]",
+              "max-w-61.25 py-2.5 text-[15px] leading-[1.6] text-foreground @3xl:pt-md @3xl:pb-lg @3xl:text-lg @3xl:leading-[1.6]",
           )}
           variant="inherit"
         >

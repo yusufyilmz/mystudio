@@ -3,8 +3,10 @@ import { join } from "node:path";
 
 import type { Command } from "commander";
 
+import { skillCommandDescriptions } from "../agents/skills/command-descriptions.ts";
 import { addHelpCommand, entry, extension, forward } from "../shared/cli/commands.ts";
 import { checkDescriptions } from "../shared/cli/help.ts";
+import type { OutputOptions } from "../shared/logger/presentation.ts";
 
 export interface Subcommand {
   /** Set when the command works on the caller's directory instead of the repository. */
@@ -31,6 +33,7 @@ export function commandGroups(): readonly CommandGroup[] {
 /** The first word selects a subcommand. Other arguments go to the fallback, which owns its own help. */
 function group(
   program: Command,
+  output: OutputOptions,
   name: string,
   description: string,
   subcommands: Record<string, Subcommand>,
@@ -45,29 +48,38 @@ function group(
     Object.entries(subcommands)
       .map(([sub, { description: text }]) => `  ${sub.padEnd(18)}${text}`)
       .join("\n");
-  forward(program, name, description, (args) => {
-    const route = args[0] === undefined ? undefined : routes.get(args[0]);
-    if (route) return route(args.slice(1));
-    const help = args[0] === "--help" || args[0] === "-h";
-    if (fallbackRun && !help) return fallbackRun(args);
-    if (fallbackRun && help) {
-      process.stdout.write(`Usage: devtools ${name} [command] [options]\n\nCommands:\n${list()}\n`);
-      return 0;
-    }
-    process.stdout.write(`Usage: devtools ${name} <command>\n\nCommands:\n${list()}\n`);
-    return help ? 0 : 1;
-  });
+  forward(
+    program,
+    name,
+    description,
+    (args, display) => {
+      const route = args[0] === undefined ? undefined : routes.get(args[0]);
+      if (route) return route(args.slice(1), display);
+      const help = args[0] === "--help" || args[0] === "-h";
+      if (fallbackRun && !help) return fallbackRun(args, display);
+      if (fallbackRun && help) {
+        process.stdout.write(
+          `Usage: devtools ${name} [command] [options]\n\nCommands:\n${list()}\n`,
+        );
+        return 0;
+      }
+      process.stdout.write(`Usage: devtools ${name} <command>\n\nCommands:\n${list()}\n`);
+      return help ? 0 : 1;
+    },
+    output,
+  );
 }
 
-export function registerCommands(program: Command) {
+export function registerCommands(program: Command, output: OutputOptions = {}) {
   groups = [];
   const register = (name: string, description: string, module = `${name}/cli`, cwd?: string) =>
-    forward(program, name, description, entry(module, cwd));
+    forward(program, name, description, entry(module, cwd), output);
 
   program.commandsGroup("Project tools");
-  addHelpCommand(program);
+  addHelpCommand(program, output);
   group(
     program,
+    output,
     "check",
     "Check staged changes by default, or run one named check",
     {
@@ -88,6 +100,7 @@ export function registerCommands(program: Command) {
   );
   group(
     program,
+    output,
     "generate",
     "Generate catalogs, exports, types, agent guides and DESIGN.md values",
     {
@@ -97,7 +110,7 @@ export function registerCommands(program: Command) {
       },
       catalog: { description: "Generate package catalogs", module: "generators/catalog/cli" },
       design: {
-        description: "Fill DESIGN.md values from the project CSS",
+        description: "Generate DESIGN.md tokens and validate the guide",
         module: "generators/design/cli",
       },
       exports: {
@@ -124,22 +137,55 @@ export function registerCommands(program: Command) {
     "agents/dashboard/ai-report",
     process.cwd(),
   );
-  const manageSkills = entry("agents/skills/cli");
-  const browseSkills = entry("agents/dashboard/skills", process.cwd());
-  forward(program, "skills", "Browse, manage, install and validate skills", (args) => {
-    const first = args[0];
-    if (first === "--help" || first === "-h") {
-      const status = browseSkills(args);
-      return status || manageSkills(args);
-    }
-    return first && !first.startsWith("-") ? manageSkills(args) : browseSkills(args);
+  const skillsModule = "agents/skills/cli";
+  const skillsDescription = "Browse, manage, install and validate skills";
+  groups.push({
+    description: skillsDescription,
+    name: "skills",
+    subcommands: Object.fromEntries(
+      Object.entries(skillCommandDescriptions).map(([name, description]) => [
+        name,
+        { description, module: skillsModule },
+      ]),
+    ),
   });
+  const manageSkills = entry(skillsModule);
+  const manageFromCaller = entry(skillsModule, process.cwd());
+  const browseSkills = entry("agents/dashboard/skills", process.cwd());
+  forward(
+    program,
+    "skills",
+    skillsDescription,
+    async (args, display) => {
+      const first = args[0];
+      if (first === "--help" || first === "-h") {
+        const status = await browseSkills(args, display);
+        const managementStatus = await manageSkills(args, display);
+        return status || managementStatus;
+      }
+      if (
+        first === "install" &&
+        args.some((arg) => arg === "--source" || arg.startsWith("--source="))
+      )
+        return manageFromCaller(args, display);
+      if (
+        first &&
+        ["list", "ls", "enable", "disable", "remove", "delete", "apply", "find"].includes(first)
+      )
+        return manageFromCaller(args, display);
+      return first && !first.startsWith("-")
+        ? manageSkills(args, display)
+        : browseSkills(args, display);
+    },
+    output,
+  );
   register("storybook", "Manage Storybook titles", "storybook/cli");
   register("testing", "Convert mocks to import paths", "testing/cli", process.cwd());
 
   program.commandsGroup("Git workflows");
   group(
     program,
+    output,
     "pr",
     "Prepare, commit and push changes",
     {
@@ -158,6 +204,7 @@ export function registerCommands(program: Command) {
   program.commandsGroup("Host integrations");
   group(
     program,
+    output,
     "figma",
     "Compare releases, manage Code Connect and sync UI models",
     {

@@ -35,9 +35,7 @@ export function FeatureBlock({ cards, ...props }: FeatureBlockProps) {
           interaction="static"
           intro={
             <>
-              <Eyebrow
-                className={cn(landingEyebrowClass, "max-w-[390px] text-[12px] leading-[1.85]")}
-              >
+              <Eyebrow className={cn(landingEyebrowClass, "max-w-97.5 text-[12px] leading-[1.85]")}>
                 0{index + 1} / {card.label}
               </Eyebrow>
               {card.visual}
@@ -56,7 +54,7 @@ export function FeatureBlock({ cards, ...props }: FeatureBlockProps) {
   return (
     <Section
       aria-labelledby={headingId}
-      className={cn("gap-xl pt-[105px] max-[761px]:pt-[65px]", className)}
+      className={cn("gap-xl pt-26.25 max-[761px]:pt-16.25", className)}
       layout="landing"
       {...section}
     >

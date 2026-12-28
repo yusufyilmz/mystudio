@@ -45,6 +45,7 @@ catalog:
   "@types/web-push": "3.6.4"
   remark-gfm: "4.0.1"
   remark-parse: "11.0.0"
+  skills: "1.12.2"
   unified: "11.0.5"
   tsx: "latest"
   sharp: 0.35.6

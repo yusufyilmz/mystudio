@@ -24,7 +24,7 @@ function WeekAgendaRow({
   return (
     <li className="flex min-h-19 items-center gap-s px-xs">
       <span className="w-14 shrink-0 text-xs text-muted-foreground wrap-anywhere">
-        {agendaTime(event, uiText("anytime", "Anytime"))}
+        {agendaTime(event, uiText("anytime"))}
       </span>
       <span
         aria-hidden="true"
@@ -41,7 +41,7 @@ function WeekAgendaRow({
       {event.completed !== undefined && (
         <span className="flex h-11 w-10 shrink-0 items-center justify-center">
           <Checkbox
-            aria-label={uiText("completeTitle", "Complete {title}", { title: event.title })}
+            aria-label={uiText("completeTitle", { title: event.title })}
             checked={event.completed}
             disabled={!onToggleEvent}
             onCheckedChange={(next) => onToggleEvent?.(event, next === true)}
@@ -53,7 +53,7 @@ function WeekAgendaRow({
           className="h-11 w-10"
           onClick={() => onOpenEvent(event)}
           size="icon-lg"
-          tooltip={uiText("openTitle", "Open {title}", { title: event.title })}
+          tooltip={uiText("openTitle", { title: event.title })}
           variant="ghost"
         >
           <ChevronRight aria-hidden="true" />
@@ -112,7 +112,7 @@ export function DayAgenda({
                 onOpen={onOpenEvent ? () => onOpenEvent(event) : undefined}
                 showCompletion={event.completed !== undefined}
                 state={event.completed ? "completed" : "pending"}
-                time={agendaTime(event, uiText("anytime", "Anytime"))}
+                time={agendaTime(event, uiText("anytime"))}
                 title={event.title}
               />
             </li>

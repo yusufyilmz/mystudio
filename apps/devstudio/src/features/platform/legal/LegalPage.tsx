@@ -51,7 +51,7 @@ export function LegalPage({
 
   return (
     <SectionSplitLayout
-      className="mx-auto w-full max-w-[75rem] gap-xl px-md py-xl sm:px-xl sm:py-2xl md:gap-2xl md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+      className="mx-auto w-full max-w-300 gap-xl px-md py-xl sm:px-xl sm:py-2xl md:gap-2xl md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
       heading={{ description: document.description, eyebrow: legal.lastUpdated, level: 1 }}
       itemLayout="custom"
       items={[...sections, contact]}

@@ -53,7 +53,7 @@ export const Default: Story = {
 
 export const Open: Story = {
   render: (args) => (
-    <div className="flex w-[360px] max-w-full justify-end">
+    <div className="flex w-90 max-w-full justify-end">
       <Messages {...args} />
     </div>
   ),
@@ -62,7 +62,7 @@ export const Open: Story = {
 export const Loading: Story = {
   args: { state: "loading", unreadCount: 0 },
   render: (args) => (
-    <div className="flex w-[360px] max-w-full justify-end">
+    <div className="flex w-90 max-w-full justify-end">
       <Messages {...args} />
     </div>
   ),
@@ -71,7 +71,7 @@ export const Loading: Story = {
 export const Empty: Story = {
   args: { items: [], unreadCount: 0 },
   render: (args) => (
-    <div className="flex w-[360px] max-w-full justify-end">
+    <div className="flex w-90 max-w-full justify-end">
       <Messages {...args} />
     </div>
   ),
@@ -80,7 +80,7 @@ export const Empty: Story = {
 export const LoadFailed: Story = {
   args: { items: [], state: "error", unreadCount: 0 },
   render: (args) => (
-    <div className="flex w-[360px] max-w-full justify-end">
+    <div className="flex w-90 max-w-full justify-end">
       <Messages {...args} />
     </div>
   ),
@@ -102,7 +102,7 @@ export const Interaction: Story = {
     await waitFor(() => expect(trigger).toHaveFocus());
   },
   render: (args) => (
-    <div className="flex w-[360px] max-w-full justify-end">
+    <div className="flex w-90 max-w-full justify-end">
       <Messages {...args} />
     </div>
   ),

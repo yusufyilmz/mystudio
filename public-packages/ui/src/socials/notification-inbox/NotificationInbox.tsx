@@ -7,6 +7,7 @@ import { Button } from "../../actions/button";
 import { Badge } from "../../feedback/badge";
 import { Input } from "../../forms/input";
 import { useUiText } from "../../layout/locale";
+import { defaultUiMessages } from "../../layout/locale/default-messages";
 import { Separator } from "../../layout/separator";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
@@ -34,17 +35,17 @@ export type NotificationInboxGroup = {
 };
 
 const defaultLabels = {
-  archive: "Archive",
-  empty: "You have no notifications.",
-  loadFailed: "Your notifications could not be loaded.",
-  markAllRead: "Mark all as read",
-  markRead: "Mark as read",
-  newest: "Back to newest",
-  older: "Older notifications",
-  pages: "Notification pages",
-  unread: "Unread",
-  unreadCount: "{count} unread",
-  updateFailed: "The notification could not be updated.",
+  archive: defaultUiMessages.notificationInbox.archive,
+  empty: defaultUiMessages.notificationInbox.empty,
+  loadFailed: defaultUiMessages.notificationInbox.loadFailed,
+  markAllRead: defaultUiMessages.notificationInbox.markAllRead,
+  markRead: defaultUiMessages.notificationInbox.markRead,
+  newest: defaultUiMessages.notificationInbox.newest,
+  older: defaultUiMessages.notificationInbox.older,
+  pages: defaultUiMessages.notificationInbox.pages,
+  unread: defaultUiMessages.notificationInbox.unread,
+  unreadCount: defaultUiMessages.notificationInbox.unreadCount,
+  updateFailed: defaultUiMessages.notificationInbox.updateFailed,
 };
 
 export type NotificationInboxLabels = Partial<typeof defaultLabels>;

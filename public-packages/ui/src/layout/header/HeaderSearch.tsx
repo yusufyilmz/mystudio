@@ -19,8 +19,8 @@ export function HeaderSearch({
 }) {
   const uiText = useUiText("headerSearch");
   const labels = {
-    close: labelsProp?.close ?? uiText("close", "Close search"),
-    search: labelsProp?.search ?? uiText("search", "Search"),
+    close: labelsProp?.close ?? uiText("close"),
+    search: labelsProp?.search ?? uiText("search"),
   };
   const [open, setOpen] = useState(false);
   const field = useRef<HTMLInputElement>(null);

@@ -6,4 +6,5 @@ export type {
   PageHeaderMenuGroup,
   PageHeaderNavigation,
   PageHeaderProps,
+  PageHeaderSearchForm,
 } from "./types";

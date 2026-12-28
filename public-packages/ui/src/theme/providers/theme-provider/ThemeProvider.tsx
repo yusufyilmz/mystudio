@@ -78,6 +78,7 @@ export function ThemeProvider({
     const apply = () => {
       const { activeMode, themePreferences } = store.getState();
       const resolved = resolveAppearanceMode(activeMode ?? defaultMode);
+      const choices = cleanThemePreferences(themePreferences);
       setMode(resolved);
       applyDocumentTheme(
         root,
@@ -87,14 +88,14 @@ export function ThemeProvider({
           iconColor: defaultIconColor,
           mode: resolved,
           pointerEffects: defaultPointerEffects,
-          preferences: { ...defaults, ...cleanThemePreferences(themePreferences) },
+          preferences: { ...defaults, ...choices },
           theme: defaultTheme,
         },
         restore,
       );
+      applyRoutePortfolioTheme(root, portfolioTheme, choices);
     };
     apply();
-    applyRoutePortfolioTheme(root, portfolioTheme, store.getState().themePreferences);
     const unsubscribe = store.subscribe(apply);
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const syncTabs = (event: StorageEvent) => {

@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Background } from "../../../layout/background";
+import { themeBootstrapScript } from "../../apply/page";
 import { ThemeScopeProvider } from "../theme-scope";
 import { ThemeProvider, type ThemeProviderProps } from "./ThemeProvider";
 import { ThemeContext } from "./theme-context";
@@ -181,6 +182,74 @@ describe("ThemeProvider", () => {
     expect(root().dataset.radius).toBe("base");
   });
 
+  it("keeps the bootstrapped choices through mount and restores document defaults on reset", () => {
+    root().dataset.theme = "platform";
+    root().dataset.accent = "cyan";
+    root().dataset.radius = "base";
+    saved({
+      brand: "copper",
+      "effect-glow-blur": "8px",
+      radius: "none",
+      scale: "110",
+      theme: "winter",
+    });
+    const snapshot = () => ({
+      accent: root().dataset.accent,
+      blur: root().style.getPropertyValue("--effect-glow-blur"),
+      brand: root().dataset.brand,
+      radius: root().dataset.radius,
+      scale: root().style.getPropertyValue("--scale-factor"),
+      theme: root().dataset.theme,
+    });
+
+    new Function(themeBootstrapScript({ ...hostKey, fallbackMode: "light" }))();
+    const boot = snapshot();
+    expect(boot).toEqual({
+      accent: "copper",
+      blur: "8px",
+      brand: "copper",
+      radius: "square",
+      scale: "1.1",
+      theme: "winter",
+    });
+    mount({ accent: undefined });
+    expect(snapshot()).toEqual(boot);
+
+    fireEvent.click(screen.getByText("reset"));
+    expect(snapshot()).toEqual({
+      accent: "cyan",
+      blur: "",
+      brand: undefined,
+      radius: "base",
+      scale: "",
+      theme: "platform",
+    });
+  });
+
+  it("uses the same account overrides before and after the provider mounts", () => {
+    const accountTheme = {
+      activeMode: "light",
+      themePreferences: { brand: null, radius: "pill" },
+    } as const;
+    root().dataset.theme = "platform";
+    saved({ brand: "copper", radius: "none", spacing: "cozy" }, "dark");
+    const guestRecord = localStorage.getItem(hostKey.storageKey);
+
+    new Function(themeBootstrapScript({ ...hostKey, accountTheme, fallbackMode: "dark" }))();
+    const expected = { mode: "light", radius: "pill", spacing: "spacious", theme: "platform" };
+    expect(root().dataset).toMatchObject(expected);
+    expect(root().dataset.brand).toBeUndefined();
+
+    const account = store.connectAccount({ save: async () => {}, values: accountTheme });
+    mount({ defaultMode: "dark" });
+    expect(root().dataset).toMatchObject(expected);
+    expect(root().dataset.brand).toBeUndefined();
+    expect(localStorage.getItem(hostKey.storageKey)).toBe(guestRecord);
+
+    act(account.disconnect);
+    expect(root().dataset).toMatchObject({ brand: "copper", mode: "dark", radius: "square" });
+  });
+
   it("applies a chosen interface theme with its preset over the page theme", () => {
     mount({ defaultTheme: "platform" });
     expect(root().dataset.theme).toBe("platform");
@@ -235,6 +304,31 @@ describe("ThemeProvider", () => {
       </ThemeProvider>,
     );
     expect(root().dataset.portfolioTheme).toBeUndefined();
+  });
+
+  it("returns to the latest route portfolio default after clearing a previously saved choice", () => {
+    saved({ "portfolio-theme": "graphite" });
+    const { rerender } = mount({ portfolioTheme: "paper" });
+    expect(root().dataset.portfolioTheme).toBe("graphite");
+    rerender(
+      <ThemeProvider defaultMode="light" portfolioTheme="gloom" store={store}>
+        <Controls />
+      </ThemeProvider>,
+    );
+    expect(root().dataset.portfolioTheme).toBe("graphite");
+    choose({});
+    expect(root().dataset.portfolioTheme).toBe("gloom");
+  });
+
+  it("releases a route's pointer restriction when the host changes its default", () => {
+    const { rerender } = mount({ defaultPointerEffects: false });
+    expect(root().dataset.effectAllowPointerEffects).toBe("0");
+    rerender(
+      <ThemeProvider defaultMode="light" defaultPointerEffects store={store}>
+        <Controls />
+      </ThemeProvider>,
+    );
+    expect(root().dataset.effectAllowPointerEffects).toBeUndefined();
   });
 
   it("follows the device in system mode and lets the toggle override it", () => {

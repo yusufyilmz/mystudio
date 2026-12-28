@@ -10,7 +10,7 @@ import type { ReferralItemProps } from "./referrals-types";
 export function ReferralItem({ referral, children }: ReferralItemProps) {
   const uiText = useUiText("referralItem");
 
-  const name = referral.name || uiText("anonymous", "Anonymous");
+  const name = referral.name || uiText("anonymous");
 
   return (
     <Card asChild className={referralItemStyles.card} interaction="static" layout="plain">

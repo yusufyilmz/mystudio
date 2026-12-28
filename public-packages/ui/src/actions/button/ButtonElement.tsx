@@ -11,7 +11,7 @@ function LoadingBar({ label }: { label?: string }) {
   const uiText = useUiText("spinner");
   return (
     <span
-      aria-label={label ?? uiText("loading", "Loading")}
+      aria-label={label ?? uiText("loading")}
       className="pointer-events-none absolute inset-0 m-auto h-1 w-3/5 max-w-20 overflow-hidden rounded-full bg-current/20"
       data-slot="button-loading"
       role="status"

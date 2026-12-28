@@ -82,7 +82,7 @@ function Playback({
         className={cn(
           "pointer-events-none absolute inset-0 -z-1 overflow-hidden",
           !overlay &&
-            "[mask-image:linear-gradient(to_bottom,rgb(0_0_0/55%),rgb(0_0_0/5%),rgb(0_0_0/50%))]",
+            "mask-[linear-gradient(to_bottom,rgb(0_0_0/55%),rgb(0_0_0/5%),rgb(0_0_0/50%))]",
         )}
         data-overlay={overlay}
         data-slot="motion-background"

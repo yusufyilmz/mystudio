@@ -72,7 +72,7 @@ export const Highlight: StoryObj<typeof meta> = {
       // biome-ignore lint/performance/noImgElement: same-origin Storybook artwork
       <img
         alt="Field Notes print"
-        className="aspect-[256/280] w-full max-w-64 rounded-xl border border-accent object-cover"
+        className="aspect-256/280 w-full max-w-64 rounded-xl border border-accent object-cover"
         height={280}
         src="./masonry/field-notes.svg"
         width={256}

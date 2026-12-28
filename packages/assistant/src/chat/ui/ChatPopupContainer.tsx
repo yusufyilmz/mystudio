@@ -79,7 +79,7 @@ export const ChatPopupContainer = ({
   }, [messages]);
 
   return (
-    <div className="fixed bottom-0 right-0 z-[250] md:right-4">
+    <div className="fixed bottom-0 right-0 z-250 md:right-4">
       <div
         aria-labelledby={titleId}
         className="chat-panel relative flex h-[min(32rem,90dvh)] w-[min(24rem,100vw)] flex-col overflow-auto rounded-2xl border border-border bg-card p-4 text-foreground shadow-lg"

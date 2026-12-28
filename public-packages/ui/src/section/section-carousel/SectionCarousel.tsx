@@ -25,8 +25,8 @@ export function SectionCarousel({
 }: SectionCarouselOptions) {
   const uiText = useUiText("sectionCarousel");
   const previousLabel =
-    previousLabelProp === undefined ? uiText("previousLabel", "Previous items") : previousLabelProp;
-  const nextLabel = nextLabelProp === undefined ? uiText("nextLabel", "Next items") : nextLabelProp;
+    previousLabelProp === undefined ? uiText("previousLabel") : previousLabelProp;
+  const nextLabel = nextLabelProp === undefined ? uiText("nextLabel") : nextLabelProp;
 
   const trackId = useId();
   if (!items.length) return null;

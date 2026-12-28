@@ -68,7 +68,7 @@ function inputClassName({
     textareaSizing && "resize-none py-2",
     textareaSizing === "content" && "field-sizing-content max-h-40",
     heights[scale][controlSize],
-    large && "px-(--spacing-md) text-base leading-[25px]",
+    large && "px-md text-base leading-6.25",
     iconPosition === "start" &&
       (large ? "ps-[calc(var(--spacing-md)+1.5rem)]" : "ps-[calc(var(--spacing-sm)+1.5rem)]"),
     iconPosition === "end" &&

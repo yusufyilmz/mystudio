@@ -16,8 +16,8 @@ export type MobileMenuProps = {
   align?: "start" | "center" | "end";
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Accessible name of the trigger, such as "Open menu". */
-  label: string;
+  /** Override the localized accessible name of the trigger. */
+  label?: string;
   /** Accessible name of the button that closes the panel. */
   closeLabel?: string;
   /** Heading shown at the top of the panel. */
@@ -44,31 +44,35 @@ export function MobileMenu({
   className,
 }: MobileMenuProps) {
   const uiText = useUiText("mobileMenu");
-  const closeLabel =
-    closeLabelProp === undefined ? uiText("closeLabel", "Close menu") : closeLabelProp;
-  const title = titleProp === undefined ? uiText("menu", "Menu") : titleProp;
+  const closeLabel = closeLabelProp === undefined ? uiText("closeLabel") : closeLabelProp;
+  const title = titleProp === undefined ? uiText("menu") : titleProp;
 
   const direction = align === "end" ? "right" : "left";
   return (
     <Drawer direction={direction} onOpenChange={onOpenChange} open={open}>
       <DrawerTrigger asChild>
-        <Button className="size-10" size="icon-lg" tooltip={label} variant="ghost">
+        <Button
+          className="size-10"
+          size="icon-lg"
+          tooltip={label ?? uiText("openLabel")}
+          variant="ghost"
+        >
           <Menu aria-hidden="true" />
         </Button>
       </DrawerTrigger>
       <DrawerContent
         className={cn(
-          "mobile-menu z-[120] w-80 max-w-[calc(100vw-3rem)] overflow-hidden p-md",
+          "mobile-menu z-120 w-80 max-w-[calc(100vw-3rem)] overflow-hidden p-md",
           className,
         )}
         direction={direction}
-        overlayClassName="z-[120]"
+        overlayClassName="z-120"
         title={title}
       >
         <DrawerClose asChild>
           <Button
             aria-label={closeLabel}
-            className="absolute end-(--spacing-md) top-(--spacing-md) size-10"
+            className="absolute inset-e-(--spacing-md) top-(--spacing-md) size-10"
             size="icon-lg"
             variant="ghost"
           >

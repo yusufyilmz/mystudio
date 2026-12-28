@@ -75,8 +75,8 @@ export function ChatTypingIndicator({
         <span className="min-w-0 truncate">
           {label ??
             (users.length === 1
-              ? uiText("nameTyping", "{name} is typing...", { name: users[0] ?? "" })
-              : uiText("countPeopleAreTyping", "{count} people are typing...", {
+              ? uiText("nameTyping", { name: users[0] ?? "" })
+              : uiText("countPeopleAreTyping", {
                   count: users.length,
                 }))}
         </span>

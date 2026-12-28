@@ -66,7 +66,7 @@ export function FolderStack({
         <div className="flex h-10 items-center justify-end">
           <Button
             aria-controls={listId}
-            className="rounded-full"
+            className="rounded-full shadow-sm"
             onClick={() => setSelectedId(null)}
             size="icon-md"
             tooltip={resetLabel}
@@ -180,7 +180,7 @@ export function FolderStackItem({
         className={cn(
           "pointer-events-auto",
           vertical
-            ? "absolute right-0 left-0 h-(--folder-tab-height) transition-[top,inset-inline] duration-[calc(var(--transition-medium)*var(--motion-scale,1))] ease-(--ease-in-out)"
+            ? "absolute right-0 left-0 h-(--folder-tab-height) transition-[top,inset-inline] duration-[calc(var(--transition-medium)*var(--motion-scale,1))] ease-in-out"
             : "flex w-full min-w-0",
         )}
         style={
@@ -202,7 +202,7 @@ export function FolderStackItem({
             active ? "bg-card" : "bg-muted hover:bg-card",
             !vertical && active && "border-b-card",
             active &&
-              "relative before:absolute before:top-1/2 before:-translate-y-1/2 before:h-6 before:start-1 before:w-[3px] before:rounded-full before:bg-primary",
+              "relative before:absolute before:top-1/2 before:-translate-y-1/2 before:h-6 before:inset-s-1 before:w-0.75 before:rounded-full before:bg-primary",
             !vertical && "h-auto min-h-16 px-s sm:px-md py-xs",
           )}
           id={tabId}

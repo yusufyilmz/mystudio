@@ -1,7 +1,7 @@
-import { spawnSync } from "node:child_process";
-
 import { Command, Option } from "commander";
 
+import { childOutput } from "../shared/logger/child-output.ts";
+import { writeJson } from "../shared/logger/log.ts";
 import {
   findSymbol,
   getArtifactSection,
@@ -30,12 +30,19 @@ const modes = {
 type Mode = keyof typeof modes;
 type CommandOptions = LookupOptions & { pretty?: boolean } & Partial<Record<Mode, boolean>>;
 
-/** Indented output for people. jq adds colors when stdout is a terminal. */
-function printPretty(json: string) {
-  const jq = spawnSync("jq", ["."], { input: json, stdio: ["pipe", "inherit", "inherit"] });
-  if (!jq.error) return;
-  process.stdout.write(`${JSON.stringify(JSON.parse(json), null, 2)}\n`);
-  process.stderr.write("jq not found; printed without colors\n");
+function printLookup(stdout: string, pretty?: boolean) {
+  try {
+    const report: unknown = JSON.parse(stdout);
+    const indent =
+      childOutput.pretty ??
+      pretty ??
+      (childOutput.format === "json" && Boolean(process.stdout.isTTY));
+    writeJson(report, { display: childOutput, pretty: indent });
+    return true;
+  } catch {
+    process.stderr.write("Unable to render the lookup JSON report.\n");
+    return false;
+  }
 }
 
 export function makeLookupCommand() {
@@ -65,7 +72,10 @@ export function makeLookupCommand() {
     .option("--limit <number>", "Maximum matches per page", Number, 14)
     .option("--max-tokens <number>", "Total JSON token budget", Number, 4000)
     .option("--cursor <cursor>", "Continue with the same query and filters")
-    .option("--pretty", "Indent the result and color it with jq. --max-tokens counts compact JSON")
+    .option(
+      "--pretty",
+      "Indent and highlight the result in a terminal. --max-tokens counts compact JSON",
+    )
     .addHelpText(
       "after",
       `
@@ -119,8 +129,10 @@ Examples
       }
       const mode = active[0];
       const output = (mode ? modes[mode] : lookupRepository)(query, { ...options, format: "json" });
-      if (output.stdout && pretty) printPretty(output.stdout);
-      else if (output.stdout) process.stdout.write(output.stdout);
+      if (output.stdout && !printLookup(output.stdout, pretty)) {
+        process.exitCode = 1;
+        return;
+      }
       if (output.diagnostic) process.stderr.write(`${output.diagnostic}\n`);
       process.exitCode = output.exitCode;
     });

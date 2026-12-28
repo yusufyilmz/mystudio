@@ -17,7 +17,8 @@
   --platform-orbit: rgb(var(--clr-platform-light-primary-rgb));
 }
 
-:root[data-mode="light"] {
+/* Keep the RGB fallback below the named themes' mode selectors. */
+:root:where([data-mode="light"]) {
   --bg-rgb: var(--clr-platform-light-background-rgb);
   --surface-rgb: var(--clr-platform-light-card-rgb);
   --surface-soft-rgb: var(--clr-platform-light-secondary-rgb);

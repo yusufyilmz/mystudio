@@ -116,7 +116,7 @@ const SidebarShell: FC<SidebarShellProps> = ({
   <aside
     className={cn(
       "border-border bg-background flex h-full shrink-0 flex-col border-r",
-      collapsed ? "w-[60px]" : "w-[280px]",
+      collapsed ? "w-15" : "w-70",
       className,
     )}
     data-testid={dataTestId}

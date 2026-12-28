@@ -56,11 +56,11 @@ function LightboxNav({ index, ids, onMove }: { index: number; ids: string[]; onM
 
   return (
     <nav
-      aria-label={uiText("galleryNavigation", "Gallery navigation")}
+      aria-label={uiText("galleryNavigation")}
       className="col-span-full flex items-center justify-between gap-s px-md pt-sm pb-md sm:contents"
     >
       <Button
-        aria-label={uiText("previousItem", "Previous item")}
+        aria-label={uiText("previousItem")}
         className={cn(
           controlClass,
           "sm:relative sm:col-span-full sm:row-start-1 sm:ml-(--spacing-md) sm:self-center sm:justify-self-start",
@@ -73,7 +73,7 @@ function LightboxNav({ index, ids, onMove }: { index: number; ids: string[]; onM
       </Button>
       <LightboxProgress ids={ids} index={index} />
       <Button
-        aria-label={uiText("nextItem", "Next item")}
+        aria-label={uiText("nextItem")}
         className={cn(
           controlClass,
           "sm:relative sm:col-span-full sm:row-start-1 sm:mr-(--spacing-md) sm:self-center sm:justify-self-end",
@@ -210,7 +210,7 @@ function LightboxPanel({
       <div
         className={cn(
           "relative col-span-full row-start-1 w-full bg-muted",
-          layout === "preview" ? "pt-[4.5rem]" : "aspect-video max-sm:aspect-4/3",
+          layout === "preview" ? "pt-18" : "aspect-video max-sm:aspect-4/3",
         )}
       >
         {layout === "preview" ? (
@@ -232,7 +232,7 @@ function LightboxPanel({
           ) : null}
           <DialogPrimitive.Close asChild>
             <Button
-              aria-label={uiText("close", "Close")}
+              aria-label={uiText("close")}
               className={cn(
                 "absolute top-(--spacing-sm) right-(--spacing-sm) sm:top-(--spacing-md) sm:right-(--spacing-md)",
                 controlClass,
@@ -270,7 +270,7 @@ function LightboxPanel({
           {item.href ? (
             <div className="mt-xs flex min-h-8 justify-center">
               <a className={buttonVariants({ size: "sm", variant: "outline" })} href={item.href}>
-                {item.actionLabel ?? uiText("openFullPage", "Open full page")}
+                {item.actionLabel ?? uiText("openFullPage")}
                 <ArrowUpRight aria-hidden />
               </a>
             </div>

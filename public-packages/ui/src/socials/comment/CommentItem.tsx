@@ -68,14 +68,14 @@ export function CommentItem({
       <Avatar alt="" initials={initials} size="default" src={avatarSrc} />
       <div className="flex min-w-0 flex-1 flex-col gap-xs">
         <div className="flex flex-wrap items-center gap-s">
-          <span className="min-w-0 font-medium text-sm leading-[21px] text-foreground wrap-anywhere">
+          <span className="min-w-0 font-medium text-sm leading-5.25 text-foreground wrap-anywhere">
             {author}
           </span>
-          <span className="text-xs leading-[18px] text-muted-foreground">{time}</span>
+          <span className="text-xs leading-4.5 text-muted-foreground">{time}</span>
         </div>
         <Typography
           as="p"
-          className="text-sm leading-[21px] text-foreground [overflow-wrap:anywhere]"
+          className="text-sm leading-5.25 text-foreground wrap-anywhere"
           variant="inherit"
         >
           {body}
@@ -106,10 +106,10 @@ function CommentItemActions({
   const hasCount = likeCount !== undefined && likeCount > 0;
   const countLabel =
     likeCount === 1
-      ? uiText("likeCount", "{count} like", {
+      ? uiText("likeCount", {
           count: likeCount ?? 0,
         })
-      : uiText("likesCount", "{count} likes", {
+      : uiText("likesCount", {
           count: likeCount ?? 0,
         });
   return (
@@ -126,12 +126,12 @@ function CommentItemActions({
       ) : null}
       {onLike ? (
         <Button
-          aria-label={uiText("like", "Like")}
+          aria-label={uiText("like")}
           aria-pressed={liked}
           className="text-foreground aria-pressed:bg-primary/10 aria-pressed:text-primary transition-colors motion-duration-fast"
           onClick={onLike}
           size="icon-md"
-          tooltip={liked ? uiText("unlike", "Unlike") : uiText("like", "Like")}
+          tooltip={liked ? uiText("unlike") : uiText("like")}
           variant="ghost"
         >
           <ThumbsUp aria-hidden="true" className={liked ? "fill-current" : undefined} />
@@ -142,7 +142,7 @@ function CommentItemActions({
           className="text-foreground"
           onClick={onReply}
           size="icon-md"
-          tooltip={uiText("reply", "Reply")}
+          tooltip={uiText("reply")}
           variant="ghost"
         >
           <Reply aria-hidden="true" />

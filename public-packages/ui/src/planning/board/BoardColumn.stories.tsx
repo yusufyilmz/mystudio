@@ -212,7 +212,7 @@ export const CompactCard: BoardCardStory = {
   args: { layout: "compact", meta: "Source and status", title: "Add calendar filters" },
   decorators: [
     (Story) => (
-      <div className="w-[230px] max-w-full">
+      <div className="w-57.5 max-w-full">
         <Story />
       </div>
     ),
@@ -424,7 +424,7 @@ export const ProjectBoard: BoardColumnStory = {
   ...boardColumnStory,
   render: () => (
     <Board
-      className="max-w-[934px]"
+      className="max-w-233.5"
       heading={{
         description: "Track work from backlog to done.",
         level: 2,
@@ -438,7 +438,7 @@ export const ProjectBoard: BoardColumnStory = {
 export const ColumnsOnly: BoardColumnStory = {
   ...boardColumnStory,
   render: () => (
-    <Board className="max-w-[934px]" label="Project board">
+    <Board className="max-w-233.5" label="Project board">
       {projectColumns}
     </Board>
   ),

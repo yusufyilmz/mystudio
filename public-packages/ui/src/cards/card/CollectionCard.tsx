@@ -41,9 +41,9 @@ export function CollectionCard({
         <div
           className={cn(
             flush
-              ? "aspect-[3/2] [&>[data-slot=media]]:rounded-none"
-              : "aspect-[41/26] rounded-3xl bg-card p-md shadow-lg [&>*]:rounded-2xl [&>*]:overflow-hidden",
-            "w-full overflow-hidden [&>img]:size-full [&>img]:object-cover [&>[data-slot=media]]:size-full [&_[data-slot=media]>img]:size-full [&_[data-slot=media]>img]:rounded-none",
+              ? "aspect-3/2 *:data-[slot=media]:rounded-none"
+              : "aspect-41/26 rounded-3xl bg-card p-md shadow-lg *:rounded-2xl *:overflow-hidden",
+            "w-full overflow-hidden [&>img]:size-full [&>img]:object-cover *:data-[slot=media]:size-full [&_[data-slot=media]>img]:size-full [&_[data-slot=media]>img]:rounded-none",
           )}
           data-slot="collection-media"
         >
@@ -70,7 +70,7 @@ export function CollectionCard({
           <div
             className={cn(
               "text-sm wrap-anywhere text-muted-foreground",
-              !flush && "font-mono leading-[1.5]",
+              !flush && "font-mono leading-normal",
             )}
           >
             {metadata}

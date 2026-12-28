@@ -1,5 +1,8 @@
 import { parseArgs } from "node:util";
 
+import { childOutput } from "../../shared/logger/child-output.ts";
+import { writeCommandReport } from "../../shared/logger/command-report.ts";
+import { executeSkillOperations, previewSkillOperations } from "../skills/management.ts";
 import { clean, inventory, toggle, workspace } from "./inventory.ts";
 import { printReport, report } from "./report.ts";
 import { serve } from "./server.ts";
@@ -45,7 +48,8 @@ export async function run(page: Page, args = process.argv.slice(2)) {
     }
     const { enable, disable, search, filter } = values;
     const specific = [enable, disable, search, filter].some((v) => v !== undefined);
-    const terminal = values.cli || specific;
+    const machine = childOutput.format === "json" || childOutput.format === "ai";
+    const terminal = machine || values.cli || specific;
     if (page === "ai-report" && specific)
       throw new Error("Inventory options apply only to skills and agents.");
     if (terminal && (values.web || values["no-open"]))
@@ -61,12 +65,21 @@ export async function run(page: Page, args = process.argv.slice(2)) {
       await serve(page, ws, days, !values["no-open"]);
       return;
     }
-    console.log(`Devtools · ${page} · ${clean(ws.cwd)}`);
-    if (page === "ai-report") return printReport(await report(ws, days));
+    if (!machine) console.log(`Devtools · ${page} · ${clean(ws.cwd)}`);
+    if (page === "ai-report") {
+      const usage = await report(ws, days);
+      if (!writeCommandReport(usage)) printReport(usage);
+      return;
+    }
     const id = enable ?? disable;
     if (id !== undefined) {
-      const file = toggle(page, ws, id, enable !== undefined);
-      console.log(`${enable ? "Enabled" : "Disabled"} ${clean(file)}. Restart your AI session.`);
+      const file =
+        page === "skills"
+          ? toggleInstalledSkill(ws, id, enable !== undefined)
+          : toggle(page, ws, id, enable !== undefined);
+      const message = `${enable ? "Enabled" : "Disabled"} ${clean(file)}. Restart your AI session.`;
+      if (!writeCommandReport({ enabled: enable !== undefined, message, path: clean(file) }))
+        console.log(message);
       return;
     }
     const rows = inventory(page, ws).filter(
@@ -77,6 +90,18 @@ export async function run(page: Page, args = process.argv.slice(2)) {
             s.toLowerCase().includes(search.toLowerCase()),
           )),
     );
+    if (machine) {
+      writeCommandReport(
+        rows.map((row) => ({
+          ...row,
+          description: clean(row.description),
+          name: clean(row.name),
+          note: clean(row.note),
+          path: clean(row.path),
+        })),
+      );
+      return;
+    }
     console.log(
       `${rows.length} items · Use --disable <id> or --enable <id> to rename a file for all linked tools.`,
     );
@@ -93,4 +118,14 @@ export async function run(page: Page, args = process.argv.slice(2)) {
     console.error(clean(error instanceof Error ? error.message : String(error)));
     process.exitCode = 1;
   }
+}
+
+function toggleInstalledSkill(ws: ReturnType<typeof workspace>, id: string, enabled: boolean) {
+  const operations = previewSkillOperations(ws, [
+    { action: enabled ? "enable" : "disable", by: "id", selector: id },
+  ]);
+  const [result] = executeSkillOperations(ws, operations);
+  if (result?.status !== "changed")
+    throw new Error(result?.message || "Skill already has that state.");
+  return result.path;
 }

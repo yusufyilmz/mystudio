@@ -32,7 +32,7 @@ export function BillingOverview({
                 <p>{usage.description}</p>
                 <progress
                   aria-label={usage.label}
-                  className="h-2 w-full max-w-80 accent-[var(--primary)]"
+                  className="h-2 w-full max-w-80 accent-(--primary)"
                   max={Math.max(1, usage.max)}
                   value={Math.max(0, Math.min(usage.value, usage.max))}
                 />

@@ -18,8 +18,7 @@ export function SkipLink({
   ...props
 }: SkipLinkProps) {
   const uiText = useUiText("skipLink");
-  const children =
-    childrenProp === undefined ? uiText("children", "Skip to content") : childrenProp;
+  const children = childrenProp === undefined ? uiText("children") : childrenProp;
 
   return (
     <a

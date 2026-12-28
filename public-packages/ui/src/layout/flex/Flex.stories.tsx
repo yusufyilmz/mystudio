@@ -140,7 +140,7 @@ export const NarrowCanvas: Story = {
 export const WideCanvas: Story = {
   decorators: [
     (Story) => (
-      <div className="w-full max-w-[960px]">
+      <div className="w-full max-w-240">
         <Story />
       </div>
     ),
@@ -155,7 +155,7 @@ export const ConstrainedToolbar: Story = {
       as="section"
       background="card"
       border="subtle"
-      className="max-w-[22rem]"
+      className="max-w-88"
       gap="sm"
       padding="md"
       radius="lg"

@@ -29,6 +29,11 @@
  * tint-fade the colour a glow fades through, detail the dots, lines or texture.
  */
 [data-background-effect] {
+  /* Unused channels are zero in the design library and must not inherit another artwork. */
+  --background-effect-tint: 0%;
+  --background-effect-tint-soft: 0%;
+  --background-effect-tint-fade: 0%;
+  --background-effect-detail: 0%;
   --background-pattern-dot-spacing: 22px;
   --background-pattern-dot-size: 0.75px;
   --background-pattern-grid-spacing: 32px;
@@ -86,6 +91,10 @@
 }
 
 /* data-background-image: tint strength and loop length per artwork. */
+[data-background-image] {
+  --background-image-duration: 0s;
+}
+
 [data-background-image="topo"] {
   --background-image-opacity: 16%;
   --background-image-duration: 30s;
@@ -117,23 +126,21 @@
 }
 
 /* Keep the artwork's own pitch and tint unless a pattern value is explicitly supplied. */
-@supports (opacity: attr(data-effect-pattern-opacity type(<percentage>))) {
-  [data-background-effect="grid"]:is([data-effect-pattern-size], [data-effect-pattern-size] *) {
-    --background-pattern-grid-spacing: var(--effect-pattern-size);
-  }
-  :is([data-background-effect="aurora"], [data-background-effect="milky-way"]):is(
-    [data-effect-pattern-gap],
-    [data-effect-pattern-gap] *
-  ) {
-    --background-pattern-dot-spacing: var(--effect-pattern-gap);
-  }
-  :is(
-    [data-background-effect="grid"],
-    [data-background-effect="aurora"],
-    [data-background-effect="milky-way"]
-  ):is([data-effect-pattern-opacity], [data-effect-pattern-opacity] *) {
-    --background-effect-detail: var(--effect-pattern-opacity);
-  }
+[data-background-effect="grid"]:is([data-effect-pattern-size], [data-effect-pattern-size] *) {
+  --background-pattern-grid-spacing: var(--effect-pattern-size);
+}
+:is([data-background-effect="aurora"], [data-background-effect="milky-way"]):is(
+  [data-effect-pattern-gap],
+  [data-effect-pattern-gap] *
+) {
+  --background-pattern-dot-spacing: var(--effect-pattern-gap);
+}
+:is(
+  [data-background-effect="grid"],
+  [data-background-effect="aurora"],
+  [data-background-effect="milky-way"]
+):is([data-effect-pattern-opacity], [data-effect-pattern-opacity] *) {
+  --background-effect-detail: var(--effect-pattern-opacity);
 }
 
 /* Resolve derived values on the consuming element so nested overrides take effect. */
@@ -183,12 +190,8 @@
   --text-gradient-duration: 5s;
 }
 
-[data-marquee] {
-  --marquee-duration: 18s;
-}
-
 [data-transition-effect="crossfade"] {
-  --crossfade-duration: 400ms;
+  --crossfade-duration: var(--transition-smooth);
 }
 
 [data-mask="diagonal"] {
@@ -217,5 +220,6 @@
 }
 
 [data-lighting="edge"] {
+  --lighting-falloff: 0%;
   --lighting-strength: 60%;
 }

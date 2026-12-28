@@ -37,7 +37,7 @@ function TemplateCard({
         "grid h-full min-w-0 content-start gap-md rounded-2xl border-border/75 p-sm",
         featured &&
           cover &&
-          "items-center @min-[56rem]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] @min-[56rem]:gap-[3.5rem] @min-[56rem]:pe-xl",
+          "items-center @4xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] @4xl:gap-14 @4xl:pe-xl",
       )}
       interaction="static"
       layout="plain"
@@ -46,8 +46,8 @@ function TemplateCard({
         {cover && (
           <div
             className={cn(
-              "min-w-0 overflow-hidden rounded-xl [&_img]:aspect-[29/15] [&_img]:rounded-none",
-              featured && "[&_img]:aspect-[12/7]",
+              "min-w-0 overflow-hidden rounded-xl [&_img]:aspect-29/15 [&_img]:rounded-none",
+              featured && "[&_img]:aspect-12/7",
             )}
           >
             <Media imageUrl={cover} title={item.title} />
@@ -60,10 +60,7 @@ function TemplateCard({
             </p>
           )}
           <h3
-            className={cn(
-              "m-0 text-2xl font-semibold tracking-tight",
-              featured && "@min-[56rem]:text-4xl",
-            )}
+            className={cn("m-0 text-2xl font-semibold tracking-tight", featured && "@4xl:text-4xl")}
             id={headingId}
           >
             {item.title}
@@ -77,7 +74,7 @@ function TemplateCard({
               {canPreview && (
                 <Button endIcon={<ArrowRight />} href={item.url} variant="ghost">
                   {action?.previewLabel ?? (
-                    <UiText english="Preview" group="showcaseTemplateGallery" message="preview" />
+                    <UiText group="showcaseTemplateGallery" message="preview" />
                   )}
                 </Button>
               )}
@@ -99,7 +96,7 @@ export function ShowcaseTemplateGallery({
   if (!section.items.length) return null;
 
   return (
-    <ul className="m-0 grid min-w-0 list-none gap-lg p-0 @min-[56rem]:grid-cols-2">
+    <ul className="m-0 grid min-w-0 list-none gap-lg p-0 @4xl:grid-cols-2">
       {section.items.map((item, index) => (
         <li className="min-w-0 first:col-span-full" key={item.id}>
           <TemplateCard

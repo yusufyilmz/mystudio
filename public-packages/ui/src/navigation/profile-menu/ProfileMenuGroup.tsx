@@ -20,7 +20,7 @@ export function ProfileMenuGroup({ label, children }: ProfileMenuGroupProps) {
     >
       {label ? (
         <span
-          className="px-2.5 pt-1.5 pb-0.5 text-[length:calc(0.6875rem*var(--text-scale))] font-semibold tracking-[0.06em] text-muted-foreground uppercase"
+          className="px-2.5 pt-1.5 pb-0.5 text-[calc(0.6875rem*var(--text-scale))] font-semibold tracking-[0.06em] text-muted-foreground uppercase"
           id={labelId}
         >
           {label}

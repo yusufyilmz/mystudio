@@ -1,7 +1,14 @@
+import { stripVTControlCharacters } from "node:util";
+
 import type { Command } from "commander";
 
 export interface PresentationOptions {
   pretty?: boolean;
+}
+
+export interface OutputOptions extends PresentationOptions {
+  colorEnabled?: boolean;
+  format?: "text" | "json" | "ai";
 }
 
 export function addPresentationOptions(command: Command): Command {
@@ -22,6 +29,57 @@ export function addPresentationOptions(command: Command): Command {
 
 export function stringifyOutput(value: unknown, pretty = true): string {
   return JSON.stringify(value, null, pretty ? 2 : undefined);
+}
+
+export interface AiFinding {
+  col?: number;
+  column?: number;
+  file?: string;
+  line?: number;
+  message: string;
+  path?: string;
+  rule?: string;
+  severity: "error" | "warning" | "info";
+  suggestion?: string;
+}
+
+function oneLine(text: string) {
+  return stripVTControlCharacters(text)
+    .replace(/[\p{Cc}\u2028\u2029]+/gu, " ")
+    .trim();
+}
+
+/** One concise line per finding, followed by any incomplete checks and the severity counts. */
+export function formatAiFindings(
+  findings: readonly AiFinding[],
+  problems: readonly string[] = [],
+  notes: readonly string[] = [],
+): string {
+  const totals = { error: 0, info: 0, warning: 0 };
+  const lines = findings.map(
+    ({ file, path, line, column, col, severity, rule, message, suggestion }) => {
+      totals[severity]++;
+      const location = file ?? path;
+      const position = location
+        ? [location, line, line === undefined ? undefined : (column ?? col)]
+            .filter((part) => part !== undefined)
+            .join(":")
+        : "";
+      return oneLine(
+        [position, severity, rule && `[${rule}]`, message, suggestion && `-> ${suggestion}`]
+          .filter(Boolean)
+          .join(" "),
+      );
+    },
+  );
+  const errors = `${totals.error} error${totals.error === 1 ? "" : "s"}`;
+  const warnings = `${totals.warning} warning${totals.warning === 1 ? "" : "s"}`;
+  return [
+    ...lines,
+    ...problems.map((problem) => `Incomplete: ${oneLine(problem)}`),
+    ...notes.map(oneLine),
+    `${errors}, ${warnings}, ${totals.info} info`,
+  ].join("\n");
 }
 
 const categories = [

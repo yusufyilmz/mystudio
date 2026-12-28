@@ -24,7 +24,7 @@ type Story = StoryObj<typeof meta>;
 function Demo() {
   const [value, setValue] = useState<PortfolioTheme>();
   return (
-    <div className="max-w-[318px]">
+    <div className="max-w-79.5">
       <ThemePicker allowInherited onValueChange={setValue} title="Portfolio themes" value={value} />
     </div>
   );

@@ -18,15 +18,8 @@ export function PasswordGate({ unlock }: PasswordGateProps) {
   return (
     <Card asChild className={passwordGateStyles.root} interaction="static">
       <div id="admin-content">
-        <h1 className={passwordGateStyles.title}>
-          {uiText("portfolioProtected", "This portfolio is protected")}
-        </h1>
-        <p className={passwordGateStyles.text}>
-          {uiText(
-            "description",
-            "Enter the password shared by its owner to view the portfolio and CV. Access lasts one hour.",
-          )}
-        </p>
+        <h1 className={passwordGateStyles.title}>{uiText("portfolioProtected")}</h1>
+        <p className={passwordGateStyles.text}>{uiText("description")}</p>
         <form
           className={passwordGateStyles.form}
           onSubmit={async (event) => {
@@ -39,9 +32,7 @@ export function PasswordGate({ unlock }: PasswordGateProps) {
               setPassword("");
             } catch (reason) {
               setError(
-                reason instanceof Error
-                  ? reason.message
-                  : uiText("couldNotUnlockPortfolio", "Could not unlock this portfolio."),
+                reason instanceof Error ? reason.message : uiText("couldNotUnlockPortfolio"),
               );
             } finally {
               setBusy(false);
@@ -51,7 +42,7 @@ export function PasswordGate({ unlock }: PasswordGateProps) {
           <Input
             autoComplete="current-password"
             disabled={busy}
-            label={uiText("portfolioPassword", "Portfolio password")}
+            label={uiText("portfolioPassword")}
             maxLength={128}
             onChange={(event) => setPassword(event.target.value)}
             required
@@ -60,9 +51,7 @@ export function PasswordGate({ unlock }: PasswordGateProps) {
           />
           {error && <p role="alert">{error}</p>}
           <Button disabled={busy || !password} type="submit">
-            {busy
-              ? uiText("unlocking", "Unlocking…")
-              : uiText("unlockPortfolio", "Unlock portfolio")}
+            {busy ? uiText("unlocking") : uiText("unlockPortfolio")}
           </Button>
         </form>
       </div>

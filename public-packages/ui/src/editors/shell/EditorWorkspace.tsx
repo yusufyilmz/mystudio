@@ -113,22 +113,22 @@ export function EditorWorkspace({
         {heading}
         <div
           className={cn(
-            "editor-workspace-main [min-width:0] [background:var(--card)] [border:1px_solid_var(--border)] [border-radius:16px]",
+            "editor-workspace-main min-w-0 [background:var(--card)] [border:1px_solid_var(--border)] rounded-[16px]",
             scrollContent ? "min-h-0 flex-1 overflow-y-auto" : "overflow-clip",
           )}
         >
           <div
-            className="editor-workspace-toolbar [display:flex] [gap:16px] [align-items:center] [justify-content:space-between] [min-height:64px] [padding:12px_28px] [scroll-margin-top:4.25rem] [border-bottom:1px_solid_var(--border)] max-[767px]:[flex-wrap:wrap] [padding:16px]"
+            className="editor-workspace-toolbar flex gap-4 items-center justify-between min-h-16 p-[12px_28px] scroll-mt-17 [border-bottom:1px_solid_var(--border)] max-[767px]:flex-wrap p-4"
             ref={toolbar}
           >
             {mobile && (
               <MobileEditorSidebar {...sidebar} onOpenChange={setMobileOpen} open={mobileOpen} />
             )}
-            <p className="editor-breadcrumb [font-size:12px] [color:var(--muted-foreground)] max-[767px]:[display:none]">
+            <p className="editor-breadcrumb text-[12px] [color:var(--muted-foreground)] max-[767px]:hidden">
               {group?.label} / {active}
             </p>
             <SelectField
-              aria-label={uiText("editorSection", "Editor section")}
+              aria-label={uiText("editorSection")}
               className="editor-section-picker hidden flex-1 max-md:flex"
               disabled={disabled}
               onValueChange={navigate}
@@ -153,14 +153,14 @@ export function EditorWorkspace({
                 type="button"
                 variant="outline"
               >
-                {editing ? uiText("backPreview", "Back to preview") : uiText("edit", "Edit")}
+                {editing ? uiText("backPreview") : uiText("edit")}
               </Button>
             )}
           </div>
           {notice}
           <aside
-            aria-label={uiText("draftPreview", "Draft preview")}
-            className="editor-preview-pane [min-width:0] [padding:24px] [background:var(--secondary)] [&_.draft-preview]:[padding:0] [margin:0] [background:transparent] [border:0] [&_.draft-preview_iframe]:[height:65dvh] max-[767px]:[padding:20px_16px]"
+            aria-label={uiText("draftPreview")}
+            className="editor-preview-pane min-w-0 p-6 [background:var(--secondary)] [&_.draft-preview]:p-0 m-0 [background:transparent] [border:0] [&_.draft-preview_iframe]:h-[65dvh] max-[767px]:p-[20px_16px]"
             hidden={editing}
           >
             {preview}
@@ -169,7 +169,7 @@ export function EditorWorkspace({
             <section aria-labelledby={headingId}>
               <header className="editor-section-header px-md pt-md sm:px-lg [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-tight">
                 <h2 id={headingId}>
-                  {uiText("edit", "Edit")} {active}
+                  {uiText("edit")} {active}
                 </h2>
               </header>
               <div className="editor-content-pane min-w-0 p-md sm:px-lg [&_.editor-card]:min-w-0 [&_.editor-card]:rounded-xl [&_.editor-collection-item]:min-w-0 [&_.cv-preferences>h2]:col-span-full [&_.cv-preferences>p]:col-span-full [&_.cv-preferences>p]:max-w-prose">
@@ -186,7 +186,7 @@ export function EditorWorkspace({
                     type="button"
                     variant="outline"
                   >
-                    {uiText("doneEditing", "Done editing")}
+                    {uiText("doneEditing")}
                   </Button>
                 )}
                 {actions}

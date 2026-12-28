@@ -57,8 +57,7 @@ export function CommentComposer({
   placeholder: placeholderProp,
 }: CommentComposerProps) {
   const uiText = useUiText("commentComposer");
-  const placeholder =
-    placeholderProp === undefined ? uiText("writeComment", "Write a comment...") : placeholderProp;
+  const placeholder = placeholderProp === undefined ? uiText("writeComment") : placeholderProp;
 
   const [internalValue, setInternalValue] = useState(defaultValue);
   const isControlled = controlledValue !== undefined;
@@ -93,7 +92,7 @@ export function CommentComposer({
         <Input
           aria-describedby={error ? errorId : undefined}
           aria-invalid={error ? true : undefined}
-          aria-label={uiText("writeAComment", "Write a comment")}
+          aria-label={uiText("writeAComment")}
           className="min-w-0 flex-1"
           name="comment"
           onChange={(event) => setValue(event.target.value)}
@@ -108,7 +107,7 @@ export function CommentComposer({
               disabled={submitting}
               onClick={onAddEmoji}
               size="icon-lg"
-              tooltip={uiText("addEmoji", "Add emoji")}
+              tooltip={uiText("addEmoji")}
               type="button"
               variant="ghost"
             >
@@ -120,7 +119,7 @@ export function CommentComposer({
               disabled={submitting}
               onClick={onAddMedia}
               size="icon-lg"
-              tooltip={uiText("addMedia", "Add media")}
+              tooltip={uiText("addMedia")}
               type="button"
               variant="ghost"
             >
@@ -130,9 +129,9 @@ export function CommentComposer({
           <Button
             disabled={!canSubmit}
             loading={submitting}
-            loadingLabel={uiText("postingComment", "Posting comment")}
+            loadingLabel={uiText("postingComment")}
             size="icon-lg"
-            tooltip={uiText("postComment", "Post comment")}
+            tooltip={uiText("postComment")}
             type="submit"
             variant="ghost"
           >
@@ -143,7 +142,7 @@ export function CommentComposer({
       {error ? (
         <Typography
           as="p"
-          className="px-s pl-[48px] text-sm text-destructive-text"
+          className="px-s pl-12 text-sm text-destructive-text"
           id={errorId}
           role="alert"
           variant="inherit"

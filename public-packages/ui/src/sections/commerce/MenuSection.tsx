@@ -70,7 +70,7 @@ function MenuEditorial({ section, layout, categories = [], availability }: MenuS
       >
         {feature && (
           <Media
-            className="aspect-[4/3] w-full rounded-xl"
+            className="aspect-4/3 w-full rounded-xl"
             imageUrl={feature.imageUrl}
             presentation="cover"
             title={feature.title}

@@ -121,7 +121,7 @@ function HeroPanel({
 function HeroVisual({ centered, visual }: { centered: boolean; visual: ReactNode }) {
   if (!centered || !visual) return visual;
   return (
-    <div className="w-full max-w-[65rem]">
+    <div className="w-full max-w-260">
       <div className="hero-centered-preview">
         <span aria-hidden="true" className="hero-centered-preview-indicators">
           <span />
@@ -189,7 +189,7 @@ function HeroCopy({
           <p
             className={cn(
               "m-0 max-w-[55ch] wrap-anywhere leading-relaxed",
-              cinematic && "max-w-3xl @min-[48rem]:text-lg",
+              cinematic && "max-w-3xl @3xl:text-lg",
               cinematic || imageCover ? "text-white/90" : "text-muted-foreground",
             )}
           >

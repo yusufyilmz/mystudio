@@ -31,8 +31,7 @@ export function EventList({
   className,
 }: EventListProps) {
   const uiText = useUiText("eventList");
-  const emptyLabel =
-    emptyLabelProp === undefined ? uiText("emptyLabel", "No events") : emptyLabelProp;
+  const emptyLabel = emptyLabelProp === undefined ? uiText("emptyLabel") : emptyLabelProp;
 
   return (
     <Card

@@ -120,8 +120,8 @@ export function Header({
         <div
           className={cn(
             "flex min-w-0 items-center gap-xs",
-            centred ? "min-w-fit flex-1" : "shrink-0",
-            onSearch && [hideOnNarrow, "group-has-[[data-search-open]]/header:flex-none"],
+            centred ? "flex-1 md:min-w-fit" : "shrink-0",
+            onSearch && [hideOnNarrow, "group-has-data-search-open/header:flex-none"],
           )}
         >
           {leading}
@@ -131,10 +131,10 @@ export function Header({
         <div
           className={cn(
             "flex min-w-0 items-center gap-xs",
-            "[&_.navigation-menu-item]:text-[length:calc(0.875rem*var(--text-scale))] [&_.navigation-menu-item]:leading-5",
+            "[&_.navigation-menu-item]:text-[calc(0.875rem*var(--text-scale))] [&_.navigation-menu-item]:leading-5",
             "[&_.navigation-menu-item]:font-medium [&_.navigation-menu-item:is([aria-current=page],[data-active=true])]:font-semibold",
             right && "ms-auto",
-            onSearch && "group-has-[[data-search-open]]/header:hidden",
+            onSearch && "group-has-data-search-open/header:hidden",
           )}
           data-slot="header-navigation"
         >
@@ -150,7 +150,7 @@ export function Header({
             !right && "ms-auto",
             centred ? "min-w-fit flex-1" : "shrink-0",
             onSearch &&
-              "group-has-[[data-search-open]]/header:min-w-0 group-has-[[data-search-open]]/header:flex-1",
+              "group-has-data-search-open/header:min-w-0 group-has-data-search-open/header:flex-1",
           )}
           data-slot="header-actions"
         >

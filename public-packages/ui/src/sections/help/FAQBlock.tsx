@@ -109,9 +109,7 @@ function StandardFAQ({
         <div className={classes.list}>
           <SectionAccordion
             items={items}
-            label={
-              typeof title === "string" ? title : uiText("commonQuestions", "Common questions")
-            }
+            label={typeof title === "string" ? title : uiText("commonQuestions")}
           />
         </div>
       )}

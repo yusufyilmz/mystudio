@@ -23,15 +23,17 @@ export function Navigator({
   headingSelector,
 }: NavigatorProps) {
   const uiText = useUiText("navigator");
-  const label = labelProp === undefined ? uiText("pageSections", "Page sections") : labelProp;
+  const label = labelProp === undefined ? uiText("pageSections") : labelProp;
 
+  const defaultEntryTitle = uiText("section");
   const [entries, setEntries] = useState<NavigatorEntry[]>([]);
   const [active, setActive] = useState("");
   useEffect(() => {
     let frame = 0;
     let found: NavigatorEntry[] = [];
     const refresh = () => {
-      found = items ?? discoverEntries({ getFallbackId, headingSelector, selector });
+      found =
+        items ?? discoverEntries({ getFallbackId, headingSelector, selector }, defaultEntryTitle);
       setEntries((previous) =>
         JSON.stringify(previous) === JSON.stringify(found) ? previous : found,
       );
@@ -58,7 +60,7 @@ export function Navigator({
       window.removeEventListener("scroll", update, { capture: true });
       window.removeEventListener("resize", refresh);
     };
-  }, [items, selector, headingSelector, getFallbackId]);
+  }, [items, selector, headingSelector, getFallbackId, defaultEntryTitle]);
   if (entries.length < 2) return null;
   return (
     <nav
@@ -76,9 +78,7 @@ export function Navigator({
           key={entry.id}
         >
           <span className="sr-only">
-            {getItemLabel
-              ? getItemLabel(entry)
-              : uiText("goTitle", "Go to {title}", { title: entry.title })}
+            {getItemLabel ? getItemLabel(entry) : uiText("goTitle", { title: entry.title })}
           </span>
           <span aria-hidden="true" className={styles.marker} />
           <span aria-hidden="true" className={styles.preview}>

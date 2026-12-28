@@ -1,18 +1,13 @@
 import { Command } from "commander";
 
-import { run, scriptManager } from "../shared/cli/run.ts";
+import { run } from "../shared/cli/run.ts";
+import { repoRoot } from "../shared/repository/repository.ts";
+import { auditCommand } from "./security/audit.ts";
 
 new Command("devtools check security")
   .description("Audit dependencies for high and critical vulnerabilities")
   .option("--prod", "Audit production dependencies only")
   .action(({ prod }) => {
-    const manager = scriptManager();
-    const production = manager === "npm" ? "--omit=dev" : "--prod";
-    process.exitCode = run(manager, [
-      "audit",
-      ...(prod ? [production] : []),
-      "--audit-level",
-      "high",
-    ]);
+    process.exitCode = run(...auditCommand(repoRoot, prod));
   })
   .parse();

@@ -35,7 +35,7 @@ export function PostPreview({
     >
       <article>
         {hasMedia && (
-          <div className="min-w-0 self-start bg-muted [&_.work-media]:m-0 [&_.work-media_img]:aspect-[16/10] [&_.work-media_img]:w-full [&_.work-media_img]:rounded-none [&_.work-media_img]:object-cover">
+          <div className="min-w-0 self-start bg-muted [&_.work-media]:m-0 [&_.work-media_img]:aspect-16/10 [&_.work-media_img]:w-full [&_.work-media_img]:rounded-none [&_.work-media_img]:object-cover">
             <ItemMedia item={item} language={language} video={false} />
           </div>
         )}

@@ -24,10 +24,10 @@ const galleryMediaVariants = cva("relative min-h-0 overflow-hidden rounded-t-[in
   defaultVariants: { size: "tile" },
   variants: {
     size: {
-      feature: "aspect-[736/562] grow",
-      phone: "aspect-[335/202]",
-      tile: "aspect-[232/168]",
-      wide: "aspect-[488/299]",
+      feature: "aspect-736/562 grow",
+      phone: "aspect-335/202",
+      tile: "aspect-232/168",
+      wide: "aspect-488/299",
     },
   },
 });

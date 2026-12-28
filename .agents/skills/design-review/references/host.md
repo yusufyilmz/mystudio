@@ -2,19 +2,19 @@
 
 The products are MyStudio and PageForge. Repository rules are in [AGENTS.md](../../../../AGENTS.md).
 
-## DESIGN.md sections
+## Design review references
 
 | Step | Sections |
 | --- | --- |
-| Overview and active plans | [design contract](../../../../DESIGN.md#overview), [owning plan](../../../../DESIGN.md#active-ui-plans), [library index](../../../../DESIGN.md#figma-library) |
-| Scope and reuse | [scope and reuse](../../../../DESIGN.md#scope-and-reuse), [family register](../../../../DESIGN.md#look-up-a-record) |
-| Baseline | [capture the baseline](../../../../DESIGN.md#capture-the-baseline) |
-| Theme bindings | [compare bindings](../../../../DESIGN.md#compare-figma-bindings-with-the-active-theme), [spacing conversions](../../../../DESIGN.md#spacing-conversions), [shared themes](../../../../DESIGN.md#shared-interface-themes-in-figma) |
-| Tokens in code | [tokens and effects](../../../../DESIGN.md#tokens-and-effects-in-code), [additional values](../../../../DESIGN.md#additional-theme-values) |
-| Effects and shadows | [effects in Figma](../../../../DESIGN.md#effects-in-figma), [recipes](../../../../DESIGN.md#effects-and-motion-variables), [shadows](../../../../DESIGN.md#which-components-need-a-shadow) |
-| Interaction and legibility | [verify interaction](../../../../DESIGN.md#verify-interaction-and-motion), [contrast targets](../../../../DESIGN.md#motion-and-interaction-language), [44px mobile preference](../../../../DESIGN.md#responsive-layout-and-density) |
-| Visual checks | [visual verification](../../../../DESIGN.md#visual-verification-and-checks), [acceptance](../../../../DESIGN.md#visual-acceptance-checklist), [theme and state matrix](../../../../DESIGN.md#theme-and-state-matrix) |
-| Library and reports | [library organization](../../../../DESIGN.md#library-organization), [batch report](../../../../DESIGN.md#batch-report), [execution checklist](../../../../DESIGN.md#execution-checklist) |
+| Overview and active plans | [design contract](../../../../DESIGN.md#overview), [owning plan](../../../../docs/designs/ui-review.md#active-ui-plans), [library index](../../../../docs/designs/ui-review.md#figma-library) |
+| Scope and reuse | [scope and reuse](../../../../docs/designs/ui-review.md#scope-and-reuse), [family register](../../../../docs/designs/ui-review.md#look-up-a-record) |
+| Baseline | [capture the baseline](../../../../docs/designs/ui-review.md#capture-the-baseline) |
+| Theme bindings | [compare bindings](../../../../docs/designs/ui-review.md#compare-figma-bindings-with-the-active-theme), [spacing conversions](../../../../docs/designs/theme-reference.md#spacing-conversions), [shared themes](../../../../docs/designs/theme-reference.md#shared-interface-themes-in-figma) |
+| Tokens in code | [tokens and effects](../../../../docs/designs/ui-review.md#tokens-and-effects-in-code), [additional values](../../../../docs/designs/ui-review.md#additional-theme-values) |
+| Effects and shadows | [effects in Figma](../../../../docs/designs/ui-review.md#effects-in-figma), [recipes](../../../../docs/designs/theme-reference.md#effects-and-motion-variables), [shadows](../../../../docs/designs/theme-reference.md#which-components-need-a-shadow) |
+| Interaction and legibility | [verify interaction](../../../../docs/designs/ui-review.md#verify-interaction-and-motion), [contrast targets](../../../../docs/designs/ui-review.md#motion-and-interaction-language), [44px mobile preference](../../../../docs/designs/ui-review.md#responsive-layout-and-density) |
+| Visual checks | [visual verification](../../../../docs/designs/ui-review.md#visual-verification-and-checks), [acceptance](../../../../docs/designs/ui-review.md#visual-acceptance-checklist), [theme and state matrix](../../../../docs/designs/ui-review.md#theme-and-state-matrix) |
+| Library and reports | [library organization](../../../../docs/designs/ui-review.md#library-organization), [batch report](../../../../docs/designs/ui-review.md#batch-report), [execution checklist](../../../../docs/designs/ui-review.md#execution-checklist) |
 
 ## Tools and sources
 

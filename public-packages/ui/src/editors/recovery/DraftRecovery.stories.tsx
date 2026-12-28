@@ -40,7 +40,7 @@ const found: NonNullable<DraftRecoveryState["candidate"]> = {
 
 export const ApprovedStates: StoryObj<typeof meta> = {
   render: () => (
-    <div className="grid w-[450px] max-w-full gap-sm">
+    <div className="grid w-112.5 max-w-full gap-sm">
       {(["checking", "idle", "pending", "saving", "saved", "failed"] as const).map((status) => (
         <DraftRecovery key={status} recovery={{ ...recovery, status }} />
       ))}

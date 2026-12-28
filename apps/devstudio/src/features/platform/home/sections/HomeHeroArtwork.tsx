@@ -49,9 +49,9 @@ export function HomeHeroArtwork() {
     // Beside the copy the artwork outgrows its column on both sides; haze keeps it behind the title.
     <div
       aria-hidden="true"
-      className="pointer-events-none relative isolate mx-auto aspect-square w-[94%] max-w-[34rem] max-sm:ms-0 [--haze:0.5] dark:[--haze:1] @min-[67rem]:mx-0 @min-[67rem]:-ms-[25%] @min-[67rem]:w-[119%] @min-[67rem]:max-w-none"
+      className="pointer-events-none relative isolate mx-auto aspect-square w-[94%] max-w-136 max-sm:ms-0 [--haze:0.5] dark:[--haze:1] @min-[67rem]:mx-0 @min-[67rem]:ms-[-25%] @min-[67rem]:w-[119%] @min-[67rem]:max-w-none"
     >
-      <span className="absolute -inset-[20%] -z-10 rounded-full bg-radial from-primary/35 to-transparent to-70%" />
+      <span className="absolute inset-[-20%] -z-10 rounded-full bg-radial from-primary/35 to-transparent to-70%" />
       {/* The artwork is drawn rising to the right. This shear turns the slope to fall away instead. */}
       <div className="absolute inset-0 skew-y-[10.7deg]">
         {boards.map(({ src, width, height, position, grade, floor }) => (
@@ -65,7 +65,7 @@ export function HomeHeroArtwork() {
               <span
                 className={`absolute inset-x-0 bottom-0 -z-10 h-[9%] origin-center translate-y-[45%] -rotate-[4.5deg] transition-opacity group-hover:opacity-60 ${settle}`}
               >
-                <span className="absolute -inset-x-[5%] top-0 h-[190%] rounded-[50%] bg-black/25 blur-xl dark:bg-black/80" />
+                <span className="absolute inset-x-[-5%] top-0 h-[190%] rounded-[50%] bg-black/25 blur-xl dark:bg-black/80" />
                 <span className="absolute inset-x-[1%] top-[5%] h-[60%] rounded-[50%] bg-black/40 blur-[6px] dark:bg-black" />
               </span>
             )}

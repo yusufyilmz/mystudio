@@ -13,10 +13,15 @@ const skipped = new Set([
   "storybook-static",
 ]);
 const patterns = [
-  /BEGIN (?:RSA |OPENSSH )?PRIVATE KEY/,
+  /BEGIN (?:RSA |OPENSSH |EC |DSA |ENCRYPTED )?PRIVATE KEY/,
   /sk_live_[0-9A-Za-z]+/,
   /AKIA[0-9A-Z]{16}/,
+  /\b(?:npm_[a-zA-Z0-9]{36,}|gh[pousr]_[a-zA-Z0-9]{36,}|github_pat_[a-zA-Z0-9_]{80,})\b/,
 ];
+
+export function hasObviousSecret(text: string) {
+  return patterns.some((pattern) => pattern.test(text));
+}
 
 function walk(dir: string, files: string[], unreadable: string[]): void {
   let entries: fs.Dirent[];
@@ -49,7 +54,7 @@ export function scanWorktree(directory: string) {
       unreadable.push(file);
       continue;
     }
-    if (!patterns.some((pattern) => pattern.test(text))) continue;
+    if (!hasObviousSecret(text)) continue;
     found += 1;
     log.error(`Possible secret: ${path.relative(root, file)}`);
   }

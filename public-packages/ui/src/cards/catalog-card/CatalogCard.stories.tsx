@@ -27,7 +27,7 @@ const coast = (
 const preview = (
   <div aria-hidden className="relative h-40 overflow-hidden rounded-lg">
     {coast}
-    <span className="absolute start-4 top-4 font-serif text-3xl tracking-tight text-teal-950">
+    <span className="absolute inset-s-4 top-4 font-serif text-3xl tracking-tight text-teal-950">
       Solana
     </span>
   </div>
@@ -148,6 +148,28 @@ export const Selected: Story = {
 };
 export const Unavailable: Story = { args: { state: "unavailable" } };
 
+export const MotionDisabled: Story = {
+  args: { primaryAction: undefined },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    const preview = canvas.getByRole("link", { name: "View preview" });
+    await expect(preview).toHaveFocus();
+    const icon = preview.querySelector("span[aria-hidden]");
+    const scope = preview.closest("[data-transition]");
+    if (!icon || !scope) throw new Error("Missing catalog action icon or motion scope");
+    await waitFor(() => expect(getComputedStyle(icon).translate).toBe("0px -2px"));
+    scope.setAttribute("data-transition", "none");
+    await waitFor(() =>
+      expect(["none", "0px", "0px 0px"]).toContain(getComputedStyle(icon).translate),
+    );
+  },
+  render: (args) => (
+    <div data-transition="base">
+      <CatalogItemCard {...args} />
+    </div>
+  ),
+};
+
 export const HoverMedia: Story = {
   args: { hoverMedia: pagePreview },
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -204,6 +226,14 @@ export const SelectionPlayground: Story = {
 };
 
 export const AllVariants: Story = {
+  play: async ({ canvas }) => {
+    for (const card of canvas.getAllByRole("article")) {
+      await expect(getComputedStyle(card).boxShadow).toContain("2px 4px");
+      const content = card.querySelector('[data-slot="card-content"]');
+      if (!content) throw new Error("Missing embedded catalog card content");
+      await expect(getComputedStyle(content).boxShadow).toBe("none");
+    }
+  },
   render: (args) => (
     <VariantGallery
       variants={[

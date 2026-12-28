@@ -40,8 +40,8 @@ export function AgentAvatar({
       className={cn(
         "size-full overflow-visible",
         activity === "thinking" || activity === "writing"
-          ? "[filter:drop-shadow(var(--shadow-md))]"
-          : "[filter:drop-shadow(var(--shadow-sm))]",
+          ? "filter-[drop-shadow(var(--shadow-md))]"
+          : "filter-[drop-shadow(var(--shadow-sm))]",
         className,
       )}
       data-activity={activity}
@@ -64,7 +64,7 @@ export function AgentAvatar({
         <path className={line} d="M9 41h8m54 0h8M11 35v12m66-12v12" strokeWidth={3} />
       )}
       <rect
-        className="fill-[color-mix(in_srgb,var(--primary)_62%,white)] stroke-primary"
+        className="fill-(--agent-body) stroke-primary"
         height="22"
         rx="10"
         strokeWidth={2}
@@ -74,7 +74,7 @@ export function AgentAvatar({
       />
       <path className={line} d="m29 60-7 7M36 74v5m16-5v5" strokeLinecap="round" strokeWidth={4} />
       <rect
-        className="fill-[color-mix(in_srgb,var(--primary)_62%,white)] stroke-primary"
+        className="fill-(--agent-body) stroke-primary"
         height="40"
         rx="17"
         strokeWidth={2}
@@ -82,16 +82,9 @@ export function AgentAvatar({
         x="17"
         y="20"
       />
-      <rect
-        className="fill-[color-mix(in_srgb,var(--primary)_35%,black)]"
-        height="27"
-        rx="11"
-        width="42"
-        x="23"
-        y="27"
-      />
+      <rect className="fill-(--agent-face)" height="27" rx="11" width="42" x="23" y="27" />
       <path
-        className="fill-none stroke-[color-mix(in_srgb,var(--primary)_28%,white)]"
+        className="fill-none stroke-(--agent-eye)"
         d={eyePaths[activity]}
         data-part="eyes"
         strokeLinecap="round"
@@ -117,7 +110,7 @@ export function AgentAvatar({
       )}
       {activity === "error" && (
         <path
-          className="fill-none stroke-[color-mix(in_srgb,var(--primary)_28%,white)]"
+          className="fill-none stroke-(--agent-eye)"
           d="M38 49q6-5 12 0"
           strokeLinecap="round"
           strokeWidth={3}
@@ -125,7 +118,7 @@ export function AgentAvatar({
       )}
       {agent === "studio" && (
         <path
-          className="fill-none stroke-[color-mix(in_srgb,var(--primary)_35%,black)]"
+          className="fill-none stroke-(--agent-face)"
           d="m35 64 4 3-4 3m9 0h8"
           strokeLinecap="round"
           strokeWidth={2}
@@ -133,7 +126,7 @@ export function AgentAvatar({
       )}
       {agent === "portfolio" && (
         <path
-          className="fill-none stroke-[color-mix(in_srgb,var(--primary)_35%,black)]"
+          className="fill-none stroke-(--agent-face)"
           d="M38 64h12m-12 5h8"
           strokeLinecap="round"
           strokeWidth={2}
@@ -141,7 +134,7 @@ export function AgentAvatar({
       )}
       {agent === "fitness" && (
         <path
-          className="fill-none stroke-[color-mix(in_srgb,var(--primary)_35%,black)]"
+          className="fill-none stroke-(--agent-face)"
           d="M33 67h5l3-4 4 8 3-4h7"
           strokeLinecap="round"
           strokeLinejoin="round"

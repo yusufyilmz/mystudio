@@ -19,9 +19,9 @@ export type ThemeModeSwitchProps = {
 };
 
 const modes = [
-  { icon: Monitor, label: "System", value: "system" },
-  { icon: Moon, label: "Dark", value: "dark" },
-  { icon: Sun, label: "Light", value: "light" },
+  { icon: Monitor, value: "system" },
+  { icon: Moon, value: "dark" },
+  { icon: Sun, value: "light" },
 ] as const;
 
 /** Choose whether the interface follows the system, or stays dark or light. */
@@ -37,7 +37,7 @@ export function ThemeModeSwitch({
 
   return (
     <ToggleGroup
-      aria-label={labels?.group ?? uiText("theme", "Theme")}
+      aria-label={labels?.group ?? uiText("theme")}
       className={cn(
         "gap-xs border-0 bg-transparent p-xs shadow-none",
         "[&>button]:size-9 [&>button]:flex-none [&>button]:rounded-lg [&>button]:border-0 [&>button]:px-0 [&>button]:shadow-none [&>button:focus-visible]:outline-solid",
@@ -48,11 +48,11 @@ export function ThemeModeSwitch({
       defaultValue={defaultValue}
       disabled={disabled}
       onValueChange={(next) => onValueChange?.(next as ThemeMode)}
-      options={modes.map(({ icon: Icon, label, value: mode }) => ({
+      options={modes.map(({ icon: Icon, value: mode }) => ({
         label: (
           <>
             <Icon aria-hidden="true" className="size-4" />
-            <span className="sr-only">{labels?.[mode] ?? uiText(mode, label)}</span>
+            <span className="sr-only">{labels?.[mode] ?? uiText(mode)}</span>
           </>
         ),
         value: mode,

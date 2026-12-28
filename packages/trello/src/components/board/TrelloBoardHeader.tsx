@@ -68,7 +68,7 @@ export const TrelloBoardHeader: FC<TrelloBoardHeaderProps> = ({
               value={selectedBoardId}
             >
               <SelectTrigger
-                className="min-w-[10rem] border-white/30 bg-white/20 text-white data-[placeholder]:text-white/70"
+                className="min-w-40 border-white/30 bg-white/20 text-white data-placeholder:text-white/70"
                 size="sm"
               >
                 <SelectValue placeholder="Select board…" />

@@ -87,7 +87,7 @@ export function Sidebar({
             className={cn(
               "absolute z-10 grid size-7 -translate-y-1/2 translate-x-1/2 cursor-pointer place-items-center rounded-full border border-border bg-card text-foreground shadow-md hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring after:absolute after:-inset-1 rtl:-translate-x-1/2",
               header ? "top-16" : "top-6",
-              collapsed && !header ? "-end-2" : "-end-px",
+              collapsed && !header ? "-inset-e-2" : "-inset-e-px",
             )}
             data-slot="sidebar-toggle"
             onClick={toggle}

@@ -1,3 +1,4 @@
+export { defaultUiMessages } from "./default-messages";
 export {
   type LocaleMessages,
   LocaleProvider,

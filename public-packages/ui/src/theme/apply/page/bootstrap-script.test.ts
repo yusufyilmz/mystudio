@@ -105,7 +105,10 @@ describe("theme bootstrap script", () => {
     run();
 
     expect(root().dataset.brand).toBe("copper");
-    expect(JSON.parse(root().dataset.appearanceDefaults ?? "{}")).toEqual({ brand: "cyan" });
+    expect(JSON.parse(root().dataset.appearanceDefaults ?? "{}")).toEqual({
+      accent: null,
+      brand: "cyan",
+    });
   });
 
   it("drops the page's brand when the chosen one sets only the accent", () => {

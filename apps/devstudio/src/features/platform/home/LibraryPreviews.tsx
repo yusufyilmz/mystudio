@@ -152,7 +152,7 @@ export default function LibraryPreviews({
   return (
     <>
       <LibraryPicker
-        className="mt-[40px]"
+        className="mt-10"
         emptyMessage={picker.empty}
         filter={filter}
         filterLabel={picker.filter}

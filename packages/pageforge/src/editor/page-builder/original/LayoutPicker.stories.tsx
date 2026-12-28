@@ -29,14 +29,14 @@ type Story = StoryObj<typeof meta>;
 
 export const Wide: Story = {
   render: (args) => (
-    <div className="w-[652px] max-w-full">
+    <div className="w-163 max-w-full">
       <PageForgeLayoutPicker {...args} />
     </div>
   ),
 };
 export const Compact: Story = {
   render: (args) => (
-    <div className="w-[343px] max-w-full">
+    <div className="w-85.75 max-w-full">
       <PageForgeLayoutPicker {...args} />
     </div>
   ),

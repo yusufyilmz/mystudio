@@ -67,11 +67,11 @@ export const InAScrollingBox: Story = {
 
 const inBox: Story["render"] = (args) => (
   <ScrollDemo>
-    <div className="grid h-[28rem] place-items-center text-muted-foreground">
+    <div className="grid h-112 place-items-center text-muted-foreground">
       Scroll down to the notes
     </div>
     <ScrollMotion {...args} className="mx-lg" data-testid="notes" />
-    <div className="grid h-[32rem] place-items-center">End of the journal</div>
+    <div className="grid h-128 place-items-center">End of the journal</div>
   </ScrollDemo>
 );
 

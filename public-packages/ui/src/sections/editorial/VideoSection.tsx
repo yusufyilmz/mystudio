@@ -25,13 +25,13 @@ function FeaturedVideoReel({
         captions={
           item.captionsUrl
             ? {
-                label: uiText("captions", "Captions"),
+                label: uiText("captions"),
                 language: language ?? "en",
                 src: item.captionsUrl,
               }
             : undefined
         }
-        className="relative aspect-video min-w-0 overflow-hidden rounded-xl bg-muted [&>button]:size-14 @min-[48rem]:[&>button]:size-24"
+        className="relative aspect-video min-w-0 overflow-hidden rounded-xl bg-muted [&>button]:size-14 @3xl:[&>button]:size-24"
         key={item.url}
         poster={item.imageUrl ? { alt: item.title, src: item.imageUrl } : undefined}
         src={item.url}

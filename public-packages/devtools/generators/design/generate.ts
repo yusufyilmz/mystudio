@@ -8,10 +8,12 @@ import { type Block, parseBlocks } from "../../shared/blocks.ts";
 import { read } from "../../shared/filesystem/read-file.ts";
 import { replaceFile } from "../../shared/filesystem/replace-file.ts";
 import { type DesignSettings, readSettings } from "../../shared/settings.ts";
+import { roleEntries } from "./roles.ts";
+import { validateGuide, validateTokens } from "./validate.ts";
 import { loadTokens, type ReadToken, type ThemeData } from "./values.ts";
 
 const file = "design.md";
-const sections = ["colors", "spacing", "rounded"] as const;
+const sections = ["colors", "spacing", "rounded", "typography", "motion"] as const;
 type Section = (typeof sections)[number];
 
 function settingsFor(root: string): DesignSettings {
@@ -23,6 +25,7 @@ function settingsFor(root: string): DesignSettings {
 
 /** A theme adds its name as a suffix; the unnamed theme uses the CSS name alone. */
 function entries(design: DesignSettings, section: Section, token: ReadToken) {
+  if (section === "typography" || section === "motion") return roleEntries(design, section, token);
   const names = design[section] ?? [];
   const value = (theme: ThemeData, label: string, property: string) => {
     const found = token(theme, property);
@@ -80,11 +83,7 @@ function validate(header: string) {
     );
   }
   if (!object(data)) throw new Error("The DESIGN.md header must be a YAML map.");
-  for (const [, group = "", name = ""] of header.matchAll(/\{([a-z]+)\.([\w-]+)\}/g)) {
-    const values = data[group];
-    if (!object(values) || !(name in values))
-      throw new Error(`The DESIGN.md header refers to missing {${group}.${name}}.`);
-  }
+  return validateTokens(data);
 }
 
 export async function generateDesign(options: { check?: boolean; dryRun?: boolean; root: string }) {
@@ -95,14 +94,16 @@ export async function generateDesign(options: { check?: boolean; dryRun?: boolea
   if (!parts) throw new Error("DESIGN.md needs a YAML header between two --- lines.");
   const [, start = "", header = "", rest = ""] = parts;
   const token = await loadTokens([design.css].flat().map((file) => resolve(root, file)));
-  const blocks = sections
-    .filter((section) => design[section]?.length)
-    .map((section) => block(section, entries(design, section, token)));
+  const blocks = sections.flatMap((section) => {
+    const lines = entries(design, section, token);
+    return lines.length ? [block(section, lines)] : [];
+  });
   const next = fill(header, blocks);
-  validate(next);
+  const warnings = validate(next);
   const output = `${start}${next}${rest}`;
+  warnings.push(...validateGuide(rest.slice(4), output, design));
   const changed = output !== previous;
   if (changed && !options.check && !options.dryRun)
     replaceFile(root, "DESIGN.md", previous, output);
-  return { changed, output };
+  return { changed, output, warnings };
 }

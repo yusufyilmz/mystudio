@@ -2,51 +2,58 @@
 
 ## When to read
 
-Use this index when the owning guide is unclear. For a known Markdown link with a fragment, read the matching heading through its subsections. For an unknown topic, search sections from the repository root:
+Use this index when the owning guide is unclear.
 
-```sh
-pnpm --silent lookup "where code goes" --limit 1 --max-tokens 1000
-```
-
-Open the matching source when editing it. For Figma inventory data, use the [record lookup](../DESIGN.md#look-up-a-record).
+| I want to… | Start here |
+| --- | --- |
+| Run an app locally | [Start locally](../README.md#start-locally) and [select the app’s database](../README.md#local-database-commands) |
+| Build a page | [Choose the layout](designs/page-layout.md#layout-ownership), then [find a shared component](../.agents/skills/using-mystudio-ui/references/CATALOG.md#component-index) |
+| Use `@mystudio/ui` in an app | [Install the package](../public-packages/ui/docs/npm.md), [load CSS](../public-packages/ui/docs/styling.md) and [wire up controls](../public-packages/ui/README.md) |
+| Change a shared component, theme or effect | [UI package guide](../public-packages/ui/docs/README.md) |
+| Review a design against Figma | [Design rules](designs/ui-review.md#ui-review) and [Storybook checks](../public-packages/ui/docs/storybook.md) |
+| Find a design decision or audit result | [Design registers](designs/README.md) |
+| Check whether a feature is available | [Feature availability](features.md#availability) and [Studio guides](dev-studio/README.md) |
 
 ## Hubs
 
-- [Placement conventions](conventions.md#where-code-goes) for a new file, [workspace ownership](architecture.md#workspace-ownership) for a package move, [enforced boundaries](architecture.md#enforced-workspace-boundaries) for a dependency change.
-- [Feature availability](features.md#availability) for product claims, [Studio guides](dev-studio/README.md) for implementation details.
-- [Focused tests](testing.md#focused-runs), [CI jobs](testing.md#parallel-ci-jobs), [deployments](deployments.md), [logging and monitoring](observability.md).
-- [Evidence records](evidence/README.md) for dated rollout and handoff notes.
-- [Reference records](reference/README.md) for ownership and access decisions, [design registers](designs/README.md) for UI plans.
-- [Design and Figma](../DESIGN.md#figma-library), [Trello integration](../packages/trello/README.md).
+- **Code ownership** — [Where code goes](conventions.md#where-code-goes), [workspace ownership](architecture.md#workspace-ownership) and [dependency boundaries](architecture.md#enforced-workspace-boundaries).
+- **Testing** — [Focused runs](testing.md#focused-runs), [manual workflows](#current-studio-workflows) and [CI jobs](testing.md#parallel-ci-jobs).
+- **Operations** — [Deployments](deployments.md), [logging and monitoring](observability.md) and [rollout evidence](evidence/README.md).
+
+To search by topic, run `pnpm --silent lookup "where code goes" --limit 1 --max-tokens 1000` from the repository root. For a Figma node or variable, use the [record lookup](designs/ui-review.md#look-up-a-record).
 
 ## App guides
 
-- [Mystudio](dev-studio/README.md) covers Studio, portfolios and PageForge.
-- [Local database commands](../README.md#local-database-commands) selects the Supabase project for each app.
+The [Studio index](dev-studio/README.md) covers the editor, portfolios and PageForge. For shared infrastructure, see [package integration](reference/shared-packages.md) and [Trello](../packages/trello/README.md).
 
 ## Features
 
-The Studio index groups [accounts and editing](dev-studio/README.md#accounts-and-editing), [sections and CV](dev-studio/README.md#sections-and-cv), and [premium, billing and assistants](dev-studio/README.md#premium-billing-and-assistants).
+| Task | Guide |
+| --- | --- |
+| Work on a Studio feature | [Accounts and editing](dev-studio/README.md#accounts-and-editing) · [Sections and CV](dev-studio/README.md#sections-and-cv) · [AI composer and design](dev-studio/README.md#ai-composer-and-design) · [Premium, billing and assistants](dev-studio/README.md#premium-billing-and-assistants) |
+| Arrange a page | [Combine columns](../packages/pageforge/README.md#arrange-sections-in-page-builder) · [Full-width hero](../packages/pageforge/README.md#build-a-full-width-hero) · [Desktop and phone checks](testing/manual-testing.md#pageforge-grouped-layout) |
+| Change a section | [Section builder](../packages/pageforge/README.md#section-builder-reference) · [Section contract](../packages/pageforge/docs/section-contract.md) · [Family inventory](../packages/pageforge/docs/section-builder-inventory.md) |
+| Review server access and publishing | [PageForge release boundaries](reference/pageforge-release-boundaries.md) · [Historical portfolio RLS review](reference/portfolio-table-rls-review.md) |
 
 ## Current Studio workflows
 
-The [manual testing guide](testing/manual-testing.md#contents) holds one checklist per feature. Read the [shared prerequisites](testing/manual-testing.md#before-you-start) and the target feature. For example, this prints the complete localization checklist, including its evidence and nested headings:
+Read the [shared prerequisites](testing/manual-testing.md#before-you-start), then pick a [feature checklist](testing/manual-testing.md#contents). Use the [template](testing/manual-testing.md#template) when adding a workflow.
+
+To print a single checklist with its nested steps and evidence, replace `i18n` with the feature heading.
 
 ```sh
 awk -v topic='i18n' '/^## / { if (show) exit; show = ($0 == "## " topic) } show' docs/testing/manual-testing.md
 ```
 
-For another feature, substitute its heading, such as `onboarding`, `job-hunter` or `scheduled-publication`. Find matching headings with `rg -n '^## .*publication' docs/testing/manual-testing.md`. When authoring a checklist, also read the [template](testing/manual-testing.md#template).
-
 ## Reference
 
-| Task | Start here |
-| --- | --- |
-| Install UI or customize a control | [UI guide](../public-packages/ui/README.md) · [Styles and themes](../public-packages/ui/docs/styling.md) · [Component index](../.agents/skills/using-mystudio-ui/references/CATALOG.md#component-index) |
-| Design a screen or check an effect | [Design rules](../DESIGN.md) · [Figma library](../DESIGN.md#figma-library) · [Storybook and Code Connect](../public-packages/ui/docs/storybook.md) |
-| Arrange a page | [Move sections and combine columns](../packages/pageforge/README.md#arrange-sections-in-page-builder) · [Full-width hero](../packages/pageforge/README.md#build-a-full-width-hero) · [Desktop and phone checks](testing/manual-testing.md#pageforge-grouped-layout) |
-| Change a section | [PageForge guide](../packages/pageforge/README.md#section-builder-reference) · [Section contract](../packages/pageforge/docs/section-contract.md) · [Family inventory](../packages/pageforge/docs/section-builder-inventory.md) |
-| Connect an app to shared services | [Shared packages in Mystudio](reference/shared-packages.md) |
-| Review server access and publishing | [PageForge release boundaries](reference/pageforge-release-boundaries.md) · [Historical portfolio RLS review](reference/portfolio-table-rls-review.md) |
+Keep each instruction in one place. Link to it from the other guides.
 
-Keep package setup and implementation guides beside their code. Use `docs/reference` for decisions spanning apps and packages. [DESIGN.md](../DESIGN.md#ui-review) covers design reviews. The UI package owns the [Figma family register](../public-packages/ui/docs/figma/ui-migration-register.csv).
+| If the change affects… | Update |
+| --- | --- |
+| What a screen should look like across apps | [Design guidance](../DESIGN.md) |
+| How to use, implement or test a package | The package’s README and docs, for example [shared UI](../public-packages/ui/docs/README.md) |
+| A decision spanning apps and packages | [Reference records](reference/README.md) for integration or access, [design registers](designs/README.md) for layout or design audits |
+| What a reviewer observed on a specific date | [Evidence records](evidence/README.md) or the relevant [design audit evidence](designs/ui-theme-audit-plan.md#december-audit-findings) |
+
+After changing guides, run `pnpm check:links` and `pnpm check:docs` from the repository root.

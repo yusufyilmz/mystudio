@@ -44,7 +44,7 @@ export function LinesField({
   onChange: (lines: string[]) => void;
 }) {
   const uiText = useUiText("portfolioFields");
-  const hint = hintProp === undefined ? uiText("hint", "One item per line.") : hintProp;
+  const hint = hintProp === undefined ? uiText("hint") : hintProp;
 
   return (
     <EditorField

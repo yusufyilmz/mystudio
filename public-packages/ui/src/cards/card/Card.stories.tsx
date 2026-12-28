@@ -91,7 +91,7 @@ const groups = {
   allowOverflow: toggle((allowOverflow) => (
     <div className="p-md">
       <Card allowOverflow={allowOverflow} pattern="dots" title={projectTitle}>
-        <span className="absolute -end-3 -top-3 rounded-full bg-primary px-sm py-xs text-primary-foreground">
+        <span className="absolute -inset-e-3 -top-3 rounded-full bg-primary px-sm py-xs text-primary-foreground">
           New
         </span>
         {project.children}

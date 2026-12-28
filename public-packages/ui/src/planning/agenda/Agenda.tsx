@@ -66,12 +66,8 @@ export function Agenda({
   ...props
 }: AgendaProps) {
   const uiText = useUiText("agenda");
-  const emptyLabel =
-    emptyLabelProp === undefined
-      ? uiText("emptyLabel", "Your day is clear. Add an event when you need it.")
-      : emptyLabelProp;
-  const emptyTitle =
-    emptyTitleProp === undefined ? uiText("emptyTitle", "Nothing planned") : emptyTitleProp;
+  const emptyLabel = emptyLabelProp === undefined ? uiText("emptyLabel") : emptyLabelProp;
+  const emptyTitle = emptyTitleProp === undefined ? uiText("emptyTitle") : emptyTitleProp;
 
   const compact = layout === "compact";
   return (
@@ -90,19 +86,17 @@ export function Agenda({
             <Button
               onClick={onNewEvent}
               size={compact ? "icon-lg" : "lg"}
-              tooltip={uiText("newEvent", "New event")}
+              tooltip={uiText("newEvent")}
             >
               <Plus aria-hidden />
-              {compact ? null : uiText("newEvent", "New event")}
+              {compact ? null : uiText("newEvent")}
             </Button>
           ) : null}
         </header>
         {entries.length === 0 ? (
           <ViewState
             actions={
-              onNewEvent ? (
-                <Button onClick={onNewEvent}>{uiText("addEvent", "Add event")}</Button>
-              ) : undefined
+              onNewEvent ? <Button onClick={onNewEvent}>{uiText("addEvent")}</Button> : undefined
             }
             description={emptyLabel}
             icon={<CalendarDays />}
@@ -133,7 +127,7 @@ export function Agenda({
             <span className="text-xs text-muted-foreground">{timezone}</span>
             {onViewCalendar ? (
               <Button className="h-10" onClick={onViewCalendar} variant="ghost">
-                {uiText("viewCalendar", "View calendar")}
+                {uiText("viewCalendar")}
               </Button>
             ) : null}
           </footer>

@@ -19,7 +19,7 @@ function FeaturedPortfolio({ locale }: { locale: Locale }) {
   const { href, profile, category } = examples[0];
   const copy = homeCopy[locale];
   return (
-    <div className="relative isolate mx-auto w-full max-w-[34rem]">
+    <div className="relative isolate mx-auto w-full max-w-136">
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-10 m-auto aspect-square w-[98%] rounded-full border border-primary/30 ring-1 ring-primary/10 ring-offset-[2rem] ring-offset-transparent"
@@ -96,7 +96,7 @@ function Gallery({ locale }: { locale: Locale }) {
   return (
     <section
       aria-labelledby="gallery-title"
-      className="mx-auto max-w-[80rem] scroll-mt-8 px-4 py-14 sm:px-6 lg:px-10 lg:py-20"
+      className="mx-auto max-w-7xl scroll-mt-8 px-4 py-14 sm:px-6 lg:px-10 lg:py-20"
       id="examples"
     >
       <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl" id="gallery-title">
@@ -155,7 +155,7 @@ export function Home({ locale }: { locale: Locale }) {
         gradient="platform"
         radius="none"
       >
-        <div className="mx-auto grid max-w-[80rem] items-center gap-16 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1.15fr_1fr] lg:gap-10 lg:px-10 lg:py-32">
+        <div className="mx-auto grid max-w-7xl items-center gap-16 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1.15fr_1fr] lg:gap-10 lg:px-10 lg:py-32">
           <div className="min-w-0">
             <PageHeading
               actions={

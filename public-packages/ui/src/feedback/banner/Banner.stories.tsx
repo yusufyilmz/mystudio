@@ -27,7 +27,9 @@ export const Warning: Story = {
   args: { children: "Your preview expires in five minutes.", tone: "warning" },
   play: async ({ canvasElement }) => {
     const warning = canvasElement.querySelector('[data-tone="warning"]');
+    if (!warning) throw new Error("Missing warning banner");
     await expect(warning).toBeVisible();
+    await expect(getComputedStyle(warning).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
     await expect(warning).not.toHaveAttribute("role");
   },
 };

@@ -9,6 +9,7 @@ async function generate(options: Parameters<typeof generateDesign>[0]) {
   if (!options.root.trim() || (options.check && options.dryRun))
     throw new Error("Provide a root directory and at most one of --check or --dry-run.");
   const result = await generateDesign(options);
+  for (const warning of result.warnings) console.warn(warning);
   if (options.dryRun) process.stdout.write(result.output);
   else if (options.check && result.changed) {
     process.stderr.write("DESIGN.md values are out of date. Rerun without --check.\n");
@@ -18,7 +19,7 @@ async function generate(options: Parameters<typeof generateDesign>[0]) {
 
 try {
   await new Command("devtools generate design")
-    .description("Fill the value blocks in DESIGN.md from the project CSS.")
+    .description("Generate design tokens and validate DESIGN.md.")
     .option("--root <path>", "Project root", repoRoot)
     .option("--dry-run", "Print the proposed file without writing")
     .option("--check", "Report stale values without writing (exit 1)")

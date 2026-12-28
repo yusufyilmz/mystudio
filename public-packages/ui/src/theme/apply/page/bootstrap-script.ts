@@ -73,7 +73,10 @@ export function themeBootstrapScript({
       const value = Object.hasOwn(aliases[key] ?? {}, saved) ? aliases[key][saved] : saved;
       if (!options[key].includes(value)) continue;
       if (key === "theme") {
-        if (root.dataset.theme) root.dataset.theme = value;
+        if (root.dataset.theme) {
+          defaults.theme = root.getAttribute("data-theme");
+          root.dataset.theme = value;
+        }
         continue;
       }
       if (key === "brand") {
@@ -85,6 +88,7 @@ export function themeBootstrapScript({
           root.dataset.brand = value;
           continue;
         }
+        if (!Object.hasOwn(defaults, "accent")) defaults.accent = root.getAttribute("data-accent");
         root.dataset.accent = value;
         if (root.dataset.theme) root.dataset.brand = value;
         continue;

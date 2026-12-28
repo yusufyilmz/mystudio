@@ -28,7 +28,7 @@ function LegalReading({ section, language }: SectionProps) {
   return (
     <SectionFrame
       className={cn(
-        "legal-reading min-w-0 scroll-mt-24 py-xl @min-[64rem]:py-2xl",
+        "legal-reading min-w-0 scroll-mt-24 py-xl @5xl:py-2xl",
         alignment === "center" &&
           "[&_.section-frame-heading]:text-center [&_.section-frame-heading_p]:mx-auto",
         alignment === "right" &&
@@ -37,7 +37,7 @@ function LegalReading({ section, language }: SectionProps) {
       context="composed"
       heading={
         <SectionHeading
-          className="@min-[40rem]/legal:[&_[data-heading-size]]:text-6xl"
+          className="@min-[40rem]/legal:**:data-heading-size:text-6xl"
           description={section.options?.description}
           id={headingId}
           level={2}

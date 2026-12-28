@@ -52,17 +52,17 @@ export function EditorSidebar(props: SidebarProps) {
   const uiText = useUiText("editorSidebar");
 
   const { open, onOpenChange, sectionListId, username } = props;
-  const name = username || uiText("draft", "Your draft");
+  const name = username || uiText("draft");
   return (
-    <div className={open ? "w-[232px] shrink-0" : "w-[64px] shrink-0"}>
+    <div className={open ? "w-58 shrink-0" : "w-16 shrink-0"}>
       <nav
-        aria-label={uiText("editorSections", "Editor sections")}
-        className="sticky top-[var(--studio-masthead-height,0px)] z-20 h-[calc(100dvh-var(--studio-masthead-height,0px))] w-full"
+        aria-label={uiText("editorSections")}
+        className="sticky top-(--studio-masthead-height,0px) z-20 h-[calc(100dvh-var(--studio-masthead-height,0px))] w-full"
         data-slot="sidebar-container"
         id={sectionListId}
       >
         <Sidebar
-          aria-label={uiText("portfolioDraft", "Portfolio draft")}
+          aria-label={uiText("portfolioDraft")}
           className="w-full"
           data-collapsible={open ? undefined : "icon"}
           footer={
@@ -73,7 +73,7 @@ export function EditorSidebar(props: SidebarProps) {
               {open && (
                 <div className="grid min-w-0 text-xs">
                   <span className="truncate font-medium">{name}</span>
-                  {uiText("portfolioDraft", "Portfolio draft")}
+                  {uiText("portfolioDraft")}
                 </div>
               )}
             </div>
@@ -82,7 +82,7 @@ export function EditorSidebar(props: SidebarProps) {
             <>
               {open && (
                 <div className="grid min-w-0 flex-1 text-sm font-medium">
-                  {uiText("portfolio", "Your portfolio")}
+                  {uiText("portfolio")}
                   <span className="truncate text-xs font-normal">{name}</span>
                 </div>
               )}
@@ -91,11 +91,7 @@ export function EditorSidebar(props: SidebarProps) {
                 aria-expanded={open}
                 onClick={() => onOpenChange(!open)}
                 size="icon-lg"
-                tooltip={
-                  open
-                    ? uiText("collapseSidebar", "Collapse sidebar")
-                    : uiText("expandSidebar", "Expand sidebar")
-                }
+                tooltip={open ? uiText("collapseSidebar") : uiText("expandSidebar")}
                 variant="ghost"
               >
                 <PanelLeft aria-hidden="true" />
@@ -117,16 +113,16 @@ export function MobileEditorSidebar(props: SidebarProps) {
   return (
     <Sheet onOpenChange={props.onOpenChange} open={props.open}>
       <SheetTrigger asChild>
-        <Button size="icon-lg" tooltip={uiText("expandSidebar", "Expand sidebar")} variant="ghost">
+        <Button size="icon-lg" tooltip={uiText("expandSidebar")} variant="ghost">
           <PanelLeft aria-hidden="true" />
         </Button>
       </SheetTrigger>
       <SheetContent
-        description={props.username || uiText("draft", "Your draft")}
+        description={props.username || uiText("draft")}
         side="left"
-        title={uiText("portfolio", "Your portfolio")}
+        title={uiText("portfolio")}
       >
-        <nav aria-label={uiText("editorSections", "Editor sections")} id={props.sectionListId}>
+        <nav aria-label={uiText("editorSections")} id={props.sectionListId}>
           <Sections {...props} />
         </nav>
       </SheetContent>

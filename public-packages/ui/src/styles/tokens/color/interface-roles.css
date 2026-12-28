@@ -1,3 +1,10 @@
+/* Resolve the assistant palette on the SVG so a local companion accent also recolors it. */
+:where([data-slot="agent-avatar"]) {
+  --agent-body: color-mix(in srgb, var(--primary) 62%, white);
+  --agent-eye: color-mix(in srgb, var(--primary) 28%, white);
+  --agent-face: color-mix(in srgb, var(--primary) 35%, black);
+}
+
 /* These public roles belong to the two extended palettes. Keep them independent of brand overrides. */
 
 [data-mode]:is([data-theme="winter"], [data-theme="royal-indigo"]) {

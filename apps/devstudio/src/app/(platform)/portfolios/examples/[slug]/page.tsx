@@ -42,7 +42,7 @@ export default async function ExamplePage({ params }: Props) {
     <>
       <aside
         aria-label="Example portfolio"
-        className="[display:flex] [flex-wrap:wrap] [gap:0.75rem] [justify-content:space-between] [padding:1rem_5%] [font-size:0.8rem] [color:var(--foreground)] [background:var(--card)] [border-bottom:1px_solid_var(--border)] [&_a]:[color:inherit] [text-decoration:underline] [text-underline-offset:4px]"
+        className="flex flex-wrap gap-3 justify-between p-[1rem_5%] text-[0.8rem] [color:var(--foreground)] [background:var(--card)] [border-bottom:1px_solid_var(--border)] [&_a]:text-inherit [text-decoration:underline] underline-offset-4"
       >
         <a href="/#examples">← All examples</a>
         <span>Fictional portfolio · Sample work and CV</span>

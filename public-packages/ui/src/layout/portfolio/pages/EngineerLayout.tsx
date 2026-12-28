@@ -54,7 +54,7 @@ export function EngineerLayout({
           />
           {ownerLink}
           <div
-            className="portfolio-main [width:100%] [overflow:clip] [&[data-featured]_.section-heading_h2]:[font-weight:650]"
+            className="portfolio-main w-full overflow-clip [&[data-featured]_.section-heading_h2]:font-[650]"
             data-featured={featured || undefined}
             id="main-content"
             tabIndex={-1}

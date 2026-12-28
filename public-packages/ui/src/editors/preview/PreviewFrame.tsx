@@ -36,7 +36,7 @@ export function PreviewFrame({
     <div
       className={cn(
         "grid w-full min-w-0 overflow-hidden rounded-lg border border-border bg-card text-card-foreground shadow-lg",
-        device === "phone" && "mx-auto max-w-[380px]",
+        device === "phone" && "mx-auto max-w-95",
         className,
       )}
       data-device={device}
@@ -53,7 +53,7 @@ export function PreviewFrame({
           {address}
         </span>
         <Badge variant={mode === "draft" ? "outline" : "secondary"}>
-          {mode === "draft" ? uiText("privateDraft", "Private draft") : uiText("live", "Live")}
+          {mode === "draft" ? uiText("privateDraft") : uiText("live")}
         </Badge>
       </div>
       <div className="@container grid min-w-0 content-start gap-sm bg-background p-sm">
@@ -69,7 +69,7 @@ export function PreviewFrame({
           )}
           {onOpenPreview && (
             <Button onClick={onOpenPreview} size="sm" type="button" variant="outline">
-              {uiText("openPreview", "Open preview")}
+              {uiText("openPreview")}
             </Button>
           )}
         </footer>

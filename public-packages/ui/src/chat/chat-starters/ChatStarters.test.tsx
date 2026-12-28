@@ -51,6 +51,18 @@ describe("ChatStarters", () => {
     ).toBe("false");
   });
 
+  it("uses the shared shadow levels on the starter buttons without elevating the group", () => {
+    render(<ChatStarters starters={starters} value="Refine my summary" />);
+
+    expect(screen.getByRole("region").className).not.toContain("shadow-");
+    const selected = screen.getByRole("button", { name: /Refine my summary/ });
+    const idle = screen.getByRole("button", { name: /Polish project copy/ });
+    expect(selected.classList.contains("shadow-md")).toBe(true);
+    expect(idle.classList.contains("shadow-sm")).toBe(true);
+    expect(idle.classList.contains("enabled:hover:shadow-md")).toBe(true);
+    expect(idle.classList.contains("enabled:active:shadow-xs")).toBe(true);
+  });
+
   it("renders nothing without starters", () => {
     const { container } = render(<ChatStarters starters={[]} />);
     expect(container.innerHTML).toBe("");

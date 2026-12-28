@@ -20,7 +20,7 @@ export function sectionPresentationClassName(
 }
 
 const compositionLayout = {
-  cta: "text-center [&_a]:mt-4 [&_a]:inline-flex [&_a]:rounded-lg [&_a]:bg-primary [&_a]:px-5 [&_a]:py-3 [&_a]:font-semibold [&_a]:text-[#08111f]",
+  cta: "text-center [&_a]:mt-4 [&_a]:inline-flex [&_a]:rounded-lg [&_a]:bg-primary [&_a]:px-5 [&_a]:py-3 [&_a]:font-semibold [&_a]:text-primary-foreground",
   statistics: "[&_h3]:text-[clamp(2rem,5vw,3.5rem)] [&_h3]:text-primary",
 } as const;
 

@@ -134,7 +134,7 @@ export const CollectionPhone: Story = {
     await expect(canvas.getByRole("img", { name: "Stoneware cup" })).toBeVisible();
   },
   render: (args) => (
-    <div className="@container/placement mx-auto w-full max-w-[375px]" data-testid="phone">
+    <div className="@container/placement mx-auto w-full max-w-93.75" data-testid="phone">
       <ComposedSection {...args} />
     </div>
   ),

@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
 import process from "node:process";
-import { format } from "node:util";
+import { format, stripVTControlCharacters } from "node:util";
+
+import { childOutput } from "./child-output.ts";
+import { colorizeJson } from "./json-color.ts";
+import type { OutputOptions } from "./presentation.ts";
 
 const RESET = "\x1b[0m";
 const colors = {
@@ -24,19 +28,17 @@ export type CliColorKey = keyof typeof colors;
 export type CliColor = CliColorKey | (string & {});
 export type CliStream = { isTTY?: boolean; write: (text: string) => unknown };
 export type CliLogLevel = "log" | "info" | "debug" | "warn" | "error";
-export type CliLoggerOptions = {
+export type CliLoggerOptions = OutputOptions & {
   message?: string;
   category?: string;
   color?: CliColor;
   stream?: CliStream;
   once?: boolean;
-  pretty?: boolean;
-  colorEnabled?: boolean;
   [key: string]: unknown;
 };
 export type CliLoggerConfig = Pick<
   CliLoggerOptions,
-  "category" | "color" | "stream" | "once" | "pretty" | "colorEnabled"
+  "category" | "color" | "stream" | "once" | keyof OutputOptions
 >;
 export type CliLogMethod = {
   (options: CliLoggerOptions): void;
@@ -44,11 +46,16 @@ export type CliLogMethod = {
 };
 
 /** NO_COLOR wins; FORCE_COLOR=0 disables colors. Explicit settings win over TTY detection. */
-export function supportsColor(stream: CliStream = process.stdout, override?: boolean): boolean {
-  if (process.env.NO_COLOR !== undefined) return false;
+export function supportsColor(
+  stream: CliStream = process.stdout,
+  override?: boolean,
+  mode?: OutputOptions["format"],
+): boolean {
+  if (mode === "ai" || process.env.NO_COLOR !== undefined) return false;
   if (override !== undefined) return override;
-  if (process.env.FORCE_COLOR !== undefined) return process.env.FORCE_COLOR !== "0";
-  return process.env.TERM !== "dumb" && Boolean(stream.isTTY);
+  if (process.env.FORCE_COLOR === "0" || process.env.TERM === "dumb") return false;
+  if (mode === "json" && !stream.isTTY) return false;
+  return process.env.FORCE_COLOR !== undefined || Boolean(stream.isTTY);
 }
 export function logLine(text: string, color: CliColor, enabled = supportsColor()): string {
   if (!enabled) return text;
@@ -133,7 +140,14 @@ function normalize(input: unknown, args: unknown[], base: CliLoggerConfig): CliL
   return {
     ...opts,
     message:
-      input === undefined && !values.length ? "" : formatArgs(input, values, opts.pretty !== false),
+      input === undefined && !values.length
+        ? ""
+        : formatArgs(
+            input,
+            values,
+            (opts.format ?? childOutput.format) !== "ai" &&
+              (opts.pretty ?? childOutput.pretty) !== false,
+          ),
   };
 }
 const levelColors: Record<CliLogLevel, CliColor> = {
@@ -148,21 +162,22 @@ const MAX_ONCE_ENTRIES = 1000;
 export function resetCliLogOnce(): void {
   logged.clear();
 }
-function writeLog(level: CliLogLevel, options: CliLoggerOptions): void {
+function writeLog(level: CliLogLevel, options: CliLoggerOptions, badge = ""): void {
   const {
     message = "",
     category,
     color,
     stream: configuredStream,
     once,
-    pretty = true,
-    colorEnabled,
+    pretty = childOutput.pretty,
+    format: mode = childOutput.format === "ai" ? "ai" : undefined,
+    colorEnabled = childOutput.colorEnabled,
     ...metadata
   } = options;
   // Preserve existing default routing. For progress, configure stream: process.stderr.
   const stream = configuredStream ?? (level === "error" ? process.stderr : process.stdout);
   const enabled = supportsColor(stream, colorEnabled);
-  const metadataText = Object.keys(metadata).length ? safeStringify(metadata, pretty ? 2 : 0) : "";
+  const hasMetadata = Object.keys(metadata).length > 0;
   if (once) {
     const key = createHash("sha256")
       .update(safeStringify({ category, level, message, metadata }, 0))
@@ -171,6 +186,24 @@ function writeLog(level: CliLogLevel, options: CliLoggerOptions): void {
     if (logged.size >= MAX_ONCE_ENTRIES) logged.delete(logged.values().next().value!);
     logged.add(key);
   }
+  if (mode === "json") {
+    const record = {
+      category,
+      level,
+      message: stripVTControlCharacters(message),
+      ...(hasMetadata && { metadata }),
+    };
+    const json = safeStringify(record, (pretty ?? stream.isTTY) ? 2 : 0);
+    stream.write(`${displayJson(json, stream, { colorEnabled })}\n`);
+    return;
+  }
+  if (mode === "ai") {
+    const label = category ? `${category} ${level}` : level;
+    const body = hasMetadata ? `${message} ${safeStringify(metadata, 0)}` : message;
+    stream.write(`${stripVTControlCharacters(`${label}: ${body}`).replace(/\s*\r?\n\s*/g, " ")}\n`);
+    return;
+  }
+  const metadataText = hasMetadata ? safeStringify(metadata, pretty === false ? 0 : 2) : "";
   const prefix = [
     category ? logLine(`[${category}]`, color ?? "category", enabled) : "",
     level !== "log" ? logLine(level.toUpperCase(), color ?? levelColors[level], enabled) : "",
@@ -178,7 +211,10 @@ function writeLog(level: CliLogLevel, options: CliLoggerOptions): void {
   const messageColor =
     color ?? (level === "warn" ? "warning" : level === "error" ? "error" : undefined);
   const body = messageColor ? logLine(message, messageColor, enabled) : message;
-  stream.write(`${[...prefix, body, metadataText].filter(Boolean).join(" ")}\n`);
+  const rendered = [...prefix, badge && logLine(badge, "success", enabled), body, metadataText]
+    .filter(Boolean)
+    .join(" ");
+  stream.write(`${enabled ? rendered : stripVTControlCharacters(rendered)}\n`);
 }
 function makeMethod(level: CliLogLevel, base: CliLoggerConfig = {}): CliLogMethod {
   return ((input?: unknown, ...args: unknown[]) =>
@@ -199,11 +235,7 @@ export function createCliLogger(options: CliLoggerConfig = {}) {
   };
 }
 export function logSuccess(message: string, options: CliLoggerConfig = {}): void {
-  const stream = options.stream ?? process.stdout;
-  writeLog("info", {
-    ...options,
-    message: `${logLine("✔", "success", supportsColor(stream, options.colorEnabled))} ${message}`,
-  });
+  writeLog("info", { ...options, message }, "✔");
 }
 export function logStep(
   stepNum: number,
@@ -211,20 +243,41 @@ export function logStep(
   name: string,
   options: CliLoggerConfig = {},
 ): void {
+  const mode = options.format ?? (childOutput.format === "ai" ? "ai" : undefined);
+  if (mode === "json" || mode === "ai") {
+    writeLog("info", { ...options, message: name, step: stepNum, total });
+    return;
+  }
   const stream = options.stream ?? process.stdout;
   const badge = logLine(
     `[${stepNum}/${total}]`,
     "title",
     supportsColor(stream, options.colorEnabled),
   );
-  stream.write(` ${badge} ${name}... `);
+  const message = supportsColor(stream, options.colorEnabled)
+    ? name
+    : stripVTControlCharacters(name);
+  stream.write(` ${badge} ${message}... `);
 }
-/** Machine-readable output: no prefixes/ANSI; rejects unsupported JSON instead of silently changing it. */
+function displayJson(json: string, stream: CliStream, options?: OutputOptions): string {
+  const enabled =
+    options?.format !== "ai" &&
+    options !== undefined &&
+    supportsColor(stream, options.colorEnabled, "json");
+  return enabled ? colorizeJson(json) : json;
+}
+
+/** Strict JSON by default. Display options opt in to terminal highlighting. */
 export function writeJson(
   value: unknown,
-  options: { pretty?: boolean; stream?: CliStream } = {},
+  {
+    pretty,
+    stream = process.stdout,
+    display,
+  }: { pretty?: boolean; stream?: CliStream; display?: OutputOptions } = {},
 ): void {
-  const json = JSON.stringify(value, undefined, options.pretty === false ? 0 : 2);
+  const indent = display?.format !== "ai" && (pretty ?? display?.pretty ?? true) ? 2 : 0;
+  const json = JSON.stringify(value, undefined, indent);
   if (json === undefined) throw new TypeError("Value cannot be represented as a JSON document");
-  (options.stream ?? process.stdout).write(`${json}\n`);
+  stream.write(`${displayJson(json, stream, display)}\n`);
 }

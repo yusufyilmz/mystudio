@@ -41,11 +41,7 @@ export function BoardMove({
         <Button
           aria-controls={panel}
           aria-expanded={open}
-          aria-label={
-            open
-              ? uiText("closeMoveOptions", "Close move options")
-              : uiText("moveTitle", "Move {title}", { title })
-          }
+          aria-label={open ? uiText("closeMoveOptions") : uiText("moveTitle", { title })}
           disabled={state === "moving"}
           onClick={() => setOpen(!open)}
           onKeyDown={(event) => {
@@ -56,11 +52,7 @@ export function BoardMove({
           }}
           ref={trigger}
           size="icon-sm"
-          tooltip={
-            open
-              ? uiText("closeMoveOptions", "Close move options")
-              : uiText("moveCard", "Move card")
-          }
+          tooltip={open ? uiText("closeMoveOptions") : uiText("moveCard")}
           type="button"
           variant="ghost"
         >
@@ -78,7 +70,7 @@ export function BoardMove({
       >
         <div className="min-h-0 overflow-hidden">
           <fieldset
-            aria-label={uiText("moveCardTo", "Move card to")}
+            aria-label={uiText("moveCardTo")}
             className="mt-1.5 flex min-w-0 flex-col gap-xs rounded-lg bg-muted p-s"
             onKeyDown={(event) => {
               if (event.key === "Escape") {
@@ -105,7 +97,7 @@ export function BoardMove({
             }}
           >
             <Typography as="p" color="muted" variant="small" weight="medium">
-              {uiText("moveCardTo", "Move card to")}
+              {uiText("moveCardTo")}
             </Typography>
             {moveTargets.map((target) => {
               const current = target.id === currentColumnId;
@@ -125,7 +117,7 @@ export function BoardMove({
               );
             })}
             <Button className="self-start" onClick={close} size="sm" type="button" variant="ghost">
-              {uiText("cancel", "Cancel")}
+              {uiText("cancel")}
             </Button>
           </fieldset>
         </div>
@@ -154,7 +146,7 @@ export function BoardComposer({
       }}
     >
       <Input
-        aria-label={uiText("cardTitle", "Card title")}
+        aria-label={uiText("cardTitle")}
         className="min-h-16 resize-none"
         onChange={(event) => setTitle(event.target.value)}
         onKeyDown={(event) => {
@@ -169,7 +161,7 @@ export function BoardComposer({
             event.currentTarget.form?.requestSubmit();
           }
         }}
-        placeholder={uiText("enterCardTitle", "Enter a card title…")}
+        placeholder={uiText("enterCardTitle")}
         ref={focusTitle}
         rows={2}
         textarea
@@ -179,7 +171,7 @@ export function BoardComposer({
         <Button
           disabled={!title.trim() || !onCreateCard}
           size="icon-sm"
-          tooltip={uiText("addCard", "Add card")}
+          tooltip={uiText("addCard")}
           type="submit"
         >
           <Check aria-hidden />
@@ -188,7 +180,7 @@ export function BoardComposer({
           <Button
             onClick={onCancelCreate}
             size="icon-sm"
-            tooltip={uiText("cancel", "Cancel")}
+            tooltip={uiText("cancel")}
             type="button"
             variant="ghost"
           >

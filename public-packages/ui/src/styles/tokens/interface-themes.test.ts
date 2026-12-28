@@ -28,6 +28,52 @@ describe("interface themes", () => {
     }
   });
 
+  it("provides core semantic colors in both modes of every public theme", async () => {
+    const entry = resolve(import.meta.dirname, "../foundation.css");
+    const compiler = await compile(await readFile(entry, "utf8"), {
+      base: dirname(entry),
+      onDependency() {},
+    });
+    const { window } = new JSDOM(`<style>${compiler.build([])}</style><main></main>`);
+    const scope = window.document.querySelector("main")!;
+    const roles = [
+      "background",
+      "foreground",
+      "primary",
+      "primary-foreground",
+      "secondary",
+      "secondary-foreground",
+      "card",
+      "card-foreground",
+      "muted",
+      "muted-foreground",
+      "popover",
+      "popover-foreground",
+      "accent",
+      "accent-foreground",
+      "border",
+      "input",
+      "ring",
+      "destructive",
+      "destructive-text",
+      "warning",
+      "warning-text",
+      "info",
+      "success",
+      "success-text",
+    ];
+    for (const theme of appearanceOptions.theme) {
+      for (const mode of ["light", "dark"]) {
+        scope.dataset.theme = theme;
+        scope.dataset.mode = mode;
+        const style = window.getComputedStyle(scope);
+        const missing = roles.filter((role) => !style.getPropertyValue(`--${role}`).trim());
+        expect(missing, `${theme} ${mode}`).toEqual([]);
+      }
+    }
+    window.close();
+  });
+
   it("loads the distinct surface, foreground, focus and status roles through foundation.css", async () => {
     const entry = resolve(import.meta.dirname, "../foundation.css");
     const css = await compile(await readFile(entry, "utf8"), {

@@ -4,7 +4,7 @@ Check the [component index](../../using-mystudio-ui/references/CATALOG.md#compon
 
 | Need | Current API |
 | --- | --- |
-| Panel or card | `Card` from `@mystudio/ui/card`. Choose `type`, `layout` and `interaction` independently. See the [card guide](../../../../DESIGN.md#card). |
+| Panel or card | `Card` from `@mystudio/ui/card`. Choose `type`, `layout` and `interaction` independently. See the [card guide](../../../../docs/designs/component-recipes.md#card). |
 | Reveal or popover | `@mystudio/ui/reveal-card` for a reveal, `FloatingPanel` from `@mystudio/ui/floating-panel` with `mode="hover"` for a preview or `mode="popover"` for interactive content. |
 | Action or icon | `@mystudio/ui/button`. Use a square size such as `size="icon-lg"` with `aria-label` for icon actions. Choose `variant="ghost"` for a borderless control. Buttons and links share `appearance`, `effect`, `hoverEffect` and `borderEffect`. |
 | Page structure | `@mystudio/ui/header`, `@mystudio/ui/footer`, `@mystudio/ui/section` and [section primitives](../../../../public-packages/ui/src/sections). |

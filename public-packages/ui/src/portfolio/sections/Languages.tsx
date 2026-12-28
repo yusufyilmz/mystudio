@@ -25,7 +25,7 @@ export function Languages({ className, direction, id, languages, title }: Langua
       <ul
         className={cn(
           "m-0 grid min-w-0 list-none gap-md p-0",
-          direction !== "column" && "@min-[36rem]:grid-cols-2 @min-[60rem]:grid-cols-3",
+          direction !== "column" && "@xl:grid-cols-2 @min-[60rem]:grid-cols-3",
         )}
         data-direction={direction}
       >

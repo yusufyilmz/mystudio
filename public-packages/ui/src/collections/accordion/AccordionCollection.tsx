@@ -77,7 +77,7 @@ export function AccordionCollection({
           <AccordionTrigger
             className={cn(
               chapter.trigger,
-              "py-0 focus-visible:outline-none [&_[data-slot=disclosure-indicator]]:size-5 [&_[data-slot=disclosure-indicator]]:text-primary @sm:[&_[data-slot=disclosure-indicator]]:size-6",
+              "py-0 focus-visible:outline-none **:data-[slot=disclosure-indicator]:size-5 **:data-[slot=disclosure-indicator]:text-primary @sm:**:data-[slot=disclosure-indicator]:size-6",
             )}
           >
             <span className={chapter.number}>{String(index + 1).padStart(2, "0")}</span>

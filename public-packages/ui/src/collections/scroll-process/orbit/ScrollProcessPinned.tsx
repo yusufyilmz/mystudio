@@ -30,9 +30,7 @@ export function ScrollProcessPinned({
   const continuous = variant === "continuous-orbit";
   const count = steps.length;
   const getStepLabel =
-    getStepLabelProp ??
-    ((step: number, count: number) =>
-      uiText("stepStepCount", "Step {step} of {count}", { count, step }));
+    getStepLabelProp ?? ((step: number, count: number) => uiText("stepStepCount", { count, step }));
   const { active, order, select } = useProcessSelection({ defaultStep, onStepChange, step, steps });
   const { contentRef, outerRef, goTo, viewport, rotation } = useOrbitScroll({
     active,
@@ -91,7 +89,7 @@ export function ScrollProcessPinned({
         >
           <div
             className={cn(
-              "grid gap-lg md:grid-cols-[minmax(0,_1fr)_minmax(0,_1.4fr)]",
+              "grid gap-lg md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]",
               !continuous && "sticky top-0 items-center overflow-hidden",
             )}
             data-slot="scroll-process-stage"

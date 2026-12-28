@@ -10,14 +10,15 @@ import { Link } from "../../navigation/link";
 import { cn } from "../../styles/cn";
 import { type ThemeModeSwitchProps, ThemeSettingsToggle } from "../../theme/controls";
 import { useUiText } from "../locale";
+import { defaultUiMessages } from "../locale/default-messages";
 import { Footer } from "./Footer";
 import { FooterThemeMode } from "./FooterThemeMode";
 import type { FooterLinkGroup, FooterProps } from "./types";
 
 const platformDefaults = {
-  createWebsite: "Create your website",
-  description: "Build something that feels like you, and manage it all in one place.",
-  navigation: "Footer navigation",
+  createWebsite: defaultUiMessages.pageFooter.createWebsite,
+  description: defaultUiMessages.pageFooter.description,
+  navigation: defaultUiMessages.pageFooter.navigation,
 };
 
 type PageFooterBaseProps = Pick<
@@ -30,6 +31,7 @@ type PageFooterBaseProps = Pick<
   | "description"
   | "groups"
   | "navigationLabel"
+  | "surface"
 > & {
   /** Add a shortcut to appearance settings next to the mode switch. */
   appearance?: boolean;
@@ -78,7 +80,7 @@ export function PageFooter(props: PageFooterProps) {
       </Link>
     ) : undefined);
   const className = cn(platform && "border-t border-border/70 bg-card", props.className);
-  const contentClassName = cn("mx-auto w-full max-w-[1200px]", props.contentClassName);
+  const contentClassName = cn("mx-auto w-full max-w-300", props.contentClassName);
   const credit =
     props.credit ??
     (platform
@@ -97,18 +99,14 @@ export function PageFooter(props: PageFooterProps) {
       groups={props.groups ?? platform?.footerGroups}
       navigationLabel={props.navigationLabel ?? (platform ? copy.navigation : undefined)}
       settings={
-        <div className="flex flex-wrap items-center gap-s md:me-[var(--footer-control-inset,0px)]">
+        <div className="flex flex-wrap items-center gap-s md:me-(--footer-control-inset,0px)">
           {props.settings ?? (
             <>
               <FooterThemeMode labels={props.themeLabels} />
               {props.appearance && (
                 <ThemeSettingsToggle
                   trigger={
-                    <Button
-                      aria-label={uiText("appearance", "Customize appearance")}
-                      size="icon-lg"
-                      variant="ghost"
-                    >
+                    <Button aria-label={uiText("appearance")} size="icon-lg" variant="ghost">
                       <Palette aria-hidden="true" size={18} />
                     </Button>
                   }
@@ -119,6 +117,7 @@ export function PageFooter(props: PageFooterProps) {
           )}
         </div>
       }
+      surface={props.surface}
       viewport="responsive"
     />
   );

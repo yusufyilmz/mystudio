@@ -10,7 +10,7 @@ Much of P2 to P4 already exists. The boxes stay open because nobody compared eac
 
 | Tasks | What other records say | What is left |
 | --- | --- | --- |
-| P2.1, P2.2 | The [board plan](2026-12-16-mydevstudio-board-priorities.md) records local tests for readers, atomic saves, replay and conflicts (PFG-108–110) | Compare and tick |
+| P2.1, P2.2 | The [archived priority plan](https://app.notion.com/p/44431f7bdb5681b2b395cbfa3e339b26) records local tests for readers, atomic saves, replay and conflicts (PFG-108–110) | Compare and tick |
 | P2.3, P3.1 | The editor, preview and layout controls exist (PFG-111–113, 116) | Compare. Add no scope to the detailed editor |
 | P3.2 | PFG-115 is built. PFG-114 continues as Step 3 of the builder plan | Compare PFG-115 |
 | P3.3 | PFG-117 is built locally | The hosted journey, P0.2 in the builder plan |

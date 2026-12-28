@@ -24,8 +24,8 @@ export function Checkbox({ className, ...props }: CheckboxProps) {
         className="grid place-content-center text-current"
         data-slot="checkbox-indicator"
       >
-        <CheckIcon aria-hidden="true" className="size-3.5 data-[indeterminate]:hidden" />
-        <MinusIcon aria-hidden="true" className="hidden size-3.5 data-[indeterminate]:block" />
+        <CheckIcon aria-hidden="true" className="size-3.5 data-indeterminate:hidden" />
+        <MinusIcon aria-hidden="true" className="hidden size-3.5 data-indeterminate:block" />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   );

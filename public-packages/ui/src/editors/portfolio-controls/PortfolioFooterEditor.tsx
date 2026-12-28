@@ -28,17 +28,14 @@ export function PortfolioFooterEditor({
       <section className="grid min-w-0 gap-md p-md sm:p-lg">
         <div className="grid gap-xs">
           <Typography as="h2" variant="h6">
-            {uiText("portfolioFooter", "Portfolio footer")}
+            {uiText("portfolioFooter")}
           </Typography>
           <Typography as="p" className="text-muted-foreground" variant="inherit">
-            {uiText(
-              "description",
-              "Edit the text and links at the bottom of your portfolio. Save to preview your changes, then publish them when you’re ready.",
-            )}
+            {uiText("description")}
           </Typography>
         </div>
         <Input
-          label={uiText("footerText", "Footer text")}
+          label={uiText("footerText")}
           maxLength={300}
           onChange={(event) => onDescriptionChange(event.currentTarget.value)}
           placeholder={placeholder}
@@ -48,7 +45,7 @@ export function PortfolioFooterEditor({
         />
         <div className="flex flex-wrap items-center justify-between gap-xs">
           <Typography as="h3" className="font-semibold" variant="inherit">
-            {uiText("links", "Links")}
+            {uiText("links")}
           </Typography>
           <Button
             disabled={links.length >= maxLinks}
@@ -56,20 +53,20 @@ export function PortfolioFooterEditor({
             type="button"
             variant="outline"
           >
-            {uiText("addLink", "+ Add link")}
+            {uiText("addLink")}
           </Button>
         </div>
         {links.length === 0 ? (
           <Typography as="p" className="text-muted-foreground" variant="inherit">
-            {uiText("nothingHereYetAdd", "Nothing here yet. Add your first item above.")}
+            {uiText("nothingHereYetAdd")}
           </Typography>
         ) : (
           <SortableList
             items={links.map(({ id, label }) => ({
               id,
-              label: label || uiText("newItem", "New item"),
+              label: label || uiText("newItem"),
             }))}
-            label={uiText("footerLinks", "Footer links")}
+            label={uiText("footerLinks")}
             onChange={(ids) => updateLinks(ids.flatMap((id) => byId.get(id) ?? []))}
             renderContent={(id) => {
               const link = byId.get(id);
@@ -77,14 +74,14 @@ export function PortfolioFooterEditor({
               return (
                 <div className="grid min-w-0 gap-sm p-sm">
                   <Input
-                    label={uiText("linkLabel", "Link label")}
+                    label={uiText("linkLabel")}
                     maxLength={80}
                     onChange={(event) => updateLink(id, { label: event.currentTarget.value })}
                     required
                     value={link.label}
                   />
                   <Input
-                    label={uiText("linkUrl", "Link URL")}
+                    label={uiText("linkUrl")}
                     onChange={(event) => updateLink(id, { href: event.currentTarget.value })}
                     pattern="https?://.+"
                     placeholder="https://example.com"
@@ -97,13 +94,9 @@ export function PortfolioFooterEditor({
                     onClick={() => {
                       if (
                         window.confirm(
-                          uiText(
-                            "removeTitleChangesTake",
-                            "Remove {title}? Changes take effect when you save.",
-                            {
-                              title: link.label || uiText("item", "this item"),
-                            },
-                          ),
+                          uiText("removeTitleChangesTake", {
+                            title: link.label || uiText("item"),
+                          }),
                         )
                       ) {
                         updateLinks(links.filter((item) => item.id !== id));
@@ -113,7 +106,7 @@ export function PortfolioFooterEditor({
                     type="button"
                     variant="destructive"
                   >
-                    {uiText("remove", "Remove")}
+                    {uiText("remove")}
                   </Button>
                 </div>
               );

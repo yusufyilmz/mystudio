@@ -20,18 +20,12 @@ export function TemplatePicker({ templates, onSelect }: TemplatePickerProps) {
   const uiText = useUiText("templatePicker");
 
   return (
-    <section
-      aria-label={uiText("curatedProfessionTemplates", "Curated profession templates")}
-      className="grid min-w-0 gap-s"
-    >
+    <section aria-label={uiText("curatedProfessionTemplates")} className="grid min-w-0 gap-s">
       <Typography as="h2" variant="h6">
-        {uiText("startComposition", "Start with a composition")}
+        {uiText("startComposition")}
       </Typography>
       <Typography as="p" className="text-muted-foreground" variant="inherit">
-        {uiText(
-          "description",
-          "Change the arrangement, not your story. Content, hidden sections, private projects and PDF preferences are retained. Preview links open fictional examples.",
-        )}
+        {uiText("description")}
       </Typography>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-md">
         {templates.map((template) => (
@@ -56,7 +50,7 @@ export function TemplatePicker({ templates, onSelect }: TemplatePickerProps) {
             </Typography>
             <div className="flex flex-wrap gap-xs">
               <Button onClick={() => onSelect(template.id)} type="button" variant="outline">
-                {uiText("use", "Use")} {template.id} {uiText("template", "template")}
+                {uiText("use")} {template.id} {uiText("template")}
               </Button>
               <Button
                 href={template.href}
@@ -64,7 +58,7 @@ export function TemplatePicker({ templates, onSelect }: TemplatePickerProps) {
                 target="_blank"
                 variant="ghost"
               >
-                {uiText("preview", "Preview ↗")}
+                {uiText("preview")}
               </Button>
             </div>
           </Card>

@@ -10,6 +10,7 @@ import {
   useContext,
   useEffect,
   useState,
+  useSyncExternalStore,
 } from "react";
 
 import AutoScroll from "embla-carousel-auto-scroll";
@@ -18,7 +19,6 @@ import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 
 import { Button, type ButtonSize } from "../../actions/button";
 import { ProgressSegment } from "../../feedback/progress/Progress";
-import { useRootAttribute } from "../../hooks/useRootAttribute";
 import { useUiText } from "../../layout/locale";
 import { useMotionPreference } from "../../motion/useMotionPreference";
 import { cn } from "../../styles/cn";
@@ -32,6 +32,8 @@ type CarouselPlugin = UseCarouselParameters[1];
 export const defaultAutoplayInterval = 5000;
 /** How far a gliding carousel moves in each frame, in pixels. */
 const glideSpeed = 0.8;
+const glidePermissionAttributes = ["data-effect-allow-motion", "data-effect-allow-continuous"];
+const glideOptOut = glidePermissionAttributes.map((attribute) => `[${attribute}="0"]`).join(", ");
 
 export type CarouselProps = ComponentProps<"div"> & {
   /**
@@ -66,7 +68,7 @@ type CarouselContextValue = {
 
 const CarouselContext = createContext<CarouselContextValue | null>(null);
 
-function useCarousel() {
+export function useCarousel() {
   const context = useContext(CarouselContext);
   if (!context) {
     throw new Error("Carousel parts must be used within <Carousel>.");
@@ -108,8 +110,23 @@ export function Carousel({
     glide ? [...(plugins ?? []), glidePlugin] : plugins,
   );
   const { decorative, transitions } = useMotionPreference();
-  const effectsAllowed = useRootAttribute("data-effect-allow-motion") !== "0";
-  const loopsAllowed = useRootAttribute("data-effect-allow-continuous") !== "0";
+  const subscribeGlidePermission = useCallback(
+    (onChange: () => void) => {
+      if (!api || !glide) return () => {};
+      const observer = new MutationObserver(onChange);
+      for (let scope: HTMLElement | null = api.rootNode(); scope; scope = scope.parentElement) {
+        observer.observe(scope, { attributeFilter: glidePermissionAttributes });
+      }
+      return () => observer.disconnect();
+    },
+    [api, glide],
+  );
+  // An explicit opt-out on any ancestor is a ceiling, including when a deeper scope opts in.
+  const glideAllowed = useSyncExternalStore(
+    subscribeGlidePermission,
+    () => glide && Boolean(api) && !api?.rootNode()?.closest(glideOptOut),
+    () => false,
+  );
   // Embla turns looping off when the slides cannot fill the view twice.
   const [loops, setLoops] = useState(false);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
@@ -122,7 +139,7 @@ export function Carousel({
   const interval =
     autoplay === true ? defaultAutoplayInterval : typeof autoplay === "number" ? autoplay : 0;
   const enabled = glide
-    ? loops && transitions && decorative && effectsAllowed && loopsAllowed
+    ? loops && transitions && decorative && glideAllowed
     : interval > 0 && transitions;
   const playing = enabled && !userPaused && !hovered && !focused;
 
@@ -252,7 +269,7 @@ export function Carousel({
       }}
     >
       <div
-        aria-roledescription={uiText("role", "carousel")}
+        aria-roledescription={uiText("role")}
         className={cn("relative flex flex-col gap-md", className)}
         data-autoplay={enabled ? (playing ? "playing" : "paused") : undefined}
         data-orientation={orientation}
@@ -309,7 +326,7 @@ export function CarouselItem({ className, ...props }: ComponentProps<"div">) {
 
   return (
     <div
-      aria-roledescription={uiText("slideRole", "slide")}
+      aria-roledescription={uiText("slideRole")}
       className={cn(
         "min-w-0 shrink-0 grow-0 basis-full",
         orientation === "horizontal" ? "pl-(--spacing-md)" : "pt-md",
@@ -334,7 +351,7 @@ export function CarouselPrevious({
   ...props
 }: CarouselControlProps) {
   const uiText = useUiText("carousel");
-  const hint = tooltip ?? labelProp ?? uiText("previous", "Previous slide");
+  const hint = tooltip ?? labelProp ?? uiText("previous");
 
   const { canScrollPrev, scrollPrev } = useCarousel();
 
@@ -362,7 +379,7 @@ export function CarouselNext({
   ...props
 }: CarouselControlProps) {
   const uiText = useUiText("carousel");
-  const hint = tooltip ?? labelProp ?? uiText("next", "Next slide");
+  const hint = tooltip ?? labelProp ?? uiText("next");
 
   const { canScrollNext, scrollNext } = useCarousel();
 
@@ -407,7 +424,7 @@ export function CarouselStatus({ className, ...props }: ComponentProps<"div">) {
         {(api?.scrollSnapList() ?? []).map((snap, index) => (
           <Button
             aria-current={index === selectedIndex ? "true" : undefined}
-            aria-label={uiText("goToSlide", "Go to slide {number}", { number: index + 1 })}
+            aria-label={uiText("goToSlide", { number: index + 1 })}
             className="grid min-h-6 min-w-6 cursor-pointer place-items-center rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
             key={snap}
             onClick={() => scrollTo(index)}
@@ -439,12 +456,7 @@ export function CarouselAutoplayToggle({
       data-slot="carousel-autoplay-toggle"
       onClick={autoplay.toggle}
       size="icon-sm"
-      tooltip={
-        tooltip ??
-        (autoplay.paused
-          ? uiText("startAutoplay", "Start autoplay")
-          : uiText("pauseAutoplay", "Pause autoplay"))
-      }
+      tooltip={tooltip ?? (autoplay.paused ? uiText("startAutoplay") : uiText("pauseAutoplay"))}
       variant="ghost"
       {...props}
     >

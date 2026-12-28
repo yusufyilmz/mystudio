@@ -38,7 +38,7 @@ export function Toolbar(props: ToolbarProps) {
     // biome-ignore lint/a11y/useSemanticElements: Toolbar groups navigation, controls and nested form groups.
     <div
       className={cn(
-        "flex min-w-0 gap-sm rounded-lg border border-border bg-card bg-linear-to-b from-primary/[3.5%] to-transparent p-sm text-card-foreground shadow-sm",
+        "flex min-w-0 gap-sm rounded-lg border border-border bg-card bg-linear-to-b from-primary/3.5 to-transparent p-sm text-card-foreground shadow-sm",
         layout === "stacked" ? "flex-col items-stretch" : "flex-wrap items-center",
         variant === "preview" && "justify-between p-s",
         className,
@@ -182,27 +182,24 @@ function ToolbarRows({
 }
 
 const saveStatus = {
-  draft: { canSave: true, color: "text-muted-foreground", icon: FilePenLine, label: "Draft" },
-  failed: { canSave: true, color: "text-destructive-text", icon: CircleX, label: "Save failed" },
+  draft: { canSave: true, color: "text-muted-foreground", icon: FilePenLine },
+  failed: { canSave: true, color: "text-destructive-text", icon: CircleX },
   saved: {
     canSave: false,
     color: "text-success-text",
     icon: CircleCheck,
-    label: "All changes saved",
   },
   saving: {
     canSave: false,
-    color: "text-primary motion-safe:animate-spin",
+    color: "text-primary motion-spin",
     icon: LoaderCircle,
-    label: "Saving…",
   },
   stale: {
     canSave: false,
     color: "text-destructive-text",
     icon: TriangleAlert,
-    label: "Newer revision",
   },
-  unsaved: { canSave: true, color: "text-warning-text", icon: Pencil, label: "Unsaved changes" },
+  unsaved: { canSave: true, color: "text-warning-text", icon: Pencil },
 };
 
 function EditorControls({
@@ -220,21 +217,21 @@ function EditorControls({
   onSave,
 }: ToolbarEditorProps) {
   const uiText = useUiText("editorToolbar");
-  const pagesLabel = pagesLabelProp === undefined ? uiText("pagesLabel", "Pages") : pagesLabelProp;
+  const pagesLabel = pagesLabelProp === undefined ? uiText("pagesLabel") : pagesLabelProp;
 
   const phase = saveStatus[status];
   const pages = pagesProp ?? [
-    { current: true, id: "home", label: uiText("home", "Home"), onClick: onHome },
-    { id: "menu", label: uiText("menu", "Menu"), onClick: onMenu },
+    { current: true, id: "home", label: uiText("home"), onClick: onHome },
+    { id: "menu", label: uiText("menu"), onClick: onMenu },
   ];
   const compact = size === "compact";
   const saving = status === "saving";
   const saveLabel =
     status === "failed"
-      ? uiText("saveLabel", "Retry save")
+      ? uiText("saveLabel")
       : compact && saving
-        ? uiText("saving", "Saving…")
-        : uiText("savePage", "Save page");
+        ? uiText("saving")
+        : uiText("savePage");
   const StatusIcon = phase.icon;
   const SaveIcon = status === "failed" ? RotateCw : Save;
   const actions: ToolbarAction[] = [];
@@ -242,7 +239,7 @@ function EditorControls({
     actions.push({
       icon: <Plus aria-hidden="true" />,
       id: "add",
-      label: uiText("addPage", "Add page"),
+      label: uiText("addPage"),
       onClick: onAddPage,
     });
   }
@@ -257,7 +254,7 @@ function EditorControls({
     actions.push({
       icon: <Eye aria-hidden="true" />,
       id: "preview",
-      label: uiText("preview", "Preview"),
+      label: uiText("preview"),
       onClick: onPreview,
     });
   }
@@ -266,9 +263,9 @@ function EditorControls({
     <ToolbarRows
       actions={actions}
       icon={
-        <span className="inline-flex shrink-0" role="status" title={uiText(status, phase.label)}>
+        <span className="inline-flex shrink-0" role="status" title={uiText(status)}>
           <StatusIcon aria-hidden="true" className={cn("size-4", phase.color)} />
-          <span className="sr-only">{uiText(status, phase.label)}</span>
+          <span className="sr-only">{uiText(status)}</span>
         </span>
       }
       label={pageName}
@@ -279,16 +276,6 @@ function EditorControls({
     />
   );
 }
-
-const defaultLabels: Record<PreviewChoice, string> = {
-  "75": "75%",
-  "100": "100%",
-  dark: "Dark",
-  desktop: "Desktop",
-  fit: "Fit",
-  light: "Light",
-  phone: "Phone",
-};
 
 /** Chooses the device width and the website appearance for the editor preview. */
 function PreviewControls({
@@ -305,7 +292,7 @@ function PreviewControls({
   return (
     <>
       <PreviewChoices
-        label={labels?.device ?? uiText("previewDevice", "Preview device")}
+        label={labels?.device ?? uiText("previewDevice")}
         labels={labels}
         onChange={onDeviceChange}
         options={previewDevices}
@@ -313,7 +300,7 @@ function PreviewControls({
       />
       {zoom && onZoomChange && (
         <PreviewChoices
-          label={labels?.zoom ?? uiText("canvasZoom", "Canvas zoom")}
+          label={labels?.zoom ?? uiText("canvasZoom")}
           labels={labels}
           onChange={onZoomChange}
           options={zoomLevels}
@@ -321,7 +308,7 @@ function PreviewControls({
         />
       )}
       <PreviewChoices
-        label={labels?.appearance ?? uiText("websiteAppearance", "Website appearance")}
+        label={labels?.appearance ?? uiText("websiteAppearance")}
         labels={labels}
         onChange={onAppearanceChange}
         options={previewAppearances}
@@ -354,7 +341,7 @@ function PreviewChoices<T extends PreviewChoice>({
           key={option}
           onClick={() => onChange(option)}
         >
-          {labels?.[option] ?? uiText(option, defaultLabels[option])}
+          {labels?.[option] ?? uiText(option)}
         </ToolbarItem>
       ))}
     </fieldset>

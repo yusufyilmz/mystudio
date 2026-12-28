@@ -20,7 +20,7 @@ export function WizardStepItem({ className, href, state, title }: WizardStepItem
       aria-current={current ? "step" : undefined}
       className={cn(
         "flex min-w-0 flex-1 flex-col py-1.5",
-        current ? "gap-[7px]" : "gap-[9px]",
+        current ? "gap-1.75" : "gap-2.25",
         className,
       )}
       data-slot="wizard-step-item"
@@ -82,13 +82,13 @@ export function WizardStepper({
   viewport = "desktop",
 }: WizardStepperProps) {
   const uiText = useUiText("wizardStepper");
-  const label = labelProp === undefined ? uiText("progress", "Progress") : labelProp;
+  const label = labelProp === undefined ? uiText("progress") : labelProp;
 
   return (
     <nav
       aria-label={label}
       className={cn(
-        "flex flex-col gap-4 rounded-md border border-border bg-card px-5 py-[18px] shadow-xs",
+        "flex flex-col gap-4 rounded-md border border-border bg-card px-5 py-4.5 shadow-xs",
         className,
       )}
       data-slot="wizard-stepper"
@@ -119,7 +119,7 @@ export function WizardStepper({
       >
         {error && errorMessage
           ? errorMessage
-          : uiText("stepStepCount", "Step {step} of {count}", {
+          : uiText("stepStepCount", {
               count: steps.length,
               step: current,
             })}

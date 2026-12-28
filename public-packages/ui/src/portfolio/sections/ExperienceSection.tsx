@@ -56,7 +56,7 @@ function CareerHistory({ experiences }: Pick<ExperienceSectionOptions, "experien
       {[...experiences].sort(compareExperienceDates).map((experience) => (
         <Card
           asChild
-          className="grid min-w-0 gap-0.5 rounded-xl bg-card px-4 py-[11px] wrap-anywhere"
+          className="grid min-w-0 gap-0.5 rounded-xl bg-card px-4 py-2.75 wrap-anywhere"
           interaction="static"
           key={experience.id}
           layout="plain"

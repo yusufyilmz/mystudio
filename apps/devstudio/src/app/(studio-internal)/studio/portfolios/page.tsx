@@ -32,7 +32,7 @@ export default async function PortfolioManager({
         title="Manage portfolios"
       />
       <CreatePortfolioDialog createAction={createManagedPortfolioAction} />
-      <section className="editor-card mb-[18px] rounded-[14px] border border-border bg-card p-7 max-[767px]:p-[18px]">
+      <section className="editor-card mb-4.5 rounded-[14px] border border-border bg-card p-7 max-[767px]:p-4.5">
         <h2>Managed portfolios</h2>
         {!result.ok ? (
           <p role="alert">
@@ -43,17 +43,17 @@ export default async function PortfolioManager({
             <ul className="list-none p-0">
               {result.portfolios.map((row) => (
                 <li
-                  className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] py-6"
+                  className="flex flex-wrap items-center justify-between gap-4 border-b border-(--border) py-6"
                   key={row.id}
                 >
                   <div>
                     <h3 className="mb-2">{row.name}</h3>
-                    <p className="leading-[1.7] wrap-anywhere text-[var(--muted-foreground)]">
+                    <p className="leading-[1.7] wrap-anywhere text-(--muted-foreground)">
                       /{row.username} · {row.portfolioType} ·{" "}
                       {row.isPublic ? "Published" : "Private draft"}
                     </p>
                   </div>
-                  <div className="flex flex-wrap gap-4 [&_a]:text-[var(--primary)]">
+                  <div className="flex flex-wrap gap-4 [&_a]:text-(--primary)">
                     <a href={`/studio/portfolios/${row.id}`}>Edit portfolio ↗</a>
                     {row.isPublic && <a href={`/${row.username}`}>Public page ↗</a>}
                   </div>

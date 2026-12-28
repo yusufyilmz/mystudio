@@ -34,16 +34,16 @@ export function OrbitHero({
         "hero-orbit-backdrop @container flex min-h-screen w-full flex-col justify-center [--aurora-accent:var(--primary)]",
         className,
       )}
-      effect={light === "aurora" ? "aurora" : undefined}
+      effect={light === "aurora" ? "aurora" : "none"}
       gradient="platform"
       radius="none"
     >
       {light === "fold" && (
-        <FoldLight className="inset-0 [mask-image:linear-gradient(to_bottom,black_70%,transparent)]" />
+        <FoldLight className="inset-0 mask-[linear-gradient(to_bottom,black_70%,transparent)]" />
       )}
       <Section
         aria-labelledby={headingId}
-        className="grid grid-cols-[minmax(0,1fr)] items-center gap-[70px] pt-[90px] pb-[85px] min-[1450px]:gap-[100px] max-[1001px]:gap-[35px] max-[1001px]:py-[65px] max-[761px]:gap-[43px] max-[761px]:py-[50px] @min-[67rem]:grid-cols-[minmax(0,1.22fr)_minmax(0,1fr)]"
+        className="grid grid-cols-[minmax(0,1fr)] items-center gap-17.5 pt-22.5 pb-21.25 min-[1450px]:gap-25 max-[1001px]:gap-8.75 max-[1001px]:py-16.25 max-[761px]:gap-10.75 max-[761px]:py-12.5 @min-[67rem]:grid-cols-[minmax(0,1.22fr)_minmax(0,1fr)]"
         data-section-layout={layout}
         layout="landing"
         {...props}
@@ -58,13 +58,13 @@ export function OrbitHero({
             titleId={headingId}
           />
           {notes && (
-            <div className="mt-[25px] flex gap-[23px] text-[10px] text-muted-foreground max-[1001px]:gap-[13px] max-[1001px]:text-[9px] max-[761px]:gap-[20px] max-[761px]:text-[10px] max-[381px]:gap-[12px] max-[381px]:text-[9px] [&_i]:mr-[5px] [&_i]:text-primary [&_i]:not-italic">
+            <div className="mt-6.25 flex gap-5.75 text-[10px] text-muted-foreground max-[1001px]:gap-3.25 max-[1001px]:text-[9px] max-[761px]:gap-5 max-[761px]:text-[10px] max-[381px]:gap-3 max-[381px]:text-[9px] [&_i]:mr-1.25 [&_i]:text-primary [&_i]:not-italic">
               {notes}
             </div>
           )}
         </div>
         {visual ?? (
-          <Orbit className="relative mx-auto w-[calc(100%-0.5rem)] max-w-[400px] @min-[67rem]:max-w-[510px]" />
+          <Orbit className="relative mx-auto w-[calc(100%-0.5rem)] max-w-100 @min-[67rem]:max-w-127.5" />
         )}
         {children}
       </Section>

@@ -98,7 +98,7 @@ function CoverStory({
           "@min-[60rem]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]",
       )}
     >
-      {story && <ArticleArtwork className="aspect-[3/2] @min-[60rem]:aspect-[6/5]" item={story} />}
+      {story && <ArticleArtwork className="aspect-3/2 @min-[60rem]:aspect-6/5" item={story} />}
       <header className="grid min-w-0 items-start gap-md wrap-anywhere">
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
         <h2
@@ -193,7 +193,7 @@ function IssueIndex({ section }: { section: EditorialSection }) {
                   )}
                 >
                   <ArticleArtwork
-                    className={lead ? "aspect-[3/2]" : "aspect-square @min-[60rem]:aspect-[3/2]"}
+                    className={lead ? "aspect-3/2" : "aspect-square @min-[60rem]:aspect-3/2"}
                     item={item}
                   />
                   <ArticleSummary item={item} layout={lead ? "lead" : "issue"} />
@@ -274,7 +274,7 @@ function StoryArchive({
               >
                 <article>
                   <ArticleArtwork
-                    className="row-span-2 aspect-[4/5] w-[clamp(3.75rem,25cqw,5.5rem)] self-start @min-[60rem]:row-span-1 @min-[60rem]:aspect-[3/2] @min-[60rem]:w-48"
+                    className="row-span-2 aspect-4/5 w-[clamp(3.75rem,25cqw,5.5rem)] self-start @min-[60rem]:row-span-1 @min-[60rem]:aspect-3/2 @min-[60rem]:w-48"
                     item={item}
                   />
                   <div className="col-start-2">

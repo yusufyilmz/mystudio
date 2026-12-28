@@ -28,7 +28,7 @@ export function ExperienceList({
     <FolderStack
       direction={direction}
       entries={entries}
-      label={uiText("experienceFolders", "Experience folders")}
+      label={uiText("experienceFolders")}
       resetLabel={getPortfolioCopy(language).resetExperienceOrder}
     />
   );

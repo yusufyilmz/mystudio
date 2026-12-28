@@ -69,7 +69,7 @@ export const OwnContent: Story = {
     const [source, setSource] = useState(args.source);
     const [itemIds, setItemIds] = useState(args.itemIds);
     return (
-      <div className="max-w-[312px]">
+      <div className="max-w-78">
         <SourcePicker
           {...args}
           itemIds={itemIds}
@@ -87,7 +87,7 @@ export const OwnContent: Story = {
 
 export const AllVariants: Story = {
   render: (args) => (
-    <div className="grid max-w-[968px] gap-md sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid max-w-242 gap-md sm:grid-cols-2 lg:grid-cols-3">
       <SourcePicker {...args} />
       <SourcePicker {...args} source="projects" />
       <SourcePicker {...args} itemIds={["studio", "case-study"]} source="projects" />
@@ -113,7 +113,7 @@ export const NarrowEditor: Story = {
     await expect(args.onSourceChange).toHaveBeenCalledWith("education");
   },
   render: (args) => (
-    <div className="w-full max-w-[280px] [&_input]:w-full" data-testid="narrow-editor">
+    <div className="w-full max-w-70 [&_input]:w-full" data-testid="narrow-editor">
       <SourcePicker {...args} />
     </div>
   ),

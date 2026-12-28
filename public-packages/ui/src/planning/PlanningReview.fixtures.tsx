@@ -156,7 +156,7 @@ export function AvailabilitySpecimen({ initialError = false }: { initialError?: 
 
   return (
     <SchedulingAvailabilityDay
-      className="max-w-[350px] border-b border-border"
+      className="max-w-87.5 border-b border-border"
       day="Monday"
       enabled={enabled}
       layout="compact"
@@ -319,7 +319,7 @@ export function ThemeSpecimens() {
   const [index, setIndex] = useState(1);
   const day = trainingWeek[index];
   return (
-    <div className="grid min-w-0 max-w-[770px] grid-cols-1 gap-lg">
+    <div className="grid min-w-0 max-w-192.5 grid-cols-1 gap-lg">
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,21rem),1fr))] items-start gap-lg">
         <CalendarSpecimen initialView="month" />
         <Agenda

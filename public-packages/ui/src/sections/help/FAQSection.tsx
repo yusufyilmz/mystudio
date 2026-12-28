@@ -18,7 +18,7 @@ export function FAQSection(props: SectionProps) {
   }
   return (
     <FAQBlock
-      className="scroll-mt-[100px] border-t border-border/70 py-lg wrap-anywhere sm:py-xl data-[alignment=center]:text-center data-[alignment=right]:text-right"
+      className="scroll-mt-25 border-t border-border/70 py-lg wrap-anywhere sm:py-xl data-[alignment=center]:text-center data-[alignment=right]:text-right"
       data-alignment={section.options?.alignment}
       data-section-layout={layout}
       data-section-type="faq"

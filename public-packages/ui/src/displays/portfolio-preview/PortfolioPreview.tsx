@@ -33,11 +33,9 @@ export function PortfolioPreview({
   anchorId = "preview",
 }: PortfolioPreviewProps) {
   const uiText = useUiText("portfolioPreview");
-  const caption =
-    captionProp === undefined ? uiText("caption", "Your story, two ways") : captionProp;
-  const name = nameProp === undefined ? uiText("name", "Your name") : nameProp;
-  const defaultView =
-    defaultViewProp === undefined ? uiText("defaultView", "Portfolio") : defaultViewProp;
+  const caption = captionProp === undefined ? uiText("caption") : captionProp;
+  const name = nameProp === undefined ? uiText("name") : nameProp;
+  const defaultView = defaultViewProp === undefined ? uiText("defaultView") : defaultViewProp;
 
   const { accent, setAccent, setTheme, theme: localTheme } = useThemePreview();
   const theme = themeOverride ?? localTheme;

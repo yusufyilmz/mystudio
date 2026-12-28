@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
+import { ThemeScopeProvider } from "../../theme/providers/theme-scope";
 import {
   Select,
   SelectContent,
@@ -63,6 +64,20 @@ describe("Select", () => {
     const trigger = screen.getByRole("combobox", { name: "Display density" });
     expect(trigger.textContent).toContain("Select a density");
     expect(trigger.getAttribute("data-placeholder")).not.toBeNull();
+  });
+
+  it("keeps the active scope on the portalled listbox", () => {
+    const { container } = render(
+      <ThemeScopeProvider appearance={{ radius: "pill" }} mode="light" theme="paper">
+        <DensitySelect />
+      </ThemeScopeProvider>,
+    );
+    fireEvent.keyDown(screen.getByRole("combobox"), { key: "ArrowDown" });
+    const listbox = screen.getByRole("listbox");
+    expect(container.contains(listbox)).toBe(false);
+    expect(listbox.getAttribute("data-mode")).toBe("light");
+    expect(listbox.getAttribute("data-theme")).toBe("paper");
+    expect(listbox.getAttribute("data-radius")).toBe("pill");
   });
 
   it("opens with the keyboard and reports the chosen option", async () => {

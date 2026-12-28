@@ -8,7 +8,8 @@
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--portfolio-radius, 12px);
-  box-shadow: 0 12px 32px color-mix(in srgb, var(--foreground) 10%, transparent);
+  box-shadow: 0 12px 32px
+    color-mix(in srgb, var(--foreground) calc(10% * var(--shadow-level, 1)), transparent);
 }
 
 /* Set on an ancestor to lift every frame inside it. */
@@ -18,12 +19,15 @@
 
 .themed-surface,
 .themed-frame[data-portfolio-theme] {
-  --background: rgb(var(--portfolio-bg-dark));
-  --border: rgb(var(--portfolio-border-dark));
-  --card: rgb(var(--portfolio-surface-dark));
-  --foreground: rgb(var(--portfolio-text-dark));
-  --muted-foreground: rgb(var(--portfolio-muted-dark));
-  --secondary: rgb(var(--portfolio-soft-dark));
+  --background: light-dark(rgb(var(--portfolio-bg-light)), rgb(var(--portfolio-bg-dark)));
+  --border: light-dark(rgb(var(--portfolio-border-light)), rgb(var(--portfolio-border-dark)));
+  --card: light-dark(rgb(var(--portfolio-surface-light)), rgb(var(--portfolio-surface-dark)));
+  --foreground: light-dark(rgb(var(--portfolio-text-light)), rgb(var(--portfolio-text-dark)));
+  --muted-foreground: light-dark(
+    rgb(var(--portfolio-muted-light)),
+    rgb(var(--portfolio-muted-dark))
+  );
+  --secondary: light-dark(rgb(var(--portfolio-soft-light)), rgb(var(--portfolio-soft-dark)));
 
   color: var(--foreground);
 }
@@ -36,23 +40,9 @@
   background: var(--card);
 }
 
-:root[data-mode="light"] .themed-surface,
-:root[data-mode="light"] .themed-frame[data-portfolio-theme] {
-  --background: rgb(var(--portfolio-bg-light));
-  --border: rgb(var(--portfolio-border-light));
-  --card: rgb(var(--portfolio-surface-light));
-  --foreground: rgb(var(--portfolio-text-light));
-  --muted-foreground: rgb(var(--portfolio-muted-light));
-  --secondary: rgb(var(--portfolio-soft-light));
-}
-
 /* The preview accent paints the frame's primary color in both modes. */
 .themed-frame[data-preview-accent] {
-  --primary: rgb(var(--portfolio-accent-dark));
-}
-
-:root[data-mode="light"] .themed-frame[data-preview-accent] {
-  --primary: rgb(var(--portfolio-accent-light));
+  --primary: light-dark(rgb(var(--portfolio-accent-light)), rgb(var(--portfolio-accent-dark)));
 }
 
 .themed-frame[data-portfolio-theme] .themed-frame-title {

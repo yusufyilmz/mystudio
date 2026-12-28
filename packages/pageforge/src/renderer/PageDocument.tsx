@@ -271,7 +271,7 @@ function renderDocument({
       slot: (slot, items) => (
         <ThemeScopeProvider
           {...scopeProps(slot.theme)}
-          className="grid min-w-0 content-start gap-(--track-gap) [[data-flush-row]_&]:has-[>:only-child]:content-stretch"
+          className="grid min-w-0 content-start gap-(--track-gap) in-data-flush-row:has-[>:only-child]:content-stretch"
           data-selected-slot={tools?.selected === slot.id || undefined}
           key={slot.id}
         >

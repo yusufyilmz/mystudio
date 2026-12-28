@@ -284,7 +284,7 @@ function ItemContent({
           aria-hidden="true"
           className={cn(
             "inline-flex shrink-0 items-center justify-center",
-            nav ? "size-5 [&_svg]:size-5" : presentation === "rounded" ? "size-[17px]" : "size-4",
+            nav ? "size-5 [&_svg]:size-5" : presentation === "rounded" ? "size-4.25" : "size-4",
           )}
         >
           {icon}

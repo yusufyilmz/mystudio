@@ -72,7 +72,7 @@ export function ExplorePanel({ columns = 3 }: { columns?: 1 | 2 | 3 }) {
         <div className="flex min-h-100">
           <Card className="flex-1 overflow-hidden" layout="custom" type="subtle">
             <Background
-              className="flex flex-1 flex-col gap-md p-sm sm:p-lg [&>[data-layer=effect]]:opacity-65"
+              className="flex flex-1 flex-col gap-md p-sm sm:p-lg *:data-[layer=effect]:opacity-65"
               effect="orbs"
               fill="muted"
             >

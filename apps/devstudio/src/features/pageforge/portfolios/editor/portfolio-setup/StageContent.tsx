@@ -91,7 +91,7 @@ export function SetupStageContent({
               </Button>
             ))}
           </nav>
-          <div className="editor-preview-pane [min-width:0] [padding:24px] [background:var(--secondary)] [&_.draft-preview]:[padding:0] [margin:0] [background:transparent] [border:0] [&_.draft-preview_iframe]:[height:65dvh] max-[767px]:[padding:20px_16px]">
+          <div className="editor-preview-pane min-w-0 p-6 [background:var(--secondary)] [&_.draft-preview]:p-0 m-0 [background:transparent] [border:0] [&_.draft-preview_iframe]:h-[65dvh] max-[767px]:p-[20px_16px]">
             {preview}
           </div>
         </>

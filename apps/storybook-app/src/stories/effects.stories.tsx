@@ -10,9 +10,15 @@ import {
 } from "react";
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 
 import { Background, type BackgroundEffect } from "@mystudio/ui/background";
+import { Button } from "@mystudio/ui/button";
+import { Card } from "@mystudio/ui/card";
+import { HeroBlock } from "@mystudio/ui/hero-block";
+import { Marquee } from "@mystudio/ui/marquee";
+import { useMotionPreference } from "@mystudio/ui/motion-preference";
+import { StatCounter } from "@mystudio/ui/stat-counter";
 import {
   type BorderEffect,
   borderEffects,
@@ -20,7 +26,7 @@ import {
   type EffectIntensity as Intensity,
   effectIntensities as intensities,
 } from "@mystudio/ui/theme/appearance";
-import { ThemeScopeProvider } from "@mystudio/ui/theme/providers";
+import { ThemeScopeProvider, useThemeScope } from "@mystudio/ui/theme/providers";
 
 /** Global theme recipes from public-packages/ui/src/styles/tokens/effects/index.css. */
 const materials = [
@@ -40,10 +46,9 @@ const control =
   "w-fit rounded-md border bg-card px-sm py-s text-sm text-card-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const grid = "fx-grid";
 
-function useResolvedVariables(names: readonly string[], key: string) {
+function useResolvedVariables(names: readonly string[]) {
   const ref = useRef<HTMLDivElement>(null);
   const [values, setValues] = useState<Record<string, string>>({});
-  // biome-ignore lint/correctness/useExhaustiveDependencies: re-read on changes to the demo controls.
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
@@ -54,23 +59,82 @@ function useResolvedVariables(names: readonly string[], key: string) {
       );
     };
     refresh();
+    // Storybook can switch theme and motion on ancestors without remounting the story.
+    const observer = new MutationObserver(refresh);
+    for (let parent = node.parentElement; parent; parent = parent.parentElement) {
+      observer.observe(parent, { attributes: true });
+    }
     const media = [matchMedia("(prefers-reduced-motion: reduce)"), matchMedia("(pointer: coarse)")];
     for (const query of media) query.addEventListener("change", refresh);
     return () => {
+      observer.disconnect();
       for (const query of media) query.removeEventListener("change", refresh);
     };
-  }, [key, names]);
+  }, [names]);
   return { ref, values };
 }
 
-const allNames = effectGroups.flatMap(([, names]) => names);
+// Shared paint and timing defaults are CSS variables, not saved appearance settings.
+const recipeGroups = [
+  [
+    "Patterns & ink",
+    [
+      "artwork-pattern-size",
+      "artwork-pattern-opacity",
+      "card-pattern-opacity",
+      "artwork-ink-opacity",
+    ],
+  ],
+  [
+    "Artwork",
+    [
+      "artwork-duration",
+      "artwork-float-distance",
+      "artwork-pulse-opacity",
+      "artwork-tint",
+      "artwork-tint-soft",
+    ],
+  ],
+  [
+    "Surface",
+    ["surface-loop-duration", "surface-glow-opacity", "surface-tilt", "surface-perspective"],
+  ],
+  ["Spotlight", ["spotlight-radius", "spotlight-opacity", "spotlight-falloff"]],
+  ["Orbit timing", ["orbit-ring-duration", "orbit-inner-duration", "orbit-outer-duration"]],
+  [
+    "Orbit paint",
+    [
+      "orbit-light-opacity",
+      "orbit-ring-opacity",
+      "orbit-inner-opacity",
+      "orbit-outer-opacity",
+      "orbit-glow-blur",
+      "orbit-inset-blur",
+    ],
+  ],
+  [
+    "Marquee",
+    [
+      "marquee-duration",
+      "marquee-fade-size",
+      "marquee-control-fill",
+      "marquee-control-hover",
+      "marquee-control-border",
+    ],
+  ],
+  ["Easing", ["easing-standard", "easing-emphasized", "easing-bouncy"]],
+] as const;
 
-function VariableTable({ scope }: { scope: string }) {
-  const { ref, values } = useResolvedVariables(allNames, scope);
+const preferenceNames = effectGroups.flatMap(([, names]) => names);
+const recipeNames = recipeGroups.flatMap(([, names]) => names);
+
+function VariableTable({ recipes = false }: { recipes?: boolean }) {
+  const { ref, values } = useResolvedVariables(recipes ? recipeNames : preferenceNames);
+  const groups = recipes ? recipeGroups : effectGroups;
   return (
-    <div className="grid gap-md" ref={ref}>
+    <div className="grid min-w-0 grid-cols-1 gap-md" ref={ref}>
       <div className="fx-grid fx-groups">
-        {effectGroups.map(([group, names]) => (
+        {groups.map(([group, names]) => (
           <div className={card} key={group}>
             <p className={label}>{group}</p>
             <dl className="fx-vars text-xs">
@@ -78,9 +142,11 @@ function VariableTable({ scope }: { scope: string }) {
                 <div className="grid gap-xs font-mono" key={name}>
                   <dt>
                     <span>--{name}</span>
-                    <span className="block text-muted-foreground">data-{name}</span>
+                    {!recipes && <span className="block text-muted-foreground">data-{name}</span>}
                   </dt>
-                  <dd className="font-semibold">{values[name] || "—"}</dd>
+                  <dd className="font-semibold" data-token={name}>
+                    {values[name] || "—"}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -103,7 +169,7 @@ function Section({
   title: string;
 }) {
   return (
-    <section aria-labelledby={id} className="grid gap-md">
+    <section aria-labelledby={id} className="grid min-w-0 grid-cols-1 gap-md">
       <header className="grid gap-xs border-b pb-s">
         <h2 className="text-lg font-semibold" id={id}>
           {title}
@@ -208,13 +274,42 @@ const atmospheres: {
 ];
 
 function Backgrounds() {
+  const playing = useMotionPreference().decorative;
   return (
-    <div className={grid}>
-      {atmospheres.map(({ name, ...layers }) => (
-        <Background className="grid min-h-36 content-end p-lg" key={name} radius="xl" {...layers}>
-          <p className={label}>{name}</p>
-        </Background>
-      ))}
+    <div className="grid min-w-0 gap-lg">
+      <div className={grid}>
+        {atmospheres.map(({ name, ...layers }) => (
+          <Background className="grid min-h-36 content-end p-lg" key={name} radius="xl" {...layers}>
+            <p className={label}>{name}</p>
+          </Background>
+        ))}
+      </div>
+      <div className={grid}>
+        <Card className="min-h-36" pattern="dots" title="Dot texture" />
+        <Card className="min-h-36" pattern="grid" title="Grid texture" />
+        <Card
+          className="min-h-36"
+          hoverEffect={playing ? "spotlight" : "none"}
+          title="Hover spotlight"
+        >
+          Move the pointer across the card.
+        </Card>
+        <Card
+          className="min-h-36"
+          hoverEffect={playing ? "glow-and-tilt" : "none"}
+          title="Glow and tilt"
+        >
+          Hover to light the edges and tilt the surface.
+        </Card>
+      </div>
+      <HeroBlock
+        className="min-h-0 overflow-hidden rounded-xl border"
+        description="The inner ring turns in the opposite direction. Follow the four points on the outer ring."
+        headingId="effects-orbit"
+        headingLevel="h2"
+        layout="hero-orbit"
+        title="Orbit rings"
+      />
     </div>
   );
 }
@@ -247,18 +342,26 @@ function Masks() {
 }
 
 const timings = [
-  { duration: 400, easing: "var(--effect-motion-easing)", name: "Quick" },
-  { duration: 650, easing: "var(--effect-motion-easing)", name: "Gentle" },
-  { duration: 850, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", name: "Bouncy" },
+  { duration: "transition-medium", easing: "easing-standard", name: "Quick" },
+  { duration: "transition-smooth", easing: "easing-emphasized", name: "Gentle" },
+  { duration: "transition-slow", easing: "easing-bouncy", name: "Bouncy" },
 ] as const;
 
 function MotionFoundations() {
   const [played, setPlayed] = useState(false);
+  const { transitions } = useMotionPreference();
   return (
     <div className="grid gap-md">
-      <button className={control} onClick={() => setPlayed(!played)} type="button">
+      <Button
+        className="w-fit"
+        disabled={!transitions}
+        onClick={() => setPlayed(!played)}
+        size="sm"
+        type="button"
+        variant="outline"
+      >
         {played ? "Play back" : "Play"}
-      </button>
+      </Button>
       <div className={grid} data-played={played}>
         {timings.map(({ duration, easing, name }) => (
           <div className={card} key={name}>
@@ -267,13 +370,15 @@ function MotionFoundations() {
                 aria-hidden="true"
                 className="fx-track-dot size-4 rounded-full bg-primary"
                 style={{
-                  transitionDuration: `calc(${duration}ms * var(--effect-duration-multiplier))`,
-                  transitionTimingFunction: easing,
+                  transitionDuration: `calc(var(--${duration}) * var(--effect-duration-multiplier))`,
+                  transitionTimingFunction: `var(--${easing})`,
                 }}
               />
             </div>
             <p className={label}>{name} transition</p>
-            <p className={note}>{duration}ms · CSS easing</p>
+            <p className={note}>
+              --{duration} · --{easing}
+            </p>
           </div>
         ))}
         <Specimen
@@ -368,43 +473,25 @@ function Scroll() {
   );
 }
 
-function useCountUp(target: number, run: number) {
-  const [value, setValue] = useState(target);
-  const ref = useRef<HTMLSpanElement>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: run restarts the count.
-  useEffect(() => {
-    const element = ref.current;
-    const multiplier = element
-      ? Number(getComputedStyle(element).getPropertyValue("--effect-duration-multiplier") || 1)
-      : 1;
-    const duration = 1200 * multiplier;
-    if (!duration) {
-      setValue(target);
-      return;
-    }
-    const start = performance.now();
-    let frame = requestAnimationFrame(function tick(now) {
-      const progress = Math.min(1, (now - start) / duration);
-      setValue(Math.round(target * (1 - (1 - progress) ** 3)));
-      if (progress < 1) frame = requestAnimationFrame(tick);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [run, target]);
-  return { ref, value };
-}
-
 const headline = "Make a space that feels like you.";
 const marqueeItems = ["Portfolio", "Restaurant", "Blog", "Shop", "Studio", "Journal"];
 
 function TextAndNumber() {
   const [run, setRun] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const count = useCountUp(1250, run);
+  const { decorative } = useMotionPreference();
+
   return (
     <div className="grid gap-md">
-      <button className={control} onClick={() => setRun(run + 1)} type="button">
+      <Button
+        className="w-fit"
+        disabled={!decorative}
+        onClick={() => setRun(run + 1)}
+        size="sm"
+        type="button"
+        variant="outline"
+      >
         Replay text
-      </button>
+      </Button>
       <div className={grid}>
         <div className={card} key={`words-${run}`}>
           <p className="text-xl font-semibold">
@@ -423,7 +510,7 @@ function TextAndNumber() {
         </div>
         <div className={card}>
           <p className="text-3xl font-semibold tabular-nums">
-            <span ref={count.ref}>{count.value.toLocaleString("en-US")}</span>
+            <StatCounter key={run} value={1250} />
           </p>
           <p className={note}>Count-up from 0 to 1,250.</p>
         </div>
@@ -432,33 +519,6 @@ function TextAndNumber() {
             Gradient text
           </p>
           <p className={note}>The gradient pans; reduced motion holds it still.</p>
-        </div>
-      </div>
-      <div className={`${card} overflow-hidden`}>
-        <div className="flex items-center justify-between gap-md">
-          <p className={label}>Marquee</p>
-          <button className={control} onClick={() => setPaused(!paused)} type="button">
-            {paused ? "Play marquee" : "Pause marquee"}
-          </button>
-        </div>
-        <div className="overflow-hidden">
-          <ul
-            className="flex w-max gap-xl"
-            data-effect-allow-continuous="1"
-            data-marquee=""
-            data-paused={paused}
-          >
-            {[...marqueeItems, ...marqueeItems].map((item, index) => (
-              <li
-                aria-hidden={index >= marqueeItems.length}
-                className="text-sm text-muted-foreground"
-                // biome-ignore lint/suspicious/noArrayIndexKey: the list repeats once.
-                key={index}
-              >
-                {item}
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
     </div>
@@ -496,7 +556,7 @@ function LayoutTransitions() {
           </p>
         </div>
         <p className={label}>Page crossfade</p>
-        <p className={note}>400ms, scaled by the duration multiplier.</p>
+        <p className={note}>Uses the smooth transition duration and motion multiplier.</p>
       </div>
       <div className={card}>
         <button className={control} onClick={() => setWide(!wide)} type="button">
@@ -613,7 +673,7 @@ const sections = [
   [
     "materials",
     "02 Surfaces & materials",
-    "Glass, frosted, translucent, metallic and iridescent.",
+    "Glass, frosted, translucent, metallic, iridescent and floating.",
     Materials,
   ],
   [
@@ -625,7 +685,7 @@ const sections = [
   [
     "backgrounds",
     "04 Backgrounds & patterns",
-    "Atmospheres built from Background layers.",
+    "Compare background layers, card textures, hover treatments and orbit rings.",
     Backgrounds,
   ],
   [
@@ -655,7 +715,7 @@ const sections = [
   [
     "text",
     "09 Text & number",
-    "Word reveal, count-up, gradient text and a pausable marquee.",
+    "Replay the word reveal and count-up, or watch the gradient move.",
     TextAndNumber,
   ],
   [
@@ -672,57 +732,109 @@ const sections = [
   ],
 ] as const;
 
+const stillAppearance = {
+  animation: "none",
+  "effect-allow-continuous": "0",
+  "effect-allow-motion": "0",
+  transition: "none",
+} as const;
+
 function EffectsShowcase({ initialIntensity = "balanced" }: { initialIntensity?: Intensity }) {
   const [intensity, setIntensity] = useState<Intensity>(initialIntensity);
-  const [loops, setLoops] = useState(false);
-  return (
-    <main
-      className="grid gap-2xl"
-      data-effect-allow-continuous={loops ? "1" : undefined}
-      data-effect-intensity={intensity}
-    >
-      <header className="grid gap-md">
-        <div className="grid gap-xs">
-          <h1 className="text-2xl font-semibold">Effects & Motion</h1>
-          <p className="max-w-prose text-sm text-muted-foreground">
-            Choose an intensity, then compare the resolved values and their data attributes. Reduced
-            motion and disabled animation take priority over local settings.
-          </p>
-        </div>
-        <fieldset className="flex flex-wrap items-center gap-s">
-          <legend className="sr-only">Effect intensity</legend>
-          {intensities.map((level) => (
-            <label className={`${control} cursor-pointer capitalize fx-choice`} key={level}>
-              <input
-                checked={intensity === level}
-                className="sr-only"
-                name="effect-intensity"
-                onChange={() => setIntensity(level)}
-                type="radio"
-                value={level}
-              />
-              {level}
-            </label>
-          ))}
-        </fieldset>
-        <button className={control} onClick={() => setLoops(!loops)} type="button">
-          {loops ? "Stop" : "Play"} beams and gradient text
-        </button>
-      </header>
+  const [paused, setPaused] = useState(false);
+  const { decorative, transitions } = useMotionPreference();
+  const inherited: Record<string, unknown> = useThemeScope();
+  const restricted =
+    !decorative ||
+    !transitions ||
+    inherited["data-effect-allow-motion"] === "0" ||
+    inherited["data-effect-allow-continuous"] === "0" ||
+    inherited["data-effect-duration-multiplier"] === "0";
+  const unavailable = restricted || intensity === "none";
+  const playing = !paused && !unavailable;
 
-      {sections.map(([id, title, description, Content]) => (
-        <Section description={description} id={id} key={id} title={title}>
-          <Content />
-        </Section>
-      ))}
-      <Section
-        description="Live values for the selected intensity, read from the page."
-        id="variables"
-        title="Effect variables & motion preferences"
+  return (
+    <ThemeScopeProvider appearance={playing ? undefined : stillAppearance}>
+      <main
+        className="grid min-w-0 grid-cols-1 gap-lg"
+        data-effect-allow-continuous={playing ? "1" : "0"}
+        data-effect-intensity={intensity}
       >
-        <VariableTable scope={`${intensity}-${loops}`} />
-      </Section>
-    </main>
+        <header className="grid gap-xs">
+          <h1 className="text-2xl font-semibold">Effects &amp; Motion</h1>
+          <p className="max-w-prose text-sm text-muted-foreground">
+            Compare intensities and inspect the live values below. The playback control applies to
+            every demo on this page.
+          </p>
+        </header>
+        <div className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-sm border-b bg-background py-sm">
+          <fieldset className="flex flex-wrap items-center gap-s">
+            <legend className="sr-only">Effect intensity</legend>
+            {intensities.map((level) => (
+              <label
+                className={`${control} cursor-pointer capitalize fx-choice has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring`}
+                key={level}
+              >
+                <input
+                  checked={intensity === level}
+                  className="sr-only"
+                  name="effect-intensity"
+                  onChange={() => setIntensity(level)}
+                  type="radio"
+                  value={level}
+                />
+                {level}
+              </label>
+            ))}
+          </fieldset>
+          <div className="flex flex-wrap items-center gap-sm">
+            {unavailable && (
+              <span className={note} role="status">
+                {restricted
+                  ? "Motion disabled by system or preview settings"
+                  : "Choose an intensity to enable motion"}
+              </span>
+            )}
+            <Button
+              disabled={unavailable}
+              onClick={() => setPaused((value) => !value)}
+              size="sm"
+              type="button"
+            >
+              {playing ? "Pause animations" : "Play animations"}
+            </Button>
+          </div>
+        </div>
+        <div className="fx-demos grid min-w-0 grid-cols-1 gap-2xl" data-playing={playing}>
+          <Marquee label="Sample site types" variant="tinted">
+            {marqueeItems.map((item) => (
+              <span className="whitespace-nowrap text-sm font-semibold" key={item}>
+                {item}
+              </span>
+            ))}
+          </Marquee>
+          {sections.map(([id, title, description, Content]) => (
+            <Section description={description} id={id} key={id} title={title}>
+              <Content />
+            </Section>
+          ))}
+        </div>
+        <Section
+          description="Live values for the selected intensity, read from the page."
+          id="variables"
+          title="Effect variables & motion preferences"
+        >
+          <VariableTable />
+        </Section>
+        <Section
+          description="Shared CSS defaults for artwork, surfaces and motion. These values remain available when playback is paused."
+          id="recipes"
+          title="Effect recipe tokens"
+        >
+          <VariableTable recipes />
+        </Section>
+      </main>
+    </ThemeScopeProvider>
   );
 }
 
@@ -735,16 +847,51 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Mirrors the Figma "Effects & Motion" page. Switch the intensity to compare levels. */
+/** Keep this demo on its initial settings. Playback exercises the controls separately. */
 export const Default: Story = {
-  play: async ({ canvas, userEvent }) => {
-    await expect(canvas.getAllByRole("heading", { level: 2 })).toHaveLength(12);
-    const variables = within(canvas.getByRole("region", { name: /Effect variables/ }));
-    await expect(variables.getByText("--effect-motion-stagger")).toBeVisible();
+  play: async ({ canvas }) => {
+    const recipes = canvas.getByRole("region", { name: "Effect recipe tokens" });
+    await waitFor(() => {
+      const resolved = Array.from(recipes.querySelectorAll("dd")).filter(
+        (cell) => cell.textContent.trim() && cell.textContent !== "—",
+      );
+      expect(resolved).toHaveLength(recipeNames.length);
+    });
+    await expect(canvas.getByText("--effect-motion-stagger")).toBeVisible();
+    await expect(canvas.getByText("--card-pattern-opacity")).toBeVisible();
+    await expect(canvas.getByText("--orbit-outer-duration")).toBeVisible();
+    await expect(canvas.getByText("--easing-bouncy")).toBeVisible();
+  },
+};
 
+export const Playback: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const main = canvas.getByRole("main");
+    const pause = canvas.queryByRole("button", { name: "Pause animations" });
+    if (!pause) {
+      await expect(canvas.getByRole("button", { name: "Play animations" })).toBeDisabled();
+      await expect(main).toHaveAttribute("data-effect-allow-continuous", "0");
+      return;
+    }
+    const marquee = canvas.getByRole("region", { name: "Sample site types" });
+    const gradient = canvas.getByText("Gradient text");
+    await expect(main).toHaveAttribute("data-effect-allow-continuous", "1");
+    await expect(getComputedStyle(gradient).animationDuration).not.toBe("0s");
+    await userEvent.click(pause);
+    await expect(main).toHaveAttribute("data-effect-allow-continuous", "0");
+    await expect(getComputedStyle(gradient).animationName).toBe("none");
+    await expect(marquee.querySelector("button")).not.toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Replay text" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("radio", { name: "expressive" }));
-    await expect(canvas.getByRole("main")).toHaveAttribute("data-effect-intensity", "expressive");
-    await expect(await variables.findByText("120ms")).toBeVisible();
+    await expect(main).toHaveAttribute("data-effect-intensity", "expressive");
+    await waitFor(() =>
+      expect(main.querySelector('[data-token="effect-motion-stagger"]')).toHaveTextContent("120ms"),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Play animations" }));
+    await expect(main).toHaveAttribute("data-effect-allow-continuous", "1");
+    await expect(marquee.querySelector("button")).toBeVisible();
+    await expect(getComputedStyle(gradient).animationDuration).not.toBe("0s");
+    await userEvent.click(canvas.getByRole("radio", { name: "balanced" }));
   },
 };
 
@@ -800,12 +947,18 @@ export const ScopedOverrides: Story = {
   ),
 };
 
-export const NoEffects: Story = { args: { initialIntensity: "none" } };
+export const NoEffects: Story = {
+  args: { initialIntensity: "none" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Play animations" })).toBeDisabled();
+    await expect(canvas.getByRole("main")).toHaveAttribute("data-effect-allow-continuous", "0");
+  },
+};
 
 /** Motion turned off in appearance settings: moves jump and loops stop. */
 export const MotionOff: Story = {
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Play beams and gradient text" }));
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Play animations" })).toBeDisabled();
     const style = getComputedStyle(canvas.getByRole("main"));
     for (const token of [
       "allow-motion",

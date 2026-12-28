@@ -25,7 +25,7 @@ app/layout.tsx        server: reads cookies, locale and account
 
 Render `PageLayout` directly in `app/layout.tsx` when its props come from the server. Add an `AppLayout` client component between them only when the frame needs a hook, such as `usePathname`, or passes a function, such as the navigator's `getFallbackId`.
 
-For route-specific navigation, render `PageProviders` around a root `PageShell` and put one `PageFrame` in the active route layout. Import all three from `@mystudio/ui/page-shell`. `PageShell` owns `html` and `body`. Give `PageFrame` the header, footer, skip label and any controls for that route. `PageMain` sits inside the frame's `main`.
+When only the active link or background changes, keep the same frame and update its props. For route-specific navigation, render `PageProviders` around a root `PageShell` and put one `PageFrame` in the active route layout. Import all three from `@mystudio/ui/page-shell`. `PageShell` owns `html` and `body`. Give `PageFrame` the header, footer, skip label and any controls for that route. `PageMain` sits inside the frame's `main`. Never nest `PageLayout` or `PageFrame` in that landmark. Even `PageLayout embed` renders a frame with `main#page-content`. Use it for an isolated preview. For a themed panel use `ThemeScopeProvider`.
 
 ## PageProviders
 
@@ -155,9 +155,11 @@ Both props take a finished element, so the app decides what is in them.
 - **Different by route** — Use `PageShell` inside the root providers and render `PageFrame` in the relevant route layout. Pass the header and footer there. Use the active segment for changes within a layout that stays mounted.
 - **None** — Omit the header and footer props.
 
-`PageHeader` from `@mystudio/ui/header` requires `brand`. Pass `navigation` with a `label` and `items` for direct links or dropdowns. A dropdown has a `label`, `links` and an optional `panel` for custom content. The drawer uses the same links unless you set `navigation.mobile.groups`. Set `navigation.position` for alignment and `navigation.action` for the final underlined link. Set `linkAs` on individual links. Pass `onSearch`, `language`, `theme` and `account` directly to PageHeader. For visitors use `account={{ signedIn: false, href: "/login", label: "Sign in" }}`. For members pass `{ signedIn: true, profile }` with ProfileMenu props or `{ signedIn: true, menu }` with an existing menu element. Keep session checks, language saving and sign-out in the app.
+`PageHeader` from `@mystudio/ui/header` requires `brand`. Pass `navigation` with a `label` and `items` for direct links or dropdowns. A dropdown has a `label`, `links` and an optional `panel` for custom content. The drawer uses the same links unless you set `navigation.mobile.groups`. Set `navigation.position` for alignment and `navigation.action` for the final underlined link. Set `linkAs` on individual links. Pass `onSearch`, `language` and `theme` directly to `PageHeader`. For visitors pass `signIn={{ href: "/login", label: "Sign in" }}`. Omit it on the login screen. For members pass `signedIn` and `profileMenu` with dropdown props or a menu element. Keep session checks, language saving and sign-out in the app.
 
-`PageFooter` from `@mystudio/ui/footer` requires `brand` and takes `groups`, `description`, `credit`, `action`, `language` and `settings`. Its `variant="platform"` brings MyStudio's own brand and words, so other apps leave it out.
+Set `inlineOnWide` on a group to show its links directly from the `xl` breakpoint. Use `shortLabel` for space in the bar. The dropdown and drawer use the full labels. Use `searchForm` for native GET search in a popover. The app supplies the destination and initial query. Set `messages.ui.headerSearch.search` and `messages.ui.headerSearch.field` in the locale catalog for the search control and its query field. Use `onSearch` for a callback-driven inline search.
+
+`PageFooter` from `@mystudio/ui/footer` requires `brand` and takes `groups`, `description`, `credit`, `action`, `language` and `settings`. Its `variant="platform"` brings MyStudio's own brand and words, so other apps leave it out. Use `surface="themed"` for the palette's footer colors and `contentClassName` to align the inner column with the page. A compact `LanguageSelector` with `variant="ghost"` works on a colored surface.
 
 ## A complete example
 

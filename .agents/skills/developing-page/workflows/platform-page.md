@@ -1,10 +1,10 @@
 # Platform page
 
-For product pages such as the homepage, pricing, legal and sign-in. The [platform layout](../../../../apps/devstudio/src/app/(platform)/layout.tsx) supplies server data.
+For product pages such as the homepage, pricing, legal and sign-in. The [platform layout](../../../../apps/devstudio/src/app/(platform)/layout.tsx) provides library search and the login overlay.
 
 1. Read [product direction](../../repo-product-direction/SKILL.md). Match claims to the [feature inventory](../../../../docs/features.md).
 2. Add the route under `apps/devstudio/src/app/(platform)` and the screen under `apps/devstudio/src/features/platform/<page>`. Keep the English and Turkish routes on one shared screen.
-3. A new URL gets no header or footer until `getPageChrome` returns one for it. Add the case there with its test.
+3. Trace the route to its nearest `RouteFrame`. The platform group alone supplies no frame. If one is missing, compose it at the route boundary with the appropriate header and footer. See the [home route](../../../../apps/devstudio/src/features/platform/home/home-route.tsx). Test the rendered route for one `main#page-content` and a matching skip link.
 4. For a whole-route fallback, return the [page state](../references/app-layout.md#page-states) directly so the frame can size it. For regular content, compose the page from shared sections and blocks. Follow the [legal page](../../../../apps/devstudio/src/features/platform/legal/LegalPage.tsx):
 
 ```tsx

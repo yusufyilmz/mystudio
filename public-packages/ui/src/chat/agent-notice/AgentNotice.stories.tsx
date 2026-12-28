@@ -27,7 +27,7 @@ export const Arrival: Story = { args: { arriving: true } };
 export const Default: Story = {
   decorators: [
     (Story) => (
-      <div className="w-[280px]">
+      <div className="w-70">
         <Story />
       </div>
     ),
@@ -35,14 +35,19 @@ export const Default: Story = {
 };
 
 export const Variants: Story = {
-  play: async ({ args, canvas, userEvent }) => {
+  play: async ({ args, canvas, canvasElement, userEvent }) => {
+    const notices = canvasElement.querySelectorAll('[data-slot="agent-notice"]');
+    await expect(notices).toHaveLength(2);
+    for (const notice of notices) {
+      await expect(getComputedStyle(notice).boxShadow).toContain("0px 2px 4px");
+    }
     await userEvent.click(canvas.getByRole("button", { name: "Review draft" }));
     await expect(args.onAction).toHaveBeenCalledOnce();
     await userEvent.click(canvas.getByRole("button", { name: "Dismiss draft notice" }));
     await expect(args.onDismiss).toHaveBeenCalledOnce();
   },
   render: (args) => (
-    <div className="flex w-[280px] flex-col gap-4">
+    <div className="flex w-70 flex-col gap-4">
       <AgentNotice {...args} />
       <AgentNotice
         {...args}

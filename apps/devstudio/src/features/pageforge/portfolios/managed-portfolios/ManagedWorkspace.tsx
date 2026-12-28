@@ -42,7 +42,7 @@ export function ManagedWorkspace({
         onSaved={(saved) => setRevision(saved.revision)}
         preview={PreviewContent}
       />
-      <div className="studio [max-width:1160px] [padding:var(--studio-top,_36px)_40px_var(--studio-bottom,_80px)] [margin:auto] max-[767px]:[padding:var(--studio-top,_20px)_18px_var(--studio-bottom,_50px)] [&.studio-editor]:[max-width:none] [padding:0_32px_96px_0] max-[767px]:[&.studio-editor]:[padding:20px_16px_104px] [--studio-bottom:0px]">
+      <div className="studio max-w-290 p-[var(--studio-top,36px)_40px_var(--studio-bottom,80px)] m-auto max-[767px]:p-[var(--studio-top,20px)_18px_var(--studio-bottom,50px)] [&.studio-editor]:max-w-none p-[0_32px_96px_0] max-[767px]:[&.studio-editor]:p-[20px_16px_104px] [--studio-bottom:0px]">
         <TransferPortfolio
           onTransferred={handleTransferred}
           revision={revision}

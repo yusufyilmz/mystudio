@@ -39,14 +39,14 @@ export function CollectionEditor<T extends CollectionEditorItem>({
           type="button"
           variant="outline"
         >
-          {uiText("addTitle", "+ Add {title}", { title: title.toLowerCase() })}
+          {uiText("addTitle", { title: title.toLowerCase() })}
         </Button>
       </div>
       {items.length === 0 && (
         <ViewState
-          description={uiText("addFirstItemAbove", "Add your first item above.")}
+          description={uiText("addFirstItemAbove")}
           layout="stack"
-          title={uiText("nothingHereYet", "Nothing here yet.")}
+          title={uiText("nothingHereYet")}
           type="ghost"
         />
       )}
@@ -61,16 +61,14 @@ export function CollectionEditor<T extends CollectionEditorItem>({
               <Button
                 aria-controls={`collection-${item.id}`}
                 aria-expanded={expanded === item.id}
-                aria-label={`${expanded === item.id ? uiText("close", "Close") : uiText("edit", "Edit")} ${getTitle(item) || uiText("untitledItem", "new item")}`}
+                aria-label={`${expanded === item.id ? uiText("close") : uiText("edit")} ${getTitle(item) || uiText("untitledItem")}`}
                 className="editor-collection-toggle h-auto min-h-12 w-full justify-between gap-sm rounded-[inherit] px-md py-s text-left whitespace-normal wrap-anywhere text-card-foreground focus-visible:-outline-offset-2 aria-expanded:bg-foreground/5"
                 onClick={() => setExpanded(expanded === item.id ? null : item.id)}
                 type="button"
                 variant="ghost"
               >
                 <span className="min-w-0 flex-1">
-                  <strong className="font-medium">
-                    {getTitle(item) || uiText("newItem", "New item")}
-                  </strong>
+                  <strong className="font-medium">{getTitle(item) || uiText("newItem")}</strong>
                   {getSummary && (
                     <small className="block text-xs font-normal text-muted-foreground">
                       {getSummary(item)}
@@ -78,7 +76,7 @@ export function CollectionEditor<T extends CollectionEditorItem>({
                   )}
                 </span>
                 <span className="shrink-0 text-xs text-muted-foreground">
-                  {expanded === item.id ? uiText("close", "Close") : uiText("edit", "Edit")}
+                  {expanded === item.id ? uiText("close") : uiText("edit")}
                 </span>
               </Button>
             )}
@@ -88,7 +86,7 @@ export function CollectionEditor<T extends CollectionEditorItem>({
               id={`collection-${item.id}`}
             >
               <div className={collectionEditorStyles.element6}>
-                <h3>{getTitle(item) || uiText("newItem", "New item")}</h3>
+                <h3>{getTitle(item) || uiText("newItem")}</h3>
                 <div className={collectionEditorStyles.element7}>
                   <MoveButtons
                     count={items.length}
@@ -100,13 +98,9 @@ export function CollectionEditor<T extends CollectionEditorItem>({
                     onClick={() => {
                       if (
                         window.confirm(
-                          uiText(
-                            "removeTitleChangesTake",
-                            "Remove {title}? Changes take effect when you save.",
-                            {
-                              title: getTitle(item) || uiText("item", "this item"),
-                            },
-                          ),
+                          uiText("removeTitleChangesTake", {
+                            title: getTitle(item) || uiText("item"),
+                          }),
                         )
                       ) {
                         if (onRemove) onRemove(item);
@@ -117,7 +111,7 @@ export function CollectionEditor<T extends CollectionEditorItem>({
                     type="button"
                     variant="destructive"
                   >
-                    {uiText("remove", "Remove")}
+                    {uiText("remove")}
                   </Button>
                 </div>
               </div>

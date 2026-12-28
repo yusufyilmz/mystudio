@@ -53,7 +53,7 @@ export function ContentCarousel({
         {items.map((item, index) => (
           <CarouselItem className="basis-[85%] md:basis-1/3" key={item.id}>
             <GalleryItem
-              className="h-full shadow-md [&_[data-slot=gallery-item-media]]:aspect-[320/168]"
+              className="h-full shadow-md **:data-[slot=gallery-item-media]:aspect-320/168"
               href={
                 item.href && (safeLink(item.href) || /^\/(?!\/)[^\\\t\n\r]*$/.test(item.href))
                   ? item.href

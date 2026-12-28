@@ -38,9 +38,7 @@ export function Cover({
 }: CoverProps) {
   const uiText = useUiText("cover");
   const changeCoverLabel =
-    changeCoverLabelProp === undefined
-      ? uiText("changeCoverLabel", "Change cover")
-      : changeCoverLabelProp;
+    changeCoverLabelProp === undefined ? uiText("changeCoverLabel") : changeCoverLabelProp;
 
   // An explicit viewport caps the layout. Narrow containers can still stack the profile.
   const desktop = viewport === "desktop";
@@ -63,16 +61,16 @@ export function Cover({
     >
       <div
         className={cn(
-          "min-h-[23.375rem] pb-(--spacing-s)",
-          tablet && "@2xl/cover:min-h-[28.875rem]",
+          "min-h-93.5 pb-(--spacing-s)",
+          tablet && "@2xl/cover:min-h-115.5",
           desktop && "@4xl/cover:min-h-0 @4xl/cover:pb-md",
         )}
       >
         <div
           className={cn(
-            "relative h-[13.75rem] overflow-hidden rounded-xl bg-muted",
+            "relative h-55 overflow-hidden rounded-xl bg-muted",
             tablet && "@2xl/cover:h-74",
-            desktop && "@4xl/cover:h-[22.125rem]",
+            desktop && "@4xl/cover:h-88.5",
           )}
         >
           {coverSrc ? (
@@ -134,8 +132,8 @@ export function Cover({
             <Typography
               as="h1"
               className={cn(
-                "max-w-full text-2xl leading-[1.8125rem] font-semibold tracking-[-0.03em] wrap-anywhere text-foreground",
-                tablet && "@2xl/cover:text-[2.125rem] @2xl/cover:leading-[2.4375rem]",
+                "max-w-full text-2xl leading-7.25 font-semibold tracking-[-0.03em] wrap-anywhere text-foreground",
+                tablet && "@2xl/cover:text-[2.125rem] @2xl/cover:leading-9.75",
                 desktop &&
                   "@4xl/cover:truncate @4xl/cover:text-[rgb(var(--clr-platform-dark-foreground-rgb))]",
               )}

@@ -64,7 +64,7 @@ const meta = {
           </div>
           <span
             aria-hidden="true"
-            className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 font-semibold text-foreground @min-[28rem]:size-16"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 font-semibold text-foreground @md:size-16"
           >
             am
           </span>
@@ -80,7 +80,7 @@ const meta = {
                 {/* biome-ignore lint/performance/noImgElement: This small local fixture is framework-independent. */}
                 <img
                   alt=""
-                  className="aspect-[3/2] w-full rounded-md border border-border bg-card object-cover"
+                  className="aspect-3/2 w-full rounded-md border border-border bg-card object-cover"
                   height={400}
                   src={art}
                   width={600}
@@ -96,7 +96,7 @@ const meta = {
   component: SitePreview,
   decorators: [
     (Story) => (
-      <div className="mx-auto max-w-[640px]">
+      <div className="mx-auto max-w-160">
         <Story />
       </div>
     ),

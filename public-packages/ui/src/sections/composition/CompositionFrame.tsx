@@ -42,12 +42,9 @@ export function CompositionFrame({
   children,
 }: CompositionFrameProps) {
   const uiText = useUiText("compositionFrame");
-  const footerLinks =
-    footerLinksProp === undefined ? uiText("footerLinks", "Links") : footerLinksProp;
+  const footerLinks = footerLinksProp === undefined ? uiText("footerLinks") : footerLinksProp;
   const footerNavigation =
-    footerNavigationProp === undefined
-      ? uiText("footerNavigation", "Footer navigation")
-      : footerNavigationProp;
+    footerNavigationProp === undefined ? uiText("footerNavigation") : footerNavigationProp;
 
   const mainId = useId();
   const Content = embedded ? "section" : "div";
@@ -63,7 +60,7 @@ export function CompositionFrame({
         data-slot="skip-link"
         href={`#${mainId}`}
       >
-        {uiText("skipContent", "Skip to content")}
+        {uiText("skipContent")}
       </a>
       <header
         className="min-w-0 border-b border-border print:hidden"
@@ -84,7 +81,7 @@ export function CompositionFrame({
             <span className="min-w-0 wrap-anywhere font-semibold">{siteTitle}</span>
           )}
           {navigation.length > 0 && (
-            <nav aria-label={uiText("site", "Site")} className="min-w-0 max-w-full">
+            <nav aria-label={uiText("site")} className="min-w-0 max-w-full">
               <ul className="flex flex-wrap gap-x-(--spacing-lg) gap-y-(--spacing-sm)">
                 {navigation.map(({ id, href, label }) => (
                   <li className="min-w-0 wrap-anywhere" key={id}>

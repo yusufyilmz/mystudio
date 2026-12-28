@@ -27,6 +27,7 @@ export function updateAppearance<K extends AppearancePreference>(
             ([name, setting]) =>
               name === "mode" ||
               name.startsWith("effect-allow-") ||
+              (setting === "0" && name.endsWith("-multiplier")) ||
               (setting === "none" && (name === "transition" || name === "animation")),
           ),
         )

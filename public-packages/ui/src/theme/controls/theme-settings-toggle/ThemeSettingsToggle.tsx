@@ -56,7 +56,7 @@ export function ThemeSettingsToggle({
   const modeText = useUiText("themeModeSwitch");
   const { defaultMode, mode, preferences } = controls;
   const current = preferences.activeMode ?? defaultMode ?? mode;
-  const resolvedLabel = mode === "dark" ? modeText("dark", "Dark") : modeText("light", "Light");
+  const resolvedLabel = mode === "dark" ? modeText("dark") : modeText("light");
   const CurrentIcon = modeIcons[mode];
   const leaveTimer = useRef<number | undefined>(undefined);
   const launcher = useRef<HTMLDivElement>(null);
@@ -126,7 +126,7 @@ export function ThemeSettingsToggle({
               aria-controls={actionsId}
               aria-description={
                 current === "system"
-                  ? [modeText("system", "System"), resolvedLabel].join(", ")
+                  ? [modeText("system"), resolvedLabel].join(", ")
                   : resolvedLabel
               }
               aria-expanded={expanded}

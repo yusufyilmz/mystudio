@@ -1,6 +1,6 @@
 # Socials
 
-Use the [master UI audit](../../DESIGN.md#ui-review) to align Socials with the live library and active theme. [UIV2-031](https://app.notion.com/p/43131f7bdb56812596ffe216277bd0d7) owns design and [UIV2-032](https://app.notion.com/p/43131f7bdb5681fa99f7e4d9cf53bf3b) owns React and Code Connect. Both are In review. Preserve approved static Light examples, master IDs, overrides and interactions. Layout owns Cover. The [Design Library plan](2026-12-12-ui-design-library.md) owns LoginScreen and foundations.
+Use the [master UI audit](../../docs/designs/ui-review.md#ui-review) to align Socials with the live library and active theme. [UIV2-031](https://app.notion.com/p/43131f7bdb56812596ffe216277bd0d7) owns design and [UIV2-032](https://app.notion.com/p/43131f7bdb5681fa99f7e4d9cf53bf3b) owns React and Code Connect. Both are In review. Preserve approved static Light examples, master IDs, overrides and interactions. Layout owns Cover. The [Design Library plan](2026-12-12-ui-design-library.md) owns LoginScreen and foundations.
 
 ## December 12 checkpoint
 
@@ -40,7 +40,7 @@ At 375px, Enter opened [Notifications](http://localhost:6006/?path=/story/ui-soc
 
 ## December 12 checks and handoff
 
-From the repository root with Node 26.13.1, `pnpm exec vitest run --project @mystudio/ui public-packages/ui/src/socials` passed 41 tests and Storybook passed all 44 stories in Activity, Comments, Messages and Notifications with no accessibility violations. `pnpm check:ui-effects` exited 1 with findings outside Socials. Repeat these checks after changes, then run the [master verification steps](../../DESIGN.md#visual-verification-and-checks).
+From the repository root with Node 26.13.1, `pnpm exec vitest run --project @mystudio/ui public-packages/ui/src/socials` passed 41 tests and Storybook passed all 44 stories in Activity, Comments, Messages and Notifications with no accessibility violations. `pnpm check:ui-effects` exited 1 with findings outside Socials. Repeat these checks after changes, then run the [master verification steps](../../docs/designs/ui-review.md#visual-verification-and-checks).
 
 `pnpm figma:parse` found eight mappings across four folders. [Activity](../../public-packages/ui/src/socials/activity/Activity.figma.batch.json) covers both rows and [Comments](../../public-packages/ui/src/socials/comment/Comments.figma.batch.json) covers the thread and its three parts. Each batch lists its nodes beside its TypeScript template. [Messages](../../public-packages/ui/src/socials/message/Messages.figma.ts) and [Notifications](../../public-packages/ui/src/socials/notifications/Notifications.figma.ts) each have one standalone template. All eight mappings passed the authenticated dry run and all 30 snippets rendered with `pnpm figma:preview public-packages/ui/src/socials/*/*.figma.batch.json public-packages/ui/src/socials/*/*.figma.ts --all`. Only New emits `isNew`. The effects audit found all eight sources with no unlisted gaps. Live React associations covered 29 of 39 masters before the edit. Publication and Dev Mode verification are pending.
 
@@ -63,7 +63,7 @@ The [register](../../public-packages/ui/docs/figma/ui-migration-register.csv) no
 - [x] **P1.3** Measure the baseline bindings, shadows, interaction targets and browser behaviour. Record discrepancies above.
 - [x] **P1.4** Transfer the review interactions and motion to the masters. Verify the seven destinations, six animated layers and three ActivityItem previews. Remove the superseded review.
 - [x] **P2.1** Reproduce the unread ring, Comments gap and reply offsets in focused stories. Align approved geometry, rerun the same measurements and verify density overrides and focus visibility.
-- [x] **P2.2** Replay [draft retry](http://localhost:6006/?path=/story/ui-socials-comment-comments--retry-with-draft), reactions and disclosures with long copy and real asynchronous failures. Verify scroll, announcements, focus, static history. Test transition, animation and motion switches independently across the [theme matrix](../../DESIGN.md#visual-verification-and-checks).
+- [x] **P2.2** Replay [draft retry](http://localhost:6006/?path=/story/ui-socials-comment-comments--retry-with-draft), reactions and disclosures with long copy and real asynchronous failures. Verify scroll, announcements, focus, static history. Test transition, animation and motion switches independently across the [theme matrix](../../docs/designs/ui-review.md#visual-verification-and-checks).
 - [x] **P2.3** Confirm a settings consumer and API for all ten preference states. Verify pending actions, host disablement and failure recovery before mapping.
 - [x] **P3.1** Verify populated snippets, authenticated dry run, local Storybook links. Refresh the register and shadow evidence. Attach matched captures, exceptions and check results to both tasks before seeking approval.
 - [ ] **P2.2 native** Verify playback in Figma Present. Timeline inspection alone cannot confirm playback.

@@ -13,12 +13,7 @@ const split =
 
 // Line height follows the size: tailwind-merge drops a `leading-*` that comes before it.
 const headingClass = (size: SiteMockupSize) =>
-  cn(
-    "mx-0 mt-[4px] mb-[8px]",
-    sizes[size].heading,
-    "leading-[1.05] tracking-[-0.03em]",
-    displayFont,
-  );
+  cn("mx-0 mt-1 mb-2", sizes[size].heading, "leading-[1.05] tracking-[-0.03em]", displayFont);
 
 function Media({ className, src }: { className?: string; src: string }) {
   return (
@@ -41,7 +36,7 @@ function RestaurantBody({ site, size }: BodyProps) {
         <h3 className={headingClass(size)}>{site.headline}</h3>
         <ul className={list}>
           {site.items.map(({ meta, name }) => (
-            <li className="flex items-baseline gap-[6px] py-[5px]" key={name}>
+            <li className="flex items-baseline gap-1.5 py-1.25" key={name}>
               <span>{name}</span>
               <i
                 aria-hidden="true"
@@ -59,15 +54,15 @@ function RestaurantBody({ site, size }: BodyProps) {
 
 function BlogBody({ site, size }: BodyProps) {
   return (
-    <div className="grid flex-1 grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-[16px] max-[761px]:grid-cols-[minmax(0,1fr)]">
+    <div className="grid flex-1 grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-4 max-[761px]:grid-cols-[minmax(0,1fr)]">
       <article>
-        <Media className={cn("mb-[8px]", sizes[size].journalMedia)} src={site.images[0] ?? ""} />
+        <Media className={cn("mb-2", sizes[size].journalMedia)} src={site.images[0] ?? ""} />
         <small className={note}>{site.intro}</small>
         <h3 className={headingClass(size)}>{site.headline}</h3>
       </article>
       <ol className={cn(list, "grid content-start max-[761px]:hidden")}>
         {site.items.map(({ meta, name }) => (
-          <li className="grid gap-[2px] border-b border-border py-[8px]" key={name}>
+          <li className="grid gap-0.5 border-b border-border py-2" key={name}>
             <strong className={cn("text-[10px]", displayFont)}>{name}</strong>
             <small className={note}>{meta}</small>
           </li>
@@ -85,11 +80,11 @@ function ShopBody({ site, size }: BodyProps) {
       <ul
         className={cn(
           list,
-          "mt-[8px] grid grid-flow-col grid-cols-[repeat(auto-fit,minmax(0,1fr))] gap-[10px]",
+          "mt-2 grid grid-flow-col grid-cols-[repeat(auto-fit,minmax(0,1fr))] gap-2.5",
         )}
       >
         {site.items.map(({ meta, name }, index) => (
-          <li className="grid gap-[4px]" key={name}>
+          <li className="grid gap-1" key={name}>
             <Media
               className={cn("bg-secondary", sizes[size].shopMedia)}
               src={site.images[index] ?? ""}
@@ -111,7 +106,7 @@ function ServicesBody({ site, size }: BodyProps) {
         <ul className={list}>
           {site.items.map(({ meta, name }, index) => (
             <li
-              className="grid grid-cols-[auto_1fr_auto] gap-[8px] border-t border-border py-[6px]"
+              className="grid grid-cols-[auto_1fr_auto] gap-2 border-t border-border py-1.5"
               key={name}
             >
               <b className="text-primary">0{index + 1}</b>
@@ -120,7 +115,7 @@ function ServicesBody({ site, size }: BodyProps) {
             </li>
           ))}
         </ul>
-        <span className="mt-[10px] inline-block rounded-[var(--portfolio-radius,999px)] bg-primary px-[10px] py-[5px] font-semibold text-background">
+        <span className="mt-2.5 inline-block rounded-(--portfolio-radius,999px) bg-primary px-2.5 py-1.25 font-semibold text-background">
           {site.intro} ↗
         </span>
       </div>
@@ -137,11 +132,11 @@ function PortfolioBody({ site, size }: BodyProps) {
       <ul
         className={cn(
           list,
-          "grid grid-flow-col grid-cols-[repeat(auto-fit,minmax(0,1fr))] gap-[10px]",
+          "grid grid-flow-col grid-cols-[repeat(auto-fit,minmax(0,1fr))] gap-2.5",
         )}
       >
         {site.items.map(({ meta, name }, index) => (
-          <li className="grid gap-[4px]" key={name}>
+          <li className="grid gap-1" key={name}>
             <Media className={sizes[size].workMedia} src={site.images[index] ?? ""} />
             <strong>{name}</strong>
             <small className={note}>{meta}</small>

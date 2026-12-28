@@ -85,7 +85,7 @@ Use the [repository skill map](../AGENTS.md#skill-map) first. These skills come 
 
 This repository ships three **self-contained** authoring skills, all in the canonical `.agents/skills` directory:
 
-- [create-plan](skills/create-plan/SKILL.md) writes implementation plans in `.agents/plans`, ends with uniquely identified checklist tasks, and records evidence when verified tasks are checked off.
+- [create-plan](skills/create-plan/SKILL.md) keeps active checklists and evidence in `.agents/plans`. See [Implementation plans](https://app.notion.com/p/44431f7bdb5681228ae4e627328fa242) in Notion for archived plans and snapshots. Resume from the local file when one exists.
 - [create-skill](skills/create-skill/SKILL.md) uses the existing `pnpm skills scaffold` command to author skills with `SKILL.md`, `references/`, `workflows/` and optional scripts.
 - [create-subagent](skills/create-subagent/SKILL.md) generates scoped Claude Code subagents in `.agents/agents`, which `.claude/agents` links to, with read-only tools by default. This is a separate runtime format from skills.
 

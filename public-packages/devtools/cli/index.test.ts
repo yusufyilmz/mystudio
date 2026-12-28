@@ -21,6 +21,20 @@ describe("devtools executable", () => {
     }
   });
 
+  it("advertises output controls and validates them before command help", () => {
+    const { stdout } = invoke("--help");
+    for (const flag of ["--format", "--pretty", "--no-pretty", "--color", "--no-color"]) {
+      expect(stdout).toContain(flag);
+    }
+    const invalid = invoke("check", "unit", "--format=xml", "--help");
+    expect(invalid.status).toBe(1);
+    expect(invalid.stdout).toBe("");
+    expect(invalid.stderr).toContain("format");
+    expect(invoke("check", "--format", "ai", "unit", "--help").stdout).toContain(
+      "Usage: devtools check unit",
+    );
+  });
+
   it("includes every registered command in the generated catalog", async () => {
     const { renderCommandCatalog } = await import("./catalog.ts");
     const { program } = await import("./index.ts");
@@ -28,10 +42,20 @@ describe("devtools executable", () => {
     for (const command of program.commands) {
       expect(catalog).toContain(`| \`devtools ${command.name()}\` |`);
     }
+    for (const command of ["list", "enable", "disable", "remove", "apply", "find", "install"])
+      expect(catalog).toContain(`| \`devtools skills ${command}\` |`);
   });
 
   it.each([
     ["agents"],
+    ["setup"],
+    ["publish"],
+    ["fix:tailwind"],
+    ["verify:changeset"],
+    ["testing"],
+    ["check", "security-scan"],
+    ["generate", "exports"],
+    ["figma", "diff"],
     ["ai-report"],
     ["check"],
     ["check", "scripts"],
@@ -43,9 +67,17 @@ describe("devtools executable", () => {
     ["lookup"],
     ["pr"],
     ["skills"],
+    ["skills", "list"],
+    ["skills", "enable"],
+    ["skills", "disable"],
+    ["skills", "remove"],
+    ["skills", "delete"],
+    ["skills", "apply"],
+    ["skills", "find"],
+    ["skills", "install"],
     ["storybook"],
   ])("exposes %s help without running its actions", (...command) => {
-    const { status, stderr, stdout } = invoke(...command, "--help");
+    const { status, stderr, stdout } = invoke(...command, "--format=ai", "--help");
     expect(status, stderr).toBe(0);
     expect(stdout).toContain("Usage: ");
   });
@@ -69,7 +101,10 @@ describe("devtools executable", () => {
     const { stdout } = spawnSync(
       process.execPath,
       [join(import.meta.dirname, "index.ts"), "--help"],
-      { encoding: "utf8", env: { ...process.env, FORCE_COLOR: "1", NO_COLOR: undefined } },
+      {
+        encoding: "utf8",
+        env: { ...process.env, FORCE_COLOR: "1", NO_COLOR: undefined, TERM: "xterm" },
+      },
     );
     expect(stdout).toContain("\u001B[");
   });

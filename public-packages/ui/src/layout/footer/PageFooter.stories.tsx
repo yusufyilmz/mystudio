@@ -91,6 +91,11 @@ export const WithPreferences: Story = {
   },
 };
 
+export const ThemedSurface: Story = {
+  ...WithPreferences,
+  args: { ...WithPreferences.args, surface: "themed" },
+};
+
 export const AllVariants: Story = {
   parameters: { layout: "padded" },
   render: () => (
@@ -100,6 +105,7 @@ export const AllVariants: Story = {
         Default,
         default: meta,
         Platform,
+        ThemedSurface,
         Turkish,
         WithAction,
         WithPreferences,

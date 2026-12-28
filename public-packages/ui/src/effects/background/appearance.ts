@@ -5,7 +5,8 @@ import type {
 } from "../../theme/variables/background";
 
 /** Ink follows the text colour at low opacity, so patterns stay theme-aware. */
-export const backgroundInk = "[--background-ink:color-mix(in_oklab,currentColor_12%,transparent)]";
+export const backgroundInk =
+  "[--background-ink:color-mix(in_oklab,currentColor_var(--artwork-ink-opacity),transparent)]";
 
 export const fillClass = {
   accent: "bg-accent",
@@ -57,13 +58,13 @@ export const gradientClass = {
 
 export const patternClass = {
   diagonal:
-    "opacity-[0.09] bg-[conic-gradient(from_45deg,var(--foreground)_25%,transparent_25%_50%,var(--foreground)_50%_75%,transparent_75%)] bg-size-[20px_20px]",
-  dots: "opacity-[0.09] bg-[radial-gradient(circle_at_1px_1px,var(--foreground)_1px,transparent_0)] bg-size-[20px_20px]",
-  grid: "opacity-[0.09] bg-[linear-gradient(var(--foreground)_1px,transparent_1px),linear-gradient(90deg,var(--foreground)_1px,transparent_1px)] bg-size-[20px_20px]",
+    "artwork-pattern bg-[conic-gradient(from_45deg,var(--foreground)_25%,transparent_25%_50%,var(--foreground)_50%_75%,transparent_75%)] artwork-tile",
+  dots: "artwork-pattern bg-[radial-gradient(circle_at_1px_1px,var(--foreground)_1px,transparent_0)] artwork-tile",
+  grid: "artwork-pattern bg-[linear-gradient(var(--foreground)_1px,transparent_1px),linear-gradient(90deg,var(--foreground)_1px,transparent_1px)] artwork-tile",
   noise:
     "bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48ZmlsdGVyIGlkPSJub2lzZSI+PGZlVHVyYnVsZW5jZSBiYXNlRnJlcXVlbmN5PSIwLjkiIG51bU9jdGF2ZXM9IjQiIHN0aXRjaFRpbGVzPSJzdGl0Y2giLz48L2ZpbHRlcj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsdGVyPSJ1cmwoI25vaXNlKSIgb3BhY2l0eT0iMC4xIi8+PC9zdmc+')]",
   stripes:
-    "opacity-[0.09] bg-[repeating-linear-gradient(45deg,var(--foreground),var(--foreground)_10px,transparent_10px,transparent_20px)]",
+    "artwork-pattern bg-[repeating-linear-gradient(45deg,var(--foreground),var(--foreground)_calc(var(--artwork-pattern-size)/2),transparent_calc(var(--artwork-pattern-size)/2),transparent_var(--artwork-pattern-size))]",
   waves:
-    "opacity-[0.09] bg-[radial-gradient(ellipse_50%_50%_at_center,var(--foreground)_0%,transparent_70%)]",
+    "artwork-pattern bg-[radial-gradient(ellipse_50%_50%_at_center,var(--foreground)_0%,transparent_70%)]",
 } as const satisfies Record<BackgroundPattern, string>;

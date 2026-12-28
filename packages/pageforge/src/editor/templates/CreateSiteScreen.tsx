@@ -252,7 +252,7 @@ export function CreateSiteScreen({
             })}
           </fieldset>
           {designs.length ? (
-            <ul className="grid min-w-0 gap-md grid-cols-[minmax(0,1fr)] sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(3,minmax(0,1fr))]">
+            <ul className="grid min-w-0 gap-md grid-cols-[minmax(0,1fr)] sm:grid-cols-2 lg:grid-cols-3">
               {designs.map((starter) => (
                 <li className="min-w-0" key={starter.id}>
                   <CatalogItemCard

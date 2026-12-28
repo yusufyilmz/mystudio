@@ -87,7 +87,7 @@ export function AiProfileEditor({
             {!privateView && !data.public ? (
               <p>Your portfolio is private. No public AI knowledge is available.</p>
             ) : (
-              <pre className="ai-profile-json w-full min-w-0 max-h-[34rem] overflow-auto rounded-lg border border-border/60 bg-muted/50 p-sm font-mono text-xs leading-relaxed wrap-anywhere whitespace-pre-wrap">
+              <pre className="ai-profile-json w-full min-w-0 max-h-136 overflow-auto rounded-lg border border-border/60 bg-muted/50 p-sm font-mono text-xs leading-relaxed wrap-anywhere whitespace-pre-wrap">
                 {JSON.stringify(privateView ? data.owner : data.public, null, 2)}
               </pre>
             )}

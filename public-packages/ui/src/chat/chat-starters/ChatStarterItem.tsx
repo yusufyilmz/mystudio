@@ -64,8 +64,8 @@ export function ChatStarterItem({
   const { effect, lighting } = resolved.background;
   const copy = (
     <span className="flex min-w-0 flex-col gap-0.5">
-      <span className="text-sm leading-[18px] font-bold text-foreground">{title}</span>
-      <span className="text-xs leading-[18px] font-medium text-muted-foreground">
+      <span className="text-sm leading-4.5 font-bold text-foreground">{title}</span>
+      <span className="text-xs leading-4.5 font-medium text-muted-foreground">
         {detail ?? description}
       </span>
     </span>
@@ -76,12 +76,12 @@ export function ChatStarterItem({
       {...effectAttributes(resolved)}
       aria-pressed={selected}
       className={cn(
-        "group relative isolate min-w-0 cursor-pointer overflow-hidden rounded-xl border border-border bg-card text-start shadow-md outline-none enabled:hover:border-primary/40 enabled:hover:bg-muted enabled:hover:shadow-lg motion-safe:motion-lift motion-safe:enabled:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60 motion-safe:transition-[color,background-color,border-color,box-shadow,translate,scale] motion-safe:duration-150",
+        "group relative isolate min-w-0 cursor-pointer overflow-hidden rounded-xl border border-border bg-card text-start shadow-sm outline-none enabled:hover:border-primary/40 enabled:hover:bg-muted enabled:hover:shadow-md enabled:active:shadow-xs motion-safe:motion-lift motion-safe:enabled:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60 motion-safe:transition-[color,background-color,border-color,box-shadow,translate,scale] motion-safe:duration-150",
         layout === "row"
           ? "flex items-center gap-3 px-3 py-2.5"
           : "flex w-full flex-col gap-2 px-3.25 pt-3 pb-3.25 @max-[600px]/chat-starters:grid @max-[600px]/chat-starters:grid-cols-[auto_minmax(0,1fr)_auto] @max-[600px]/chat-starters:items-center @max-[600px]/chat-starters:px-3 @max-[600px]/chat-starters:py-2.5",
         selected &&
-          "border-primary/50 bg-primary/5 ring-1 ring-primary/50 enabled:hover:bg-primary/10",
+          "border-primary/50 bg-primary/5 shadow-md ring-1 ring-primary/50 enabled:hover:bg-primary/10",
         className,
       )}
       data-layout={layout}

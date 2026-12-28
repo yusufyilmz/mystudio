@@ -263,7 +263,7 @@ export function SectionSettingsEditor({
           <p>Choose a section to preview its portfolio layout. Your PDF has separate settings.</p>
         )}
         <LibraryPicker
-          className="[&_.section-catalog-preview]:h-[100px] [&_.section-catalog-preview]:w-[160px] [&_.section-catalog-preview]:origin-top-left [&_.section-catalog-preview]:scale-[0.4]"
+          className="[&_.section-catalog-preview]:h-25 [&_.section-catalog-preview]:w-40 [&_.section-catalog-preview]:origin-top-left [&_.section-catalog-preview]:scale-[0.4]"
           initialSelection={initialSection}
           items={getPortfolioSections(profile).map((section) => {
             const kind = section.kind;

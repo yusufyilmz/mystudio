@@ -27,16 +27,35 @@
   }
 }
 
-/* The slide lifts when the button covering it is hovered or focused. */
-.showcase-link:hover + .themed-frame,
-.showcase-link:focus-visible + .themed-frame {
-  box-shadow: 0 10px 26px color-mix(in srgb, var(--primary) 14%, transparent);
-  transform: translateY(-3px);
+.showcase-dot {
+  width: 8px;
+  height: 8px;
+  background: color-mix(in srgb, var(--foreground) 22%, transparent);
+  border-radius: 9999px;
+  transition-property: width, background-color;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .showcase-link:hover + .themed-frame,
-  .showcase-link:focus-visible + .themed-frame {
-    transform: none;
-  }
+.showcase-slide {
+  transition-property: opacity;
+}
+
+.showcase-dot,
+.showcase-slide,
+.showcase-link + .themed-frame {
+  transition-timing-function: var(--transition-ease, var(--ease-in-out));
+  transition-duration: calc(
+    var(--transition-duration, var(--transition-base)) *
+    var(--motion-scale, 1)
+  );
+}
+
+[aria-current="true"] > .showcase-dot {
+  width: 26px;
+  background: var(--primary);
+}
+
+/* The slide lifts when the button covering it is hovered or focused. */
+.showcase-link:is(:hover, :focus-visible) + .themed-frame {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(calc(-3px * var(--effect-allow-motion, 1)));
 }

@@ -63,7 +63,7 @@ export function BoardColumn({
       className={cn(
         "flex max-w-full flex-col gap-s rounded-xl ring-1 ring-inset p-sm text-foreground shadow-lg wrap-anywhere",
         state === "drop-target" ? "ring-primary" : "ring-border",
-        compact ? "w-64 bg-background" : "w-[284px] bg-muted",
+        compact ? "w-64 bg-background" : "w-71 bg-muted",
         className,
       )}
       data-layout={layout}
@@ -91,12 +91,12 @@ export function BoardColumn({
       {showCards && children != null ? <div className="flex flex-col gap-s">{children}</div> : null}
       {state === "empty" ? (
         <Typography as="p" color="muted" variant="small" weight="medium">
-          {uiText("noCardsYetMove", "No cards yet. Move one here or add a card.")}
+          {uiText("noCardsYetMove")}
         </Typography>
       ) : null}
       {state === "loading" ? (
         <Typography as="p" color="muted" role="status" variant="small" weight="medium">
-          {uiText("loadingCards", "Loading cards…")}
+          {uiText("loadingCards")}
         </Typography>
       ) : null}
       {creating && <BoardComposer onCancelCreate={onCancelCreate} onCreateCard={onCreateCard} />}
@@ -105,7 +105,7 @@ export function BoardColumn({
           as="p"
           className={cn(
             "flex flex-col items-center justify-center gap-xs rounded-lg border border-dashed border-primary bg-card p-sm motion-safe:motion-fade",
-            compact ? "min-h-18" : "min-h-[77px]",
+            compact ? "min-h-18" : "min-h-19.25",
           )}
           color="primary"
           role="status"
@@ -113,7 +113,7 @@ export function BoardColumn({
           weight="medium"
         >
           <ArrowDown aria-hidden className="size-4" />
-          {uiText("dropCardHere", "Drop card here")}
+          {uiText("dropCardHere")}
         </Typography>
       )}
       {(state === "filled" || state === "empty") && onAddCard && (
@@ -121,7 +121,7 @@ export function BoardColumn({
           className="self-start"
           onClick={onAddCard}
           size="icon-sm"
-          tooltip={uiText("addCard", "Add card")}
+          tooltip={uiText("addCard")}
           type="button"
           variant="ghost"
         >

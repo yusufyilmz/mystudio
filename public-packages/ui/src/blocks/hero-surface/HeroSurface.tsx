@@ -4,11 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button as LibraryButton } from "../../actions/button";
 import { useUiText } from "../../layout/locale";
+import { useMotionPreference } from "../../motion/useMotionPreference";
 import { cn } from "../../styles/cn";
 import { heroSurfaceStyles } from "./styles";
 import type { HeroSurfaceOptions } from "./types";
 
-const defaultLabels = { pause: "Pause background video", play: "Play background video" };
 const safeLocalPath = /^\/(?![/\\])[^\\\s]*$/;
 
 function mediaUrl(value: string | undefined, local: boolean) {
@@ -59,8 +59,8 @@ export function HeroSurface({
           kind={media.kind}
           labels={
             labels ?? {
-              pause: uiText("pause", defaultLabels.pause),
-              play: uiText("play", defaultLabels.play),
+              pause: uiText("pause"),
+              play: uiText("play"),
             }
           }
           position={position}
@@ -107,6 +107,7 @@ function HeroPlayback({
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const manuallyPaused = useRef(false);
+  const { decorative } = useMotionPreference();
   const [playback, setPlayback] = useState<"paused" | "starting" | "playing" | "failed">("paused");
   const active = playback === "starting" || playback === "playing";
 
@@ -125,19 +126,13 @@ function HeroPlayback({
 
   useEffect(() => {
     if (!autoPlay || typeof window.matchMedia !== "function") return;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const node = video.current;
-    const applyPreference = () => {
-      if (motion.matches || (cinematic && manuallyPaused.current)) pause();
-      else play();
-    };
-    applyPreference();
-    motion.addEventListener("change", applyPreference);
+    if (!decorative || (cinematic && manuallyPaused.current)) pause();
+    else play();
     return () => {
-      motion.removeEventListener("change", applyPreference);
       node?.pause();
     };
-  }, [autoPlay, cinematic, pause, play]);
+  }, [autoPlay, cinematic, decorative, pause, play]);
 
   const onPlaying = () => setPlayback((state) => (state === "starting" ? "playing" : state));
   const onError = () => setPlayback("failed");

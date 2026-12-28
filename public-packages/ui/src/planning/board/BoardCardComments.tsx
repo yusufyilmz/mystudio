@@ -40,16 +40,14 @@ export function BoardCardComments({
     (count !== undefined || latestComment !== undefined);
   return (
     <div
-      className={cn("w-[375px] max-w-full", className)}
+      className={cn("w-93.75 max-w-full", className)}
       data-slot="board-card-comments"
       data-state={state}
     >
       {summary ? (
         <div className="flex flex-col gap-s rounded-xl border border-border bg-card p-md text-card-foreground shadow-sm">
           <Typography as="h3" variant="h6">
-            {count === 1
-              ? "1 comment"
-              : uiText("countComments", "{count} comments", { count: count ?? 0 })}
+            {count === 1 ? "1 comment" : uiText("countComments", { count: count ?? 0 })}
           </Typography>
           {latestComment && (
             <Typography as="p" color="muted" variant="small">{`“${latestComment}”`}</Typography>
@@ -63,7 +61,7 @@ export function BoardCardComments({
               variant="outline"
             >
               <Reply aria-hidden />
-              {uiText("reply", "Reply")}
+              {uiText("reply")}
             </Button>
           )}
         </div>
@@ -79,7 +77,7 @@ export function BoardCardComments({
       {state === "empty" && onAddComment && !thread.onSubmit && (
         <Button className="mt-s" onClick={onAddComment} size="sm" type="button">
           <Plus aria-hidden />
-          {uiText("addComment", "Add comment")}
+          {uiText("addComment")}
         </Button>
       )}
     </div>

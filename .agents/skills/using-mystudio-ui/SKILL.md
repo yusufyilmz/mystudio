@@ -11,6 +11,8 @@ This file works in any app that installs `@mystudio/ui`. If this skill's folder 
 
 The library supplies controls and tokens. Hosts own copy, data, actions and visitor preferences. Keep permissions on the server.
 
+Use public props, variants and semantic tokens first. If a capability belongs to every host, extend the shared component and test its existing callers. Keep app-specific behavior in thin adapters. Private selectors, internal slots and forced style overrides make shared updates fragile.
+
 For “can we use this?” give the import, relevant props and defaults, a caller and any missing behavior. Stop before editing.
 
 ## Read first

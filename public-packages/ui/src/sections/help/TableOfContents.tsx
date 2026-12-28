@@ -9,13 +9,13 @@ export function TableOfContents({ anchors, section }: SectionProps) {
   return (
     <nav
       aria-labelledby={`${section.id}-heading`}
-      className="@container/table-of-contents w-full min-w-0 scroll-mt-24 py-xl @min-[64rem]:py-2xl"
+      className="@container/table-of-contents w-full min-w-0 scroll-mt-24 py-xl @5xl:py-2xl"
       data-section-type="table-of-contents"
       id={section.id}
     >
       <div className="grid min-w-0 items-start gap-lg @min-[56rem]/table-of-contents:grid-cols-[minmax(0,1fr)_minmax(0,1.65fr)] @min-[56rem]/table-of-contents:gap-xl">
         <SectionHeading
-          className="@min-[40rem]/table-of-contents:[&_[data-heading-size]]:text-6xl"
+          className="@min-[40rem]/table-of-contents:**:data-heading-size:text-6xl"
           description={section.options?.description}
           id={`${section.id}-heading`}
           level={2}

@@ -33,15 +33,15 @@ function ProcessNotes({
   return (
     <Section
       aria-labelledby={headingId}
-      className="@container min-w-0 scroll-mt-24 py-xl @min-[64rem]:py-2xl data-[alignment=center]:text-center data-[alignment=right]:text-end data-[alignment=center]:[&_.section-frame-heading_p]:mx-auto data-[alignment=right]:[&_.section-frame-heading_p]:ms-auto"
+      className="@container min-w-0 scroll-mt-24 py-xl @5xl:py-2xl data-[alignment=center]:text-center data-[alignment=right]:text-end data-[alignment=center]:[&_.section-frame-heading_p]:mx-auto data-[alignment=right]:[&_.section-frame-heading_p]:ms-auto"
       data-alignment={section.options?.alignment ?? "left"}
       data-section-type="accordion"
       id={section.id}
       layout="custom"
     >
-      <div className="grid min-w-0 gap-lg @min-[56rem]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] @min-[56rem]:gap-xl">
+      <div className="grid min-w-0 gap-lg @4xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] @4xl:gap-xl">
         <SectionHeading
-          className="[&_.eyebrow]:font-mono [&_.eyebrow]:text-xs [&_.eyebrow]:text-primary [&_[data-heading-size]]:leading-[1.06] @min-[40rem]:[&_[data-heading-size]]:text-6xl"
+          className="[&_.eyebrow]:font-mono [&_.eyebrow]:text-xs [&_.eyebrow]:text-primary **:data-heading-size:leading-[1.06] @min-[40rem]:**:data-heading-size:text-6xl"
           description={section.options?.description}
           eyebrow={eyebrow}
           id={headingId}

@@ -8,6 +8,7 @@ export default defineConfig({
   entry: [
     "**/*.ts",
     "!**/*.test.ts",
+    "!**/*.fixtures.ts",
     "!**/vitest.config.ts",
     "!tsdown.config.ts",
     "!dist/**",

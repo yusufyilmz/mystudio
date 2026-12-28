@@ -11,6 +11,20 @@ npx cli-lookup Button --limit 3
 
 Run these commands at the project root. `cli-agents --dry-run` previews agent instructions without writing them. `cli-lookup` searches workspace symbols and documentation.
 
+## Output formats
+
+Use `--format=text` for the command's usual output, `--format=json` for one JSON document on stdout or `--format=ai` for concise local output. AI prints a line per finding and counts on checks with structured diagnostics, compact JSON on other native reports and plain text for delegated tools. Conventions, security scan, skill checks and inventory, lookup, Figma diff and dashboards preserve their report data. Other commands stream a JSON object with an `output` array of stdout lines and an `exitCode`. Stderr stays separate and the process keeps its exit status.
+
+Use `--pretty` for two-space indentation and `--no-pretty` for compact JSON. JSON mode defaults to indentation on terminals and compact output in pipes. Lookup defaults to compact JSON and highlights pretty terminal output in process, without jq. AI stays compact and uncolored. For other modes `NO_COLOR` or `--no-color` takes precedence over `--color`. Otherwise color is automatic and respects `TERM=dumb` and `FORCE_COLOR`. JSON pipes are uncolored unless you pass `--color` explicitly.
+
+```sh
+npx devtools --format ai check conventions --errors
+npx devtools skills list --format=json --no-pretty
+npx devtools check lint --format --format=json
+```
+
+Native `--json` keeps its original formatting and schema on its own. It can be combined with `--format json`. An explicit AI or text format conflicts with it. Display flags can appear anywhere before the literal `--`. Bare `check lint --format` still selects Biome formatting. Use `--format -- json` to pass a path named `json` to Biome. Help and version stay readable as text. JSON and AI modes run dashboards in the terminal and reject web-only options.
+
 ## Local AI dashboard
 
 Run a command from the folder you want to inspect. Each command opens the corresponding view in your browser. Use the sidebar to switch views. Use Ctrl+C in the terminal to stop the server. Keep the printed URL private because it contains the local access token.
@@ -39,6 +53,38 @@ Use a switch or run `pnpm exec devtools skills --disable ID` with the ID from th
 The report reads local Claude Code project logs and Codex session logs for the last 1, 7 or 30 days. It respects `CLAUDE_CONFIG_DIR` and `CODEX_HOME`. It includes recorded working directories at or below the selected folder. It only returns usage metadata to the browser. Refresh to rescan. Empty or incomplete results can mean logs are missing, have a different format or were recorded in another folder.
 
 The last turn token count approximates context. The percentage appears only when the log includes a context limit. Last seen refers to recorded activity. The cost estimate uses standard [Claude](https://platform.claude.com/docs/en/about-claude/pricing) and [OpenAI](https://developers.openai.com/api/docs/pricing) API token rates for recognized models. Unpriced records count toward usage only. Subscription charges, quotas, special tiers, tool fees and live context contents are unavailable.
+
+## Manage, find and install skills
+
+```sh
+pnpm exec devtools skills list --global --json
+pnpm exec devtools skills list --source vercel-labs/agent-skills
+pnpm exec devtools skills disable skill-a skill-b --scope folder --dry-run
+pnpm exec devtools skills enable skill-a skill-b --project
+pnpm exec devtools skills remove skill-a --global --dry-run
+pnpm exec devtools skills remove skill-a --global --yes
+pnpm exec devtools skills apply ./skills-cleanup-plan.json --dry-run
+pnpm exec devtools skills find react --owner vercel
+pnpm exec devtools skills install --source owner/repo --skill exact-skill --dry-run
+```
+
+Use an exact name or current inventory ID, and select a scope where names repeat. Permanent removal requires confirmation or `--yes`. The [inventory and plan schemas](../README.md#inventory-batch-actions-and-cleanup-plans) explain JSON fields, supported actions and recovery after a failed preflight.
+
+The dashboard uses green Project, violet User, slate System and amber Folder cards. Enabled/disabled state is shown separately. Filter by source and review each card's verified agent badges before selecting actions. **Find & Install** searches the official registry and previews the selected source, exact skill names, scope and agents. Browse [skills.sh](https://skills.sh/) if registry search is unavailable. See [external installation](../README.md#find-and-install-external-skills) for supported source formats and recovery after a partial result.
+
+## Manage shared skills
+
+Install the skill once in each project. Then ask a coding agent with terminal access to “Use manage-skills to audit installed skills and preview available updates.”
+
+```sh
+pnpm exec devtools skills install manage-skills
+pnpm exec devtools skills install --update --dry-run
+pnpm exec devtools skills install --update
+```
+
+For a shortcut, add `"skills:update": "devtools skills install --update"` to the project's scripts. Upgrade `@mystudio/devtools` first to get newer instructions. Use named installs for new skills.
+
+`--update` refreshes enabled skills under `.agents/skills` whose folder and entry name match a bundled skill. It replaces edits in shared files and refreshes catalog blocks. Review the preview first and keep local notes in `references/host.md`. Disabled skills, other project files and user installations are left alone.
 
 ## Shared presets
 

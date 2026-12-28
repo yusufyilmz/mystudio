@@ -16,7 +16,7 @@
   margin: 0;
   font-size: 0.78rem;
   line-height: 1.4;
-  color: var(--folder-muted);
+  color: var(--folder-muted, var(--muted-foreground));
 }
 
 .experience-folder-details {
@@ -25,7 +25,7 @@
   gap: 0.8rem;
   padding-top: 1rem;
   margin-top: 0.65rem;
-  border-top: 1px solid var(--folder-border);
+  border-top: 1px solid var(--folder-border, var(--border));
 }
 
 .experience-folder-link {

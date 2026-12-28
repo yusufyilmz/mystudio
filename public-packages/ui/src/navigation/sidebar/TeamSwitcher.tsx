@@ -104,7 +104,7 @@ export function TeamSwitcher({
     >
       {teams.length ? (
         <>
-          <FloatingPanelLabel>{uiText("teams", "Teams")}</FloatingPanelLabel>
+          <FloatingPanelLabel>{uiText("teams")}</FloatingPanelLabel>
           {teams.map((team) => (
             <MenuItem key={team.name} onSelect={team.onSelect}>
               <span className="flex min-w-0 items-center gap-s">
@@ -123,7 +123,7 @@ export function TeamSwitcher({
                   ) : null}
                 </span>
                 {team.active ? (
-                  <Check aria-label={uiText("currentTeam", "Current team")} className="size-4" />
+                  <Check aria-label={uiText("currentTeam")} className="size-4" />
                 ) : null}
               </span>
             </MenuItem>

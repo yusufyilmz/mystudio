@@ -12,7 +12,14 @@
   }
 
   [data-slot="chat-typing"] > span {
-    animation: chat-typing-rise calc(2s * var(--motion-decor, 1)) var(--ease-in-out) infinite;
+    animation: chat-typing-rise
+      calc(
+        2s *
+        var(--motion-decor, 1) *
+        var(--motion-loop, 1) *
+        var(--effect-duration-multiplier, 1)
+      )
+      var(--ease-in-out) infinite;
   }
 
   .chat-window-sparkle {

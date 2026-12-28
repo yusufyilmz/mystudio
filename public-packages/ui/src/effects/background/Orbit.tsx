@@ -54,7 +54,7 @@ export function Orbit({ className, variant = "rings" }: OrbitProps) {
       className={cn(
         "pointer-events-none absolute top-1/2 -translate-y-1/2",
         beam
-          ? "end-12 size-125 max-md:-end-32 max-md:opacity-40"
+          ? "inset-e-12 size-125 max-md:-inset-e-32 max-md:opacity-40"
           : "left-1/2 aspect-square w-[min(100cqw,100cqh)] -translate-x-1/2",
         className,
       )}

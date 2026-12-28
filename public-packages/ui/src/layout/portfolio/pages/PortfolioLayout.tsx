@@ -20,7 +20,7 @@ export function PortfolioLayout({
   const type = profile.portfolioType ?? "minimal";
   return (
     <div
-      className="folio group/folio mx-auto max-w-[1440px] px-14 text-foreground wrap-anywhere max-[900px]:px-7 max-[600px]:px-5 data-[portfolio-type=minimal]:max-w-[880px] [&_a]:text-inherit [&_a]:underline-offset-[5px] [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-[5px] [&_a:focus-visible]:outline-primary [&_h1]:mt-0 [&_h1]:mb-[30px] [&_h1]:text-[clamp(54px,7vw,110px)] [&_h1]:leading-[0.98] [&_h1]:font-semibold [&_h1]:tracking-[-0.07em] [&_h1]:wrap-anywhere max-[600px]:[&_h1]:text-[54px] [&_h2]:wrap-anywhere [&_h3]:wrap-anywhere [&_p]:wrap-anywhere [&_h1_span]:text-primary data-[portfolio-type=consultant]:[&_h1]:text-[clamp(42px,5vw,74px)] data-[portfolio-type=minimal]:[&_h1]:font-[Georgia,serif] data-[portfolio-type=minimal]:[&_h1]:text-[clamp(42px,5vw,66px)] data-[portfolio-type=minimal]:[&_h1]:font-normal data-[portfolio-type=minimal]:[&_h1]:tracking-[-0.04em] data-[portfolio-type=creator]:[&_h1]:text-[clamp(52px,7vw,96px)]"
+      className="folio group/folio mx-auto max-w-360 px-14 text-foreground wrap-anywhere max-[900px]:px-7 max-[600px]:px-5 data-[portfolio-type=minimal]:max-w-220 [&_a]:text-inherit [&_a]:underline-offset-[5px] [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-[5px] [&_a:focus-visible]:outline-primary [&_h1]:mt-0 [&_h1]:mb-7.5 [&_h1]:text-[clamp(54px,7vw,110px)] [&_h1]:leading-[0.98] [&_h1]:font-semibold [&_h1]:tracking-[-0.07em] [&_h1]:wrap-anywhere max-[600px]:[&_h1]:text-[54px] [&_h2]:wrap-anywhere [&_h3]:wrap-anywhere [&_p]:wrap-anywhere [&_h1_span]:text-primary data-[portfolio-type=consultant]:[&_h1]:text-[clamp(42px,5vw,74px)] data-[portfolio-type=minimal]:[&_h1]:font-[Georgia,serif] data-[portfolio-type=minimal]:[&_h1]:text-[clamp(42px,5vw,66px)] data-[portfolio-type=minimal]:[&_h1]:font-normal data-[portfolio-type=minimal]:[&_h1]:tracking-[-0.04em] data-[portfolio-type=creator]:[&_h1]:text-[clamp(52px,7vw,96px)]"
       data-portfolio-type={type}
     >
       <SkipLink href="#main-content">{text.skip}</SkipLink>
@@ -45,7 +45,7 @@ export function PortfolioLayout({
         links={links}
       />
       <div
-        className="folio-main group-data-[portfolio-type=consultant]/folio:grid group-data-[portfolio-type=consultant]/folio:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] group-data-[portfolio-type=consultant]/folio:gap-[90px] group-data-[portfolio-type=consultant]/folio:pt-[70px] max-[900px]:group-data-[portfolio-type=consultant]/folio:grid-cols-1 max-[900px]:group-data-[portfolio-type=consultant]/folio:gap-0 max-[900px]:group-data-[portfolio-type=consultant]/folio:pt-0"
+        className="folio-main group-data-[portfolio-type=consultant]/folio:grid group-data-[portfolio-type=consultant]/folio:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] group-data-[portfolio-type=consultant]/folio:gap-22.5 group-data-[portfolio-type=consultant]/folio:pt-17.5 max-[900px]:group-data-[portfolio-type=consultant]/folio:grid-cols-1 max-[900px]:group-data-[portfolio-type=consultant]/folio:gap-0 max-[900px]:group-data-[portfolio-type=consultant]/folio:pt-0"
         id="main-content"
         tabIndex={-1}
       >
@@ -55,17 +55,17 @@ export function PortfolioLayout({
         >
           <section
             aria-labelledby="folio-title"
-            className="folio-intro pt-[100px] pb-[85px] max-[600px]:py-16 group-data-[portfolio-type=consultant]/folio:sticky group-data-[portfolio-type=consultant]/folio:top-9 group-data-[portfolio-type=consultant]/folio:self-start group-data-[portfolio-type=consultant]/folio:p-0 group-data-[portfolio-type=consultant]/folio:pb-[70px] max-[900px]:group-data-[portfolio-type=consultant]/folio:static max-[900px]:group-data-[portfolio-type=consultant]/folio:pt-[70px] group-data-[portfolio-type=minimal]/folio:pt-20 group-data-[portfolio-type=minimal]/folio:pb-[55px] group-data-[portfolio-type=creator]/folio:pt-20 group-data-[portfolio-type=creator]/folio:pb-10"
+            className="folio-intro pt-25 pb-21.25 max-[600px]:py-16 group-data-[portfolio-type=consultant]/folio:sticky group-data-[portfolio-type=consultant]/folio:top-9 group-data-[portfolio-type=consultant]/folio:self-start group-data-[portfolio-type=consultant]/folio:p-0 group-data-[portfolio-type=consultant]/folio:pb-17.5 max-[900px]:group-data-[portfolio-type=consultant]/folio:static max-[900px]:group-data-[portfolio-type=consultant]/folio:pt-17.5 group-data-[portfolio-type=minimal]/folio:pt-20 group-data-[portfolio-type=minimal]/folio:pb-13.75 group-data-[portfolio-type=creator]/folio:pt-20 group-data-[portfolio-type=creator]/folio:pb-10"
           >
             <p className={layoutStyles.eyebrow}>{profile.location}</p>
             <h1 id="folio-title">
               {profile.name}
               <span aria-hidden="true">.</span>
             </h1>
-            <p className="folio-role mb-7 max-w-[800px] text-[clamp(22px,3vw,38px)] leading-[1.2] tracking-[-0.03em] group-data-[portfolio-type=consultant]/folio:text-[26px] group-data-[portfolio-type=minimal]/folio:text-[23px] group-data-[portfolio-type=trainer]/folio:text-[clamp(22px,3vw,34px)]">
+            <p className="folio-role mb-7 max-w-200 text-[clamp(22px,3vw,38px)] leading-[1.2] tracking-[-0.03em] group-data-[portfolio-type=consultant]/folio:text-[26px] group-data-[portfolio-type=minimal]/folio:text-[23px] group-data-[portfolio-type=trainer]/folio:text-[clamp(22px,3vw,34px)]">
               {profile.title}
             </p>
-            <p className="folio-summary mb-[30px] max-w-[720px] text-[17px] leading-[1.8] text-muted-foreground group-data-[portfolio-type=consultant]/folio:text-[15px]">
+            <p className="folio-summary mb-7.5 max-w-180 text-[17px] leading-[1.8] text-muted-foreground group-data-[portfolio-type=consultant]/folio:text-[15px]">
               {profile.summary}
             </p>
             <div className={layoutStyles.actions}>

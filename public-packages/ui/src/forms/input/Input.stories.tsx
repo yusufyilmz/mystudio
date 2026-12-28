@@ -19,7 +19,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   decorators: [
     (Story) => (
-      <div className="w-[310px]">
+      <div className="w-77.5">
         <Story />
       </div>
     ),
@@ -47,7 +47,7 @@ export const Textarea: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="w-full max-w-[600px]">
+      <div className="w-full max-w-150">
         <Story />
       </div>
     ),
@@ -121,7 +121,7 @@ export const Multiline: Story = {
 
 export const Variants: Story = {
   render: (args) => (
-    <div className="grid w-[310px] gap-s">
+    <div className="grid w-77.5 gap-s">
       <Input {...args} />
       <Input {...args} defaultValue="Project name" />
       <Input {...args} aria-invalid defaultValue="Untitled project" />
@@ -132,7 +132,7 @@ export const Variants: Story = {
 
 export const Sizes: Story = {
   render: (args) => (
-    <div className="grid w-[310px] gap-s">
+    <div className="grid w-77.5 gap-s">
       <Input {...args} />
       <Input {...args} density="comfortable" />
       <Input {...args} size="lg" />
@@ -182,7 +182,7 @@ export const Invalid: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="w-[310px]">
+      <div className="w-77.5">
         <Story />
       </div>
     ),
@@ -199,7 +199,7 @@ export const Disabled: Story = {
   args: { disabled: true },
   decorators: [
     (Story) => (
-      <div className="w-[310px]">
+      <div className="w-77.5">
         <Story />
       </div>
     ),
@@ -210,7 +210,7 @@ export const Interaction: Story = {
   args: { onChange: fn() },
   decorators: [
     (Story) => (
-      <div className="w-[310px]">
+      <div className="w-77.5">
         <Story />
       </div>
     ),

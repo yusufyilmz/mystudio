@@ -122,10 +122,7 @@ export function ActivityPanel({
   const inline = presentation === "inline";
   const triggerRef = useRef<HTMLButtonElement>(null);
   const unread = unreadCount ?? items.filter((item) => !item.read).length;
-  const unreadText = (copy.unreadCount ?? uiText("countUnread", "{count} unread")).replace(
-    "{count}",
-    `${unread}`,
-  );
+  const unreadText = (copy.unreadCount ?? uiText("countUnread")).replace("{count}", `${unread}`);
   const triggerLabel = unread > 0 ? `${copy.triggerLabel}, ${unreadText}` : copy.triggerLabel;
 
   function setOpen(next: boolean) {
@@ -199,7 +196,7 @@ export function ActivityPanel({
 
   return (
     <div
-      className={cn(inline && "flex w-[360px] max-w-full flex-col items-end gap-xs", className)}
+      className={cn(inline && "flex w-90 max-w-full flex-col items-end gap-xs", className)}
       data-presentation={presentation}
       data-slot="activity-panel"
       data-state={state}
@@ -226,7 +223,7 @@ export function ActivityPanel({
           aria-labelledby={label ? undefined : headingId}
           className={cn(
             panelClass,
-            "max-h-(--radix-popper-available-height) w-[360px] max-w-(--radix-popper-available-width) overflow-y-auto",
+            "max-h-(--radix-popper-available-height) w-90 max-w-(--radix-popper-available-width) overflow-y-auto",
           )}
           collisionPadding={12}
           data-slot="activity-panel-popover"
@@ -275,7 +272,7 @@ function ActivityPanelHeader({
     <header className="flex items-center justify-between gap-s">
       <Typography
         as="h2"
-        className="text-2xl leading-[29px] font-semibold text-foreground"
+        className="text-2xl leading-7.25 font-semibold text-foreground"
         id={headingId}
         variant="inherit"
       >
@@ -344,14 +341,14 @@ function ActivityPanelBody({
     return (
       <div className="flex flex-col items-center gap-sm py-lg text-center" role="alert">
         <Typography as="p" className="text-base font-medium text-foreground" variant="inherit">
-          {copy.errorTitle ?? uiText("somethingWentWrong", "Something went wrong")}
+          {copy.errorTitle ?? uiText("somethingWentWrong")}
         </Typography>
         <Typography as="p" className="text-sm text-muted-foreground" variant="inherit">
           {copy.errorDescription}
         </Typography>
         {onRetry ? (
           <Button onClick={onRetry} size="md" variant="outline">
-            {copy.retry ?? uiText("tryAgain", "Try again")}
+            {copy.retry ?? uiText("tryAgain")}
           </Button>
         ) : null}
       </div>

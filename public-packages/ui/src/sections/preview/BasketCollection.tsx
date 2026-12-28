@@ -32,7 +32,7 @@ export function BasketCollection({
   if (!checkout && !items.length) return null;
   return (
     <fieldset aria-label={label} className="@container min-w-0">
-      <div className="grid items-start gap-lg @min-[42rem]:grid-cols-2">
+      <div className="grid items-start gap-lg @2xl:grid-cols-2">
         <div className="grid min-w-0 gap-md">
           <h3 className="text-lg font-semibold">{t.summary}</h3>
           {checkout

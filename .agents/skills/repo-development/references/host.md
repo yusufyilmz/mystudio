@@ -8,6 +8,7 @@ For stored fields, start with [compatibility](persisted-fields.md). Open only th
 
 | Change | Workflow |
 | --- | --- |
+| Page structure, root providers, navigation or route layouts | [Page types and root layouts](../../developing-page/references/host.md). DevStudio uses `PageShell` and `RouteFrame`. DevPortfolio uses one root `PageLayout`. |
 | Routes, actions, screens, profile saves or editor recovery | [Studio](../workflows/studio.md) |
 | Sign-in, sessions, origins or Google People API consent | [Auth](../workflows/auth.md) |
 | Services, persistence, owner checks or Redis quotas | [Lib](../workflows/lib.md) |

@@ -39,9 +39,7 @@ export function MenuContent({ menu, language }: { menu: MenuData; language?: str
                   )}
                 </span>
                 <span>
-                  {item.price === undefined
-                    ? uiText("askPrice", "Ask for price")
-                    : price.format(item.price)}
+                  {item.price === undefined ? uiText("askPrice") : price.format(item.price)}
                 </span>
               </li>
             ))}

@@ -56,12 +56,11 @@ export function AssistantProposal({
   ...props
 }: AssistantProposalProps) {
   const uiText = useUiText("assistantProposal");
-  const title = titleProp === undefined ? uiText("proposedChange", "Proposed change") : titleProp;
-  const status = statusProp === undefined ? uiText("notApplied", "Not applied") : statusProp;
-  const currentLabel =
-    currentLabelProp === undefined ? uiText("currentLabel", "Now") : currentLabelProp;
+  const title = titleProp === undefined ? uiText("proposedChange") : titleProp;
+  const status = statusProp === undefined ? uiText("notApplied") : statusProp;
+  const currentLabel = currentLabelProp === undefined ? uiText("currentLabel") : currentLabelProp;
   const suggestedLabel =
-    suggestedLabelProp === undefined ? uiText("suggestedLabel", "Suggested") : suggestedLabelProp;
+    suggestedLabelProp === undefined ? uiText("suggestedLabel") : suggestedLabelProp;
 
   const comparison = layout === "comparison";
   const hasActions = onApply || onEdit || onDiscard;
@@ -95,7 +94,7 @@ export function AssistantProposal({
       {facts.length > 0 && (
         <div className="flex flex-col gap-1.5">
           <span className="text-xs font-medium text-muted-foreground">
-            {uiText("factsConfirm", "Facts to confirm")}
+            {uiText("factsConfirm")}
           </span>
           <ul className="flex flex-wrap gap-2">
             {facts.map((fact) => (
@@ -135,17 +134,17 @@ export function AssistantProposal({
         <div className="flex flex-wrap items-center gap-2">
           {onApply && (
             <Button onClick={onApply} type="button">
-              {uiText("applyDraft", "Apply to draft")}
+              {uiText("applyDraft")}
             </Button>
           )}
           {onEdit && (
             <Button onClick={onEdit} type="button" variant="outline">
-              {uiText("editFirst", "Edit first")}
+              {uiText("editFirst")}
             </Button>
           )}
           {onDiscard && (
             <Button onClick={onDiscard} type="button" variant="ghost">
-              {uiText("discard", "Discard")}
+              {uiText("discard")}
             </Button>
           )}
         </div>

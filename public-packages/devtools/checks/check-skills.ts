@@ -8,6 +8,9 @@ import { checkMarkdown, fixMarkdown } from "../agents/skills/markdown-tools.ts";
 import { finding, printReport, report } from "../agents/skills/report.ts";
 import { validateSkills } from "../agents/skills/validate.ts";
 import { baseOption, changedPaths } from "../repository/pr/affected.ts";
+import { hasFlag } from "../shared/cli/output-options.ts";
+import { childOutput } from "../shared/logger/child-output.ts";
+import { writeCommandReport } from "../shared/logger/command-report.ts";
 import { repoRoot } from "../shared/repository/repository.ts";
 
 type SkillOptions = {
@@ -65,12 +68,12 @@ function formatSkills(result: ReturnType<typeof validateSkills>, dryRun: boolean
 
 function reportFailure(args: string[], error: unknown) {
   if (error instanceof CommanderError && error.exitCode === 0) return 0;
-  if (!args.includes("--json")) {
-    console.error(error instanceof Error ? error.message : String(error));
-    return 1;
-  }
-  printReport(
-    report({
+  const legacyJson = hasFlag(args, "--json");
+  if (
+    legacyJson ||
+    (!hasFlag(args, "--fix") && (childOutput.format === "json" || childOutput.format === "ai"))
+  ) {
+    const output = report({
       entries: 0,
       files: [],
       findings: [
@@ -81,9 +84,9 @@ function reportFailure(args: string[], error: unknown) {
           "Check --root, options, repo-cli.json and file permissions.",
         ),
       ],
-    }),
-    true,
-  );
+    });
+    writeCommandReport(output, { findings: output.findings, legacyJson, legacyPretty: false });
+  } else console.error(error instanceof Error ? error.message : String(error));
   return 1;
 }
 
@@ -106,7 +109,15 @@ async function repair(result: ReturnType<typeof validateSkills>, docs: string[],
 async function checkSkills(values: SkillOptions) {
   const { docs, owners, root } = selection(values);
   if (owners?.size === 0 && !docs.length) {
-    console.info("No skill or doc changes");
+    const empty = report({ entries: 0, files: [], findings: [] }, undefined, "changed");
+    if (
+      !writeCommandReport(empty, {
+        findings: empty.findings,
+        legacyJson: values.json,
+        legacyPretty: false,
+      })
+    )
+      console.info("No skill or doc changes");
     return 0;
   }
   let result = validateSkills(root, new Map(), owners);
@@ -120,7 +131,17 @@ async function checkSkills(values: SkillOptions) {
   const tools = values.dryRun ? [] : await checkMarkdown(result.root, files, values.external);
   const findings = [...result.findings, ...validateDocs(result.root, docs, retired), ...tools];
   const output = report({ entries: result.entries, files, findings }, audit);
-  if (!values.dryRun || output.totals.errors) printReport(output, values.json);
+  if (!values.dryRun || output.totals.errors) {
+    if (
+      values.fix ||
+      !writeCommandReport(output, {
+        findings: output.findings,
+        legacyJson: values.json,
+        legacyPretty: false,
+      })
+    )
+      printReport(output);
+  }
   return output.totals.errors || (values.strict && output.totals.warnings) ? 1 : 0;
 }
 

@@ -24,8 +24,7 @@ export function AssistantFeedback({
   ...props
 }: AssistantFeedbackProps) {
   const uiText = useUiText("assistantFeedback");
-  const heading =
-    headingProp === undefined ? uiText("feedbackBySection", "Feedback by section") : headingProp;
+  const heading = headingProp === undefined ? uiText("feedbackBySection") : headingProp;
 
   if (Children.count(children) === 0) return null;
 

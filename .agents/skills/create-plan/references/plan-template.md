@@ -11,6 +11,8 @@ Copy the block into `.agents/plans/YYYY-MM-DD-short-slug.md`. Keep every heading
 
 **Scope:** What is included, and what is explicitly left out.
 
+**Related work:** Link the owning tasks and any earlier plan. If this replaces one, map each open ID to its new owner or explain why it no longer applies.
+
 **Starting point:** Branch, commit, uncommitted work that matters, and the owning app and packages.
 
 ## Codebase findings

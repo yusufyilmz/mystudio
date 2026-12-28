@@ -6,6 +6,7 @@ import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { fakeScrollBox } from "../../hooks/scroll/testing";
+import { ThemeScopeProvider } from "../../theme/providers/theme-scope";
 import { ScrollToTop } from "./ScrollToTop";
 
 const button = () => {
@@ -79,6 +80,27 @@ describe("ScrollToTop", () => {
 
     act(() => scrollTo(800));
     expect(button().className).not.toContain("animate-bounce");
+    box.remove();
+  });
+
+  it("can scroll smoothly while the scope disables decorative animation", () => {
+    const box = document.createElement("div");
+    box.style.overflowY = "auto";
+    document.body.append(box);
+    const scrollTo = fakeScrollBox(box, { content: 1000, height: 200 });
+    const toTop = vi.fn();
+    box.scrollTo = toTop;
+    render(
+      <ThemeScopeProvider appearance={{ animation: "none" }}>
+        <ScrollToTop />
+      </ThemeScopeProvider>,
+      { container: box },
+    );
+
+    act(() => scrollTo(800));
+    expect(button().className).not.toContain("animate-bounce");
+    fireEvent.click(button());
+    expect(toTop).toHaveBeenCalledWith({ behavior: "smooth", top: 0 });
     box.remove();
   });
 });

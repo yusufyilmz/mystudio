@@ -56,9 +56,7 @@ export function FeatureGuide({
 }: FeatureGuideProps) {
   const uiText = useUiText("featureGuide");
   const disableTipsLabel =
-    disableTipsLabelProp === undefined
-      ? uiText("disableTipsLabel", "Turn off automatic tips")
-      : disableTipsLabelProp;
+    disableTipsLabelProp === undefined ? uiText("disableTipsLabel") : disableTipsLabelProp;
 
   return (
     <section
@@ -94,11 +92,7 @@ export function FeatureGuide({
         )}
       </header>
       {syncError && (
-        <Toast
-          description={syncError}
-          title={uiText("progressDidNotSave", "Progress did not save")}
-          type="danger"
-        />
+        <Toast description={syncError} title={uiText("progressDidNotSave")} type="danger" />
       )}
       <ol className="motion-safe:motion-stagger flex flex-col gap-2">
         {steps.map((step, index) => {
@@ -122,7 +116,7 @@ export function FeatureGuide({
               </div>
               {step.used ? (
                 <Badge className="motion-safe:motion-reveal bg-card" variant="outline">
-                  {uiText("used", "Used")}
+                  {uiText("used")}
                 </Badge>
               ) : (
                 onMarkUsed && (
@@ -132,7 +126,7 @@ export function FeatureGuide({
                     type="button"
                     variant="outline"
                   >
-                    {uiText("markUsed", "Mark as used")}
+                    {uiText("markUsed")}
                   </Button>
                 )
               )}

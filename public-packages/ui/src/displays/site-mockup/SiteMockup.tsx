@@ -14,7 +14,7 @@ export function SiteMockup({ site, size = "card", className }: SiteMockupProps) 
       accent={site.accent}
       aria-hidden="true"
       className={cn(
-        "flex flex-1 flex-col transition-[transform,box-shadow] duration-[220ms] ease-[ease] motion-reduce:transition-none",
+        "flex flex-1 flex-col transition-[transform,box-shadow] duration-220 ease-[ease] motion-reduce:transition-none",
         sizes[size].frame,
         size === "large" && site.kind === "portfolio" && "site-mockup-flush",
         className,
@@ -34,12 +34,12 @@ export function SiteMockup({ site, size = "card", className }: SiteMockupProps) 
       </div>
       <div
         className={cn(
-          "flex flex-1 flex-col gap-[14px] overflow-hidden px-[18px] pt-[16px] pb-[18px]",
+          "flex flex-1 flex-col gap-3.5 overflow-hidden px-4.5 pt-4 pb-4.5",
           sizes[size].page,
-          "leading-[1.5]",
+          "leading-normal",
         )}
       >
-        <div className="flex items-baseline justify-between gap-[12px] border-b border-border pb-[10px]">
+        <div className="flex items-baseline justify-between gap-3 border-b border-border pb-2.5">
           <strong className={cn("text-[13px]", displayFont)}>{site.name}</strong>
           <span className="text-[7px] tracking-[0.16em] whitespace-pre text-muted-foreground uppercase">
             {site.nav.join("   ")}

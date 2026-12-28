@@ -96,7 +96,7 @@ export const VideoWithSplitColumns: Story = {
     tools: (
       <span
         aria-hidden
-        className="absolute inset-y-0 right-0 col-start-1 col-end-2 hidden w-1 bg-primary @min-[48rem]:block"
+        className="absolute inset-y-0 right-0 col-start-1 col-end-2 hidden w-1 bg-primary @3xl:block"
       />
     ),
     width: "contained",

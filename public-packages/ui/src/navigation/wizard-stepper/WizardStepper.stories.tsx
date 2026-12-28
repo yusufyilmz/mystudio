@@ -57,7 +57,7 @@ export const AllVariants: Story = {
     <div className="grid gap-lg md:grid-cols-2">
       {(["desktop", "mobile"] as const).map((viewport) => (
         <div
-          className={viewport === "mobile" ? "grid max-w-[343px] gap-s" : "grid gap-s"}
+          className={viewport === "mobile" ? "grid max-w-85.75 gap-s" : "grid gap-s"}
           key={viewport}
         >
           {[1, 2, 3].map((current) => (

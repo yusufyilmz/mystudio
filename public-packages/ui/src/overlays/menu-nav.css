@@ -63,9 +63,11 @@
   }
 
   /* Winter keeps its light media tint and dark wine accent in dark mode, where neither reads. */
-  [data-mode="dark"][data-theme="winter"] :is(.navigation-menu-background, .navigation-menu-item) {
-    --menu-tab-accent: var(--primary);
-    --menu-tab-tint: var(--muted);
+  @scope ([data-mode="dark"][data-theme="winter"]) to ([data-mode], [data-theme]) {
+    :is(.navigation-menu-background, .navigation-menu-item) {
+      --menu-tab-accent: var(--primary);
+      --menu-tab-tint: var(--muted);
+    }
   }
 
   /* Forced colors drop the gradients and draw every transparent border, so mark the current tab. */

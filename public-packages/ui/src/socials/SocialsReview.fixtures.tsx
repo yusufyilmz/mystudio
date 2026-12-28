@@ -102,7 +102,7 @@ const fixtureAction = () => undefined;
 export function ActivityReadReview() {
   const [read, setRead] = useState(false);
   return (
-    <div className="grid w-full max-w-[328px] gap-sm">
+    <div className="grid w-full max-w-82 gap-sm">
       <ActivityItem {...activity} state={read ? "read" : "unread"} />
       <Button className="w-fit" onClick={() => setRead(!read)} size="sm" variant="outline">
         {read ? "Restore unread specimen" : "Simulate mark read"}
@@ -270,7 +270,7 @@ function ThemePanel({ reduced = false }: { reduced?: boolean }) {
         </Button>
       </div>
       <ActivityItem {...activity} isNew={sequence > 0} key={sequence} />
-      <ActivityItemLoading className="max-w-[328px]" />
+      <ActivityItemLoading className="max-w-82" />
       <ReviewThread mode={reduced ? "Dark" : "Light"} />
     </ThemeScopeProvider>
   );
@@ -278,7 +278,7 @@ function ThemePanel({ reduced = false }: { reduced?: boolean }) {
 
 export function SocialThemeReview() {
   return (
-    <div className="grid max-w-[816px] gap-md md:grid-cols-2">
+    <div className="grid max-w-204 gap-md md:grid-cols-2">
       <ThemePanel />
       <ThemePanel reduced />
     </div>

@@ -182,9 +182,11 @@ test.describe("Studio access and fallback", () => {
     await expect(page).toHaveURL(studioUrl + path);
     const editButton = page.getByRole("button", { exact: true, name: "Edit" });
     const name = page.getByRole("textbox", { exact: true, name: "Full name" });
-    await expect(name.or(editButton).first()).toBeVisible();
-    if (await editButton.isVisible()) await editButton.click();
-    await expect(name).toHaveValue("Publication Owner");
+    // Edit renders before its click handler is ready and changes to Back to preview when open.
+    await expect(async () => {
+      if (await editButton.isVisible()) await editButton.click();
+      await expect(name).toHaveValue("Publication Owner", { timeout: 1_000 });
+    }).toPass({ timeout: 5_000 });
     await name.fill("Private fallback owner");
     await page.getByRole("button", { exact: true, name: "Save changes" }).click();
     await expect(page.getByText(/Saved privately/).first()).toBeVisible();

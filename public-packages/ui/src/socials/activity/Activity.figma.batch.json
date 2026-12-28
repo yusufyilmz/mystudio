@@ -8,7 +8,7 @@
     },
     {
       "component": "ActivityItemLoading",
-      "module": "activity-item-loading",
+      "module": "activity-item",
       "source": "public-packages/ui/src/socials/activity/ActivityItemLoading.tsx",
       "url": "https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O?node-id=712-5407"
     }

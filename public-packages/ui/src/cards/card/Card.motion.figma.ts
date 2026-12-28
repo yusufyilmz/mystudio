@@ -7,7 +7,7 @@ import figma from "figma";
 const instance = figma.selectedInstance;
 const { renderProp } = figma.helpers.react;
 
-const motion = instance.getEnum("Animation", {
+const motion = instance.getEnum("motion", {
   entrance: "entrance",
   "fade-in": "fade-in",
   float: "float",

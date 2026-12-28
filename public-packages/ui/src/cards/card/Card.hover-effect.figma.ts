@@ -7,7 +7,7 @@ import figma from "figma";
 const instance = figma.selectedInstance;
 const { renderProp } = figma.helpers.react;
 
-const hoverEffect = instance.getEnum("Hover effect", {
+const hoverEffect = instance.getEnum("hoverEffect", {
   glow: "glow",
   "glow-and-tilt": "glow-and-tilt",
   none: "none",

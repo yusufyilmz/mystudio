@@ -282,6 +282,12 @@ export const Variant: Story = {
 };
 export const Size: Story = {
   play: async ({ canvas }) => {
+    const regular = getComputedStyle(canvas.getByRole("button", { name: "md" }));
+    const landing = getComputedStyle(canvas.getByRole("button", { name: "landing" }));
+    await expect(landing.color).toBe(regular.color);
+    await expect(landing.fontSize).toBe(regular.fontSize);
+    await expect(landing.fontWeight).toBe(regular.fontWeight);
+    await expect(landing.lineHeight).toBe(regular.lineHeight);
     for (const size of iconSizes) {
       const icon = canvas.getByRole("button", { name: `Add project (${size})` });
       await expect(icon).toHaveClass("hover:bg-primary-lighter");

@@ -2,15 +2,24 @@ import type figma from "figma";
 
 type LocalTemplate = {
   id: string;
+  symbolIds?: readonly string[];
   render(instance: figma.InstanceHandle): {
     example: figma.TemplateStringResult;
     imports: string[];
   };
 };
 
-// Preview runs the published child even when its local template has been fixed.
-// Only retry stale property IDs on a known child. Preserve other swaps and failures.
+// Prefer the local template for a known master while the published React example
+// still references an older package or property. Preserve unrelated slot swaps.
+function matches(instance: figma.InstanceHandle, template: LocalTemplate) {
+  return (
+    template.symbolIds?.includes(instance.symbolId) || instance.codeConnectId() === template.id
+  );
+}
+
 export function nestedExample(instance: figma.InstanceHandle, ...templates: LocalTemplate[]) {
+  const known = templates.find((candidate) => candidate.symbolIds?.includes(instance.symbolId));
+  if (known) return localExample(instance, known);
   const published = instance.executeTemplate().example;
   const errors = published.filter((part) => part.type === "ERROR");
   if (
@@ -27,9 +36,7 @@ export function nestedExample(instance: figma.InstanceHandle, ...templates: Loca
 // returning an ERROR section. Match the template ID before using local code.
 export function withTemplate(template: LocalTemplate) {
   return (child: figma.InstanceHandle) =>
-    child.codeConnectId() === template.id
-      ? localExample(child, template)
-      : child.executeTemplate().example;
+    matches(child, template) ? localExample(child, template) : child.executeTemplate().example;
 }
 
 function localExample(instance: figma.InstanceHandle, template: LocalTemplate) {

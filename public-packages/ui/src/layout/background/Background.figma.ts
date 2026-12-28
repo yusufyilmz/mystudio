@@ -13,7 +13,7 @@ const layer = (name: string) => {
   return swap?.type === "INSTANCE" ? swap : undefined;
 };
 
-const fill = layer("Surface")?.getEnum("Type", {
+const fill = layer("Fill")?.getEnum("Type", {
   accent: "accent",
   card: "card",
   default: "default",
@@ -30,6 +30,7 @@ const fill = layer("Surface")?.getEnum("Type", {
 
 const gradient = layer("Gradient")?.getEnum("gradient", {
   accent: "accent",
+  "accent-glow": "accent-glow",
   cosmic: "cosmic",
   earth: "earth",
   fire: "fire",
@@ -47,13 +48,17 @@ const gradient = layer("Gradient")?.getEnum("gradient", {
 const effect = layer("Effect")?.getEnum("effect", {
   aurora: "aurora",
   eclipse: "eclipse",
+  fold: "fold",
   "folded-light": "folded-light",
   grain: "grain",
   grid: "grid",
+  halo: "halo",
   "home-orbit": "home-orbit",
   "login-orbit": "login-orbit",
   mesh: "mesh",
   "milky-way": "milky-way",
+  orbit: "orbit",
+  "orbit-beam": "orbit-beam",
   orbs: "orbs",
   platform: "platform",
   "portfolio-halo": "portfolio-halo",
@@ -114,7 +119,7 @@ const animation = layer("Animation")?.getEnum("animation", {
   wiggle: "wiggle",
 });
 
-const surface = layer("Material")?.getEnum("Material", {
+const surface = layer("Surface")?.getEnum("Material", {
   Floating: "floating",
   Frosted: "frosted",
   Glass: "glass",
@@ -135,6 +140,7 @@ const borderEffect = layer("Border effect")?.getEnum("Effect", {
   Luminous: "luminous",
   Reflective: "gradient",
   Shimmer: "beam",
+  "Shimmer sweep": "beam",
   "Shine end": "shine",
   "Shine start": "shine",
 });

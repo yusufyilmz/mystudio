@@ -356,6 +356,7 @@ export const BorderEffect: Story = {
     const edge = getComputedStyle(luminous, "::before");
     await expect(edge.backgroundImage).toContain("conic-gradient");
     await expect(edge.maskComposite).toContain("exclude");
+    await expect(getComputedStyle(luminous).boxShadow).toMatch(/[1-9]\d*px/);
   },
   render: () => groups.borderEffect,
 };

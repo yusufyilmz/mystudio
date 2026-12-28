@@ -143,7 +143,7 @@
 - [Section Library and PageForge examples](#section-library-layouts)
 - [Private section templates and reviewed JSON import/export](#section-templates)
 - [Published branding, metadata and private/missing responses](#seo)
-- [Shared button styles, glass buttons and cards, links, icons and border effects](#shared-buttons)
+- [Shared button styles, Aurora, glass buttons and cards, links, icons and border effects](#shared-buttons)
 - [Destructive buttons and compact CTA sizing](#ui-actions-review-checks)
 - [Actions selection and CTA](#actions-selection-and-cta)
 - [Shared environment validation](#shared-environment)
@@ -247,7 +247,7 @@ Deployment tooling covers app routing, non-blocking Code Quality, and free Actio
 | Toast and feedback controls | Storybook fixtures for dismissal, Badge styles, Tag and Chip comparisons, filters and loading | [Open guide](#ui-feedback) |
 | Card and Background galleries | Prop comparisons, reduced motion and screenshot checks | [Open guide](#ui-surface-effects) |
 | Forms library implementation | Local Storybook fixtures for the 20 approved masters | [Open guide](#forms-library-implementation) |
-| Shared button and icon hover states, link gradients, loading and navigation | Storybook fixtures for native buttons, links and named actions | [Open guide](#shared-buttons) |
+| Shared buttons, Aurora, glass card shadows, and Background borders | Storybook fixtures for controls, hover, focus and loading | [Open guide](#shared-buttons) |
 | Studio editor header, section hierarchy and footer | Implemented; verify at desktop and phone widths | [Open guide](#editor-presentation) |
 | Shared public footer and portfolio editing | Homepage, portfolios and PageForge | [Open guide](#shared-footer) |
 | Engineer portfolio and featured introduction | Section spacing, language cards, résumé preview, experience folders, and plain and framed heroes | [Open guide](#featured-portfolio) |
@@ -3856,6 +3856,9 @@ Run `pnpm storybook` from the repository root. These local fixtures need no acco
 | Story | Action | Expected result | Evidence |
 | --- | --- | --- | --- |
 | 1. [Variants](http://localhost:6006/?path=/story/ui-actions-button--variant) at `/?path=/story/ui-actions-button--variant` | Compare the seven styles at desktop and phone widths in light and dark modes. | Labels have the same weight. Ghost and link sit flat. The row wraps without horizontal scrolling. | Checked in Chromium at 1100px light, 360px dark and 390px Copper. |
+| [Button effects](http://localhost:6006/?path=/story/ui-actions-button--effect) at `/?path=/story/ui-actions-button--effect` | Hover over **aurora**, then Tab to it. Repeat in light and dark modes. | The label stays readable over the two soft colors, hover keeps the primary fill, and the focus outline remains visible. | **Not run** |
+| [Background borders](http://localhost:6006/?path=/story/ui-layout-background--border-effect) at `/?path=/story/ui-layout-background--border-effect` | Compare the **luminous** and **gradient** previews. | The luminous edge has an outer glow with the default shadow setting. | **Not run** |
+| [Glass card](http://localhost:6006/?path=/story/ui-cards-card--glass) at `/?path=/story/ui-cards-card--glass` | In Controls, append `shadow-none` to **className**, then remove it. | The outer shadow disappears and returns. The inset rim stays visible. | **Not run** |
 | [Glass buttons](http://localhost:6006/?path=/story/ui-actions-button--glass) and [glass card](http://localhost:6006/?path=/story/ui-cards-card--glass) | Compare the skyline in light and dark modes. Resize the card, hover Plan a visit, then Tab to Explore. Enable forced colors. | The skyline bends near the rounded edges in Chromium. The middle stays lightly blurred and the text stays sharp. Hover and focus strengthen the tint. Forced colors turn off the blur. | Chromium confirmed the lens follows the edges, the centre stays undistorted and forced colors turn off the filter at desktop and phone widths. Storybook verified keyboard focus. Other browsers **Not run**. |
 | [Default hover](http://localhost:6006/?path=/story/ui-actions-button--all-props&globals=mode:dark) | Hover primary, secondary and outline, then move away. | Primary changes shade and shadow. Secondary picks up the brand color. Outline gains a tinted fill and stronger border. All return to rest. | Passed in Chromium in light and dark modes with the default brand and Copper. |
 | 2. [Variants](http://localhost:6006/?path=/story/ui-actions-button--variant) at `/?path=/story/ui-actions-button--variant` | Hover over link, move away and Tab to it. | A single 2px gradient matching Link fades below the label. Hover adds no second line. Keyboard focus shows an outline. | Passed in Chromium. |
@@ -5493,7 +5496,7 @@ Start Storybook with `pnpm storybook`.
 
 ### Socials interaction and theme review
 
-Compare the [Figma Socials masters](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1155-20898) in Storybook at a wide viewport and at 390 px.
+Compare the [Figma Socials masters](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=4774-26828) in Storybook at a wide viewport and at 390 px.
 
 | Open | Do | Expected |
 | --- | --- | --- |
@@ -5509,7 +5512,7 @@ Return to the [manual testing index](#index).
 
 ## ui-editors
 
-Start Storybook with `pnpm storybook`. Use the default Platform theme and compare the [Figma Editors and Customizers](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1155-20899) with the [UI Editors catalog](../../.agents/skills/using-mystudio-ui/references/CATALOG.md#editors) in light, dark and phone-width views.
+Start Storybook with `pnpm storybook`. Use the default Platform theme and compare the [Figma Editors and Customizers](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=4774-72399) with the [UI Editors catalog](../../.agents/skills/using-mystudio-ui/references/CATALOG.md#editors) in light, dark and phone-width views.
 
 | Open | Do | Expected |
 | --- | --- | --- |
@@ -5703,7 +5706,7 @@ Return to the [manual testing index](#index).
 
 ## ui-planning-interaction-and-theme-review
 
-Start Storybook with `pnpm storybook`. Use the fictional fixtures and the [Scheduling & Planning masters](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1155-20897). The hidden review frames are examples.
+Start Storybook with `pnpm storybook`. Use the fictional fixtures and the [Scheduling & Planning masters](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=4774-52035). The hidden review frames are examples.
 
 | Step | Story and route | Action | Expected | Manual result |
 | --- | --- | --- | --- | --- |

@@ -27,6 +27,14 @@ function child(parts, id = "button") {
 }
 
 describe("nested Code Connect examples", () => {
+  it("uses the current template for known variants and leaves other swaps alone", () => {
+    const old = [{ code: "<Button type='default' />", type: "CODE" }];
+    const local = { ...template, symbolIds: ["118:864"] };
+    const instance = { ...child(old, "published"), symbolId: "118:864" };
+    assert.equal(nestedExample(instance, local)[0].code, "<Button>Edit</Button>");
+    assert.equal(nestedExample({ ...instance, symbolId: "4:5314" }, local), old);
+  });
+
   it("uses the matching local template and instance overrides for stale property IDs", () => {
     const example = nestedExample(child([{ code: "<Button>", type: "CODE" }, missing]), template);
     assert.deepEqual(example, [

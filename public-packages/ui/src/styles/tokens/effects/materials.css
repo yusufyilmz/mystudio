@@ -36,9 +36,14 @@
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, white calc(var(--glass-rim) * 0.8), transparent),
     inset 0 -1px 0 color-mix(in srgb, white calc(var(--glass-rim) * 0.2), transparent),
-    var(--shadow-lg);
+    var(--glass-elevation, var(--shadow-lg));
   /* Keep the regular material blur until a size-specific lens is ready. */
   backdrop-filter: var(--glass-lens, blur(var(--effect-glass-blur)) saturate(1.6));
+}
+
+/* Keep the inset rim while Card's shadow utility controls the outer elevation. */
+.liquid-glass[data-slot="card"] {
+  --glass-elevation: var(--tw-shadow, var(--shadow-lg));
 }
 
 [data-effect-intensity="none"] .liquid-glass {

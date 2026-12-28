@@ -10,7 +10,7 @@ const { renderProp } = figma.helpers.react;
 const pattern = instance.getEnum("pattern", {
   dots: "dots",
   grid: "grid",
-  off: undefined,
+  none: undefined,
 });
 
 export default {

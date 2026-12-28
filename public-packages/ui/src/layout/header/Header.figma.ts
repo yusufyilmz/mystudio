@@ -15,10 +15,19 @@ const viewport = instance.getEnum("Viewport", {
   Compact: "compact",
   Desktop: "desktop",
   Mobile: "mobile",
+  Tablet: "tablet",
 });
 
+const showSearch =
+  instance.getBoolean("Show search") ||
+  instance.getEnum("Search", { Default: false, Expanded: true });
+const navigation =
+  viewport === "desktop" || viewport === "tablet"
+    ? figma.code` navigation={<>{/* NavigationMenu */}</>}`
+    : "";
+
 export default {
-  example: figma.code`<Header${renderProp("context", context)}${renderProp("viewport", viewport)} leading={<>{/* Brand */}</>} navigation={<>{/* NavigationMenu */}</>} actions={<>{/* Sign in, or Studio search, messages, notifications and account */}</>} settings={<>{/* Language and appearance */}</>} />`,
+  example: figma.code`<Header${renderProp("context", context)}${renderProp("viewport", viewport)} leading={<>{/* Brand */}</>}${navigation}${showSearch ? figma.code` onSearch={onSearch}` : ""} actions={<>{/* Sign in, or Studio search, messages, notifications and account */}</>} settings={<>{/* Language and appearance */}</>} />`,
   id: "mystudio-v2-header",
   imports: ['import { Header } from "@mystudio/ui/header";'],
   metadata: { nestable: true },

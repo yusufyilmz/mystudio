@@ -24,6 +24,6 @@ const actions = {
 export default {
   example: figma.code`<BoardCardComments${renderProp("state", state)}${actions[state]} />`,
   id: "mystudio-v2-board-card-comments",
-  imports: ['import { BoardCardComments } from "@mystudio/ui/board-card-comments";'],
+  imports: ['import { BoardCardComments } from "@mystudio/ui/board";'],
   metadata: { nestable: true },
 };

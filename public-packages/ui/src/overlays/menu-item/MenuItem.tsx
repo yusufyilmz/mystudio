@@ -19,7 +19,7 @@ import type { DropdownMenu } from "radix-ui";
 import { Button, type ButtonOptions } from "../../actions/button";
 import { type BorderAccent, BorderAccentLayer } from "../../effects/background";
 import {
-  ControlLayers,
+  ControlEffectLayers,
   controlAttributes,
   controlEffectClass,
   pointerHandler,
@@ -190,7 +190,7 @@ function decorateItem(
   const layers = (
     <>
       {stripe && <BorderAccentLayer accent={borderAccent} />}
-      <ControlLayers effect={effect} hoverEffect={hoverEffect} />
+      <ControlEffectLayers effect={effect} hoverEffect={hoverEffect} />
     </>
   );
   return {

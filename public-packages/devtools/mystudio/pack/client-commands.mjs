@@ -54,10 +54,11 @@ export async function checkClientCommands(t, dir) {
     }
     const checkHelp = cli("check", "--help");
     client.assert.match(checkHelp, /^Usage: devtools check \[command\] \[options\]/);
-    const checks = checkHelp
+    const [, checkList] = checkHelp.split("\nCommands:\n");
+    client.assert.ok(checkList, "Missing check commands");
+    const checks = checkList
       .trimEnd()
       .split("\n")
-      .slice(3)
       .map((row) => {
         const match = /^ {2}([a-z0-9-]+) +\S/.exec(row);
         client.assert.ok(match, `Missing check name or description: ${row}`);

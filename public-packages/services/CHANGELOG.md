@@ -1,5 +1,11 @@
 # @mystudio/services
 
+## 1.2.2
+
+### Patch Changes
+
+- df957eb: Add `--json` and `--ai` output shortcuts to Devtools and use the shorter flags in shared agent guidance. Use `--pretty` for the workspace check scripts.
+
 ## 1.2.1
 
 ### Patch Changes

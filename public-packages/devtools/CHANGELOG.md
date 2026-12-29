@@ -1,5 +1,28 @@
 # @mystudio/devtools
 
+## 3.0.0
+
+### Major Changes
+
+- 0c1e762: Remove `save-tokens` from the shared skill installer. Remove it from install commands, keep session rules in your project's `AGENTS.md` and use `devtools skills install compact-context` for handoffs.
+
+### Minor Changes
+
+- fd0bcd5: Run staged checks or affected root scripts with `devtools check --staged` and `devtools check --changed=<ref>`. Push hooks can use the refs supplied by Git.
+- df957eb: Add `--json` and `--ai` output shortcuts to Devtools and use the shorter flags in shared agent guidance. Use `--pretty` for the workspace check scripts.
+- df957eb: Include the `@mystudio/figma` plugin for arranging labeled layers, auditing components and design tokens, and previewing bulk name changes.
+- df957eb: Add the `@mystudio/figma-to-tsx` plugin for generating React TypeScript from selected layers using the UI package's public components and theme tokens. Import `dist/design/figma/tsx/manifest.json` in Figma Desktop.
+- df957eb: Expose dependency-free Git change detection and affected Playwright journey selection through `@mystudio/devtools/ci`. Consumers supply their own feature and spec mappings.
+- 0c1e762: Configure design.reference to generate and check theme presets, shadows, borders, effects and animation recipes alongside DESIGN.md.
+- 0c1e762: Add agent-facing Figma snapshots, TSX generation, library audits, and reversible layout and archive previews. Ship both Figma plugins with the shared planning and component catalog code.
+  
+  Guide agents through node inspection, TSX review and safe library previews in the installable design and UI skills.
+
+### Patch Changes
+
+- 0c1e762: Protect published Figma component families during renames, align CLI and editor plan validation, persist archive destinations and paginate plugin reviews. Share file-scoped component mappings and fix TSX generation for glass Cards, nested effects, multiline Inputs and visible paint bindings. Clear generated TSX when the active page changes.
+- 0c1e762: Keep per-node effect baselines and exceptions when multiple Code Connect batch entries share a React component. Set each entry's `name` to the previous standalone template basename.
+
 ## 2.9.0
 
 ### Minor Changes

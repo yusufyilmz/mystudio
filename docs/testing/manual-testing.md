@@ -133,7 +133,7 @@
 - [Agent skill installation, updates, validation and safe fixes](#skill-validation)
 - [Generated agent instructions — manual testing](#agent-instructions)
 - [Unified repository lookup — manual testing](#repository-lookup)
-- [Staged checks, verification, CI caches and PR reviews](#repository-verification)
+- [Staged checks, branch tests, verification, CI caches and PR reviews](#repository-verification)
 - [Private responsive preview — task 11](#responsive-preview)
 - [Private saved revision history — task 10](#revision-history)
 - [App route colocation — manual testing](#route-colocation)
@@ -3736,7 +3736,7 @@ See [lookup usage](../../public-packages/devtools/README.md#token-bounded-reposi
 | 2 | [Repository](https://github.com/yusufyilmz/mystudio) | `/yusufyilmz/mystudio` | Leave edits uncommitted and run `pnpm pr:prepare --require-clean`. | Preparation exits nonzero before verification or push and asks for a review and commit. | Local fixture passed with exit code 1. |
 | 3 | [Repository](https://github.com/yusufyilmz/mystudio) | `/yusufyilmz/mystudio` | With staged work and unrelated unstaged edits, run `pnpm precommit`. Inspect the staged diff and local edits. | Only staged files receive lint-staged fixes. The catalog check reads an isolated index snapshot. | Partial coverage. Snapshot check passed for 27 catalogs with unstaged edits and no staged files. Mixed staging remains **Not run**. |
 | 4 | [Repository](https://github.com/yusufyilmz/mystudio) | `/yusufyilmz/mystudio` | In a disposable clone with its own bare remote, set `pr.base` to `origin/release` and `pr.verify` to a short script in `repo-cli.json`. Stage a package file and run `pnpm pr:commit-push`. | `precommit` runs first, then the configured script. The commit is named after the package and the branch is pushed to the disposable remote. | **Not run** by hand. [Fixture tests](../../public-packages/devtools/repository/pr/cli.test.ts) with stubbed Git and pnpm passed on 20 December 2026. |
-| 5 | [Repository](https://github.com/yusufyilmz/mystudio) | `/yusufyilmz/mystudio` | From a branch with `origin/main` available, run `pnpm prepush --dry-run`. | The preview lists affected lint, typecheck and test scripts without running them. | Passed locally. Simulating a push with no usable base also selected full lint, typechecks and tests. |
+| 5 | [Repository](https://github.com/yusufyilmz/mystudio) | `/yusufyilmz/mystudio` | Run `pnpm precommit --list`, `pnpm prepush --dry-run` and `pnpm verify --list`. | Precommit lists the staged checks after fixes. Pre-push and verify each list `test:verify` once. | Local previews passed. CLI fixtures covered staged fixes and Git's pushed refs. |
 
 **Manual result:** **Not run**. Record the branch and exact commit, local toolchain or Actions run URL, tester/date, prerequisite availability, command exit codes and safe log evidence. Follow the [shared result rules](#before-you-start); record failures and blockers rather than marking unexecuted checks as passed. Browser, database, deployment and provider evidence remain separate.
 

@@ -103,7 +103,7 @@ pnpm check:skills --ai
 
 `pnpm check:skills --ai` checks skills and the other documents agents read: `.agents/` except plans, `docs/`, every `AGENTS.md`, `CLAUDE.md` and `README.md`, and the root `DESIGN.md`, `CONTRIBUTING.md` and `SECURITY.md`. Add `--affected` to check only what your changes can affect. Staged checks use the index and include skills that link to changed targets. Keep the two required editor links pointing at the canonical directory. The optional Cursor link is checked when present.
 
-Add `--audit` for suggestions, `--json` for a report, `--strict` to fail on warnings and `--external` to request web links. Token estimates describe file sizes. They cannot establish runtime activation. Run `pnpm test:agent-authoring` after changing the authoring scripts.
+Add `--audit` for suggestions, `--json` for a report, `--strict` to fail on warnings and `--external` to request web links. Token estimates describe file sizes. They cannot establish runtime activation. Run `pnpm check:agent-authoring` after changing the authoring scripts.
 
 Preview repairs with `pnpm fix:skills --ai --dry-run` and review the proposed paths before `pnpm fix:skills --ai`. It formats skill headers and Markdown and applies lint fixes. Correct invalid fields, links and instructions by hand. See [the command reference](../public-packages/devtools/README.md#skills-and-checks).
 

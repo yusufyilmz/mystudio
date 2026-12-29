@@ -73,10 +73,13 @@ test("small output succeeds, and a signal has its shell status", () => {
 test("hook keeps original pnpm stage, metadata, approved scope, and no grant", () => {
   for (const command of [
     "pnpm test",
-    "pnpm run test:unit tools/foo.test.ts",
+    "pnpm run test tools/foo.test.ts",
     "pnpm build",
     "pnpm --filter example-app run build",
     "pnpm check:skills",
+    "pnpm test:changed",
+    "pnpm test:verify",
+    "pnpm check:agent-authoring",
   ]) {
     const result = hook(command, { description: "Test", run_in_background: false, timeout: 12345 });
     assert.equal(result.status, 0, result.stderr);
@@ -94,7 +97,7 @@ test("hook keeps original pnpm stage, metadata, approved scope, and no grant", (
 test("hook excludes compound syntax, interactive flags, unusual contexts, and opt-out", () => {
   for (const command of [
     "pnpm install",
-    "pnpm test:watch",
+    "pnpm exec vitest --watch",
     "pnpm test:e2e:report",
     "pnpm test --watch",
     "pnpm test -- --watch",

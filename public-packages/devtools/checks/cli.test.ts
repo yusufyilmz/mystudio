@@ -46,7 +46,7 @@ describe("check entry points", () => {
 
   it.each([
     ["devtools check", { kind: "default" }],
-    ["devtools check --precommit", { kind: "default" }],
+    ["devtools check --staged", { kind: "default" }],
     ["pnpm exec devtools check docs format", { kind: "named", name: "docs" }],
     ["devtools check biome", { kind: "staged", name: "biome" }],
     ["devtools check scripts", { kind: "named", name: "scripts" }],
@@ -73,13 +73,13 @@ describe("check entry points", () => {
     expect(scripts["generate:agents-md"]).toBe("devtools generate agents --pretty");
     expect(scripts["check:health"]).toBe("devtools check health --pretty");
     expect(scripts.verify).toBe("devtools check verify --pretty");
-    for (const name of ["precommit", "prepush", "pr:prepare"]) {
-      const [, , ...args] = scripts[name]?.replace("devtools pr ", "devtools ").split(" ") ?? [];
-      expect(args.length, name).toBeGreaterThan(0);
-      for (const script of args.filter((arg) => arg !== "--pretty")) {
-        expect(scripts, name).toHaveProperty([script]);
-      }
+    for (const name of ["prepush", "pr:prepare", "check:conventions:scoped", "verify:types"]) {
+      const args = scripts[name]?.split(" ").slice(3) ?? [];
+      const checks = args.filter((arg) => arg !== "--pretty");
+      expect(checks.length, name).toBeGreaterThan(0);
+      for (const script of checks) expect(scripts, name).toHaveProperty([script]);
     }
+    expect(scripts["lint:staged"]).toBeDefined();
   });
   it("declares the host tools launched indirectly by the check commands", () => {
     const { devDependencies } = JSON.parse(readFileSync(resolve(repoRoot, "package.json"), "utf8"));
@@ -158,10 +158,10 @@ describe("workspace verification scripts", () => {
       "check:skills": `${cli} --pretty`,
       "fix:skills": `${cli} --fix --pretty`,
     });
-    expect(scripts["test:agent-authoring"]).toContain("checks/skills/cli.node-test.mjs");
+    expect(scripts["check:agent-authoring"]).toContain("checks/skills/cli.node-test.mjs");
     for (const group of ["//#check:ci:tasks", "//#verify:tasks"]) {
       const { dependsOn } = turboConfig.tasks[group];
-      for (const task of ["//#check:skills", "//#test:agent-authoring"]) {
+      for (const task of ["//#check:skills", "//#check:agent-authoring"]) {
         expect(dependsOn.filter((id: string) => id === task)).toHaveLength(1);
       }
     }
@@ -177,7 +177,7 @@ describe("workspace verification scripts", () => {
     }
   });
 
-  it.each(["check", "check:precommit"])("previews the staged checks for %s", (script) => {
+  it.each(["check", "precommit"])("previews the staged checks for %s", (script) => {
     const result = spawnSync("pnpm", ["--silent", script, "--list"], {
       cwd: repoRoot,
       encoding: "utf8",
@@ -246,7 +246,7 @@ describe("workspace verification scripts", () => {
     expect(inputs).toContain(`$TURBO_ROOT$/${file}`);
   });
 
-  it("verifies with the repository checks, affected types and the tests outside devtools", () => {
+  it("verifies with repository checks, affected types and branch tests including Devtools", () => {
     const { tasks } = turboConfig;
     expect(tasks["//#verify:tasks"].dependsOn).toEqual(
       expect.arrayContaining([
@@ -259,24 +259,18 @@ describe("workspace verification scripts", () => {
         "//#check:security:scan",
         "//#check:secrets",
         "//#verify:types",
-        "//#verify:tests",
+        "//#test:verify",
       ]),
     );
     expect(scripts["check:conventions:scoped"]).toBe(
-      "devtools pr prepush check:conventions --pretty",
+      "devtools check --changed=origin/main check:conventions --pretty",
     );
-    expect(scripts["verify:types"]).toBe("devtools pr prepush typecheck --pretty");
-    expect(scripts["verify:tests"]).toBe("devtools pr prepush verify:unit --pretty");
-    expect(scripts["verify:unit"]).toBe("vitest run --project '!@mystudio/devtools'");
-    expect(scripts["verify:unit:affected"]).toBe(
-      `vitest run --changed="$TURBO_SCM_BASE" --project '!@mystudio/devtools' --passWithNoTests`,
-    );
+    expect(scripts["verify:types"]).toBe("devtools check --changed=origin/main typecheck --pretty");
     expect(scripts["test:changed"]).toBe("vitest run --changed --passWithNoTests");
-    expect(scripts["test:changed:branch"]).toBe(
-      "vitest run --changed=origin/main --passWithNoTests",
-    );
+    expect(scripts["test:verify"]).toContain("vitest run --changed=origin/main --passWithNoTests");
+    expect(scripts["test:verify"]).toContain("pnpm test");
     expect(scripts["test:affected"]).toBe("turbo run test --affected --continue --concurrency=2");
-    expect(tasks["//#verify:tests"].cache).toBe(false);
+    expect(tasks["//#test:verify"].cache).toBe(false);
     expect(scripts["typecheck:affected"]).toBe("turbo run typecheck --affected --continue");
     expect(turboConfig.global.ui).toBe("tui");
     expect(turboConfig.tasks["//#check:security"].cache).toBe(false);
@@ -290,22 +284,26 @@ describe("workspace verification scripts", () => {
     expect(scripts.postbuild).toBeUndefined();
   });
 
-  it("lets pre-push select affected or full types and tests", () => {
+  it("runs branch tests directly on pre-push and exposes four unit test commands", () => {
     expect(scripts.prepush).toBe(
-      "devtools pr prepush lint typecheck lint:docs check:links test --pretty",
+      "devtools check --changed=origin/main lint typecheck lint:docs check:links test:verify --pretty",
     );
+    const unitCommands = Object.keys(scripts).filter((name) =>
+      /^(test(?!:(coverage|e2e|publish|storybook))|verify:(tests|unit)|check:unit)(:|$)/.test(name),
+    );
+    expect(unitCommands.sort()).toEqual(["test", "test:affected", "test:changed", "test:verify"]);
   });
 
   it("prepares before verification while keeping install and verification read-only for sources", () => {
     expect(scripts.prepare).toBe("husky");
-    expect(scripts.check).toBe("devtools check --pretty");
+    expect(scripts.check).toBe("devtools check --staged --pretty");
     expect(scripts.check).not.toContain("pnpm format &&");
     expect(scripts["pr:new"]).toContain(
       "pnpm pr:prepare --require-clean && pnpm verify && pnpm pr:push",
     );
     // Staged fixes come first so that every later check, and the secret scan, reads the final content.
-    expect(scripts.precommit).toBe("devtools pr precommit lint:staged check:precommit --pretty");
-    expect(hook.trim()).toBe("pnpm precommit");
+    expect(scripts.precommit).toBe("devtools check --staged --fix --pretty");
+    expect(hook.trim()).toBe("exec pnpm run precommit");
   });
 
   it("only schedules uncached staged tasks without the static graph", () => {

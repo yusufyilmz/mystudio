@@ -7,8 +7,6 @@ import { describe, expect, it } from "vitest";
 
 import { project } from "../../agents/skills/fixture.ts";
 
-const precommit = fileURLToPath(new URL("../../repository/pr/precommit.ts", import.meta.url));
-
 function fixture() {
   const f = project();
   const env = { ...process.env };
@@ -26,7 +24,6 @@ function fixture() {
       scripts: {
         agents: "example",
         "check:conventions:errors": "example",
-        "check:precommit": "example",
         "check:secrets": "example",
         "generate:catalogs": "example",
         "lint:staged": "example",
@@ -78,7 +75,7 @@ done`,
     `if test "$1" = run; then shift; fi
 echo "$1"
 case "$1" in
-  check:precommit) node "$ENTRY" --precommit ;;
+  lint:staged) exit "$LINT_STATUS" ;;
   check:secrets) if git grep --cached -q FAKE_TOKEN; then exit 1; fi ;;
   check:catalogs) exit "$CATALOG_STATUS" ;;
   check:conventions:errors) test ! -d "$3/packages/pages/src/helpers" ;;
@@ -93,14 +90,15 @@ done`,
   );
   bin("markdownlint-cli2", 'echo "markdown $*"');
   const entry = fileURLToPath(new URL("./cli.ts", import.meta.url));
-  const run = (args: string[] = [], extra = {}, file = entry) => {
-    const result = spawnSync(process.execPath, [file, ...args], {
+  const run = (args: string[] = [], extra = {}) => {
+    const result = spawnSync(process.execPath, [entry, ...args], {
       cwd: f.root,
       encoding: "utf8",
       env: {
         ...env,
         CATALOG_STATUS: "0",
         ENTRY: entry,
+        LINT_STATUS: "0",
         PATH: join(f.root, "bin") + delimiter + env.PATH,
         ...extra,
       },
@@ -115,7 +113,9 @@ describe("staged checks", () => {
     const f = fixture();
     onTestFinished(f.cleanup);
     f.write("untracked.ts", "INVALID");
-    expect(f.run()).toMatchObject({ output: expect.stringContaining("Nothing staged"), status: 0 });
+    const result = f.run(["--staged", "--fix"]);
+    expect(result).toMatchObject({ output: expect.stringContaining("Nothing staged"), status: 0 });
+    expect(result.output).not.toContain("lint:staged");
   });
 
   it("rejects an unknown task even when nothing is staged", ({ onTestFinished }) => {
@@ -228,10 +228,13 @@ describe("staged checks", () => {
     f.git("add", ".");
     expect(f.run([], { PATH: f.root }).status).toBe(1);
     expect(f.run().status).toBe(1);
-    const result = f.run(["lint:staged", "check:precommit"], {}, precommit);
+    const result = f.run(["--staged", "--fix"]);
     expect(result.status).toBe(1);
     expect(result.output.match(/^lint:staged$/gm)).toHaveLength(1);
     expect(result.output).toMatch(/lint:staged[\s\S]*check:secrets/);
     expect(result.output).not.toMatch(/catalogs|agents|biome check|markdown --/);
+    const failedFix = f.run(["--staged", "--fix"], { LINT_STATUS: "7" });
+    expect(failedFix.status).toBe(7);
+    expect(failedFix.output).not.toContain("check:secrets");
   });
 });

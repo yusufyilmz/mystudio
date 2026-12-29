@@ -510,7 +510,7 @@ The shortcuts below belong to this repository. Use the executable column when se
 | Check UI model copies | `devtools figma sync-ui-models --check` | `pnpm sync-ui-models --check` |
 | Preview cleanup | `devtools clean --all --dry-run` | `pnpm clean:all --dry-run` |
 | Generate database types | `devtools generate types` | `pnpm supabase:typegen` |
-| Preview the push checks | `devtools pr prepush test typecheck --dry-run` | `pnpm prepush --dry-run` |
+| Preview the push checks | `devtools check --changed=origin/main lint typecheck --dry-run` | `pnpm prepush --dry-run` |
 
 ## Project settings
 
@@ -577,8 +577,8 @@ These commands run through Turbo. Hosts with matching tasks can use `pnpm exec d
 | Command | Group in [turbo.json](../../turbo.json) | Behavior |
 | --- | --- | --- |
 | `pnpm check` | `//#check:tasks` | Run the pre-commit checks plus Biome and Markdownlint on the staged snapshot without writing fixes. |
-| `pnpm check:precommit` | `//#check:precommit:tasks` | Check affected skills, catalogs, agent instructions and staged secrets in parallel. The commit hook runs this group after `pnpm lint:staged` applies fixes. |
-| `pnpm verify` | `//#verify:tasks` | Run static checks, the vulnerability audit, the staged secret scan, workspace typechecks and unit tests. Conventions, types and tests use the PR base when available. Run the separate devtools suite with `pnpm test:cli`. |
+| `pnpm precommit` | `//#check:precommit:tasks` | Check affected skills, catalogs, agent instructions and staged secrets in parallel. The commit hook runs this group after `pnpm lint:staged` applies fixes. |
+| `pnpm verify` | `//#verify:tasks` | Run static checks, the vulnerability audit, the staged secret scan, workspace typechecks and unit tests. Pre-push and verify share `pnpm test:verify`, including affected Devtools tests. Both fall back to `pnpm test` if the branch base is unavailable. |
 | `pnpm exec devtools check verify --full` | `//#verify:full:tasks` then `//#check:quality:tasks` | For hosts that define both groups. This repository does not; CI runs the full typechecks, tests and builds. |
 | `pnpm check:health` | `//#health:tasks` | Run maintenance checks and write `reports/health/latest.md` and `latest.json`. Findings are advisory. Incomplete results fail the command. |
 | `pnpm exec devtools check health --audit` | `//#check:quality:tasks` | Run the full audit including package lint. |
@@ -781,7 +781,7 @@ Keep each skill in a real directory at `.agents/skills/<name>/SKILL.md`. The [ch
 | `pnpm check:skills --strict` | Fail on warnings too. |
 | `pnpm --silent check:skills --audit --json` | Emit one versioned JSON object with scope, counts, per-entry estimates and sorted findings, including on validation failure. |
 
-Use `--root <directory>` for another checkout or a fixture. Run `pnpm test:agent-authoring` for the authoring script tests.
+Use `--root <directory>` for another checkout or a fixture. Run `pnpm check:agent-authoring` for the authoring script tests.
 
 The documents are `.agents/skills`, the rest of `.agents/`, `docs/` except `plans/`, every `AGENTS.md`, `CLAUDE.md` and `README.md`, and the root `DESIGN.md`, `CONTRIBUTING.md` and `SECURITY.md`. All get Biome formatting, markdownlint and local link checks. `AGENTS.md`, `CLAUDE.md` and `.agents/` files also get the placeholder, helper path and retired package rules. A project without Biome or markdownlint sees a notice that the check was skipped. A `pnpm --filter <name> <script>` command must name a workspace package, other than the root, that can run the script. Records under `docs/evidence/` are exempt.
 
@@ -876,30 +876,21 @@ Use these entry points from the repository root. Preview cleanup before removing
 
 ## Pull requests
 
-These commands run any root `package.json` scripts that you name, in order, and stop at the first failure. An unknown name fails before anything runs.
+Use `devtools check` for both staged checks and branch checks. Put the mode first to select it before any named check.
 
 ```sh
-devtools pr precommit check:secrets check:exports typecheck
-devtools pr prepush test typecheck --base main
-devtools pr prepare format:affected generate:catalogs
+devtools check --staged
+devtools check --staged --fix
+devtools check --changed=origin/main lint typecheck
 ```
 
-| Command | What it does |
-| --- | --- |
-| [precommit](repository/pr/precommit.ts) | Compares with `HEAD`. Skips the scripts when nothing is staged. |
-| [prepush](repository/pr/prepush.ts) | Compares with the pull request base or `--base <ref>`. `--hook <remote>` reads the pushed refs from Git. |
-| [pr prepare](repository/pr/prepare.ts) | Compares with the pull request base. `--require-clean` fails if files are still uncommitted. |
-| [pr commit-push](repository/pr/commit-push.ts) | Runs `precommit` for `staged` or `pr:prepare` for `all`, then verifies, commits and pushes. `all` also stages every change. |
+`--staged` reads the Git index and skips an empty index. Add `--fix` to run the project's `lint:staged` script before the remaining staged checks. Use `--list` to preview the staged checks.
 
-The first three accept `--dry-run`. When there is a commit to compare with, `<name>:affected` replaces `<name>` if the project defines it. The commit is passed in `TURBO_SCM_BASE`, which Turbo's `--affected` also reads. Without one, the full script runs. `check lint`, `check docs lint`, `check links` and `check skills` accept `--affected` for use in such scripts.
+`--changed=<ref>` runs the named root scripts in order and stops at the first failure. With a merge base, it uses `<name>:affected` where available and passes the comparison commits to Turbo. If the base is unavailable, it uses the full scripts. Use `--dry-run` to preview the selected scripts. In a Git push hook, add `--hook <remote>` to read the pushed refs from stdin and choose the comparison base for that push.
 
-To use these commands in another project, set `pr` in `repo-cli.json` if its names differ from the defaults.
+Use [`pr prepare`](repository/pr/prepare.ts) for changes you want to prepare before a PR. Add `--require-clean` to fail when files are still uncommitted. [`pr commit-push`](repository/pr/commit-push.ts) runs the host's preparation and verification workflow before committing and pushing.
 
-```json
-{ "pr": { "base": "origin/main", "verify": "verify:affected" } }
-```
-
-`base` is the `<remote>/<branch>` that pull requests target. `verify` is the root script that `commit-push` runs before each commit. `commit-push` also needs `precommit` and `pr:prepare` scripts.
+The older `pr precommit`, `pr prepush` and `check --precommit` forms are accepted for existing clients.
 
 ## Shared helpers
 

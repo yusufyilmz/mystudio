@@ -1,6 +1,6 @@
 # create-skill in this repository
 
-- `pnpm skills --ai`, `pnpm check:skills --ai`, `pnpm check:docs --ai`, `pnpm check:links --ai`, `pnpm fix:skills --ai` and `pnpm generate:agents-md --ai` are the root scripts for the commands in this skill. Skill routes live in [rules.yaml](../../../rules.yaml). Run `pnpm test:agent-authoring` for the helper tests.
+- `pnpm skills --ai`, `pnpm check:skills --ai`, `pnpm check:docs --ai`, `pnpm check:links --ai`, `pnpm fix:skills --ai` and `pnpm generate:agents-md --ai` are the root scripts for the commands in this skill. Skill routes live in [rules.yaml](../../../rules.yaml). Run `pnpm check:agent-authoring` for the helper tests.
 - To change what new skills start with, edit the [templates](../../../../public-packages/devtools/agents/skills/templates) or [scaffold.ts](../../../../public-packages/devtools/agents/skills/scaffold.ts), not a second scaffolder. The checks are in [validate.ts](../../../../public-packages/devtools/agents/skills/validate.ts). Both ship in `@mystudio/devtools`, so add a changeset.
 - [design review](../../design-review/references/evaluation.md) is an example of kept evaluation cases.
 - Also link the [engineering conventions](../../../../docs/conventions.md) and [workspace map](../../repo-architecture/references/workspace.md) instead of copying them. [repo-cli.json](../../../../repo-cli.json) lists retired names and editor requirements.

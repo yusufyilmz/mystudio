@@ -208,7 +208,8 @@ Run commands from the repository root. Start with [focused tests](docs/testing.m
 | --- | --- |
 | Look up a component and its usage | `pnpm --silent lookup Button --package @mystudio/ui --limit 1` |
 | Check Markdown and local links | `pnpm check:docs` and `pnpm check:links` |
-| Run Vitest or test a Storybook file | `pnpm test:unit` or `pnpm test:storybook <story-file>` |
+| Test local edits or the whole branch | `pnpm test:changed` or `pnpm test:verify` |
+| Run the full CI unit suite or test a Storybook file | `pnpm test` or `pnpm test:storybook <story-file>` |
 | Run Studio browser journeys | Follow the [Playwright setup](docs/testing.md#focused-runs), then `pnpm test:e2e` |
 | Check staged files or verify affected workspaces | `pnpm check` or `pnpm verify` |
 | Build the app or Storybook | `pnpm build:devstudio` or `pnpm build:storybook` |

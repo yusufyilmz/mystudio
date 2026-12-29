@@ -48,6 +48,9 @@
     "//#check:accessibility": {
       "cache": false
     },
+    "//#check:agent-authoring": {
+      "cache": false
+    },
     "//#check:agents": {
       "cache": false
     },
@@ -80,7 +83,7 @@
         "//#lint:docs",
         "//#check:links",
         "//#check:skills",
-        "//#test:agent-authoring",
+        "//#check:agent-authoring",
         "//#check:security"
       ]
     },
@@ -246,9 +249,6 @@
     "//#check:ui-effects": {
       "cache": false
     },
-    "//#check:unit": {
-      "cache": false
-    },
     "//#check:unused:code": {
       "cache": false
     },
@@ -312,9 +312,7 @@
         "//#check:conventions"
       ]
     },
-    "//#test:agent-authoring": {
-      "cache": false
-    },
+    "//#test:verify": { "cache": false },
     "//#verify:tasks": {
       "dependsOn": [
         "//#check:boundaries",
@@ -332,15 +330,14 @@
         "//#lint:docs",
         "//#check:links",
         "//#check:skills",
-        "//#test:agent-authoring",
+        "//#check:agent-authoring",
         "//#check:security",
         "//#check:security:scan",
         "//#check:secrets",
         "//#verify:types",
-        "//#verify:tests"
+        "//#test:verify"
       ]
     },
-    "//#verify:tests": { "cache": false },
     "//#verify:types": { "cache": false },
     "build": {
       "dependsOn": ["^build"],

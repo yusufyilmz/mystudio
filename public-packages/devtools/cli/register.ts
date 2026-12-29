@@ -64,7 +64,7 @@ function group(
       if (fallbackRun && !help) return fallbackRun(args, display);
       if (fallbackRun && help) {
         process.stdout.write(
-          `Usage: devtools ${name} [command] [options]\n\nCommands:\n${list()}\n`,
+          `Usage: devtools ${name} [command] [options]\n\n${description}\n\nCommands:\n${list()}\n`,
         );
         return 0;
       }
@@ -86,7 +86,7 @@ export function registerCommands(program: Command, output: OutputOptions = {}) {
     program,
     output,
     "check",
-    "Check staged changes by default, or run one named check",
+    "Check the Git index with --staged or run affected scripts with --changed=<ref>",
     {
       health: { description: "Collect maintenance reports", module: "checks/health/cli" },
       "kebab-folders": {

@@ -26,7 +26,7 @@ Run `pnpm exec devtools --help` to list the installed checks. See [check categor
 | --- | --- | --- |
 | `devtools agents` | Inspect and manage active AGENTS.md files | `devtools agents --help` |
 | `devtools ai-report` | Report local AI usage, cost and context | `devtools ai-report --help` |
-| `devtools check` | Check staged changes by default, or run one named check | `devtools check --help` |
+| `devtools check` | Check the Git index with --staged or run affected scripts with --changed=<ref> | `devtools check --help` |
 | `devtools check accessibility` | Check source files with Biome accessibility rules | `devtools check accessibility --help` |
 | `devtools check agents` | Check that AGENTS.md is up to date | `devtools check agents --help` |
 | `devtools check boundaries` | Check workspace imports and package boundaries | `devtools check boundaries --help` |

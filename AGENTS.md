@@ -96,14 +96,13 @@ For a first run, use `pnpm dev:setup --ai` to create the app's local environment
 - `pnpm supabase:start:full` — Include Supabase Studio
 - `pnpm supabase:users:dev` — Create a confirmed test user on mystudio
 - `pnpm test` — Run unit tests, optionally filtered by path
-- `pnpm test:changed` — Run tests affected by uncommitted changes
-- `pnpm test:changed:branch` — Run tests affected by changes against origin/main
-- `pnpm test:cli` — Run the devtools tests, which verify leaves out
-- `pnpm test:unit` — Run the unit projects in one Vitest invocation
+- `pnpm test:affected` — Optionally run every test in affected workspaces through Turbo
+- `pnpm test:changed` — Run tests affected by local uncommitted changes
+- `pnpm test:verify` — Run tests affected by changes against origin/main, including Devtools, for pre-push and verify
 - `pnpm typecheck` — Check root and workspace types
 - `pnpm verify` — Run repository and security checks, typechecks and tests using the branch base when available
 
-To run the tests that import a source file, use `pnpm exec vitest related <file> --run`. For one test file or folder, run `pnpm test <path>` from the root, such as `pnpm test packages/utils/src/logger`. The argument matches every path that contains it, so pass a path instead of a bare file name. A wrong path also exits 0, so check the file count. For a story file, run `pnpm test:storybook <file>`; browser tests use their own `vitest.storybook.config.mts`. Use this instead of the `npx` command in the Storybook block. For a single package typecheck, run `pnpm exec tsc --noEmit -p .` inside the package and preserve its exit code. After adding a workspace dependency, run `pnpm install --offline` before typechecking.
+To run the tests that import a source file, use `pnpm exec vitest related <file> --run`. For one test file or folder, run `pnpm test <path>` from the root, such as `pnpm test packages/utils/src/logger`. The argument matches every path that contains it, so pass a path instead of a bare file name. Check the file count. For a story file, run `pnpm test:storybook <file>`; browser tests use their own `vitest.storybook.config.mts`. Use this instead of the `npx` command in the Storybook block. For a single package typecheck, run `pnpm exec tsc --noEmit -p .` inside the package and preserve its exit code. After adding a workspace dependency, run `pnpm install --offline` before typechecking.
 
 <!-- mystudio:agents.md:end id=commands -->
 
@@ -205,10 +204,10 @@ Re-read files after `pnpm exec biome check --write <paths>`. On macOS use `sed -
 | Database, RLS or migrations | Review authorization and ownership explicitly and record evidence. |
 | Navigation, publication or UI flows | Run relevant fixture-backed Playwright tests. |
 | Exports or package boundaries | Run `pnpm check:exports --ai`, `pnpm check:imports --ai` and affected typechecks. |
-| Tooling, Turbo or CI | Run `pnpm test:cli`, relevant checks and affected builds. Inspect workflow changes. |
-| `public-packages/devtools` | Run its matching tests while working and `pnpm test:cli` once at the end. |
+| Tooling, Turbo or CI | Run relevant Devtools tests, checks and affected builds. Inspect workflow changes. |
+| `public-packages/devtools` | Run matching tests, including any that read changed files directly from disk. |
 
-**`pnpm verify --ai` does not run the devtools tests.** They also check root files, so run `pnpm test:cli` as well when you change `public-packages/devtools`, `.github`, `.husky`, `.config`, `turbo.json`, `biome.json`, `repo-cli.json` or the scripts in the root `package.json`. Otherwise skip it; CI runs it on every ready PR.
+**Use `pnpm test:changed` during development.** Pre-push and `pnpm verify --ai` share `pnpm test:verify` against `origin/main`, including affected Devtools tests. Both fall back to `pnpm test` when the branch base is unavailable. CI runs the full suite. Use `pnpm test:affected` only when you want every test in affected workspaces.
 
 **Run long checks in the background.** Start `pnpm verify --ai`, `pnpm test` and builds as background tasks when your agent supports it, and continue with work that does not edit files. An edit during the run can make its result wrong. Run one long check at a time. Read the exit code and the failures before you report a result. Run single test files in the foreground.
 
@@ -226,7 +225,7 @@ Update the feature checklist and contents entry in the [Studio guide](docs/testi
 
 Follow the [commit and pull request conventions](docs/conventions.md#tests-commits-and-documentation).
 
-Review the diff for scope and secrets. Update docs for changed commands, boundaries or behavior. During implementation run `pnpm lint` and focused tests. For a small change, run only the matching tests and affected typechecks, then say which wider checks you skipped. After a larger change, run `pnpm verify --ai` once at the end, plus `pnpm test:cli` if you touched [devtools or root config](#verification-gates). Tell the user before a small request spreads across packages. Add relevant builds for UI, routes or runtime configuration. Confirm the affected selection includes local changes and new workspaces. Run `pnpm test` and `pnpm typecheck` if uncertain.
+Review the diff for scope and secrets. Update docs for changed commands, boundaries or behavior. During implementation run `pnpm lint` and focused tests. For a small change, run only the matching tests and affected typechecks, then say which wider checks you skipped. After a larger change, run `pnpm verify --ai` once at the end. Tell the user before a small request spreads across packages. Add relevant builds for UI, routes or runtime configuration. Confirm the affected selection includes local changes and new workspaces. Run `pnpm test` and `pnpm typecheck` if uncertain.
 
 If a PR changes what an `@mystudio/*` package ships, run `pnpm changeset` and include the generated `.changeset/*.md` file in the PR. Check the planned releases with `pnpm changeset:status`. See [changesets](docs/conventions.md#changesets) for scope and version choices.
 

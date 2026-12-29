@@ -285,7 +285,7 @@ describe("GitHub workflows", () => {
     expect(jobs.build.steps).toContainEqual(expect.objectContaining({ run: "pnpm build:verify" }));
     expect(jobs.storybook).toBeUndefined();
     expect(jobs.unit.steps).toContainEqual(expect.objectContaining({ run: "pnpm test" }));
-    expect(yaml("package.json").scripts.test).toBe("vitest run --passWithNoTests");
+    expect(yaml("package.json").scripts.test).toBe("vitest run");
     expect(jobs.verify.needs).toEqual(["unit", "build"]);
     const gate = jobs.verify.steps[0];
     expect(gate.env).toEqual({

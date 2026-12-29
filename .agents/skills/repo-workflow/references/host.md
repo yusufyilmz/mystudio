@@ -8,6 +8,6 @@ Follow [Start locally](../../../../README.md#start-locally). The README also lis
 Checks:
 
 - [Verification gates](../../../../AGENTS.md#verification-gates), [focused runs](../../../../docs/testing.md#focused-runs) and [standard checks](../../../../docs/testing.md#standard-checks).
-- `pnpm lint` during implementation, `pnpm verify --ai` before a PR, `pnpm test:cli` too after devtools or root config changes, and `pnpm test` with `pnpm typecheck` if the affected selection looks incomplete.
+- Use `pnpm lint` and `pnpm test:changed` locally. Before a PR, run `pnpm verify --ai`. It shares `pnpm test:verify` with pre-push, including affected Devtools tests. Run tests that read changed files directly by path. Use `pnpm test:affected` for optional workspace coverage.
 - After changing exports or catalog inputs, run `pnpm generate:catalogs --ai` and `pnpm check:catalogs --ai`.
 - Hosted jobs are in [CI](../../../../.github/workflows/ci.yml). [Diagnose failures](../../../../docs/testing.md#diagnose-failures) covers browser ports and reports.

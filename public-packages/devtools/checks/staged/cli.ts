@@ -1,8 +1,9 @@
 import { spawnSync } from "node:child_process";
 
-import { Argument, Command, Option } from "commander";
+import { Command, Option } from "commander";
 
 import { checkStagedSkills } from "../../agents/skills/changes.ts";
+import { prepush } from "../../repository/pr/prepush.ts";
 import { guards, hasScript, stagedPaths, withIndex } from "../../repository/pr/staged.ts";
 import { runScript } from "../../shared/cli/run.ts";
 import { configFile } from "../../shared/configs.ts";
@@ -65,15 +66,44 @@ function check(directory: string, paths: string[], task: string) {
     return lint(directory, stagedLintFiles(directory, paths, "markdownlint-cli2"), true);
 }
 
-type Options = { list?: boolean; precommit?: boolean; stagedRoot?: string };
+const stagedTasks = ["biome", "markdown", "skills", "catalogs", "conventions", "agents"];
 
-function main(task: string | undefined, options: Options) {
-  const group = options.precommit ? "//#check:precommit:tasks" : "//#check:tasks";
-  if (options.list) return preview(group);
-  const paths = stagedPaths();
+type Options = {
+  changed?: string;
+  dryRun?: boolean;
+  fix?: boolean;
+  hook?: string;
+  list?: boolean;
+  precommit?: boolean;
+  stagedRoot?: string;
+};
+
+function main(tasks: string[], options: Options) {
+  if (options.changed !== undefined) {
+    if (!options.changed || !tasks.length)
+      throw new Error("Provide a base ref and one or more root scripts with --changed.");
+    return prepush(tasks, { ...options, dryRun: options.dryRun || options.list });
+  }
+  if (options.hook) throw new Error("--hook requires --changed.");
+  const [task] = tasks;
+  if (tasks.length > 1) throw new Error("Choose one staged check at a time.");
+  if (task && !stagedTasks.includes(task)) {
+    throw new Error(`Unknown staged check '${task}'. Choose from ${stagedTasks.join(", ")}.`);
+  }
+  if (options.fix && task) throw new Error("--fix runs the full staged check group.");
+
+  const group = options.fix || options.precommit ? "//#check:precommit:tasks" : "//#check:tasks";
+  if (options.list || options.dryRun) return preview(group);
+  let paths = stagedPaths();
   if (!paths.length) {
     console.info("Nothing staged");
     return;
+  }
+  if (options.fix) {
+    const status = runScript("lint:staged");
+    if (status !== 0) return status;
+    paths = stagedPaths();
+    if (!paths.length) return;
   }
   if (options.stagedRoot && task) return check(options.stagedRoot, paths, task);
   withIndex((root) => {
@@ -87,26 +117,30 @@ function main(task: string | undefined, options: Options) {
 
 try {
   new Command("devtools check")
-    .description("Check the staged Git snapshot using the check group in turbo.json")
-    .addArgument(
-      // Commander rejects other names, even when nothing is staged.
-      new Argument("[task]", "Only check one staged task").choices([
-        "biome",
-        "markdown",
-        "skills",
-        "catalogs",
-        "conventions",
-        "agents",
+    .description("Check the staged Git snapshot or run root scripts against a Git ref")
+    .argument("[tasks...]", "Root scripts with --changed, or one staged check")
+    .option("--staged", "Check the staged Git snapshot (default)")
+    .addOption(
+      new Option("--changed <ref>", "Run affected root scripts against a base ref").conflicts([
+        "staged",
+        "fix",
+        "precommit",
+        "stagedRoot",
       ]),
     )
+    .option("--fix", "Run lint-staged once before the remaining staged checks")
+    .option("--hook <remote>", "Read the pushed refs from Git on stdin")
     .addOption(
       new Option("--staged-root <directory>", "Use an existing Git snapshot for one task").env(
         "STAGED_CHECK_ROOT",
       ),
     )
-    .option("--precommit", "Skip Biome and Markdownlint after lint-staged has run")
+    .addOption(new Option("--precommit", "Skip lint after lint-staged has run").hideHelp())
+    .option("--dry-run", "Show the selected checks without running them")
     .option("--list", "Show the configured tasks without executing them")
-    .action(main)
+    .action((tasks, options) => {
+      process.exitCode = main(tasks, options) ?? 0;
+    })
     .parse();
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));

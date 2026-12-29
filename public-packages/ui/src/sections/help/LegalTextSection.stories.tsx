@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 
+import { sectionWidthVariants } from "../../__mocks__/SectionStoryGallery";
 import { sectionItem } from "../section-stories.fixtures";
 import type { SectionProps } from "../types";
 import { LegalTextSection } from "./LegalTextSection";
@@ -40,3 +41,5 @@ export const Default: Story = {
     );
   },
 };
+
+export const Variants: Story = sectionWidthVariants(meta);

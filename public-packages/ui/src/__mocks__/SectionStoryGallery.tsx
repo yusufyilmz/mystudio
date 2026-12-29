@@ -24,6 +24,14 @@ function rowArgs(args: Args, variant: Variant, key: string) {
   return props;
 }
 
+/** Compare the same content at full width and in a phone-sized container. */
+export function sectionWidthVariants(meta: object) {
+  return SectionStoryGallery(meta, [
+    ["Full width", {}],
+    ["Phone", { globals: { viewport: { isRotated: false, value: "phone" } } }],
+  ]);
+}
+
 /** Render the variants together and run each interaction against its own row. */
 export function SectionStoryGallery(
   meta: object,

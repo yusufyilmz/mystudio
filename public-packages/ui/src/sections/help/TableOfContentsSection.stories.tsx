@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 
+import { sectionWidthVariants } from "../../__mocks__/SectionStoryGallery";
 import type { SectionProps } from "../types";
 import { TableOfContentsSection } from "./TableOfContentsSection";
 
@@ -38,4 +39,9 @@ export const Default: Story = {
     );
     await expect(canvas.queryByRole("link", { name: /on this page/i })).not.toBeInTheDocument();
   },
+};
+
+export const Variants: Story = {
+  ...sectionWidthVariants(meta),
+  args: { anchors: meta.args.anchors.filter(({ id }) => id !== section.id) },
 };

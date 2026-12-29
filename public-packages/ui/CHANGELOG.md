@@ -1,5 +1,11 @@
 # @mystudio/ui
 
+## 6.2.0
+
+### Minor Changes
+
+- dbe7abb: Add offline DTCG export, validation, comparison and generation commands. Provide the generated effect recipe index through the UI motion entry point.
+
 ## 6.1.0
 
 ### Minor Changes

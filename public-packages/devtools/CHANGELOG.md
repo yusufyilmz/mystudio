@@ -1,5 +1,18 @@
 # @mystudio/devtools
 
+## 2.9.0
+
+### Minor Changes
+
+- dbe7abb: Configure convention rule levels and path ignores by project or workspace. Inspect the active policy and preview exact filename, companion and import changes before applying them. Changed and staged checks account for deleted modules and use the selected snapshot's settings.
+- dbe7abb: Add offline DTCG export, validation, comparison and generation commands. Provide the generated effect recipe index through the UI motion entry point.
+- dbe7abb: Add a read-only token audit that follows local CSS imports and checks ownership, export paths and required references.
+- dbe7abb: Export semantic colors for each configured theme, mode and brand. Compare resolved roles and alias targets with the compiled stylesheet and expose the token resolver for verification tools.
+
+### Patch Changes
+
+- dbe7abb: Keep Devtools check commands compatible while moving their check logic into modules that can be tested independently.
+
 ## 2.8.0
 
 ### Minor Changes

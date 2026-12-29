@@ -13,17 +13,17 @@ Run these commands at the project root. `cli-agents --dry-run` previews agent in
 
 ## Output formats
 
-Use `--format=text` for the command's usual output, `--format=json` for one JSON document on stdout or `--format=ai` for concise local output. AI prints a line per finding and counts on checks with structured diagnostics, compact JSON on other native reports and plain text for delegated tools. Conventions, security scan, skill checks and inventory, lookup, Figma diff, `ci changes` and dashboards preserve their report data. Other commands stream a JSON object with an `output` array of stdout lines and an `exitCode`. Stderr stays separate and the process keeps its exit status.
+Use `--format=text` for the command's usual output, `--json` for one JSON document on stdout or `--ai` for concise local output. AI prints a line per finding and counts on checks with structured diagnostics, compact JSON on other native reports and plain text for delegated tools. Conventions, security scan, skill checks and inventory, lookup, Figma diff, `ci changes` and dashboards preserve their report data. Other commands stream a JSON object with an `output` array of stdout lines and an `exitCode`. Stderr stays separate and the process keeps its exit status.
 
 Use `--pretty` for two-space indentation and `--no-pretty` for compact JSON. JSON mode defaults to indentation on terminals and compact output in pipes. Lookup defaults to compact JSON and highlights pretty terminal output in process, without jq. AI stays compact and uncolored. For other modes `NO_COLOR` or `--no-color` takes precedence over `--color`. Otherwise color is automatic and respects `TERM=dumb` and `FORCE_COLOR`. JSON pipes are uncolored unless you pass `--color` explicitly.
 
 ```sh
-npx devtools --format ai check conventions --errors
-npx devtools skills list --format=json --no-pretty
-npx devtools check lint --format --format=json
+npx devtools check conventions --errors --ai
+npx devtools skills list --json --no-pretty
+npx devtools check lint --format --json
 ```
 
-Native `--json` keeps its original formatting and schema on its own. It can be combined with `--format json`. An explicit AI or text format conflicts with it. Display flags can appear anywhere before the literal `--`. Bare `check lint --format` still selects Biome formatting. Use `--format -- json` to pass a path named `json` to Biome. Help and version stay readable as text. JSON and AI modes run dashboards in the terminal and reject web-only options.
+The long forms `--format json` and `--format ai` are also accepted. Commands with a built-in `--json` keep their original formatting and schema. Display flags can appear anywhere before the literal `--`. Bare `check lint --format` still selects Biome formatting. Use `--format -- json` to pass a path named `json` to Biome. Help and version stay readable as text. JSON and AI modes run dashboards in the terminal and reject web-only options.
 
 ## Conventions policies
 
@@ -104,6 +104,10 @@ For a shortcut, add `"skills:update": "devtools skills install --update"` to the
 Set `packageManager` to `npm@<version>` or `pnpm@<version>` in `package.json`. Without a pin, the CLI uses npm for an npm lockfile and defaults to pnpm for a pnpm workspace or when no lockfile exists. Install the tools your checks call, including Biome, Turbo, dependency-cruiser or markdownlint-cli2. The CLI includes default check files. Override individual files under `.config` or set `checkConfigDirectory` in `repo-cli.json` to a directory relative to your project root.
 
 For catalog guides with custom registry markers, set `catalogRenderer` in the invoking project's `repo-cli.json` to a trusted local module. Its default export takes the template, the contents of `registry.json` and the package name, and returns the rendered Markdown. Ordinary guides need no renderer.
+
+## Figma plugin
+
+In Figma Desktop, select **Plugins → Development → Import plugin from manifest** and choose `node_modules/@mystudio/devtools/dist/design/figma/plugin/manifest.json`. Open **@mystudio/figma** to arrange layers, inspect local variables and styles, check component usage or preview name changes. Keep the manifest, script and panel together.
 
 ## Using the installed commands
 

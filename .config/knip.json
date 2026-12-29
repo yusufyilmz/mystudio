@@ -70,7 +70,7 @@
     },
     "public-packages/devtools": {
       "entry": [
-        "checks/check-*.ts",
+        "checks/*/cli.ts",
         "*/cli.ts",
         "mystudio/setup/cli.ts",
         "mystudio/catalog/ui-registry.ts"

@@ -1,6 +1,6 @@
 # AI guide to repository lookup
 
-The [root instructions](../AGENTS.md) are generated. Edit [rules.yaml](/.agents/rules.yaml) for project rules or [repo-cli.json](../repo-cli.json) for daily commands. Run `pnpm generate:agents-md` to refresh the guide and `pnpm check:agents` to check it. See [agent instructions](../public-packages/devtools/README.md#agent-instructions) for all inputs.
+The [root instructions](../AGENTS.md) are generated. Edit [rules.yaml](/.agents/rules.yaml) for project rules or [repo-cli.json](../repo-cli.json) for daily commands. Run `pnpm generate:agents-md --ai` to refresh the guide and `pnpm check:agents --ai` to check it. See [agent instructions](../public-packages/devtools/README.md#agent-instructions) for all inputs.
 
 Use lookup to select relevant context from catalogs, skills, documentation and design references before reading large files. It runs locally, does not call a model or use the network, and does not write indexes or change source files.
 
@@ -9,12 +9,12 @@ Use lookup to select relevant context from catalogs, skills, documentation and d
 Use Node from `.nvmrc` (currently 26.13.1), pnpm from `package.json` (currently 12.30.1), and installed workspace dependencies. Run from the repository root:
 
 ```sh
-pnpm --silent lookup "button" --package @mystudio/ui --limit 2
-pnpm --silent lookup Button --package @mystudio/ui
-pnpm --silent lookup "companion" --package @internal/assistant --limit 2
-pnpm --silent lookup "workspace" --limit 2
-pnpm --silent lookup "revision conflicts" --limit 2
-pnpm --silent lookup "spacing" --limit 1 --max-tokens 1000
+pnpm --silent lookup --ai "button" --package @mystudio/ui --limit 2
+pnpm --silent lookup --ai Button --package @mystudio/ui
+pnpm --silent lookup --ai "companion" --package @internal/assistant --limit 2
+pnpm --silent lookup --ai "workspace" --limit 2
+pnpm --silent lookup --ai "revision conflicts" --limit 2
+pnpm --silent lookup --ai "spacing" --limit 1 --max-tokens 1000
 ```
 
 One JSON response includes counts for symbols, catalogs, capabilities, docs, skills, design and Figma. Each match lists its sources. Use the exact case of a public export to find all owners. Pass a result ID as the query for a complete record.
@@ -28,7 +28,7 @@ Use the [workspace map](skills/repo-architecture/references/workspace.md) to cho
 1. Start with a few specific keywords and `--limit 1` or `--limit 2`. Text searches are case-insensitive lexical AND matches; every word must match. Use fewer words if there is no result.
 2. Use `--package @mystudio/ui` or another exact owner when searching catalogs or symbols. Choose `--max-tokens` for the final stdout budget. Counts use `cl100k_base`; they estimate this encoding, not billed conversation tokens.
 3. Inspect `status`, `hasMore` and `results`. A first page is not exhaustive. Continue the same query and filters with `--cursor '<cursor>'`; the limit and budget may change.
-4. Retrieve an ID with `pnpm --silent lookup '<id>' --max-tokens 4000`. If a complete record exceeds the budget, use its `locator.id` and increase the budget. Never treat a budget error as evidence that a rule or export is absent.
+4. Retrieve an ID with `pnpm --silent lookup --ai '<id>' --max-tokens 4000`. If a complete record exceeds the budget, use its `locator.id` and increase the budget. Never treat a budget error as evidence that a rule or export is absent.
 5. Read mandatory project/skill instructions and the relevant source contracts before changing code. Catalog excerpts are discovery context; declared exports still need contract verification. Repeat the original query when source edits invalidate an ID or cursor.
 
 `pnpm --silent` keeps stdout limited to JSON. Diagnostics go to stderr. The default page allows 14 matches and 4000 tokens.
@@ -43,7 +43,7 @@ Read [AGENTS.md](../AGENTS.md) for repository instructions, [full CLI usage](../
 
 ## Keep catalogs current
 
-Run `pnpm generate:catalogs` for every workspace package, or add `--package @internal/assistant` for one package. Write guidance in the package's `CATALOG.md`, outside the `BEGIN`/`END` blocks. The CLI fills those blocks from `package.json` exports and source JSDoc. `pnpm check:catalogs` validates all outputs without writing. App-specific bindings are colocated with pages/routes; the old home/reviews/portfolio/platform/chat feature folders are removed.
+Run `pnpm generate:catalogs --ai` for every workspace package, or add `--package @internal/assistant` for one package. Write guidance in the package's `CATALOG.md`, outside the `BEGIN`/`END` blocks. The CLI fills those blocks from `package.json` exports and source JSDoc. `pnpm check:catalogs --ai` validates all outputs without writing. App-specific bindings are colocated with pages/routes; the old home/reviews/portfolio/platform/chat feature folders are removed.
 
 ## Repository skill names
 
@@ -86,30 +86,30 @@ Use the [repository skill map](../AGENTS.md#skill-map) first. These skills come 
 This repository ships three **self-contained** authoring skills, all in the canonical `.agents/skills` directory:
 
 - [create-plan](skills/create-plan/SKILL.md) keeps active checklists and evidence in `docs/plans`. See [Implementation plans](https://app.notion.com/p/44431f7bdb5681228ae4e627328fa242) in Notion for archived plans and snapshots. Resume from the local file when one exists.
-- [create-skill](skills/create-skill/SKILL.md) uses the existing `pnpm skills scaffold` command to author skills with `SKILL.md`, `references/`, `workflows/` and optional scripts.
+- [create-skill](skills/create-skill/SKILL.md) uses the existing `pnpm skills --ai scaffold` command to author skills with `SKILL.md`, `references/`, `workflows/` and optional scripts.
 - [create-subagent](skills/create-subagent/SKILL.md) generates scoped Claude Code subagents in `.agents/agents`, which `.claude/agents` links to, with read-only tools by default. This is a separate runtime format from skills.
 
 Example commands:
 
 ```sh
-pnpm skills scaffold my-skill --description "Use when ..."
+pnpm skills --ai scaffold my-skill --description "Use when ..."
 node .agents/skills/create-plan/scripts/mark-task.mjs docs/plans/example.md --id P1.1 --evidence "Verified with named passing check"
 node --test .agents/skills/create-plan/scripts/mark-task.test.mjs
 node --test .agents/skills/create-subagent/scripts/scaffold-agent.test.mjs
-pnpm check:skills
+pnpm check:skills --ai
 ```
 
 ### Check a skill change
 
-`pnpm check:skills` checks skills and the other documents agents read: `.agents/` except plans, `docs/`, every `AGENTS.md`, `CLAUDE.md` and `README.md`, and the root `DESIGN.md`, `CONTRIBUTING.md` and `SECURITY.md`. Add `--affected` to check only what your changes can affect. Staged checks use the index and include skills that link to changed targets. Keep the two required editor links pointing at the canonical directory. The optional Cursor link is checked when present.
+`pnpm check:skills --ai` checks skills and the other documents agents read: `.agents/` except plans, `docs/`, every `AGENTS.md`, `CLAUDE.md` and `README.md`, and the root `DESIGN.md`, `CONTRIBUTING.md` and `SECURITY.md`. Add `--affected` to check only what your changes can affect. Staged checks use the index and include skills that link to changed targets. Keep the two required editor links pointing at the canonical directory. The optional Cursor link is checked when present.
 
 Add `--audit` for suggestions, `--json` for a report, `--strict` to fail on warnings and `--external` to request web links. Token estimates describe file sizes. They cannot establish runtime activation. Run `pnpm test:agent-authoring` after changing the authoring scripts.
 
-Preview repairs with `pnpm fix:skills --dry-run` and review the proposed paths before `pnpm fix:skills`. It formats skill headers and Markdown and applies lint fixes. Correct invalid fields, links and instructions by hand. See [the command reference](../public-packages/devtools/README.md#skills-and-checks).
+Preview repairs with `pnpm fix:skills --ai --dry-run` and review the proposed paths before `pnpm fix:skills --ai`. It formats skill headers and Markdown and applies lint fixes. Correct invalid fields, links and instructions by hand. See [the command reference](../public-packages/devtools/README.md#skills-and-checks).
 
 Read each SKILL.md for the full contract before invoking helpers. A script recording evidence is not equivalent to running tests. A skill being visible through `.claude/skills` does not guarantee a generated subagent works in a different agent runtime.
 
 Process skills for day-to-day work live beside those authoring skills:
 
 - using-superpowers, brainstorming, test-driven-development and verification-before-completion are not stored here. They come from each developer's user-level Superpowers skills. See [AGENTS.md](../AGENTS.md#process-skills).
-- [repository-lookup](skills/repository-lookup/SKILL.md) searches with `pnpm lookup` under a small limit and budget, then reads only the source path in the result.
+- [repository-lookup](skills/repository-lookup/SKILL.md) searches with `pnpm lookup --ai` under a small limit and budget, then reads only the source path in the result.

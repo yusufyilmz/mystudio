@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { openEditor } from "../support/editor";
+import { signInAs } from "../support/fixture-owners";
 
 test("the original owner can moderate testimonials on desktop and at a narrow width", async ({
   page,
@@ -11,27 +11,13 @@ test("the original owner can moderate testimonials on desktop and at a narrow wi
   await page.goto("/studio/reviews");
   await expect(page).toHaveURL(/\/login/);
 
-  const id = "11111111-1111-4111-8111-111111111119";
-  const exp = Math.floor(Date.now() / 1000) + 3600;
-  const token = `fixture.${Buffer.from(JSON.stringify({ exp, sub: id })).toString("base64url")}.signature`;
-  const session = {
-    access_token: token,
-    expires_at: exp,
-    expires_in: 3600,
-    refresh_token: "fixture-refresh",
-    token_type: "bearer",
-    user: { id },
-  };
-  await context.addCookies([
-    {
-      name: "sb-127-auth-token",
-      url: "http://localhost:3100",
-      value: `base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}`,
-    },
-  ]);
+  await signInAs(context, {
+    email: "owner@example.test",
+    ownerId: "11111111-1111-4111-8111-111111111119",
+  });
   await page.goto("/studio/reviews");
   await expect(page).toHaveURL(/\/yusufyilmz\/edit\?tab=reviews$/);
-  await openEditor(page);
+  await page.getByRole("button", { exact: true, name: "Edit" }).click();
   const queue = page.getByRole("region", { name: "Testimonial reviews" });
   await expect(queue.getByText("2 pending")).toBeVisible();
 
@@ -53,11 +39,11 @@ test("the original owner can moderate testimonials on desktop and at a narrow wi
   await queue.getByRole("button", { name: "Reject testimonial from Sam Example" }).click();
   await expect(queue.getByText("You’re all caught up")).toBeVisible();
   await page.reload();
-  await openEditor(page);
+  await page.getByRole("button", { exact: true, name: "Edit" }).click();
   await expect(queue.getByText("0 pending")).toBeVisible();
 
   await context.clearCookies();
-  await page.goto("/yusufyilmz");
+  await page.goto("/yusufyilmz", { waitUntil: "domcontentloaded" });
   await expect(page.getByText("Alex supplied a fictional testimonial.")).toBeVisible();
   await expect(page.getByText("Sam supplied a fictional testimonial.")).toHaveCount(0);
 });

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
 
+import { SectionStoryGallery } from "../../__mocks__/SectionStoryGallery";
 import { CollectionDetail, CollectionList } from "./CollectionContent";
 import { CompositionFrame } from "./CompositionFrame";
 import { CompositionLayout } from "./CompositionLayout";
@@ -23,7 +24,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+const DefaultExample: Story = {};
 
 const items = [
   { body: "Fold and sew a notebook.", icon: "palette", meta: "€45", title: "Bookbinding" },
@@ -36,25 +37,32 @@ const items = [
   },
 ] as const;
 
-export const ListVariants: Story = {
-  render: (args) => (
-    <div className="@container grid gap-xl">
-      {["features", "pricing", "logos", "stats", "steps", "links", "testimonials"].map(
-        (variant) => (
-          <CompositionSection
-            {...args}
-            heading={variant}
-            key={variant}
-            section={{ items, kind: "list" }}
-            variant={variant}
-          />
-        ),
-      )}
-    </div>
-  ),
-};
+const listVariants = [
+  "Features",
+  "Pricing",
+  "Logos",
+  "Stats",
+  "Steps",
+  "Links",
+  "Testimonials",
+].map(
+  (name) =>
+    [
+      name,
+      {
+        args: { heading: name, section: { items, kind: "list" }, variant: name.toLowerCase() },
+        decorators: [
+          (Story) => (
+            <div className="@container">
+              <Story />
+            </div>
+          ),
+        ],
+      } satisfies Story,
+    ] as const,
+);
 
-export const Questions: Story = {
+const Questions: Story = {
   args: { heading: "Workshops", section: { items, kind: "list" }, variant: "faq" },
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Bookbinding" });
@@ -69,7 +77,7 @@ const images = [
   { alt: "Orbit", id: "orbit", src: "/examples/orbit-brand.svg" },
 ] as const;
 
-export const Gallery: Story = {
+const Gallery: Story = {
   args: { heading: "Prints", section: { images, kind: "gallery" }, variant: "featured" },
   play: async ({ canvas, userEvent, canvasElement }) => {
     const trigger = canvas.getByRole("button", { name: "Open photo: Orbit" });
@@ -82,7 +90,7 @@ export const Gallery: Story = {
   },
 };
 
-export const EmptyGallery: Story = {
+const EmptyGallery: Story = {
   args: {
     heading: "Prints",
     section: { images: [], kind: "gallery", placeholders: true },
@@ -90,7 +98,7 @@ export const EmptyGallery: Story = {
   },
 };
 
-export const Menu: Story = {
+const Menu: Story = {
   args: {
     heading: "Studio café",
     section: {
@@ -114,7 +122,7 @@ export const Menu: Story = {
   },
 };
 
-export const InContext: Story = {
+const InContext: Story = {
   render: (args) => (
     <div className="@container grid">
       <CompositionFrame
@@ -151,4 +159,17 @@ export const InContext: Story = {
       </CompositionFrame>
     </div>
   ),
+};
+
+export const Default: Story = {
+  ...SectionStoryGallery(meta, [
+    ["Default", DefaultExample],
+    ...listVariants,
+    ["Questions", Questions],
+    ["Gallery", Gallery],
+    ["Empty Gallery", EmptyGallery],
+    ["Menu", Menu],
+    ["In Context", InContext],
+  ]),
+  name: "All variants",
 };

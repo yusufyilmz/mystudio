@@ -1,22 +1,121 @@
-name: PR health and quality
+name: PR review and health
 
 on:
+  workflow_call:
+    secrets:
+      CHROMATIC_PROJECT_TOKEN:
+        required: false
   pull_request:
     branches: [ main ]
-    types: [ opened, synchronize, reopened, ready_for_review, converted_to_draft ]
+    # Updates, draft conversions and closes only cancel obsolete review work.
+    types: [ labeled, synchronize, converted_to_draft, closed ]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pr-quality-${{ github.ref }}
+  # Unrelated labels and manual health runs must not interrupt a review.
+  group: pr-review-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.action == 'labeled' && github.event.label.name != 'ci:full' && github.run_id || github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
+  select:
+    name: Select review checks
+    if: >-
+      github.event.repository.private == false && github.event_name == 'pull_request' &&
+      !github.event.pull_request.draft &&
+      (github.event.action == 'opened' || github.event.action == 'ready_for_review' ||
+       (github.event.action == 'labeled' && github.event.label.name == 'ci:full'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      chromatic: ${{ steps.review.outputs.chromatic }}
+      health: ${{ steps.review.outputs.health }}
+      portfolio: ${{ steps.review.outputs.portfolio }}
+      journeys: ${{ steps.review.outputs.journeys }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Select from the full pull request
+        id: review
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          FULL_REVIEW: ${{ github.event.action == 'labeled' }}
+        run: node public-packages/devtools/mystudio/ci/review.ts "$BASE_SHA" "$HEAD_SHA" "$FULL_REVIEW" "$GITHUB_OUTPUT"
+
+  storybook:
+    needs: select
+    if: github.event.action == 'labeled' && github.event.label.name == 'ci:full'
+    uses: $/.github/workflows/test-storybook.yml
+
+  chromatic:
+    needs: select
+    if: >-
+      needs.select.outputs.chromatic == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    uses: $/.github/workflows/chromatic-ui.yml
+    secrets:
+      CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+
+  browser-mydevportfolio:
+    name: MyDevPortfolio and Studio fixtures
+    needs: select
+    if: needs.select.outputs.portfolio == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      MYDEVPORTFOLIO_COMPAT: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up workspace
+        uses: $/.github/actions/setup-workspace
+      - name: Set up Chromium
+        uses: $/.github/actions/setup-chromium
+      - name: Build each fixture host
+        id: hosts
+        run: |
+          pnpm --filter devstudio build:e2e
+          pnpm --filter devportfolio build:e2e
+      - name: Test both apps with isolated accounts
+        run: pnpm test:e2e:devportfolio
+      - name: Run affected Studio journeys with the same build
+        if: ${{ !cancelled() && steps.hosts.outcome == 'success' && needs.select.outputs.journeys != 'skip' }}
+        env:
+          JOURNEYS: ${{ needs.select.outputs.journeys }}
+        run: pnpm --filter devstudio test:e2e --workers=2 --reporter=list ${JOURNEYS:+"$JOURNEYS"}
+      - name: Retain fixture screenshots
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mydevportfolio-browser
+          path: apps/devportfolio/test-results/**/*.png
+          if-no-files-found: ignore
+          retention-days: 1
+
   checks:
     name: Health and quality checks
-    if: ${{ github.event.repository.private == false && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    needs: select
+    if: >-
+      !cancelled() && github.event.repository.private == false &&
+      (github.event_name == 'workflow_dispatch' ||
+       (!github.event.pull_request.draft && needs.select.outputs.health == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     continue-on-error: true
@@ -29,18 +128,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - name: Setup pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 12.30.1
-          cache: false
-      - name: Setup Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Set up workspace
+        uses: $/.github/actions/setup-workspace
       - name: Repository health
         id: health
         continue-on-error: true

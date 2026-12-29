@@ -7,7 +7,7 @@ description: "Use when changing a shared UI library itself, such as a control, t
 
 If this skill's folder has `references/host.md`, read it for this repository's paths, commands and extra rules.
 
-Find the closest composition with `pnpm --silent exec devtools lookup Button --limit 1 --max-tokens 1000`. Replace `Button` with the target export. Confirm props and imports in the package manifest and source.
+Find the closest composition with `pnpm --silent exec devtools --ai lookup Button --limit 1 --max-tokens 1000`. Replace `Button` with the target export. Confirm props and imports in the package manifest and source.
 
 ## Build or change UI
 

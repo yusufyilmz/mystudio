@@ -5,9 +5,10 @@ import { ThemePreview } from "./theme-preview";
 
 export const withStoryFrame: Decorator = (Story, context) => {
   const { componentId, globals, parameters, title, viewMode } = context;
+  const sectionExample = title.startsWith("UI/Sections/");
   const section =
     componentId !== "section-library" &&
-    (title.startsWith("UI/Sections/") ||
+    (sectionExample ||
       title.startsWith("Section Library/") ||
       parameters.sectionCanvas !== undefined);
   const page = parameters.pageCanvas === true || parameters.layout === "fullscreen";
@@ -22,7 +23,7 @@ export const withStoryFrame: Decorator = (Story, context) => {
       themeDocument={viewMode === "story"}
     >
       {section || canvas ? (
-        <StoryCanvas fullBleed={fullBleed} section={section}>
+        <StoryCanvas fullBleed={fullBleed} section={section} stackItems={sectionExample}>
           <Story />
         </StoryCanvas>
       ) : (

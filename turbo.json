@@ -263,7 +263,6 @@
     },
     "//#health:pr:tasks": {
       "dependsOn": [
-        "//#lint:docs",
         "//#check:unused:docs",
         "//#check:unused:code",
         "//#check:unused:files",

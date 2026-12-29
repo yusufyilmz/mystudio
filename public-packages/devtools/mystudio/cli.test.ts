@@ -19,11 +19,17 @@ function run(cwd: string, ...args: string[]) {
 }
 
 describe("workspace CLI", () => {
+  it("previews local browser selection without starting services", () => {
+    const preview = run(repoRoot, "e2e", "--affected", "--list");
+    expect(preview.status).toBe(0);
+    expect(preview.stdout).toContain("Studio journeys:");
+    expect(run(repoRoot, "e2e", "--help").stdout).toContain("--affected");
+  });
   it("offers changeset coverage only in this checkout", ({ onTestFinished }) => {
     const client = project();
     onTestFinished(client.cleanup);
     const script = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8")).scripts;
-    expect(script["verify:changeset"]).toBe("devtools verify:changeset");
+    expect(script["verify:changeset"]).toBe("devtools verify:changeset --pretty");
     const help = run(repoRoot, "verify:changeset", "--help");
     expect(help.status, help.stderr).toBe(0);
     expect(help.stdout).toContain("--since");

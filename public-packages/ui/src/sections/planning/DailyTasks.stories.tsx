@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, mocked, waitFor } from "storybook/test";
 
-import { StoryGallery } from "../../__mocks__/StoryGallery";
+import { SectionStoryGallery } from "../../__mocks__/SectionStoryGallery";
 import { type DailyTask, DailyTasks } from "./DailyTasks";
 import { planner } from "./planning.fixtures";
 
@@ -47,7 +47,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const QuickAdd: Story = {
+const QuickAdd: Story = {
   play: async ({ canvas, userEvent, args }) => {
     const field = canvas.getByRole("textbox", { name: "Task title" });
     await userEvent.type(field, "Order tea{Enter}");
@@ -62,7 +62,7 @@ export const QuickAdd: Story = {
   },
 };
 
-export const InlineEdit: Story = {
+const InlineEdit: Story = {
   globals: { mode: "dark", motion: "reduced", theme: "bloom" },
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit Draft agenda" }));
@@ -78,7 +78,7 @@ export const InlineEdit: Story = {
   },
 };
 
-export const SaveFailed: Story = {
+const SaveFailed: Story = {
   decorators: [
     (Story) => (
       <div className="mx-auto max-w-88">
@@ -100,12 +100,16 @@ export const SaveFailed: Story = {
   },
 };
 
-export const ReadOnly: Story = { args: { onSave: undefined, onToggle: undefined } };
-export const EmptyDay: Story = { args: { items: [] } };
+const ReadOnly: Story = { args: { onSave: undefined, onToggle: undefined } };
+const EmptyDay: Story = { args: { items: [] } };
 
 export const AllVariants: Story = {
+  ...SectionStoryGallery(meta, [
+    ["Quick Add", QuickAdd],
+    ["Inline Edit", InlineEdit],
+    ["Save Failed", SaveFailed],
+    ["Read Only", ReadOnly],
+    ["Empty Day", EmptyDay],
+  ]),
   parameters: { layout: "padded" },
-  render: () => (
-    <StoryGallery stories={{ default: meta, EmptyDay, QuickAdd, ReadOnly, SaveFailed }} wide />
-  ),
 };

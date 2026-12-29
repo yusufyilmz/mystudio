@@ -168,7 +168,7 @@ describe("DESIGN.md values", () => {
     expect(result.stdout.startsWith("---\n")).toBe(true);
     expect(read()).toBe(guide);
     await run();
-    const check = await runCli(join(import.meta.dirname, "../../checks/check-design.ts"), [
+    const check = await runCli(join(import.meta.dirname, "../../checks/design/cli.ts"), [
       "--root",
       project,
     ]);

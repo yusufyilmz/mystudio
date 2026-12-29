@@ -37,7 +37,9 @@ describe("depcheck workspaces", () => {
   it("gives every workspace the script that Turbo runs", () => {
     for (const directory of workspacePackageDirs(repoRoot)) {
       const { scripts } = JSON.parse(readFileSync(join(directory, "package.json"), "utf8"));
-      expect(scripts?.depcheck, directory).toBe('devtools check depcheck --workspace "$PWD"');
+      expect(scripts?.depcheck, directory).toBe(
+        'devtools check depcheck --workspace "$PWD" --pretty',
+      );
     }
   });
 
@@ -53,7 +55,7 @@ describe("depcheck workspaces", () => {
 
   it("checks only the chosen workspace and reports its findings", () => {
     const root = mkdtempSync(join(tmpdir(), "depcheck-workspace-"));
-    const cli = join(import.meta.dirname, "../checks/check-depcheck.ts");
+    const cli = join(import.meta.dirname, "../checks/depcheck/cli.ts");
     const check = (health = "") =>
       spawnSync(process.execPath, [cli, "--workspace", root], {
         cwd: repoRoot,
@@ -95,7 +97,7 @@ describe("depcheck workspaces", () => {
     );
     writeFileSync(join(root, "theme.css"), '@import "@example/font/index.css";');
     writeFileSync(join(root, "index.ts"), 'import "widget";');
-    const cli = join(import.meta.dirname, "../checks/check-depcheck.ts");
+    const cli = join(import.meta.dirname, "../checks/depcheck/cli.ts");
     const run = () =>
       spawnSync(process.execPath, [cli, "--workspace", root], {
         cwd: repoRoot,

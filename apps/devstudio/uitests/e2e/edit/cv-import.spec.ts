@@ -1,47 +1,22 @@
-import { expect, test } from "@playwright/test";
-
 import { extractedCv } from "@internal/assistant/cv-import-fixture";
-import { urls } from "@internal/config/urls";
 
 import { openEditor, selectEditorSection } from "../support/editor";
-import { test as fixtureTest } from "../support/fixture-owners";
+import { expect, test } from "../support/fixture-owners";
 import { confirmPublication } from "../support/publication";
-
-const cvImportApi = urls.studio.cvImport();
+import { expectSignedOutDenial, mockCvActions } from "../support/server-actions";
 
 test("owner reviews a CV, cancels safely, applies edits and explicitly saves before publishing", async ({
   page,
-  context,
-}, info) => {
-  const index = info.project.name.startsWith("mobile") ? 1 : 0;
-  const device = index ? "mobile" : "desktop";
-  const userId = `69696969-6969-4969-8969-69696969696${index}`;
-  const exp = Math.floor(Date.now() / 1000) + 3600;
-  const token = [
-    "fixture",
-    Buffer.from(JSON.stringify({ exp, sub: userId })).toString("base64url"),
-    "signature",
-  ].join(".");
-  await context.addCookies([
-    {
-      name: "sb-127-auth-token",
-      sameSite: "Lax",
-      url: "http://localhost:3100",
-      value: `base64-${Buffer.from(JSON.stringify({ access_token: token, expires_at: exp, expires_in: 3600, refresh_token: "fixture-refresh", token_type: "bearer", user: { email: "cv-owner@example.test", id: userId } })).toString("base64url")}`,
-    },
-  ]);
+  seedOwner,
+}) => {
+  const owner = await seedOwner("cv-importer");
   let requests = 0;
-  await page.route(`**${cvImportApi}`, async (route) => {
-    if (route.request().method() === "GET") return route.fulfill({ json: { enabled: true } });
-    requests++;
-    if (requests === 1)
-      return route.fulfill({
-        json: { error: "CV processing is temporarily unavailable." },
-        status: 503,
-      });
-    return route.fulfill({ json: extractedCv });
-  });
-  await page.goto(`/${device}-cv-importer/edit`);
+  await mockCvActions(page, () =>
+    ++requests === 1
+      ? { error: "CV processing is temporarily unavailable.", ok: false, status: 503 }
+      : { result: extractedCv },
+  );
+  await page.goto(`/${owner.username}/edit`);
   await openEditor(page);
   await page.getByRole("button", { name: "Continue to CV import" }).click();
   await page.getByLabel("Your CV file").setInputFiles({
@@ -79,7 +54,7 @@ test("owner reviews a CV, cancels safely, applies edits and explicitly saves bef
   await page.getByLabel("Replace Projects", { exact: true }).uncheck();
   await page.getByRole("button", { name: "Apply reviewed details to draft" }).click();
   await expect(page.getByText("Applied to your draft.", { exact: false })).toBeVisible();
-  expect((await page.request.get(`/${device}-cv-importer`)).status()).toBe(404);
+  expect((await page.request.get(`/${owner.username}`)).status()).toBe(404);
   await page.getByRole("button", { name: "Continue to details" }).click();
   await expect(page.getByRole("textbox", { exact: true, name: "Full name" })).toHaveValue(
     "Alex Reviewed",
@@ -97,21 +72,14 @@ test("owner reviews a CV, cancels safely, applies edits and explicitly saves bef
   await selectEditorSection(page, "Publishing");
   await expect(page.getByText("Your saved draft is private until you publish it.")).toBeVisible();
   await confirmPublication(page);
-  await context.clearCookies();
-  expect(
-    (
-      await page.request.post(cvImportApi, {
-        headers: { origin: "http://localhost:3100" },
-      })
-    ).status(),
-  ).toBe(403);
-  await page.goto(`/${device}-cv-importer`);
+  await expectSignedOutDenial(page, "cvImportExtractAction");
+  await page.goto(`/${owner.username}`);
   await expect(page.getByRole("heading", { name: /Alex Reviewed/ }).first()).toBeVisible();
   await expect(page.getByText("Example Studio", { exact: true }).first()).toBeVisible();
-  expect((await page.request.get(`/${device}-cv-importer/cv.pdf`)).status()).toBe(200);
+  expect((await page.request.get(`/${owner.username}/cv.pdf`)).status()).toBe(200);
 });
 
-fixtureTest("CV import consent has a visible unchecked boundary", async ({ page, seedOwner }) => {
+test("CV import consent has a visible unchecked boundary", async ({ page, seedOwner }) => {
   const owner = await seedOwner("cv-importer");
   await page.goto(`/${owner.username}/edit`);
   await openEditor(page);

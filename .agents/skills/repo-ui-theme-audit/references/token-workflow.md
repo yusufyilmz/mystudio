@@ -18,13 +18,13 @@ Run the inventory and managed output checks first. For parity work, export into 
 
 ```sh
 config=public-packages/ui/tokens/manifest.json
-pnpm exec devtools tokens audit --config "$config"
-pnpm check:tokens
+pnpm exec devtools --ai tokens audit --config "$config"
+pnpm check:tokens --ai
 scratch="$(mktemp -d)"
-pnpm exec devtools tokens export --config "$config" --out "$scratch/export"
+pnpm exec devtools --ai tokens export --config "$config" --out "$scratch/export"
 input="$scratch/export/studio.resolver.json"
-pnpm exec devtools tokens validate --config "$config" --input "$input"
-pnpm exec devtools tokens diff --config "$config" --input "$input" --format json
+pnpm exec devtools --ai tokens validate --config "$config" --input "$input"
+pnpm exec devtools tokens diff --config "$config" --input "$input" --json
 ```
 
 Check exit codes, compared paths, contexts and differences. The Studio matrix covers mode, density and intensity. Run `pnpm test public-packages/ui/src/styles/token-parity.test.ts` for an independently compiled foundation. Verify brand overrides, nested theme resets, portals, motion permissions and final paint separately in the [browser matrix](../../../../docs/plans/2026-12-29-ui-dtcg.md#e--browser-and-manual-matrix).
@@ -34,7 +34,7 @@ Check exit codes, compared paths, contexts and differences. The Studio matrix co
 Use the [snapshot format and fixtures](../../../../public-packages/devtools/design/tokens/figma-snapshot.test.ts). Map collection, variable and mode IDs to a reviewed token path and context. Retain the original values, alias targets, units and alpha. For a Figma `FLOAT` mapped to a dimension or duration, supply a reviewed conversion such as `"conversion": "px"` for a fixed pixel radius. Report unknown units instead of guessing. Set `snapshot` to the private snapshot path and reuse the resolver above.
 
 ```sh
-pnpm exec devtools tokens diff --config "$config" --input "$input" --figma "$snapshot" --format json
+pnpm exec devtools tokens diff --config "$config" --input "$input" --figma "$snapshot" --json
 ```
 
 - Report source file, revision or capture time, covered paths and modes, and counts on both sides. Inspect `figma.entries` for value, alias and unit drift, missing or ambiguous mappings, unpaired records on each side and documented exceptions. Separate exceptions from exact matches. Count unique variables separately from repeated context and drift rows. A nonzero exit needs investigation even when the local diff is clean.
@@ -43,5 +43,5 @@ pnpm exec devtools tokens diff --config "$config" --input "$input" --figma "$sna
 ## Change an approved token
 
 1. Record existing drift before editing. Follow the [family table](../../../../public-packages/ui/tokens/README.md#edit-authored-values). Edit only the owning input. Never hand-edit `dtcg:begin` blocks, generated motion constants or the Storybook recipe index. For a new role update its manifest mapping and tests in the same change.
-2. For managed inputs run `pnpm generate:tokens`, review the diff and run `pnpm check:tokens`. Resolve unexpected drift at its source. Preserve existing edits, public CSS names, cascade order and saved preferences.
-3. Preview `pnpm generate:design-md --dry-run` after the CSS is current. If values changed, run `pnpm generate:design-md` and review the managed blocks. Run `pnpm check:design`, repeat affected parity checks with a fresh export and verify the [design values](../../../../docs/testing/manual-testing.md#design-values) in a real consumer and an unaffected sibling. Report local, Figma and browser results separately.
+2. For managed inputs run `pnpm generate:tokens --ai`, review the diff and run `pnpm check:tokens --ai`. Resolve unexpected drift at its source. Preserve existing edits, public CSS names, cascade order and saved preferences.
+3. Preview `pnpm generate:design-md --ai --dry-run` after the CSS is current. If values changed, run `pnpm generate:design-md --ai` and review the managed blocks. Run `pnpm check:design --ai`, repeat affected parity checks with a fresh export and verify the [design values](../../../../docs/testing/manual-testing.md#design-values) in a real consumer and an unaffected sibling. Report local, Figma and browser results separately.

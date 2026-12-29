@@ -8,7 +8,7 @@
 
 **Starting point** — `main` at `dfa83dcf4`, UI 6.0.3. Preserve the existing edit to `public-packages/ui/src/blocks/cta-block/CTABlock.stories.tsx`. Work in phase order. A blocked Figma read leaves parity open while local checks continue.
 
-The [DTCG adoption evidence](../../docs/plans/2026-12-29-ui-dtcg.md#completion-evidence) covers the Studio resolver, managed token generation and compiled and rendered comparisons. The editable Figma pilot maps spacing, timing and one fixed radius. The [semantic resolver](#semantic-colors-across-public-themes) covers all 24 core roles across all public themes. Historical Figma parity remains open.
+The [DTCG adoption evidence](https://app.notion.com/p/44431f7bdb5681bc93ccdd5186256631) covers the Studio resolver, managed token generation and compiled and rendered comparisons. The editable Figma pilot maps spacing, timing and one fixed radius. The [semantic resolver](#semantic-colors-across-public-themes) covers all 24 core roles across all public themes. Historical Figma parity remains open.
 
 ## Resume a review
 

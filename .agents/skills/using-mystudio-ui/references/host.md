@@ -5,7 +5,7 @@ Facts about this repository only. `devtools skills install` does not copy this f
 ## Find a component
 
 - Compare the [component contracts](../../../../docs/designs/component-recipes.md#shared-ui-component-contracts) with the actual [exports](../../../../public-packages/ui/package.json).
-- Run `pnpm --silent lookup "Button" --package @mystudio/ui --limit 1 --max-tokens 1000` with the exact export. Query the returned ID for props, importers, stories and tests.
+- Run `pnpm --silent lookup --ai "Button" --package @mystudio/ui --limit 1 --max-tokens 1000` with the exact export. Query the returned ID for props, importers, stories and tests.
 - For styles, start with the [styling policy](../../../../docs/designs/theme-reference.md#stylesheet-architecture-and-mandatory-styling-policy) and [stylesheet setup](../../../../public-packages/ui/docs/styling.md). Open [spacing](../../../../docs/designs/theme-reference.md#spacing), [effects](../../../../docs/designs/theme-reference.md#effects-and-motion-variables) or [theming](../../../../docs/designs/theme-reference.md#theming-pipeline) for the affected property.
 - Before a visual edit follow [repo-ui](../../repo-ui/SKILL.md) and [repo-storybook](../../repo-storybook/SKILL.md). For page landmarks use [developing-page](../../developing-page/SKILL.md), for Figma [design-implementation](../../design-implementation/SKILL.md).
 

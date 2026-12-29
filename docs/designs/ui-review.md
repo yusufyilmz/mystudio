@@ -194,6 +194,8 @@ Choose the plan that owns the master. Use the [same checklist](#execution-checkl
 | [Editors & Customizers](../../docs/plans/2026-12-12-ui-editors.md) | Appearance, layout choices, outline, canvas, inspectors and builder integration |
 | [Socials](../../docs/plans/2026-12-12-ui-socials.md) | Activity, comments, reactions, notifications and messages |
 
+Track the remaining [UI 6 Figma migration](https://app.notion.com/p/44431f7bdb5681dab537e8bffdd5152f) and [DTCG adoption](https://app.notion.com/p/44431f7bdb5681bc93ccdd5186256631) checks on [UI-FIGMA-DTCG](https://app.notion.com/p/44531f7bdb56816e9163e0e3c258938d). Recheck the audited package version and Figma revision before using earlier results.
+
 #### Shared UI theme audit
 
 Use the [phase register](ui-theme-audit-plan.md#phase-register) for audit status and evidence. Update [DESIGN.md](../../DESIGN.md) only when a verified design rule changes. Follow the [generator guide](../../public-packages/devtools/README.md#designmd-values) for CSS and role changes.
@@ -253,7 +255,7 @@ Inspect existing modes on a frame in [Foundations](https://www.figma.com/design/
 
 Use a [scoped Figma lookup](../../public-packages/devtools/mystudio/design-library/design-library.md#look-up-one-variable-or-frame) for each relevant layer's collection, variable ID, alias chain, mode and WEB binding. Compare the resolved value with the [theme sources](../../public-packages/ui/src/styles/tokens/index.css) and actual computed style. Verify the default, an inherited value, a local override and its removal.
 
-Record the latest saved Figma version ID when comparing exported mode values. If the read only exposes the editable file, record its file and node IDs and read date as editable evidence. Keep unpaired code and design entries visible alongside equal-value aliases and normalized units. [DTCG comparison evidence](../plans/2026-12-29-ui-dtcg.md#completion-evidence)
+Record the latest saved Figma version ID when comparing exported mode values. If the read only exposes the editable file, record its file and node IDs and read date as editable evidence. Keep unpaired code and design entries visible alongside equal-value aliases and normalized units. [DTCG comparison evidence](https://app.notion.com/p/44431f7bdb5681bc93ccdd5186256631)
 
 For themed Footer variants, measure the painted surface with heading, body, link and muted text colors. The latest editable Footer master binds its fill to `Mode/card` (`116:798`). Royal Indigo Light uses `var(--card)` for the Footer surface, including when nested within a dark scope. Chromium measured 8.24:1 for headings, 17.49:1 for body text and a primary link, and 6.42:1 for muted text. [Theme audit evidence](ui-theme-audit-plan.md#continuation-on-091a8c03b)
 

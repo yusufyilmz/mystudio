@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 
+import { SectionStoryGallery } from "../../__mocks__/SectionStoryGallery";
 import { FAQBlock } from "./FAQBlock";
 
 const meta = {
@@ -22,13 +23,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+const DefaultExample: Story = {};
 
-export const Stacked: Story = { args: { layout: "faq-stacked" } };
+const Stacked: Story = { args: { layout: "faq-stacked" } };
 
-export const Reversed: Story = { args: { layout: "faq-reversed" } };
+const Reversed: Story = { args: { layout: "faq-reversed" } };
 
-export const Landing: Story = {
+const Landing: Story = {
   args: {
     accent: "a few answers.",
     items: [
@@ -51,13 +52,12 @@ export const Landing: Story = {
   },
 };
 
-export const Variants: Story = {
-  render: (args) => (
-    <div className="grid gap-xl">
-      <FAQBlock {...args} headingId="standard" />
-      <FAQBlock {...args} headingId="stacked" layout="faq-stacked" />
-      <FAQBlock {...args} headingId="reversed" layout="faq-reversed" />
-      <FAQBlock {...args} accent="a few answers." headingId="landing" variant="landing" />
-    </div>
-  ),
+export const Default: Story = {
+  ...SectionStoryGallery(meta, [
+    ["Default", DefaultExample],
+    ["Stacked", Stacked],
+    ["Reversed", Reversed],
+    ["Landing", Landing],
+  ]),
+  name: "All variants",
 };

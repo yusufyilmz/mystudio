@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn } from "storybook/test";
 
-import { StoryGallery } from "../../__mocks__/StoryGallery";
+import { SectionStoryGallery } from "../../__mocks__/SectionStoryGallery";
 import { BasketCollection } from "./BasketCollection";
 import { basketLabels as labels } from "./preview.fixtures";
 
@@ -19,12 +19,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PublishedSample: Story = {
+const PublishedSampleExample: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button")).toBeDisabled();
   },
 };
-export const HostCheckout: Story = {
+const HostCheckout: Story = {
   args: { checkout },
   play: async ({ args, canvas, userEvent }) => {
     await expect(canvas.queryByText(/Sample order/)).not.toBeInTheDocument();
@@ -32,7 +32,7 @@ export const HostCheckout: Story = {
     await expect(args.checkout?.onRequestPayment).toHaveBeenCalledWith();
   },
 };
-export const Pending: Story = {
+const Pending: Story = {
   args: {
     checkout: { ...checkout, pending: true },
     labels: { ...labels, payment: "Ödeme", pending: "Lütfen bekleyin…", summary: "Sipariş özeti" },
@@ -41,15 +41,19 @@ export const Pending: Story = {
     await expect(canvas.getByRole("button")).toBeDisabled();
   },
 };
-export const Empty: Story = {
+const Empty: Story = {
   args: { entries: [] },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
   },
 };
 
-export const AllVariants: Story = {
-  render: () => (
-    <StoryGallery stories={{ default: meta, Empty, HostCheckout, Pending, PublishedSample }} />
-  ),
+export const PublishedSample: Story = {
+  ...SectionStoryGallery(meta, [
+    ["Published Sample", PublishedSampleExample],
+    ["Host Checkout", HostCheckout],
+    ["Pending", Pending],
+    ["Empty", Empty],
+  ]),
+  name: "All variants",
 };

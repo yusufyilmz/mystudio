@@ -1,0 +1,11 @@
+name: Load Devtools CI helpers
+description: Make the pinned Git and browser selection helpers available before dependencies are installed.
+
+runs:
+  using: composite
+  steps:
+    - name: Expose the dependency-free CI entry point
+      shell: bash
+      run: |
+        test -f "$GITHUB_ACTION_PATH/affected.ts"
+        printf 'MYSTUDIO_CI_MODULE=%s/affected.ts\n' "$GITHUB_ACTION_PATH" >> "$GITHUB_ENV"

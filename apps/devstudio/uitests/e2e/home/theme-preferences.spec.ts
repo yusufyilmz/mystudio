@@ -33,7 +33,7 @@ test("keeps saved guest appearance across reloads and tabs", async ({ page }) =>
   await expect(otherPage.locator("html")).toHaveAttribute("data-mode", "light");
   await page.bringToFront();
   // The portfolio exposes the appearance controls at both viewport sizes.
-  await page.goto("/portfolios/examples/maya-chen");
+  await page.goto("/studio-engineer");
   await page.getByRole("button", { name: "Appearance controls" }).click();
   await page.getByRole("button", { name: "Switch to dark theme" }).click();
 
@@ -156,7 +156,7 @@ test("resets saved interface themes to the page theme and follows the device mod
 
 for (const mode of ["light", "dark"]) {
   test(`portfolio swatches match their applied accent in ${mode} mode`, async ({ page }) => {
-    await page.goto("/portfolios/examples/maya-chen");
+    await page.goto("/studio-engineer");
     await page.getByRole("button", { name: "Appearance controls" }).click();
     await page.getByRole("button", { exact: true, name: "Theme settings" }).click();
 
@@ -177,7 +177,7 @@ for (const mode of ["light", "dark"]) {
       await swatch.click();
       await expect(choice).toBeChecked();
       await expect(root).toHaveAttribute("data-accent", palette);
-      await expect(root).toHaveAttribute("data-portfolio-theme", "paper");
+      await expect(root).toHaveAttribute("data-portfolio-theme", "studio");
       // Resolve the page's actual accent as a browser color, independently of the picker.
       await expect
         .poll(() =>

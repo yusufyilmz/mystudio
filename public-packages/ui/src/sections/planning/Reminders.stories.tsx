@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, mocked, waitFor, within } from "storybook/test";
 
-import { StoryGallery } from "../../__mocks__/StoryGallery";
+import { SectionStoryGallery } from "../../__mocks__/SectionStoryGallery";
 import { schedule } from "./planning.fixtures";
 import { Reminders } from "./Reminders";
 
@@ -38,7 +38,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const ScheduleSettings: Story = {
+const ScheduleSettings: Story = {
   play: async ({ canvas, canvasElement, userEvent, args }) => {
     const toggle = canvas.getByRole("switch", { name: "Enable Check mail" });
     await expect(toggle).not.toBeChecked();
@@ -58,8 +58,8 @@ export const ScheduleSettings: Story = {
     await expect(args.onSave).toHaveBeenCalledOnce();
   },
 };
-export const Saving: Story = { args: { saving: true }, globals: { mode: "dark", theme: "bloom" } };
-export const SaveFailed: Story = {
+const Saving: Story = { args: { saving: true }, globals: { mode: "dark", theme: "bloom" } };
+const SaveFailed: Story = {
   decorators: [
     (Story) => (
       <div className="mx-auto max-w-88">
@@ -76,11 +76,14 @@ export const SaveFailed: Story = {
     await expect(region.scrollWidth).toBeLessThanOrEqual(region.clientWidth);
   },
 };
-export const ReadOnly: Story = { args: { onChange: undefined, onSave: undefined } };
+const ReadOnly: Story = { args: { onChange: undefined, onSave: undefined } };
 
 export const AllVariants: Story = {
+  ...SectionStoryGallery(meta, [
+    ["Schedule Settings", ScheduleSettings],
+    ["Saving", Saving],
+    ["Save Failed", SaveFailed],
+    ["Read Only", ReadOnly],
+  ]),
   parameters: { layout: "padded" },
-  render: () => (
-    <StoryGallery stories={{ default: meta, ReadOnly, SaveFailed, ScheduleSettings }} wide />
-  ),
 };

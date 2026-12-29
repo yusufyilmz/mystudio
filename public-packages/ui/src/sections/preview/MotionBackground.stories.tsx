@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
 
-import { StoryGallery } from "../../__mocks__/StoryGallery";
+import { SectionStoryGallery } from "../../__mocks__/SectionStoryGallery";
 import { MotionBackground } from "./MotionBackground";
 
 const meta = {
@@ -28,7 +28,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const KeyboardPlayback: Story = {
+const KeyboardPlayback: Story = {
   play: async ({ canvas, canvasElement, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Play background" });
     button.focus();
@@ -44,7 +44,7 @@ export const KeyboardPlayback: Story = {
   },
 };
 
-export const ReducedMotion: Story = {
+const ReducedMotion: Story = {
   globals: { motion: "reduced" },
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.queryByRole("button")).toBeNull();
@@ -54,5 +54,8 @@ export const ReducedMotion: Story = {
 };
 
 export const AllVariants: Story = {
-  render: () => <StoryGallery stories={{ default: meta, KeyboardPlayback, ReducedMotion }} />,
+  ...SectionStoryGallery(meta, [
+    ["Keyboard Playback", KeyboardPlayback],
+    ["Reduced Motion", ReducedMotion],
+  ]),
 };

@@ -1,0 +1,12 @@
+{
+  "api": "1.0.0",
+  "documentAccess": "dynamic-page",
+  "editorType": ["figma"],
+  "main": "code.js",
+  "name": "@mystudio/figma",
+  "networkAccess": { "allowedDomains": ["none"] },
+  "relaunchButtons": [
+    { "command": "6f92abce-ecf4-4212-b78e-a8f5bf759906", "name": "@mystudio/figma" }
+  ],
+  "ui": "ui.html"
+}

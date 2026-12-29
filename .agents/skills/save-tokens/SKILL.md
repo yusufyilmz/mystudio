@@ -32,7 +32,7 @@ Every step sends the whole conversation again. A long session with many small st
 Keep the real exit code. Do not pipe a check into `head` or `tail`.
 
 ```sh
-pnpm exec devtools check docs >"$TMPDIR/docs.log" 2>&1; code=$?; echo "exit $code"; [ "$code" = 0 ] || grep -nE "ERROR|error|FAIL|×" "$TMPDIR/docs.log" | head -20
+pnpm exec devtools --ai check docs >"$TMPDIR/docs.log" 2>&1; code=$?; echo "exit $code"; [ "$code" = 0 ] || grep -nE "ERROR|error|FAIL|×" "$TMPDIR/docs.log" | head -20
 ```
 
 If the same error survives two fixes, stop patching. Find the cause again before a third try.

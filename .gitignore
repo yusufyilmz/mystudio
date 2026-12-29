@@ -40,6 +40,7 @@ dist/
 
 # production
 build
+!/public-packages/devtools/checks/build/
 
 # misc
 .DS_Store
@@ -63,6 +64,7 @@ yarn-error.log*
 
 # nonshareable configs
 secrets
+!/public-packages/devtools/checks/secrets/
 
 # turbo
 .turbo

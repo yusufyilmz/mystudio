@@ -22,7 +22,7 @@ Choose a subagent when a bounded task benefits from its own context, fewer tools
    `review` grants Read, Grep and Glob. Use `--mode implementation` only when edits and shell commands are authorized.
 
 4. Tailor the generated file. Replace general steps with the files, risks, checks and report fields for this mission.
-5. If the repository generates `AGENTS.md`, run `pnpm exec devtools generate agents` so the root guide lists the new agent.
-6. Run `pnpm exec devtools check skills` and `pnpm exec devtools check docs`. Then [review its behavior](workflows/create-and-review.md).
+5. If the repository generates `AGENTS.md`, run `pnpm exec devtools --ai generate agents` so the root guide lists the new agent.
+6. Run `pnpm exec devtools --ai check skills` and `pnpm exec devtools --ai check docs`. Then [review its behavior](workflows/create-and-review.md).
 
 Tool access is not permission to merge, deploy, change production data or approve work. Those need an explicit request from the user.

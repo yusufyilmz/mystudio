@@ -393,7 +393,15 @@ function checkServices(t, dir, entries, pkg, workspace) {
 
 async function checkTools(t, dir, entries, pkg, workspace, folder) {
   t.assert.ok(!entries.some((path) => path.startsWith("package/dist/mystudio/")));
+  const plugins = ["plugin", "tsx"].map((name) => "package/dist/design/figma/" + name + "/");
+  for (const plugin of plugins) {
+    t.assert.deepEqual(
+      entries.filter((path) => path.startsWith(plugin)).sort(),
+      ["code.js", "manifest.json", "ui.html"].map((file) => plugin + file),
+    );
+  }
   for (const file of entries) {
+    if (plugins.some((plugin) => file.startsWith(plugin))) continue;
     t.assert.match(
       file,
       /^package\/(?:LICENSE|README\.md|package\.json|dist\/(?:.*\.(?:js|d\.ts)|(?:lint|compile\/typescript)\/[^/]+\.json|\.config\/[^/]+|(?:[\w-]+\/)+templates\/.*\.hbs|agents\/skills\/shared\/.*\.(?:md|mjs|yaml)))$/,

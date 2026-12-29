@@ -49,11 +49,10 @@ export default defineConfig({
     },
   ],
   reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],
-  retries: env.CI ? 1 : 0,
+  retries: 0,
   use: {
     baseURL,
-    // A failure screenshot is enough to triage; traces and videos slow every
-    // retry down. Use `--trace on` locally when debugging.
+    // Keep failure screenshots. Use `--trace on` locally when debugging.
     screenshot: "only-on-failure",
     trace: "off",
     video: "off",

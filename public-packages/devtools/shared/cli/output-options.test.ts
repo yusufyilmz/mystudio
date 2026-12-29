@@ -5,6 +5,8 @@ import { parseOutputArgs } from "./output-options.ts";
 describe("global output options", () => {
   it.each([
     ["--format", "ai", "check", "unit"],
+    ["--ai", "check", "unit"],
+    ["check", "unit", "--ai"],
     ["check", "--format=ai", "unit"],
     ["check", "unit", "--format", "ai"],
   ])("routes %j with the same options", (...args) => {
@@ -24,9 +26,11 @@ describe("global output options", () => {
         "--format",
         "xml",
         "--pretty",
+        "--json",
+        "--ai",
       ]),
     ).toEqual({
-      args: ["check", "unit", "--", "--format", "xml", "--pretty"],
+      args: ["check", "unit", "--", "--format", "xml", "--pretty", "--json", "--ai"],
       output: { colorEnabled: true, format: "ai", pretty: false },
     });
   });
@@ -44,6 +48,9 @@ describe("global output options", () => {
     ["--format", "--color"],
     ["--format=xml"],
     ["--format", "json", "--format", "ai"],
+    ["--json", "--ai"],
+    ["--ai", "--format=json"],
+    ["--json", "--format=text"],
     ["--pretty", "--no-pretty"],
     ["--color", "--no-color"],
   ])("rejects invalid or conflicting options %j", (...args) => {
@@ -59,6 +66,17 @@ describe("global output options", () => {
       });
     },
   );
+
+  it("accepts JSON shorthand with pretty printing alongside the long form", () => {
+    expect(parseOutputArgs(["--json", "lookup", "Button", "--pretty"])).toEqual({
+      args: ["lookup", "Button"],
+      output: { jsonAlias: true, pretty: true },
+    });
+    expect(parseOutputArgs(["check", "unit", "--json", "--format=json"])).toEqual({
+      args: ["check", "unit"],
+      output: { format: "json", jsonAlias: true },
+    });
+  });
 
   it("distinguishes both spellings when used together", () => {
     expect(

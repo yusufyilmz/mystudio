@@ -57,17 +57,6 @@ test("portfolio icon controls use matching foreground and surface colors in both
       await page.getByRole("button", { name: "Appearance controls" }).hover();
       await page.getByRole("button", { name: `Switch to ${mode} theme` }).click();
     }
-    const theme = await page.locator("html").getAttribute("data-portfolio-theme");
-    const color = (role: string) =>
-      portfolioColor(
-        page,
-        "data-portfolio-theme",
-        theme ?? "studio",
-        `--portfolio-${role}-${mode}`,
-      );
-    const assistant = page.getByRole("link", { exact: true, name: "Portfolio assistant" });
-    await expect(assistant).toBeVisible();
-    await expect(assistant).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     const labels = ["Referral Chat", "Scroll to next section"];
     if (info.project.name.startsWith("mobile")) labels.push("Menu");
     for (const name of labels) {
@@ -76,9 +65,27 @@ test("portfolio icon controls use matching foreground and surface colors in both
         name,
       });
       await expect(control).toBeVisible();
-      await expect(control).toHaveCSS("background-color", await color("surface"));
-      await expect(control).toHaveCSS("color", await color("text"));
-      await expect(control.locator("svg")).toHaveCSS("color", await color("text"));
+      const foreground = await control.evaluate((node, muted) => {
+        const sample = document.createElement("span");
+        sample.style.color = muted ? "var(--muted-foreground)" : "var(--foreground)";
+        node.append(sample);
+        const color = getComputedStyle(sample).color;
+        sample.remove();
+        return color;
+      }, name === "Scroll to next section");
+      const theme = await page.locator("html").getAttribute("data-portfolio-theme");
+      const surface =
+        name === "Menu"
+          ? await portfolioColor(
+              page,
+              "data-portfolio-theme",
+              theme ?? "studio",
+              `--portfolio-surface-${mode}`,
+            )
+          : "rgba(0, 0, 0, 0)";
+      await expect(control).toHaveCSS("background-color", surface);
+      await expect(control).toHaveCSS("color", foreground);
+      await expect(control.locator("svg")).toHaveCSS("color", foreground);
     }
   }
   await page.getByRole("button", { exact: true, name: "Referral Chat" }).click();

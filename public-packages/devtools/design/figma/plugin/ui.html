@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --paper: var(--figma-color-bg, #fff);
+        --text: var(--figma-color-text, #20212a);
+        --mute: var(--figma-color-text-secondary, #686a79);
+        --line: var(--figma-color-border, #e3e3ed);
+        --soft: var(--figma-color-bg-secondary, #f5f5f9);
+        --accent: var(--figma-color-bg-brand, #5546c8);
+        --accent-text: var(--figma-color-text-brand, #5546c8);
+        --warn: var(--figma-color-text-danger, #b33e29);
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not(.figma-light) {
+          --paper: var(--figma-color-bg, #212128);
+          --text: var(--figma-color-text, #f4f4fd);
+          --mute: var(--figma-color-text-secondary, #aaa9be);
+          --line: var(--figma-color-border, #41414b);
+          --soft: var(--figma-color-bg-secondary, #2d2e36);
+          --accent-text: var(--figma-color-text-brand, #b1a5ff);
+        }
+      }
+      body,
+      html {
+        height: auto;
+        padding: 0;
+        margin: 0;
+        font: 12px/1.45
+          var(--font-family, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+        color: var(--text);
+        background: var(--paper);
+      }
+      #plugin-root [hidden] {
+        display: none;
+      }
+      #plugin-root {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100vh;
+        margin: auto;
+      }
+      #plugin-root > fig-content {
+        display: block;
+        flex: 1;
+        min-height: 0;
+        padding: 0 16px 12px;
+        overflow: auto;
+      }
+      nav,
+      .row,
+      fig-footer,
+      .tags,
+      .spread {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      nav {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        gap: 2px;
+        padding: 0 12px;
+        margin: 0 -16px 14px;
+        background: var(--paper);
+        border-bottom: 1px solid var(--line);
+      }
+      button,
+      input,
+      select {
+        min-width: 0;
+        min-height: 32px;
+        padding: 5px 9px;
+        font: inherit;
+        color: inherit;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 7px;
+      }
+      button,
+      fig-button,
+      select,
+      summary {
+        cursor: pointer;
+      }
+      button {
+        font-weight: 550;
+        white-space: nowrap;
+      }
+      nav button {
+        flex: 1;
+        padding: 13px 3px 11px;
+        font-size: 12px;
+        color: var(--mute);
+        background: none;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+      }
+      nav button[aria-pressed="true"] {
+        font-weight: 650;
+        color: var(--text);
+        border-color: var(--accent);
+      }
+      button:disabled,
+      fig-button[disabled] {
+        pointer-events: none;
+        cursor: default;
+        opacity: 0.47;
+      }
+      button:enabled:where(:hover) {
+        background: var(--soft);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent-text);
+        outline-offset: 1px;
+      }
+      .primary,
+      .primary:hover:enabled {
+        padding-inline: 16px;
+        color: var(--figma-color-text-onbrand, white);
+        background: var(--accent);
+        border-color: transparent;
+      }
+      .row > * {
+        flex: 1;
+        min-width: 0;
+      }
+      .spread {
+        justify-content: space-between;
+      }
+      .small,
+      small,
+      label {
+        font-size: 11px;
+        color: var(--mute);
+      }
+      strong {
+        font-weight: 600;
+      }
+      h2 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 625;
+        letter-spacing: -0.3px;
+      }
+      p {
+        margin: 5px 0 0;
+        overflow-wrap: anywhere;
+      }
+      fig-field {
+        display: block;
+        min-width: 0;
+        margin: 0;
+      }
+      fig-field > label {
+        display: block;
+        margin: 0 0 4px;
+      }
+      .item > * {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      fig-field > *:last-child {
+        width: 100%;
+      }
+      .row + .row,
+      .block {
+        margin-top: 11px;
+      }
+      #preview {
+        position: relative;
+        margin: 12px 0;
+        overflow: hidden;
+        background: var(--soft);
+        background-image: radial-gradient(var(--line) 0.85px, transparent 1px);
+        background-size: 12px 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 171px;
+      }
+      #growth {
+        padding: 7px 10px;
+        font-weight: 550;
+        background: var(--soft);
+        border-inline-start: 3px solid var(--accent);
+        border-radius: 4px;
+      }
+      #growth:not([hidden]) + #preview canvas {
+        height: 111px;
+        object-fit: contain;
+      }
+      #blank {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 0 40px;
+        font-size: 12px;
+        color: var(--mute);
+        text-align: center;
+      }
+      #metric {
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        color: var(--mute);
+        white-space: nowrap;
+      }
+      #name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .check {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        margin: 12px 0 5px;
+        font-size: 12px;
+        color: var(--text);
+      }
+      input[type="checkbox"] {
+        width: 14px;
+        height: 14px;
+        min-height: 0;
+        margin: 0;
+        accent-color: var(--accent);
+      }
+      fig-footer {
+        flex-shrink: 0;
+        gap: 8px;
+        min-height: 56px;
+        padding: 12px 16px;
+        background: var(--paper);
+        border-top: 1px solid var(--line);
+      }
+      #status {
+        flex: 1;
+        font-size: 11px;
+        line-height: 1.35;
+        color: var(--mute);
+        overflow-wrap: anywhere;
+      }
+      #status.error {
+        color: var(--warn);
+      }
+      #status.busy {
+        color: var(--accent-text);
+      }
+      #summary {
+        padding: 10px 0 0;
+        color: var(--mute);
+      }
+      #help {
+        margin: 9px 0 2px;
+        color: var(--mute);
+      }
+      #list {
+        max-height: 280px;
+        margin: 8px -3px 0;
+        overflow: auto;
+        scrollbar-width: thin;
+      }
+      details {
+        border-top: 1px solid var(--line);
+      }
+      summary {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        min-height: 48px;
+        padding: 8px 5px;
+        list-style: none;
+      }
+      summary:hover {
+        background: var(--soft);
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary:after {
+        font-size: 18px;
+        color: var(--mute);
+        content: "›";
+        transition: transform 0.1s;
+      }
+      details[open] summary:after {
+        transform: rotate(90deg);
+      }
+      details[open] summary {
+        background: var(--soft);
+      }
+      .item {
+        display: grid;
+        flex: 1;
+        gap: 2px;
+        min-width: 0;
+      }
+      .swatch {
+        display: grid;
+        flex-shrink: 0;
+        place-items: center;
+        width: 19px;
+        height: 19px;
+        font-size: 9px;
+        font-weight: 650;
+        color: var(--mute);
+        background: var(--soft);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+      }
+      .badge {
+        padding: 2px 6px;
+        font-size: 10px;
+        color: var(--mute);
+        background: var(--soft);
+        border-radius: 5px;
+      }
+      .detail {
+        padding: 9px 7px 12px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      .detail button,
+      #pagebar button {
+        min-height: 26px;
+        margin: 4px 5px 0 0;
+        font-size: 11px;
+      }
+      .detail p {
+        margin: 0 0 6px;
+      }
+      .mode {
+        padding: 5px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      #pagebar {
+        margin-top: 6px;
+      }
+      .quiet {
+        padding: 26px 8px;
+        color: var(--mute);
+        text-align: center;
+      }
+      #exports {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        margin-top: 8px;
+      }
+      #exports button {
+        min-height: 28px;
+        font-size: 11px;
+      }
+      #exports input {
+        flex: 1;
+        min-width: 115px;
+        min-height: 28px;
+        font-size: 11px;
+      }
+      textarea {
+        width: 100%;
+        height: 64px;
+        font: 11px monospace;
+        color: var(--text);
+        resize: vertical;
+        background: var(--soft);
+        border: 1px solid var(--line);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        summary:after {
+          transition: none;
+        }
+      }
+      #orgPanel {
+        display: grid;
+        gap: 7px;
+        margin: 8px 0;
+      }
+      #organizerTools {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        margin-top: 8px;
+      }
+      #folder {
+        flex: 1;
+        width: 50%;
+        min-width: 0;
+      }
+      #editNames {
+        font-size: 11px;
+      }
+      #editNames[aria-pressed="true"] {
+        color: var(--accent-text);
+        border-color: currentColor;
+      }
+      #changes {
+        max-height: 216px;
+        overflow: auto;
+      }
+      #changes p {
+        padding: 5px 0;
+        border-top: 1px solid var(--line);
+      }
+      #changes span {
+        display: block;
+        color: var(--accent-text);
+      }
+      #orgPanel button {
+        min-height: 28px;
+        font-size: 11px;
+      }
+      #orgPanel input {
+        width: 100%;
+      }
+      #nameGuide {
+        font-size: 11px;
+        color: var(--mute);
+      }
+      #result.editing #list,
+      #result.editing #pagebar,
+      #result.editing #exports {
+        display: none;
+      }
+      #result.editing .row {
+        margin-top: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="plugin-root">
+      <fig-content>
+        <nav aria-label="Design tools">
+          <button aria-pressed="true" data-tab="layout">Layout</button>
+          <button aria-pressed="false" data-tab="components">Components</button>
+          <button aria-pressed="false" data-tab="variables">Variables</button>
+          <button aria-pressed="false" data-tab="styles">Styles</button>
+          <button aria-pressed="false" data-tab="effects">Effects</button>
+        </nav>
+        <section id="organize">
+          <div class="spread">
+            <h2 id="name">Arrange layers</h2>
+            <span id="metric"></span>
+          </div>
+          <p hidden id="growth" role="status"></p>
+          <div id="preview">
+            <canvas aria-label="Layout preview" height="342" id="view" width="752"></canvas>
+            <div id="blank">Select a frame, a category or several layers.</div>
+          </div>
+          <div class="row">
+            <fig-field
+              ><label for="scope">Arrange</label
+              ><select id="scope">
+                <option value="selection">Selection</option>
+                <option value="page">Visible page layers</option>
+              </select></fig-field
+            >
+            <fig-field
+              ><label for="layout">Layout</label
+              ><select id="layout">
+                <option value="masonry">Masonry</option>
+                <option value="grid">Aligned grid</option>
+              </select></fig-field
+            >
+          </div>
+          <div class="row">
+            <fig-field
+              ><label for="order">Order</label
+              ><select id="order">
+                <option value="long">Longest first</option>
+                <option value="visual">Canvas order</option>
+                <option value="name">Name · A–Z</option>
+                <option value="shuffle">Shuffle</option>
+              </select></fig-field
+            >
+            <fig-field
+              ><label for="axis">Direction</label
+              ><select id="axis">
+                <option value="columns">Columns ↓</option>
+                <option value="rows">Rows →</option>
+              </select></fig-field
+            >
+          </div>
+          <div class="row">
+            <fig-field
+              ><label for="count">Columns</label
+              ><input id="count" max="32" min="1" type="number" value="5"
+            /></fig-field>
+            <fig-field hidden id="crossField"
+              ><label for="crossCount">Rows</label
+              ><input
+                aria-describedby="capacity"
+                id="crossCount"
+                max="5000"
+                min="1"
+                placeholder="Auto"
+                step="1"
+                type="number"
+            /></fig-field>
+            <fig-field
+              ><label for="gx">X gap · px</label
+              ><input id="gx" max="5000" min="0" type="number" value="160"
+            /></fig-field>
+            <fig-field
+              ><label for="gy">Y gap · px</label
+              ><input id="gy" max="5000" min="0" type="number" value="192"
+            /></fig-field>
+          </div>
+          <p class="small" hidden id="capacity"></p>
+          <label class="check" id="relocateRow"
+            ><input checked id="relocate" type="checkbox" />Move category or expand its section to fit</label
+          >
+          <p class="small" id="guide">
+            Select one container to arrange its contents. Family labels stay attached. Multiple
+            selections move as whole layers.
+          </p>
+        </section>
+        <section hidden id="inspect">
+          <div class="spread">
+            <h2 id="heading">Components</h2>
+            <select aria-label="Component scope" id="scanScope">
+              <option value="page">Current page</option>
+              <option value="file">Entire file</option>
+            </select>
+          </div>
+          <p id="help"></p>
+          <div hidden id="result">
+            <p class="small" id="summary"></p>
+            <div class="row block">
+              <fig-field
+                ><label for="query">Search</label
+                ><input id="query" placeholder="Name, ID or value…" type="search"
+              /></fig-field>
+              <fig-field
+                ><label for="filter">Filter</label
+                ><select id="filter">
+                  <option value="">All</option>
+                </select></fig-field
+              >
+            </div>
+            <div id="organizerTools">
+              <select aria-label="Folder path" id="folder">
+                <option value="">All folders</option>
+              </select>
+              <button aria-pressed="false" id="editNames">Organize names</button>
+            </div>
+            <section hidden id="orgPanel">
+              <div class="row">
+                <select aria-label="Rename action" id="renameAction">
+                  <option value="replace">Find &amp; replace</option>
+                  <option value="group">Add folder</option>
+                  <option value="move">Move to folder</option>
+                  <option value="ungroup">Remove first folder</option>
+                </select>
+                <input aria-label="Find text" id="findName" placeholder="Find text" />
+              </div>
+              <input aria-label="New text or folder" id="toName" placeholder="Replace with…" />
+              <div id="nameGuide"></div>
+              <div class="spread">
+                <button id="propose">Preview names</button
+                ><button disabled id="confirmNames">Apply names</button>
+              </div>
+              <div id="changes"></div>
+            </section>
+            <div id="list"></div>
+            <div class="spread" id="pagebar">
+              <small id="range"></small>
+              <div><button id="prev">Previous</button><button id="next">Next</button></div>
+            </div>
+            <div id="exports">
+              <button id="export">Export JSON</button>
+              <input
+                aria-label="File key or URL for token snapshot"
+                id="fileKey"
+                placeholder="Figma URL or key"
+              />
+              <button id="snapshot">Token snapshot</button>
+            </div>
+            <textarea aria-label="JSON for copying" hidden id="clipboard" readonly></textarea>
+          </div>
+        </section>
+      </fig-content>
+      <fig-footer
+        ><span aria-live="polite" id="status" role="status">Ready</span
+        ><button id="refresh">Refresh</button
+        ><button class="primary" disabled id="apply" type="submit">Organize</button></fig-footer
+      >
+    </div>
+    <script>
+      const el = (id) => document.getElementById(id);
+      const post = (msg) => parent.postMessage({ pluginMessage: msg }, "*");
+      const on = (id, fn) => el(id).addEventListener("click", fn);
+      const hide = (id, hidden) => {
+        el(id).hidden = hidden;
+      };
+      const value = (id) => el(id).value;
+      const text = (id, t) => {
+        el(id).textContent = t;
+      };
+      const tabs = Array.from(document.querySelectorAll("nav button"));
+      const hints = {
+        components:
+          "Find potential duplicates and count instances in scope. Hidden references count. Zero uses here cannot rule out other files.",
+        effects:
+          "Inspect local shadows, blurs and effect layers with their offsets, colors, radii and bindings.",
+        styles: "Review local paint, text and grid styles, including variable bindings.",
+        variables:
+          "Browse local collections, every mode, raw aliases and WEB syntax. Export an editable snapshot for the token comparison tool.",
+      };
+      let tab = "layout";
+      let busy = "";
+      let token = "";
+      let seed = 1;
+      let request = 0;
+      let refreshAfterLayout = false;
+      let timer;
+      let rows = [];
+      let pending = [];
+      let report = null;
+      let filtered = [];
+      let offset = 0;
+      const limit = 24;
+      function disable(id, yes) {
+        const n = el(id);
+        n.disabled = yes;
+        n.toggleAttribute("disabled", yes);
+        n.setAttribute("aria-disabled", String(yes));
+      }
+      function status(s, tone = "") {
+        text("status", s);
+        el("status").className = tone;
+      }
+      function buttons() {
+        for (const t of tabs) t.disabled = !!busy;
+        el("organize").inert = !!busy;
+        el("scanScope").disabled = !!busy;
+        hide("refresh", tab !== "layout" && !busy);
+        text(
+          "refresh",
+          busy === "scan" ? "Cancel" : value("order") === "shuffle" ? "Shuffle" : "Refresh"
+        );
+        disable("refresh", busy === "layout" || busy === "rename");
+        text(
+          "apply",
+          tab === "layout"
+            ? "Organize"
+            : report
+            ? "Scan again"
+            : `Scan ${tab === "components" ? value("scanScope") : "library"}`
+        );
+        disable("apply", !!busy || (tab === "layout" && !token));
+      }
+      function gridControls() {
+        const grid = value("layout") === "grid";
+        const horizontal = value("axis") === "rows";
+        const cross = el("crossCount");
+        const axis = horizontal ? "Columns" : "Rows";
+        el("count").labels[0].textContent = horizontal ? "Rows" : "Columns";
+        cross.labels[0].textContent = axis;
+        hide("crossField", !grid);
+        hide("capacity", !grid);
+        cross.disabled = !grid;
+        cross.setAttribute("aria-invalid", String(!cross.validity.valid));
+        if (!grid) return;
+        const total = cross.valueAsNumber * el("count").valueAsNumber;
+        text(
+          "capacity",
+          !cross.validity.valid
+            ? `Use a whole number from 1 to 5,000 for ${axis.toLowerCase()}.`
+            : total && el("count").validity.valid
+            ? `Grid capacity · ${total.toLocaleString()} ${total === 1 ? "item" : "items"}`
+            : `Leave ${axis.toLowerCase()} blank to fit all items.`
+        );
+      }
+      function layout(apply = false) {
+        if (tab !== "layout" || busy) return;
+        clearTimeout(timer);
+        const m = {
+          apply,
+          grid: value("layout") === "grid",
+          horizontal: value("axis") === "rows",
+          order: value("order"),
+          relocate: el("relocate").checked,
+          request: ++request,
+          scope: value("scope"),
+          seed,
+          token: apply ? token : "",
+        };
+        for (const id of ["count", "gx", "gy"])
+          m[id] = String(value(id)).trim() === "" ? -1 : Number(value(id));
+        token = "";
+        if (m.grid) {
+          if (!el("crossCount").validity.valid) {
+            const error = el("capacity").textContent;
+            draw({ error });
+            status(error, "error");
+            buttons();
+            return;
+          }
+          if (value("crossCount")) m.crossCount = el("crossCount").valueAsNumber;
+        }
+        if (apply) busy = "layout";
+        status(apply ? "Arranging layers…" : "Reading selection…", "busy");
+        buttons();
+        post(m);
+      }
+      function schedule() {
+        if (tab !== "layout" || busy) return;
+        // Invalidate in-flight previews before the debounce, while the user is still editing.
+        request++;
+        token = "";
+        hide("growth", true);
+        gridControls();
+        buttons();
+        clearTimeout(timer);
+        timer = setTimeout(() => layout(), 135);
+      }
+      function draw(m) {
+        const canvas = el("view");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, 752, 342);
+        hide("blank", !!m.boxes);
+        text("name", m.title || "Arrange layers");
+        text(
+          "metric",
+          m.boxes ? `${Math.ceil(m.w).toLocaleString()} × ${Math.ceil(m.h).toLocaleString()} px` : ""
+        );
+        const growth = typeof m.growth === "string" ? m.growth : "";
+        text("growth", growth);
+        hide("growth", !growth);
+        hide("guide", !!growth || !m.boxes);
+        const retry = m.error && !m.boxes && value("scope") === "selection" && !el("relocate").checked;
+        hide("relocateRow", !m.inside && !growth && !retry);
+        if (!m.boxes) {
+          text("blank", m.error || "Select a frame, a category or several layers.");
+          return;
+        }
+        const scale = Math.min(702 / Math.max(1, m.w), 296 / Math.max(1, m.h));
+        const x = m.inside ? 0 : Math.min(...m.boxes.map((b) => b.x));
+        const y = m.inside ? 0 : Math.min(...m.boxes.map((b) => b.y));
+        const colors = ["#7760da", "#348582", "#5775d9", "#b064ad", "#b67536"];
+        for (const b of m.boxes) {
+          ctx.fillStyle = m.error ? "#cf6646" : colors[b.lane % 5];
+          ctx.fillRect(
+            (752 - m.w * scale) / 2 + (b.x - x) * scale,
+            (342 - m.h * scale) / 2 + (b.y - y) * scale,
+            Math.max(1, b.w * scale - 1),
+            Math.max(1, b.h * scale - 1)
+          );
+        }
+        text(
+          "guide",
+          m.relocated
+            ? "This category will move to open space to avoid its neighbors. Other categories stay in place."
+            : m.inside
+            ? "Fits the container around its contents. Headings stay above the layout and family labels move with their layers."
+            : value("scope") === "page"
+            ? "Moves visible, unlocked top-level layers. Hidden archives stay in place."
+            : "Layers move as a unit with their descendants. Use Undo to restore."
+        );
+      }
+      let pendingVariables = [];
+      let editing = false;
+      let ticket = "";
+      function invalidate() {
+        ticket = "";
+        disable("confirmNames", true);
+        text("confirmNames", "Apply names");
+        el("changes").replaceChildren();
+        const action = value("renameAction");
+        hide("findName", action !== "replace");
+        hide("toName", action === "ungroup");
+        el("toName").placeholder =
+          action === "replace"
+            ? "Replacement text (blank removes it)"
+            : action === "move"
+            ? "Target folder (blank moves to root)"
+            : "Folder name, e.g. Account / Forms";
+        disable("propose", !filtered.length || filtered.length > 200);
+        text(
+          "nameGuide",
+          filtered.length > 200
+            ? "Filter to 200 items or fewer."
+            : `${filtered.length} filtered items · Changes names only. Shared names may affect consumers. Review every proposed path before applying.`
+        );
+      }
+      function setEditing(open) {
+        editing = open;
+        invalidate();
+        hide("orgPanel", !open);
+        el("result").classList.toggle("editing", open);
+        el("editNames").setAttribute("aria-pressed", String(open));
+        text("editNames", open ? "Back to list" : "Organize names");
+        hide("clipboard", true);
+      }
+      on("editNames", () => {
+        setEditing(!editing);
+        status(editing ? "Preview required" : "Read-only scan");
+      });
+      on("propose", () => {
+        invalidate();
+        post({
+          action: value("renameAction"),
+          find: value("findName"),
+          ids: filtered.map((r) => r.id),
+          to: value("toName"),
+          type: "renamePreview",
+        });
+      });
+      on("confirmNames", () => {
+        if (!ticket || busy) return;
+        busy = "rename";
+        buttons();
+        el("result").inert = true;
+        status("Checking names…", "busy");
+        post({ ticket, type: "renameApply" });
+        ticket = "";
+      });
+      el("renameAction").onchange = invalidate;
+      el("findName").oninput = invalidate;
+      el("toName").oninput = invalidate;
+      el("folder").onchange = filter;
+      function reset() {
+        setEditing(false);
+        pendingVariables = [];
+        report = null;
+        rows = [];
+        pending = [];
+        filtered = [];
+        offset = 0;
+        el("query").value = "";
+        el("list").replaceChildren();
+        hide("result", true);
+        hide("clipboard", true);
+      }
+      function choose(next) {
+        if (busy) return;
+        clearTimeout(timer);
+        request++;
+        tab = next;
+        reset();
+        token = "";
+        for (const t of tabs) t.setAttribute("aria-pressed", String(tab === t.dataset.tab));
+        hide("organize", tab !== "layout");
+        hide("inspect", tab === "layout");
+        if (tab === "layout") {
+          layout();
+          return;
+        }
+        text(
+          "heading",
+          tab === "variables"
+            ? "Variables & tokens"
+            : tab === "components"
+            ? "Component families"
+            : tab === "styles"
+            ? "Local styles"
+            : "Effect styles"
+        );
+        text("help", hints[tab]);
+        hide("scanScope", tab !== "components");
+        status("Read-only scan");
+        buttons();
+      }
+      tabs.forEach((t) => (t.onclick = () => choose(t.dataset.tab)));
+      function scan() {
+        busy = "scan";
+        pending = [];
+        pendingVariables = [];
+        hide("result", true);
+        status("Preparing scan…", "busy");
+        buttons();
+        post({ kind: tab, scope: tab === "components" ? value("scanScope") : "file", type: "scan" });
+      }
+      function make(tag, content, cls) {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (content != null) n.textContent = content;
+        return n;
+      }
+      function linkButton(label, id) {
+        const b = make("button", label);
+        b.onclick = () => post({ id, type: "reveal" });
+        return b;
+      }
+      function detailsFor(r) {
+        const box = make("div", null, "detail");
+        box.append(make("p", r.id, "small"));
+        if (r.modes) {
+          for (const mode of r.modes) {
+            const line = make("div", null, "mode");
+            line.append(
+              make("strong", `${mode.name} · `),
+              make("span", mode.value),
+              make("div", mode.id, "small")
+            );
+            box.append(line);
+          }
+          const web = r.codeSyntax?.WEB;
+          if (web) box.append(make("p", `WEB · ${web}`));
+          if (r.scopes?.length) box.append(make("p", r.scopes.join(" · "), "small"));
+        } else box.append(make("p", r.detail));
+        if (tab === "components") {
+          box.append(linkButton("Show master", r.id));
+          r.instanceIds.forEach((id, i) => box.append(linkButton(`Use ${i + 1}`, id)));
+          if (r.count > r.instanceIds.length)
+            box.append(make("p", `Showing the first ${r.instanceIds.length} instances.`, "small"));
+        }
+        return box;
+      }
+      function render() {
+        const list = el("list");
+        list.replaceChildren();
+        list.scrollTop = 0;
+        for (const r of filtered.slice(offset, offset + limit)) {
+          const row = make("details");
+          const s = make("summary");
+          const title = make("span", null, "item");
+          const sw = make(
+            "span",
+            r.swatch ? "" : tab === "components" ? "◇" : r.type ? r.type.slice(0, 1) : "ƒ",
+            "swatch"
+          );
+          if (r.swatch) sw.style.backgroundColor = r.swatch;
+          title.append(
+            make("strong", r.name),
+            make("small", (r.duplicate ? "Possible duplicate · " : "") + r.group)
+          );
+          s.append(sw, title, make("span", r.meta, "badge"));
+          row.append(s);
+          row.ontoggle = () => {
+            if (row.open && row.children.length === 1) row.append(detailsFor(r));
+          };
+          list.append(row);
+        }
+        if (!filtered.length)
+          list.append(
+            make("div", rows.length ? "No matching results." : "No items in this scope.", "quiet")
+          );
+        text(
+          "range",
+          (filtered.length ? `${offset + 1}–${Math.min(offset + limit, filtered.length)} of ` : "") +
+            filtered.length
+        );
+        disable("prev", offset === 0);
+        disable("next", offset + limit >= filtered.length);
+        disable("export", !filtered.length);
+      }
+      function filter() {
+        const q = String(value("query") || "")
+          .toLowerCase()
+          .trim();
+        const f = value("filter") || "";
+        const folder = value("folder");
+        filtered = rows.filter((r) => {
+          if (folder === "root" && r.name.includes("/")) return false;
+          if (folder && folder !== "root" && !r.name.startsWith(folder)) return false;
+          if (
+            (f === "duplicates" && !r.duplicate) ||
+            (f === "zero" && (r.count || r.uncertain)) ||
+            (f === "used" && !r.count) ||
+            (f === "unknown" && !r.uncertain)
+          )
+            return false;
+          if (f.startsWith("g:") && r.group !== f.slice(2)) return false;
+          return (
+            !q ||
+            [r.name, r.id, r.group, r.meta, r.detail, r.codeSyntax?.WEB]
+              .join(" ")
+              .toLowerCase()
+              .includes(q)
+          );
+        });
+        offset = 0;
+        invalidate();
+        render();
+      }
+      function showReport(m) {
+        report = m;
+        rows = pending;
+        pending = [];
+        setEditing(false);
+        const folders = new Set();
+        for (const row of rows) {
+          let idx = row.name.indexOf("/");
+          while (idx >= 0) {
+            folders.add(row.name.slice(0, idx + 1));
+            idx = row.name.indexOf("/", idx + 1);
+          }
+        }
+        el("folder").replaceChildren(
+          new Option("All folders", ""),
+          new Option("Top level only", "root"),
+          ...[...folders].sort().map((f) => new Option(f, f))
+        );
+        el("folder").value = "";
+        const choices = [["", `All (${rows.length})`]];
+        if (tab === "components")
+          choices.push(
+            ["duplicates", "Possible duplicates"],
+            ["zero", "No uses in scope"],
+            ["used", "With uses"],
+            ["unknown", "Incomplete counts"]
+          );
+        for (const group of [...new Set(rows.map((r) => r.group))].sort())
+          choices.push([`g:${group}`, group]);
+        const select = el("filter");
+        select.replaceChildren(...choices.map((pair) => new Option(pair[1], pair[0])));
+        select.value = "";
+        el("query").value = "";
+        hide("result", false);
+        hide("clipboard", true);
+        hide("snapshot", !m.snapshot);
+        hide("fileKey", !m.snapshot || !!m.snapshot.source.fileKey);
+        text("summary", m.summary);
+        status("Scan complete");
+        filter();
+      }
+      function save(snapshot) {
+        let data;
+        if (snapshot) {
+          data = report.snapshot;
+          const raw = el("fileKey").value.trim();
+          const url = raw.match(/figma\.com\/(?:file|design)\/([a-zA-Z0-9_-]+)/);
+          const key = data.source.fileKey || (url ? url[1] : raw);
+          if (!/^[a-zA-Z0-9_-]{8,100}$/.test(key)) {
+            status("Enter the source Figma URL or file key.", "error");
+            el("fileKey").focus();
+            return;
+          }
+          data = { ...data, source: { ...data.source, fileKey: key } };
+        } else data = { kind: tab, rows: filtered, scope: report.scope, summary: report.summary };
+        const json = JSON.stringify(data, null, 2);
+        const a = make("a");
+        const blob = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+        a.href = blob;
+        a.download = `mystudio-${snapshot ? "editable-tokens" : tab}.json`;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blob), 10000);
+        el("clipboard").value = json;
+        hide("clipboard", false);
+        el("clipboard").select();
+        status(
+          snapshot
+            ? "Editable snapshot · add reviewed mappings before diffing."
+            : "JSON ready. Copy below if download is blocked."
+        );
+      }
+      on("export", () => save(false));
+      on("snapshot", () => save(true));
+      on("prev", () => {
+        offset = Math.max(0, offset - limit);
+        render();
+      });
+      on("next", () => {
+        offset += limit;
+        render();
+      });
+      on("refresh", () => {
+        if (busy === "scan") {
+          post({ type: "cancel" });
+          status("Stopping scan…");
+        } else {
+          seed++;
+          layout();
+        }
+      });
+      on("apply", () => {
+        if (!busy) {
+          if (tab === "layout") {
+            if (token) layout(true);
+          } else scan();
+        }
+      });
+      el("scanScope").onchange = () => {
+        reset();
+        buttons();
+        status("Read-only scan");
+      };
+      el("query").addEventListener("input", filter);
+      el("query").addEventListener("change", filter);
+      el("filter").addEventListener("change", filter);
+      el("organize").addEventListener("change", schedule, true);
+      el("organize").addEventListener("input", schedule, true);
+      window.onmessage = (event) => {
+        const m = event.data.pluginMessage;
+        if (!m) return;
+        if (m.refresh) {
+          if (busy === "layout") refreshAfterLayout = true;
+          else if (tab === "layout") schedule();
+          return;
+        }
+        if (m.request && m.request !== request) return;
+        if (m.progress) {
+          status(m.progress, "busy");
+          return;
+        }
+        if (m.rename) {
+          ticket = m.ticket;
+          el("changes").replaceChildren();
+          for (const entry of m.rename) {
+            const p = make("p", entry.from);
+            p.append(make("span", `→ ${entry.to}`));
+            el("changes").append(p);
+          }
+          text("confirmNames", `Apply ${m.rename.length} names`);
+          disable("confirmNames", false);
+          status(`Review all ${m.rename.length} changes.`);
+          return;
+        }
+        if (m.renamed) {
+          busy = "";
+          el("result").inert = false;
+          reset();
+          buttons();
+          status(`Renamed ${m.renamed}. Use Undo to restore. Scan to refresh.`);
+          return;
+        }
+        if (m.batch) {
+          if (m.start) {
+            pending = [];
+            pendingVariables = [];
+          }
+          pending.push(...m.batch);
+          if (m.variables) pendingVariables.push(...m.variables);
+          return;
+        }
+        if (m.notice) {
+          status(m.notice);
+          return;
+        }
+        if (m.complete) {
+          busy = "";
+          if (m.snapshot) m.snapshot.variables = pendingVariables;
+          pendingVariables = [];
+          showReport(m);
+          buttons();
+          return;
+        }
+        if (m.cancelled || (m.error && !m.boxes)) {
+          refreshAfterLayout = false;
+          pendingVariables = [];
+          if (busy === "scan") {
+            pending = [];
+            hide("result", !report);
+          }
+          if (busy === "rename") {
+            el("result").inert = false;
+            invalidate();
+          }
+          busy = "";
+          token = "";
+          if (tab === "layout") draw(m);
+          status(m.error || "Scan cancelled.", m.error ? "error" : "");
+          buttons();
+          return;
+        }
+        if (m.done != null) {
+          busy = "";
+          token = "";
+          hide("growth", true);
+          status(`Organized ${m.done} layers. Use Undo to restore.`);
+          buttons();
+          if (refreshAfterLayout) schedule();
+          refreshAfterLayout = false;
+          return;
+        }
+        if (tab !== "layout") return;
+        refreshAfterLayout = false;
+        busy = "";
+        draw(m);
+        token = m.error ? "" : m.token;
+        const dimensions =
+          m.columns && m.rows
+            ? `${m.columns} cols × ${m.rows} rows`
+            : `${m.lanes}${value("axis") === "rows" ? " rows" : " columns"}`;
+        status(
+          m.error ||
+            `${m.boxes.length} items · ${dimensions}${
+              m.pairs ? ` · ${m.pairs} paired labels` : ""
+            }`,
+          m.error ? "error" : ""
+        );
+        buttons();
+      };
+      let lastHeight = 0;
+      if (typeof ResizeObserver !== "undefined")
+        new ResizeObserver(() => {
+          const h = Math.ceil(el("plugin-root").getBoundingClientRect().height);
+          if (h && lastHeight !== h) {
+            lastHeight = h;
+            post({ height: h, type: "resize" });
+          }
+        }).observe(el("plugin-root"));
+      gridControls();
+      layout();
+    </script>
+  </body>
+</html>

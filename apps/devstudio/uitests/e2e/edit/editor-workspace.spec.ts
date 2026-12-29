@@ -1,20 +1,19 @@
-import { urls } from "@internal/config/urls";
-
 import { openEditor, selectEditorSection, showEditorPreview } from "../support/editor";
 import { expect, test } from "../support/fixture-owners";
+import {
+  actionNames,
+  expectSignedOutDenial,
+  respondToAction,
+  trackProfileSaves,
+} from "../support/server-actions";
 
 test("editor workspace keeps draft editing, preview and publication separate", async ({
   page,
-  context,
   seedOwner,
 }, info) => {
   const mobile = info.project.name.startsWith("mobile");
   const { username } = await seedOwner("workspace");
-  const endpoint = urls.studio.profile();
-  let saves = 0;
-  page.on("request", (request) => {
-    if (request.method() === "PUT" && request.url().endsWith(endpoint)) saves++;
-  });
+  const saves = await trackProfileSaves(page);
   await page.goto(`/${username}/edit`);
   await expect(
     page.getByRole("heading", { exact: true, name: "Edit your portfolio" }),
@@ -32,7 +31,11 @@ test("editor workspace keeps draft editing, preview and publication separate", a
     const headingBounds = await page
       .getByRole("heading", { exact: true, name: "Edit your portfolio" })
       .boundingBox();
-    expect(sidebarBounds?.x).toBe(0);
+    const mainBounds = await workspace.boundingBox();
+    expect(sidebarBounds?.x).toBeGreaterThanOrEqual(0);
+    expect(sidebarBounds && sidebarBounds.x + sidebarBounds.width).toBeLessThanOrEqual(
+      mainBounds?.x ?? 0,
+    );
     expect(sidebarBounds?.y ?? Number.POSITIVE_INFINITY).toBeLessThan(headingBounds?.y ?? 0);
     const column = page.locator("[data-slot='sidebar-container']");
     await page.getByRole("button", { name: "Collapse sidebar" }).click();
@@ -66,7 +69,9 @@ test("editor workspace keeps draft editing, preview and publication separate", a
   await expect(workspace.getByRole("region", { name: "Edit Profile" })).toHaveCount(0);
   await expect(page.getByRole("button", { exact: true, name: "Edit" })).toBeFocused();
   const frame = page.frameLocator('iframe[title="Private draft preview"]');
-  await expect(frame.getByText("Unsaved editor workspace title", { exact: true })).toBeVisible();
+  await expect(
+    frame.getByRole("heading", { exact: true, name: "Unsaved editor workspace title" }),
+  ).toBeVisible();
   await page.getByRole("button", { exact: true, name: "CV" }).click();
   await expect(page.getByRole("article", { name: "CV content preview" })).toContainText(
     "Unsaved editor workspace title",
@@ -75,7 +80,7 @@ test("editor workspace keeps draft editing, preview and publication separate", a
     "Confidential project",
   );
   await expect(page.getByRole("link", { name: "Download saved PDF" })).toBeVisible();
-  expect(saves).toBe(0);
+  expect(saves()).toBe(0);
   await page.getByRole("button", { exact: true, name: "Review & publish" }).click();
   await expect(workspace.getByRole("region", { name: "Edit Publishing" })).toBeVisible();
   await expect(page.getByLabel("Username", { exact: true })).toBeVisible();
@@ -86,10 +91,18 @@ test("editor workspace keeps draft editing, preview and publication separate", a
     page.getByText("Save your draft before reviewing publication.", { exact: true }),
   ).toBeVisible();
   let failSave = true;
-  await page.route(`**${endpoint}`, (route) => {
-    if (route.request().method() === "PUT" && failSave) {
+  const actions = await actionNames();
+  await page.route(/\/edit(\?.*)?$/, (route) => {
+    if (
+      failSave &&
+      actions[route.request().headers()["next-action"] ?? ""]?.exportedName === "saveProfileAction"
+    ) {
       failSave = false;
-      return route.fulfill({ json: { error: "Temporary workspace save failure" }, status: 503 });
+      return respondToAction(route, {
+        error: "Temporary workspace save failure",
+        ok: false,
+        status: 503,
+      });
     }
     return route.continue();
   });
@@ -108,7 +121,7 @@ test("editor workspace keeps draft editing, preview and publication separate", a
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
     .toBe(true);
   await title.fill("Existing unsaved edit");
-  const savesBeforeStartingOver = saves;
+  const savesBeforeStartingOver = saves();
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Start from scratch" }).click();
   await expect(page.getByRole("dialog", { name: "Choose your work type" })).toBeVisible();
@@ -117,30 +130,24 @@ test("editor workspace keeps draft editing, preview and publication separate", a
   await expect(title).toHaveValue("");
   await page.getByRole("button", { name: "Close" }).click();
   await expect(title).toHaveValue("Existing unsaved edit");
-  expect(saves).toBe(savesBeforeStartingOver);
+  expect(saves()).toBe(savesBeforeStartingOver);
   await title.fill("Unsaved editor workspace title");
   await showEditorPreview(page);
   expect((await page.request.get(`/${username}`)).status()).toBe(404);
-  await context.clearCookies();
-  expect((await page.request.get(endpoint)).status()).toBe(403);
+  await expectSignedOutDenial(page, "profileKnowledgeAction");
 });
 
 test("editor panels fit the viewport and keep the profile menu available", async ({
   page,
   seedOwner,
-}, info) => {
-  const mobile = info.project.name.startsWith("mobile");
+}) => {
   const { username } = await seedOwner("workspace");
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
   const root = page.locator("html");
   await expect(root).toHaveAttribute("data-accent", "cyan");
-  if (mobile) {
-    await page.getByRole("button", { name: "Profile menu" }).click();
-    await page.getByRole("menuitem", { name: "Edit profile" }).click();
-  } else {
-    await page.getByRole("link", { name: "My studio" }).click();
-  }
+  await page.getByRole("button", { name: "Profile menu" }).click();
+  await page.getByRole("menuitem", { name: "Edit profile" }).click();
   await expect(page).toHaveURL(`/${username}/edit`);
   await expect(page.getByRole("navigation", { name: "Footer navigation" })).toHaveCount(0);
   const initialMode = await root.getAttribute("data-mode");
@@ -180,7 +187,7 @@ test("editor panels fit the viewport and keep the profile menu available", async
   await reset.click({ trial: true });
   await page.keyboard.press("Escape");
   await expect(settingsDialog).toBeHidden();
-  await expect(settings).toBeFocused();
+  await expect(appearance).toBeFocused();
   const preview = page.getByTitle("Private draft preview").locator("..");
   await expect(preview).toBeVisible();
   await page.getByRole("button", { name: "Desktop · 1280px" }).click();

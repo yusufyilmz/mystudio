@@ -10,7 +10,7 @@ To find code or documentation, start with `pnpm --silent lookup "Button"`. To re
 
 ## Command layout
 
-The entry point is [cli/index.ts](cli/index.ts). [cli/register.ts](cli/register.ts) registers the command groups. Standalone checks live in `checks/check-<name>.ts` and become `devtools check <name>`.
+The entry point is [cli/index.ts](cli/index.ts). [cli/register.ts](cli/register.ts) registers the command groups. Standalone checks live in `checks/<name>/cli.ts` and become `devtools check <name>`.
 
 | Command | Purpose | Where to start |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ The other directories are generated locally. `dist/` contains compiled JavaScrip
 ## Audit design tokens
 
 ```sh
-pnpm exec devtools tokens audit --config path/to/manifest.json --format json
+pnpm exec devtools tokens audit --config path/to/manifest.json --json
 ```
 
 Supply a version 1 JSON manifest with a `sourceRoot` and ordered `inputs`. Both are relative to the manifest. List package or remote imports under `externalImports` to record them without fetching. Omit `mappings` for an inventory alone, or supply an explicit ownership map to check coverage. See the [MyStudio example](../ui/tokens/README.md) for the mapping and reference fields.
@@ -81,21 +81,21 @@ Pass display options before, between or after command names. Place arguments for
 | Option | Behavior |
 | --- | --- |
 | `--format text` or no format | Keep the command's usual output. Lookup defaults to compact JSON. |
-| `--format json` | Write one JSON document and a newline to stdout. Commands with a report return their existing data. Other commands stream stdout lines as `{"output":[...],"exitCode":0}`. |
-| `--format ai` | Show one line per finding and counts for diagnostic reports. Other native reports stay compact JSON. Delegated tool output keeps its text with terminal escapes removed. This runs locally. |
+| `--json` | Write one JSON document and a newline to stdout. Commands with a report return their existing data. Other commands stream stdout lines as `{"output":[...],"exitCode":0}`. |
+| `--ai` | Show one line per finding and counts for diagnostic reports. Other native reports stay compact JSON. Delegated tool output keeps its text with terminal escapes removed. This runs locally. |
 | `--pretty` / `--no-pretty` | Indent JSON by two spaces or keep it compact. JSON mode defaults to two spaces on a terminal and compact output in a pipe. AI output stays compact. |
 | `--color` / `--no-color` | Force or suppress colors. Only an explicit `--color` adds syntax colors to a JSON pipe. |
 
 AI mode always suppresses color. Next in precedence are `NO_COLOR` and `--no-color`, followed by `--color`. Otherwise Devtools checks the terminal and honors `FORCE_COLOR` and `TERM=dumb`. Pretty output alone never forces color.
 
-Native JSON includes lookup, conventions, security scans, skill checks, skill inventory, Figma diff, `ci changes` and the local dashboards. Existing `--json` keeps its schema and formatting when used alone. It can be combined with `--format json`. Native routes reject `--json` with an explicit AI or text format. `check skills --fix` uses the streamed format and still rejects its legacy `--json` flag. Stderr stays separate and exit statuses are preserved. Help and version are text. Machine formats select the terminal path for `agents`, `ai-report` and the Skills dashboard and reject `--web` and `--no-open`.
+Native JSON includes lookup, conventions, security scans, skill checks, skill inventory, Figma diff, `ci changes` and the local dashboards. Use `--ai` in agent instructions and `--json` when a script parses stdout. The long forms `--format json` and `--format ai` are also accepted. Commands with a built-in `--json` keep their existing schema and indentation defaults. To wrap the output of `check skills --fix` as JSON, use `--format json`. Stderr stays separate and exit statuses are preserved. Help and version are text. Machine formats select the terminal path for `agents`, `ai-report` and the Skills dashboard and reject `--web` and `--no-open`.
 
 ```sh
-pnpm exec devtools check conventions --format json --pretty
-pnpm exec devtools --format ai check conventions --errors
+pnpm exec devtools check conventions --json --pretty
+pnpm exec devtools check conventions --errors --ai
 pnpm exec devtools lookup Button --pretty --no-color
-pnpm exec devtools skills list --format=json --no-pretty
-pnpm exec devtools check lint --format --format=json
+pnpm exec devtools skills list --json --no-pretty
+pnpm exec devtools check lint --format --json
 ```
 
 A convention finding in AI mode looks like this.
@@ -105,7 +105,7 @@ src/foo.ts error [naming] Rename file -> bar.ts
 1 error, 0 warnings, 0 info
 ```
 
-In `check lint`, a bare `--format` still selects Biome formatting. A following value of `text`, `json` or `ai` selects the Devtools output format instead. Use `--format=json` to spell out the output option and use `--format -- json` to send a path named `json` to Biome.
+In `check lint`, a bare `--format` still selects Biome formatting. A following value of `text`, `json` or `ai` selects the Devtools output format instead. Use `--json` or `--ai` to select the output format without reusing the switch name and use `--format -- json` to send a path named `json` to Biome.
 
 ## Local AI dashboard
 
@@ -363,6 +363,12 @@ Exit codes are 0 for matches, 1 for command syntax, 2 for invalid inputs or arti
 
 ## Figma commands
 
+Import [@mystudio/figma](design/figma/plugin/manifest.json) from Figma Desktop under **Plugins → Development → Import plugin from manifest**. The build also copies the plugin to `dist/design/figma/plugin/`. Run `node --test "public-packages/devtools/design/figma/plugin/*.test.cjs"` from the repository root for the standalone checks.
+
+Use **Layout** to preview a selection, a section's contents or visible page layers. Select a single section to arrange its direct children. **Masonry** places the longest items first by default and uses at most one column per item. **Aligned grid** accepts columns × rows, or leave the second dimension on Auto. The preview blocks a grid with too few cells. Disable **Move category or expand its section to fit** to keep a category at its current origin. When enabled, the preview shows any expansion of the enclosing section before you apply it.
+
+**Components** shows potential duplicates and instance counts for the selected scope. A zero count cannot rule out use in other files. **Variables**, **Styles** and **Effects** expose local definitions and bindings. Review exported variable mappings before comparing snapshots. **Organize names** previews folder and name changes before you apply them.
+
 Run `pnpm exec devtools figma --help` to list the commands. Code Connect uses the host's `@figma/code-connect` CLI and [figma.config.json](../../figma.config.json). The [UI guide](../../public-packages/ui/docs/storybook.md#code-connect-migration) covers standalone templates and batch manifests.
 
 | Root command | Devtools command | Purpose |
@@ -586,7 +592,7 @@ Run `pnpm exec devtools check conventions` to check naming, source layout and im
 | `--fix` | Apply valid groups and report the remaining findings. A rename may also affect a matching companion or proven importer outside the selected path. |
 | `--list-rules`, `--explain <id>` | Inspect built-in rules and effective settings. Add `--path` to inspect a file or package. |
 | `--json`, `--format json` | Print the findings array. Add `--report` for a versioned object with scope, counts, effective settings and fix details. |
-| `--format ai` | Print concise findings with source positions when available, plus fix notes and counts. |
+| `--ai` | Print concise findings with source positions when available, plus fix notes and counts. |
 
 A staged run reads the snapshot's settings and files and defaults to errors only. Invalid policy, unsafe paths and failed writes exit 1. A filename collision, ambiguous reference or required change to a file ignored for the initiating rule can block a rename. Review the preview before applying it.
 
@@ -620,7 +626,7 @@ To add a rule, define its ID, default level, purpose, example and fix policy in 
 
 ### Add or remove a check
 
-1. Add a flag to an existing category or create `checks/check-<name>.ts` with Commander. The [dispatcher](cli/register.ts) discovers `check-<name>.ts` files automatically. Add its one-line summary to [help.ts](shared/cli/help.ts). Keep tests beside the command. Put reusable defaults in [.config/](.config/) and resolve them with `configFile()` from [shared/configs.ts](shared/configs.ts), as the [imports command](checks/check-imports.ts) does. Read project data from the host root.
+1. Add a flag to an existing category or create `checks/<name>/cli.ts` with Commander. The [dispatcher](cli/register.ts) discovers those entry points automatically. Add its one-line summary to [help.ts](shared/cli/help.ts). Keep tests beside the command. Put reusable defaults in [.config/](.config/) and resolve them with `configFile()` from [shared/configs.ts](shared/configs.ts), as the [imports command](checks/imports/cli.ts) does. Read project data from the host root.
 2. Add a script such as `"check:unused:docs": "devtools check unused --docs"` in the host [package.json](../../package.json). Keep root scripts for options or variants that should appear as distinct tasks.
 3. Register `//#check:<name>` under `tasks` in [turbo.json](../../turbo.json). Set `cache` to `false` for live checks. Add the task ID to the appropriate `dependsOn` list. Remove it from that list to stop running it in the group. For verification, add parallel checks to `//#verify:checks` so they finish before TypeScript.
 4. Preview the group and run the standalone command. A health check can use [runHealthCheck](checks/health/result.ts) to return details. One parent writes the report. Never include raw logs or secrets.
@@ -705,7 +711,7 @@ Run `pnpm check:unused:docs` from the repository root to list Markdown and MDX f
 
 ## Skills and checks
 
-Keep each skill in a real directory at `.agents/skills/<name>/SKILL.md`. The [checker](checks/check-skills.ts) runs offline on Node 26. The [authoring commands](agents/skills/cli.ts) use the same validator and the existing [draft templates](agents/skills/templates/).
+Keep each skill in a real directory at `.agents/skills/<name>/SKILL.md`. The [checker](checks/skills/cli.ts) runs offline on Node 26. The [authoring commands](agents/skills/cli.ts) use the same validator and the existing [draft templates](agents/skills/templates/).
 
 | Command | Behavior |
 | --- | --- |
@@ -802,8 +808,8 @@ Use these entry points from the repository root. Preview cleanup before removing
 
 | Script | What it does |
 | --- | --- |
-| [Export check](checks/check-exports.ts) | Checks package export keys, target files, wildcards and configured path restrictions. |
-| [Skills check](checks/check-skills.ts) | Validates repository skills, including `--fix` and `--dry-run`. |
+| [Export check](checks/exports/cli.ts) | Checks package export keys, target files, wildcards and configured path restrictions. |
+| [Skills check](checks/skills/cli.ts) | Validates repository skills, including `--fix` and `--dry-run`. |
 | [Catalogs](generators/catalog/cli.ts) | Runs the generic catalog generator. Use `--check` to detect stale catalogs without writing. |
 | [Clean](repository/clean/cli.ts) | Remove build output by default, test results and reports with `--artifacts`, caches with `--cache`, dependencies with `--dependencies`, or everything with `--all`. Add `--dry-run` to preview. |
 | [kebab-folders](checks/kebab-folders/cli.ts) | Preview with `pnpm exec devtools check kebab-folders <directory> --dry-run`. Omit `--dry-run` to rename child folders and update references. Use `--search <directory>` to limit the reference search. |

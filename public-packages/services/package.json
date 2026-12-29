@@ -43,7 +43,7 @@
   ],
   "scripts": {
     "build": "tsdown",
-    "depcheck": "devtools check depcheck --workspace \"$PWD\"",
+    "depcheck": "devtools check depcheck --workspace \"$PWD\" --pretty",
     "format": "biome format --write .",
     "lint": "biome lint .",
     "prepack": "node -e \"require('node:fs').rmSync('dist',{force:true,recursive:true})\" && pnpm run build && node ../devtools/mystudio/pack/pack-catalog.mjs",

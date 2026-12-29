@@ -49,8 +49,9 @@ Use the pins in `.nvmrc` and the root `packageManager`. Align workflow pins with
 
 1. Run `pwd`, `git rev-parse --show-toplevel` and `git status --short`. Read files before editing, preserve staged and unstaged work, and compare before copying between checkouts.
 2. Read the `AGENTS.md` of the app or package you edit: [devstudio](apps/devstudio/AGENTS.md) or [devportfolio](apps/devportfolio/AGENTS.md). Then read the relevant [skills](#skill-map). For a known file, go directly to the needed heading, prerequisites and source lines.
-3. For discovery, use lookup before `grep`, `rg` or `find` across `apps`, `packages` or `public-packages`. Start with `pnpm --silent lookup "Button" --package @mystudio/ui --limit 1 --max-tokens 1000`. Replace the query and omit the package if unknown. Search exact export names, check every plausible owner against source and pass a result ID as the next query for details. See [lookup](.agents/skills/repository-lookup/SKILL.md) for cursors and budgets.
-4. Keep reads of large catalogs and `DESIGN.md` bounded. For a skill symlink error, run `rg -n --glob SKILL.md "<keyword>" .agents/skills`. Check `git status` again before debugging failing tests, especially when shared UI has local edits.
+3. For discovery, use lookup before `grep`, `rg` or `find` across `apps`, `packages` or `public-packages`. Start with `pnpm --silent lookup --ai "Button" --package @mystudio/ui --limit 1 --max-tokens 1000`. Replace the query and omit the package if unknown. Search exact export names, check every plausible owner against source and pass a result ID as the next query for details. See [lookup](.agents/skills/repository-lookup/SKILL.md) for cursors and budgets.
+4. Use `--ai` for Devtools output read by agents and `--json` when a script parses the result. Use `--` before options meant for the underlying tool.
+5. Keep reads of large catalogs and `DESIGN.md` bounded. For a skill symlink error, run `rg -n --glob SKILL.md "<keyword>" .agents/skills`. Check `git status` again before debugging failing tests, especially when shared UI has local edits.
 
 <!-- mystudio:agents.md:end id=session-start -->
 
@@ -60,7 +61,7 @@ Use the pins in `.nvmrc` and the root `packageManager`. Align workflow pins with
 
 Install dependencies with `pnpm install --frozen-lockfile`.
 
-For a first run, use `pnpm dev:setup` to create the app's local environment file and `pnpm dev:studio` to start the app. Setup never overwrites an existing file. For hosted dev sign-in, follow [hosted dev setup](README.md#hosted-dev). For a local database, first run `pnpm supabase:setup` to start the database and apply local migrations, then use `pnpm dev:setup --supabase` instead. See [local setup](README.md#start-locally) for details and [browser tests](docs/testing.md#focused-runs) for fixtures.
+For a first run, use `pnpm dev:setup --ai` to create the app's local environment file and `pnpm dev:studio` to start the app. Setup never overwrites an existing file. For hosted dev sign-in, follow [hosted dev setup](README.md#hosted-dev). For a local database, first run `pnpm supabase:setup` to start the database and apply local migrations, then use `pnpm dev:setup --ai --supabase` instead. See [local setup](README.md#start-locally) for details and [browser tests](docs/testing.md#focused-runs) for fixtures.
 
 <!-- mystudio:agents.md:end id=quick-start -->
 
@@ -111,7 +112,7 @@ To run the tests that import a source file, use `pnpm exec vitest related <file>
 - Enforce identity, authorization, RLS and ownership on the server. App adapters supply verified identity, validated configuration, cookies and responses. Preserve owner filters, publication, origin and attempt checks, and revision guards. Private or missing profiles never fall back to another owner.
 - Keep secrets, private data, CV content, raw prompts and request bodies out of logs and commits. Preserve local environment files. Keep TypeScript, lint, test and security checks enforced. See [security](SECURITY.md).
 - For persisted fields, cover types, validation, imports, saves and rendering for older documents. Every new site image field must pass through `private.pageforge_section_asset_ids` for publication approval and public image access.
-- Edit the sources of generated files. For this guide, edit [project rules](.agents/rules.yaml), [project settings](repo-cli.json) or the relevant metadata. Run `pnpm generate:agents-md` and review the diff. Leave the Turbo and Storybook managed blocks intact.
+- Edit the sources of generated files. For this guide, edit [project rules](.agents/rules.yaml), [project settings](repo-cli.json) or the relevant metadata. Run `pnpm generate:agents-md --ai` and review the diff. Leave the Turbo and Storybook managed blocks intact.
 
 <!-- mystudio:agents.md:end id=hard-constraints -->
 
@@ -166,7 +167,7 @@ When the Superpowers skills are installed, use `brainstorming` for open design c
 
 Read [engineering conventions](docs/conventions.md) before changing code or package boundaries.
 
-Name a file that exports only hooks in camelCase with the `use` prefix (e.g. `useIsMobile.ts`); use `.tsx` only for JSX and preserve the basename in companions. Join module roles with a hyphen (`chat-store.ts`, `chat-context.ts`), even when the module also exports a hook. A dot marks a companion of another file (`chat-store.test.ts`). Run `pnpm exec devtools check conventions --changed` to check naming and source layout. See [convention checks](public-packages/devtools/README.md#convention-checks) for flags. Prefer explicit folder index.ts public exports for cross-folder imports; allow direct imports within the same folder, test support and barrel implementation. Respect package and server/client boundaries. Use `pnpm exec devtools check conventions --rule import-paths` to review relative imports; review deep-import warnings by hand.
+Name a file that exports only hooks in camelCase with the `use` prefix (e.g. `useIsMobile.ts`); use `.tsx` only for JSX and preserve the basename in companions. Join module roles with a hyphen (`chat-store.ts`, `chat-context.ts`), even when the module also exports a hook. A dot marks a companion of another file (`chat-store.test.ts`). Run `pnpm exec devtools --ai check conventions --changed` to check naming and source layout. See [convention checks](public-packages/devtools/README.md#convention-checks) for flags. Prefer explicit folder index.ts public exports for cross-folder imports; allow direct imports within the same folder, test support and barrel implementation. Respect package and server/client boundaries. Use `pnpm exec devtools --ai check conventions --rule import-paths` to review relative imports; review deep-import warnings by hand.
 
 ### Placement and Shared Code
 
@@ -180,7 +181,7 @@ Each app owns its environment binding. All apps share the root [Supabase project
 
 ### Editing and Agent Files
 
-Edit canonical files in `.agents/{skills,agents,hooks,plans}`. Claude directories are symlinks. Only Claude Code runs hooks from `.claude/settings.json`. Preview links with `pnpm skills symlink --dry-run`. See the [agent guide](.agents/README.md).
+Edit canonical files in `.agents/{skills,agents,hooks,plans}`. Claude directories are symlinks. Only Claude Code runs hooks from `.claude/settings.json`. Preview links with `pnpm skills --ai symlink --dry-run`. See the [agent guide](.agents/README.md).
 
 Other apps install the skills listed in `sharedSkills` with `devtools skills install <name>`, so keep their shared files free of this repository. The command also writes `references/CATALOG.md` for the `using-mystudio-*` skills from the installed package. Keep paths and commands of this repository in their `references/host.md`, and add a `@mystudio/devtools` changeset when a shared file changes.
 
@@ -194,18 +195,18 @@ Re-read files after `pnpm exec biome check --write <paths>`. On macOS use `sed -
 
 | Change | Targeted checks |
 | --- | --- |
-| Markdown or agent instructions | `pnpm check:docs` and `pnpm check:links`. Add `pnpm check:skills` for skills. |
+| Markdown or agent instructions | `pnpm check:docs --ai` and `pnpm check:links --ai`. Add `pnpm check:skills --ai` for skills. |
 | TypeScript or shared UI | Run affected Vitest tests and typechecks. Exercise relevant UI stories. |
 | Next.js routes, actions or config | Run route or action tests, typecheck and build the affected app. |
 | Database, RLS or migrations | Review authorization and ownership explicitly and record evidence. |
 | Navigation, publication or UI flows | Run relevant fixture-backed Playwright tests. |
-| Exports or package boundaries | Run `pnpm check:exports`, `pnpm check:imports` and affected typechecks. |
+| Exports or package boundaries | Run `pnpm check:exports --ai`, `pnpm check:imports --ai` and affected typechecks. |
 | Tooling, Turbo or CI | Run `pnpm test:cli`, relevant checks and affected builds. Inspect workflow changes. |
 | `public-packages/devtools` | Run its matching tests while working and `pnpm test:cli` once at the end. |
 
-**`pnpm verify` does not run the devtools tests.** They also check root files, so run `pnpm test:cli` as well when you change `public-packages/devtools`, `.github`, `.husky`, `.config`, `turbo.json`, `biome.json`, `repo-cli.json` or the scripts in the root `package.json`. Otherwise skip it; CI runs it on every ready PR.
+**`pnpm verify --ai` does not run the devtools tests.** They also check root files, so run `pnpm test:cli` as well when you change `public-packages/devtools`, `.github`, `.husky`, `.config`, `turbo.json`, `biome.json`, `repo-cli.json` or the scripts in the root `package.json`. Otherwise skip it; CI runs it on every ready PR.
 
-**Run long checks in the background.** Start `pnpm verify`, `pnpm test` and builds as background tasks when your agent supports it, and continue with work that does not edit files. An edit during the run can make its result wrong. Run one long check at a time. Read the exit code and the failures before you report a result. Run single test files in the foreground.
+**Run long checks in the background.** Start `pnpm verify --ai`, `pnpm test` and builds as background tasks when your agent supports it, and continue with work that does not edit files. An edit during the run can make its result wrong. Run one long check at a time. Read the exit code and the failures before you report a result. Run single test files in the foreground.
 
 Other checks: `pnpm lint`, `pnpm build`.
 
@@ -221,11 +222,11 @@ Update the feature checklist and contents entry in the [Studio guide](docs/testi
 
 Follow the [commit and pull request conventions](docs/conventions.md#tests-commits-and-documentation).
 
-Review the diff for scope and secrets. Update docs for changed commands, boundaries or behavior. During implementation run `pnpm lint` and focused tests. For a small change, run only the matching tests and affected typechecks, then say which wider checks you skipped. After a larger change, run `pnpm verify` once at the end, plus `pnpm test:cli` if you touched [devtools or root config](#verification-gates). Tell the user before a small request spreads across packages. Add relevant builds for UI, routes or runtime configuration. Confirm the affected selection includes local changes and new workspaces. Run `pnpm test` and `pnpm typecheck` if uncertain.
+Review the diff for scope and secrets. Update docs for changed commands, boundaries or behavior. During implementation run `pnpm lint` and focused tests. For a small change, run only the matching tests and affected typechecks, then say which wider checks you skipped. After a larger change, run `pnpm verify --ai` once at the end, plus `pnpm test:cli` if you touched [devtools or root config](#verification-gates). Tell the user before a small request spreads across packages. Add relevant builds for UI, routes or runtime configuration. Confirm the affected selection includes local changes and new workspaces. Run `pnpm test` and `pnpm typecheck` if uncertain.
 
 If a PR changes what an `@mystudio/*` package ships, run `pnpm changeset` and include the generated `.changeset/*.md` file in the PR. Check the planned releases with `pnpm changeset:status`. See [changesets](docs/conventions.md#changesets) for scope and version choices.
 
-Before a PR run `pnpm verify`; CI runs all typechecks, tests and builds on ready PRs. Report actual results, skipped checks and blockers. See [Verify](.github/workflows/ci.yml), [PR health and quality](.github/workflows/pr-health.yml) and [browser CI](.github/workflows/e2e.yml).
+Before a PR run `pnpm verify --ai`; CI runs all typechecks, tests and builds on ready PRs. Report actual results, skipped checks and blockers. See [Verify](.github/workflows/ci.yml), [PR health and quality](.github/workflows/pr-health.yml) and [browser CI](.github/workflows/e2e.yml).
 
 <!-- mystudio:agents.md:end id=verification -->
 
@@ -252,9 +253,8 @@ Use the [workflow index](docs/README.md#current-studio-workflows) to locate a ma
 - [Easy builder and AI plan](docs/plans/2026-12-24-easy-builder-and-ai.md) — Goal: A new customer gets a good-looking website within five minutes and can change any text, photo or section, by hand or with AI, without help.
 - [Easy builder: later steps and background](docs/plans/2026-12-24-easy-builder-later.md) — Read this only when you start Step 6 or later, or need the reason behind a choice.
 - [Studio page structure plan](docs/plans/2026-12-26-page-structure.md) — Goal: Moving around Studio no longer reloads the page, and likely next pages load ahead.
-- [MyStudio UI 6.0.1 · Figma migration report and agent plan](docs/plans/2026-12-27-ui6-figma.md) — Goal — Designers can select an existing instance, change its appearance and copy a React example that works with the released package.
 - [DevStudio and DevPortfolio page alignment plan](docs/plans/2026-12-29-app-page-alignment.md) — Goal — Use the same header and footer on every platform page and keep only Next.js entries and metadata in both apps’ src/app trees.
-- [MyStudio UI · DTCG 2025.10 adoption plan](docs/plans/2026-12-29-ui-dtcg.md) — Goal — A maintainer can export the shared design tokens, compare them with the current UI and safely change one migrated value in one place.
+- [DTCG verification links](docs/plans/2026-12-29-ui-dtcg.md) — The DTCG adoption plan and its evidence moved to Notion.
 - [Shared UI theme audit plan](docs/plans/ui-theme-audit-plan.md) — Goal — A developer can choose an effect or motion setting once, see it work on the page and in previews, and tell which Figma variable controls the result.
 - [Reference records](docs/reference/README.md) — Ownership, routing and access decisions for package integration and publishing.
 - [Testing and verification](docs/testing.md) — Use this guide to choose a check, run one suite or interpret CI.

@@ -9,27 +9,34 @@ import { colorizeJson } from "../logger/json-color.ts";
 import { supportsColor } from "../logger/log.ts";
 import type { OutputOptions } from "../logger/presentation.ts";
 import { repoRoot } from "../repository/repository.ts";
-import { hasFlag } from "./output-options.ts";
+import { type CliOutputOptions, hasFlag } from "./output-options.ts";
 import { run } from "./run.ts";
 
 type Capability = {
-  legacyJson?: boolean;
+  legacyJson?: (args: readonly string[]) => boolean;
   native: (args: readonly string[]) => boolean;
 };
 
+const skillList = ([name]: readonly string[]) => name === "list" || name === "ls";
+const figmaDiff = ([name]: readonly string[]) => name === "diff";
+const skillCheckNative = (args: readonly string[]) =>
+  !hasFlag(args, "--fix") || hasFlag(args, "--json");
 const capabilities: Record<string, Capability> = {
   "agents/dashboard/agents": { native: () => true },
   "agents/dashboard/ai-report": { native: () => true },
   "agents/dashboard/skills": { native: () => true },
-  "agents/skills/cli": { legacyJson: true, native: ([name]) => name === "list" || name === "ls" },
-  "checks/check-conventions": { legacyJson: true, native: () => true },
-  "checks/check-security-scan": { legacyJson: true, native: () => true },
-  "checks/check-skills": {
-    legacyJson: true,
-    native: (args) => !hasFlag(args, "--fix") || hasFlag(args, "--json"),
+  "agents/skills/cli": {
+    legacyJson: (args) => args[0] === "validate" || skillList(args),
+    native: (args) => (args[0] === "validate" ? skillCheckNative(args) : skillList(args)),
+  },
+  "checks/conventions/cli": { legacyJson: () => true, native: () => true },
+  "checks/security-scan/cli": { legacyJson: () => true, native: () => true },
+  "checks/skills/cli": {
+    legacyJson: () => true,
+    native: skillCheckNative,
   },
   "ci/cli": { native: ([name]) => name === "changes" },
-  "design/figma/cli": { legacyJson: true, native: ([name]) => name === "diff" },
+  "design/figma/cli": { legacyJson: figmaDiff, native: figmaDiff },
   "design/tokens/audit-cli": { native: () => true },
   "design/tokens/diff-cli": { native: () => true },
   "design/tokens/export-cli": { native: () => true },
@@ -54,28 +61,29 @@ export function runWithOutput(
   file: string,
   args: string[],
   cwd: string | undefined,
-  output: OutputOptions,
+  options: CliOutputOptions,
 ) {
+  const { jsonAlias, ...output } = options;
   const capability = capabilities[module];
-  const native = capability?.native(args);
-  if (
-    native &&
-    capability?.legacyJson &&
-    hasFlag(args, "--json") &&
-    (output.format === "text" || output.format === "ai")
-  ) {
-    process.stderr.write("--json conflicts with the selected --format. Choose --format json.\n");
-    return 1;
+  let childArgs = args;
+  if (jsonAlias) {
+    if (capability?.legacyJson?.(args)) {
+      // Preserve the local flag's validation and default formatting on existing commands.
+      const boundary = args.indexOf("--");
+      const end = boundary === -1 ? args.length : boundary;
+      childArgs = [...args.slice(0, end), "--json", ...args.slice(end)];
+    } else output.format = "json";
   }
+  const native = capability?.native(childArgs);
   const env = childEnvironment(output);
   const loader = new URL(
     file.endsWith(".ts") ? "../logger/child-output.ts" : "../logger/child-output.js",
     import.meta.url,
   );
-  const argv = ["--import", loader.href, file, ...args];
+  const argv = ["--import", loader.href, file, ...childArgs];
   if (
     native ||
-    hasFlag(args, "--help", "-h", "--version") ||
+    hasFlag(childArgs, "--help", "-h", "--version") ||
     (output.format !== "json" && output.format !== "ai")
   )
     return run(process.execPath, argv, cwd, env);

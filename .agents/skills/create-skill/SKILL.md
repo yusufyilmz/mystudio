@@ -20,7 +20,7 @@ A skill earns its place when the task recurs and an agent would get it wrong wit
   assets/         # optional: templates and fixtures used in the output
 ```
 
-Edit only `.agents/skills`. `pnpm exec devtools skills symlink` links the editor folders, such as `.claude/skills`, to it. Never write a separate copy into a linked folder.
+Edit only `.agents/skills`. `pnpm exec devtools --ai skills symlink` links the editor folders, such as `.claude/skills`, to it. Never write a separate copy into a linked folder.
 
 ## Procedure
 
@@ -32,13 +32,13 @@ Give each skill one reusable capability.
 4. Write the [description](references/authoring-standards.md#description) from the user's words, without the steps. Choose the [form of each instruction](references/authoring-standards.md#match-the-form-to-the-failure) from what goes wrong without it.
 5. Check every path, command, export and link against the current source. Stale facts do more harm than missing ones because agents trust them.
 6. [Test the behavior](references/testing-skills.md). Ask before starting agents. Work on one skill at a time.
-7. Run `pnpm exec devtools check skills`, `check docs` and `check links`. If the repository generates `AGENTS.md`, update the routes in `.agents/rules.yaml` after adding, renaming or removing a skill and run `pnpm exec devtools generate agents`.
+7. Run `pnpm exec devtools --ai check skills`, `check docs` and `check links`. If the repository generates `AGENTS.md`, update the routes in `.agents/rules.yaml` after adding, renaming or removing a skill and run `pnpm exec devtools --ai generate agents`.
 
 ## Scaffold
 
 ```sh
-pnpm exec devtools skills scaffold <name> --description "Use when ..." --dry-run
-pnpm exec devtools skills scaffold <name> --description "Use when ..."
+pnpm exec devtools --ai skills scaffold <name> --description "Use when ..." --dry-run
+pnpm exec devtools --ai skills scaffold <name> --description "Use when ..."
 ```
 
 The first command only lists the files. The second writes `SKILL.md`, `references/overview.md` and `workflows/overview.md`. Each part to fill in is marked, and `devtools check skills` fails until you complete it or delete the file. Rename the two overview files after their content.

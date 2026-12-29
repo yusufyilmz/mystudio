@@ -28,6 +28,9 @@ describe("Storybook canvas decorator", () => {
       expect(section.querySelectorAll(".story-canvas > .story-canvas-surface")).toHaveLength(1);
       expect(section.querySelector("[data-story-canvas]")).toBeNull();
       expect(section.querySelector('[data-section-story-canvas="padded"]')).toBeTruthy();
+      expect(Boolean(section.querySelector("[data-stack-section-items]"))).toBe(
+        title.startsWith("UI/Sections/"),
+      );
     },
   );
 

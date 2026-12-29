@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 import type { Command } from "commander";
@@ -22,7 +22,7 @@ export interface CommandGroup {
 }
 
 // Checks with their own group entries; they are not listed as standalone checks.
-const groupedChecks = new Set(["check-staged", "check-verify", "check-health"]);
+const groupedChecks = new Set(["staged", "verify", "health", "kebab-folders", "scripts"]);
 let groups: CommandGroup[] = [];
 
 /** Groups from the last registerCommands call, with their nested commands, for the generated catalog. */
@@ -83,20 +83,20 @@ export function registerCommands(program: Command, output: OutputOptions = {}) {
     "check",
     "Check staged changes by default, or run one named check",
     {
-      health: { description: "Collect maintenance reports", module: "checks/check-health" },
+      health: { description: "Collect maintenance reports", module: "checks/health/cli" },
       "kebab-folders": {
         cwd: process.cwd(),
         description: "Rename folders and update references",
         module: "checks/kebab-folders/cli",
       },
-      scripts: { description: "List and run the host check scripts", module: "checks/cli" },
+      scripts: { description: "List and run the host check scripts", module: "checks/scripts/cli" },
       verify: {
         description: "Check, typecheck and test affected code",
-        module: "checks/check-verify",
+        module: "checks/verify/cli",
       },
       ...standaloneChecks(),
     },
-    "checks/check-staged",
+    "checks/staged/cli",
   );
   group(
     program,
@@ -245,17 +245,17 @@ export function registerCommands(program: Command, output: OutputOptions = {}) {
   register("ci", "Create Playwright summaries and visual reports", "ci/cli", process.cwd());
 }
 
-/** Every flat check-*.ts file in checks/ becomes one subcommand named after its suffix. */
+/** Each folder with a CLI entry becomes a subcommand named after the folder. */
 function standaloneChecks(): Record<string, Subcommand> {
   const found: Record<string, Subcommand> = {};
   const dir = join(import.meta.dirname, "..", "checks");
-  for (const file of readdirSync(dir, { withFileTypes: true })) {
-    if (!file.isFile() || !file.name.endsWith(`.${extension}`)) continue;
-    const base = file.name.slice(0, -extension.length - 1);
-    if (!/^check-[a-z0-9-]+$/.test(base) || groupedChecks.has(base)) continue;
-    found[base.slice("check-".length)] = {
-      description: checkDescriptions[base] ?? "",
-      module: `checks/${base}`,
+  for (const folder of readdirSync(dir, { withFileTypes: true })) {
+    const { name } = folder;
+    if (!folder.isDirectory() || !/^[a-z0-9-]+$/.test(name) || groupedChecks.has(name)) continue;
+    if (!existsSync(join(dir, name, `cli.${extension}`))) continue;
+    found[name] = {
+      description: checkDescriptions[name] ?? "",
+      module: `checks/${name}/cli`,
     };
   }
   return found;

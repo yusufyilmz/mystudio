@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Coffee, Dumbbell, Salad } from "lucide-react";
 import { expect, fn } from "storybook/test";
 
-import { StoryGallery } from "../../__mocks__/StoryGallery";
+import { SectionStoryGallery } from "../../__mocks__/SectionStoryGallery";
 import { FitnessAgendaSection } from "./FitnessAgendaSection";
 
 const meta = {
@@ -66,7 +66,7 @@ const meta = {
 } satisfies Meta<typeof FitnessAgendaSection>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const DailySchedule: Story = {
+const DailySchedule: Story = {
   play: async ({ args, canvas, userEvent }) => {
     const box = canvas.getByRole("checkbox", { name: "Breakfast" });
     await userEvent.click(box);
@@ -76,7 +76,7 @@ export const DailySchedule: Story = {
     await expect(args.onOpen).toHaveBeenCalledWith("lunch");
   },
 };
-export const WorkoutFocus: Story = {
+const WorkoutFocus: Story = {
   args: { focusedActivityId: "training", layout: "workout-focus" },
   play: async ({ args, canvas, userEvent }) => {
     const box = canvas.getByRole("checkbox", { name: "Mark complete" });
@@ -85,7 +85,7 @@ export const WorkoutFocus: Story = {
     await expect(args.onToggleComplete).toHaveBeenCalledWith("training", true);
   },
 };
-export const Compact: Story = {
+const Compact: Story = {
   args: WorkoutFocus.args,
   decorators: [
     (Story) => (
@@ -102,16 +102,18 @@ export const Compact: Story = {
     await expect(canvas.getByRole("button", { name: "Strength session" })).toBeVisible();
   },
 };
-export const Empty: Story = { args: { activities: [] } };
-export const Pending: Story = { args: { pending: true } };
-export const ReadOnly: Story = { args: { access: "read" } };
+const Empty: Story = { args: { activities: [] } };
+const Pending: Story = { args: { pending: true } };
+const ReadOnly: Story = { args: { access: "read" } };
 
 export const AllVariants: Story = {
+  ...SectionStoryGallery(meta, [
+    ["Daily Schedule", DailySchedule],
+    ["Workout Focus", WorkoutFocus],
+    ["Compact", Compact],
+    ["Empty", Empty],
+    ["Pending", Pending],
+    ["Read Only", ReadOnly],
+  ]),
   parameters: { layout: "padded" },
-  render: () => (
-    <StoryGallery
-      stories={{ DailySchedule, default: meta, Empty, Pending, ReadOnly, WorkoutFocus }}
-      wide
-    />
-  ),
 };

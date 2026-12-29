@@ -4,7 +4,7 @@ Facts about this repository only. `devtools skills install` does not copy this f
 
 ## Find an export
 
-Run `pnpm --silent lookup "readBoundedBody" --package @mystudio/services --limit 1 --max-tokens 1000` with the exact export. Query the result ID for source, importers and tests. Check the [manifest](../../../../public-packages/services/package.json) and [peer table](../../../../public-packages/services/README.md).
+Run `pnpm --silent lookup --ai "readBoundedBody" --package @mystudio/services --limit 1 --max-tokens 1000` with the exact export. Query the result ID for source, importers and tests. Check the [manifest](../../../../public-packages/services/package.json) and [peer table](../../../../public-packages/services/README.md).
 
 Business decisions and persistence belong in the owning feature or [internal service and repository](../../repo-development/workflows/lib.md). Public packages cannot import apps or `@internal/*`. For product policy use [repo-development](../../repo-development/SKILL.md), for controls [using-mystudio-ui](../../using-mystudio-ui/SKILL.md).
 

@@ -14,6 +14,8 @@ export default defineConfig({
     "!dist/**",
     "!node_modules/**",
     "!mystudio/**",
+    // Built as a standalone Figma script with its own UI catalog by pack-templates.
+    "!design/figma/tsx/**",
     // The CLI runs testing/cli. Test configs and helpers are for this repository only.
     "!testing/*.config.ts",
     "!testing/{setup,shared}.ts",

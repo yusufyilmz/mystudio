@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        --bg: var(--figma-color-bg, light-dark(#fff, #222329));
+        --soft: var(--figma-color-bg-secondary, light-dark(#f6f7fa, #191a1e));
+        --ink: var(--figma-color-text, light-dark(#20212a, #f8f8fd));
+        --muted: var(--figma-color-text-secondary, light-dark(#636675, #b6b7c8));
+        --line: var(--figma-color-border, light-dark(#e1e3e9, #40424a));
+        --accent: var(--figma-color-text-brand, light-dark(#5343c3, #beb2ff));
+        --danger: var(--figma-color-text-danger, light-dark(#ac3028, #ff978a));
+        --mono: "SFMono-Regular", Consolas, monospace;
+        color-scheme: light dark;
+      }
+      * { box-sizing: border-box; }
+      body {
+        height: 100vh;
+        margin: 0;
+        font: 12px/1.5 var(--font-family, Inter, system-ui, sans-serif);
+        color: var(--ink);
+        background: var(--bg);
+      }
+      #plugin-root {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+      #plugin-root [hidden] { display: none; }
+      #plugin-root > fig-content {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 12px;
+        min-height: 0;
+        padding: 16px;
+        overflow: auto;
+      }
+      header, .row, [role="tablist"], #plugin-root > fig-footer {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      #plugin-root > fig-footer {
+        flex-shrink: 0;
+        padding: 12px 16px;
+        background: var(--bg);
+        border-top: 1px solid var(--line);
+      }
+      header svg, #empty svg { flex-shrink: 0; color: var(--accent); }
+      #selection, #filename {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #selection { font-size: 13px; font-weight: 600; }
+      #version, label, #status, #empty, .hint {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      #version { font-family: var(--mono); }
+      #status { flex: 1; max-height: 58px; overflow: auto; overflow-wrap: anywhere; }
+      #status.error { color: var(--danger); }
+      fig-field { display: block; }
+      fig-field label { display: block; margin-bottom: 5px; }
+      #name { width: 100%; }
+      input, button {
+        padding: 6px 10px;
+        font: inherit;
+        color: inherit;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+      }
+      input { font-family: var(--mono); }
+      input[aria-invalid="true"] { border-color: var(--danger); }
+      button, fig-button { flex-shrink: 0; white-space: nowrap; cursor: pointer; }
+      button:enabled:where(:hover) { background: var(--soft); }
+      button:disabled, fig-button[disabled] { cursor: default; opacity: .46; }
+      button#generate {
+        padding: 8px 14px;
+        font-weight: 600;
+        color: var(--figma-color-text-onbrand, white);
+        background: var(--figma-color-bg-brand, #5142be);
+        border: 0;
+      }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+      [role="tablist"] { gap: 2px; border-bottom: 1px solid var(--line); }
+      [role="tab"] {
+        padding: 8px 12px;
+        font-weight: 550;
+        color: var(--muted);
+        border: 0;
+        border-bottom: 2px solid transparent;
+        border-radius: 4px 4px 0 0;
+      }
+      [aria-selected="true"] { color: var(--ink); border-color: var(--accent); }
+      [role="tabpanel"] {
+        flex: 1;
+        min-height: 110px;
+        overflow: auto;
+        overflow-wrap: anywhere;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      #source { background: var(--soft); }
+      #empty {
+        display: grid;
+        gap: 6px;
+        place-items: center;
+        align-content: center;
+        height: 100%;
+        padding: 16px;
+        text-align: center;
+      }
+      .entry strong { display: block; margin-bottom: 3px; }
+      #empty strong { font-size: 13px; color: var(--ink); }
+      #code {
+        padding: 14px;
+        margin: 0;
+        font: 12px/1.65 var(--mono);
+        cursor: text;
+        user-select: text;
+      }
+      #filename { font: 11px var(--mono); color: var(--muted); }
+      .entry { padding: 10px 12px; }
+      .entry + .entry { border-top: 1px solid var(--line); }
+      .entry code { display: block; font: 12px/1.6 var(--mono); color: var(--accent); }
+      .entry .hint { margin-top: 3px; }
+
+    </style>
+  </head>
+  <body>
+    <div id="plugin-root">
+      <fig-content>
+        <header>
+          <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" viewBox="0 0 16 16" width="16">
+            <path d="M1 5h14M1 11h14M5 1v14M11 1v14" stroke-width="1.5" />
+          </svg>
+          <strong id="selection">Select layers to start</strong>
+          <span id="version"></span>
+        </header>
+        <fig-field>
+          <label for="name">Component name</label>
+          <fig-input-text aria-label="Component name" id="name" value="GeneratedView"></fig-input-text>
+        </fig-field>
+        <div aria-label="Generated output" role="tablist">
+          <button aria-controls="source" aria-selected="true" id="sourceTab" role="tab" type="button">TSX</button>
+          <button aria-controls="tokens" aria-selected="false" id="tokensTab" role="tab" tabindex="-1" type="button">Tokens</button>
+          <button aria-controls="review" aria-selected="false" id="reviewTab" role="tab" tabindex="-1" type="button">Review</button>
+        </div>
+        <div aria-labelledby="sourceTab" id="source" role="tabpanel" tabindex="-1">
+          <div id="empty">
+            <svg aria-hidden="true" fill="none" height="28" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 28 28" width="28">
+              <path d="m8 8-6 6 6 6m12-12 6 6-6 6M16.5 4l-5 20" />
+            </svg>
+            <strong id="prompt">Choose a frame or instance</strong>
+            <span>Generate React code with shared components and theme tokens.</span>
+          </div>
+          <pre hidden id="code"></pre>
+        </div>
+        <div aria-labelledby="tokensTab" hidden id="tokens" role="tabpanel" tabindex="-1"></div>
+        <div aria-labelledby="reviewTab" hidden id="review" role="tabpanel" tabindex="-1"></div>
+        <div class="row">
+          <span id="filename"></span>
+          <fig-button disabled id="copy">Copy TSX</fig-button>
+          <fig-button disabled id="download">Download</fig-button>
+        </div>
+      </fig-content>
+      <fig-footer>
+        <span aria-live="polite" id="status" role="status"></span>
+        <fig-button disabled id="generate" type="submit">Generate TSX</fig-button>
+      </fig-footer>
+    </div>
+    <script>
+      // Figma Desktop development manifests don't inject PropsKit.
+      for (const host of document.querySelectorAll("fig-input-text, fig-button")) {
+        if (customElements.get(host.localName)) continue;
+        const control = document.createElement(host.localName === "fig-button" ? "button" : "input");
+        for (const attr of host.attributes) control.setAttribute(attr.name, attr.value);
+        control.textContent = host.textContent;
+        host.replaceWith(control);
+      }
+
+      const get = (id) => document.getElementById(id);
+      const send = (pluginMessage) => parent.postMessage({ pluginMessage }, "*");
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      const name = () => String(get("name").value || "").trim();
+      const valid = (value) => /^[A-Z][A-Za-z0-9_]{0,79}$/.test(value);
+      let selected = 0;
+      let pending = false;
+      let output;
+
+      function showTab(tab) {
+        for (const item of tabs) {
+          item.tabIndex = item === tab ? 0 : -1;
+          item.setAttribute("aria-selected", String(item === tab));
+          const panel = get(item.getAttribute("aria-controls"));
+          panel.hidden = item !== tab;
+          panel.tabIndex = item === tab ? 0 : -1;
+        }
+      }
+      tabs.forEach((tab, index) => {
+        tab.onclick = () => showTab(tab);
+        tab.onkeydown = (event) => {
+          const shift = { ArrowLeft: -1, ArrowRight: 1, End: tabs.length - 1 - index, Home: -index };
+          if (!(event.key in shift)) return;
+          event.preventDefault();
+          const next = tabs[(index + shift[event.key] + tabs.length) % tabs.length];
+          showTab(next);
+          next.focus();
+        };
+      });
+
+      function status(message, error = false) {
+        get("status").textContent = message;
+        get("status").classList.toggle("error", error);
+      }
+      function disable(id, disabled) {
+        get(id).disabled = disabled;
+        get(id).toggleAttribute("disabled", disabled);
+      }
+      function validation() {
+        if (selected < 1 || selected > 50) return "Select 1–50 layers on the canvas.";
+        if (name().length > 80) return "Use a name of 80 characters or less.";
+        if (!valid(name())) return "Start with a capital letter and use only letters, digits or underscores.";
+        return "";
+      }
+      function controls() {
+        disable("generate", pending || !!validation());
+        disable("name", pending);
+        disable("copy", !output);
+        disable("download", !output);
+        get("name").setAttribute("aria-invalid", String(!valid(name())));
+        get("filename").textContent = output ? `${output.name}.tsx` : "";
+        get("empty").hidden = !!output;
+        get("code").hidden = !output;
+      }
+      function add(parent, tag, text, className = "") {
+        const node = document.createElement(tag);
+        node.className = className;
+        node.textContent = text;
+        parent.appendChild(node);
+        return node;
+      }
+      function reset() {
+        pending = false;
+        output = null;
+        get("code").textContent = "";
+        get("tokensTab").textContent = "Tokens";
+        get("reviewTab").textContent = "Review";
+        get("tokens").replaceChildren();
+        get("review").replaceChildren();
+        add(get("tokens"), "div", "Generate TSX to inspect variables and resolved values.", "entry");
+        add(get("review"), "div", "Generate TSX to see shared components and unresolved mappings.", "entry");
+        get("prompt").textContent = selected ? "Your TSX will appear here" : "Choose a frame or instance";
+        status(validation() || "Ready · Up to 500 layers including children", selected > 50 || !valid(name()));
+        controls();
+      }
+      function preview(message) {
+        pending = false;
+        output = message;
+        const { code, warnings, tokens, components, count } = message;
+        get("code").textContent = code;
+        get("tokensTab").textContent = `Tokens · ${tokens.length}`;
+        get("reviewTab").textContent = `Review · ${warnings.length}`;
+        get("tokens").replaceChildren();
+        get("review").replaceChildren();
+        if (!tokens.length) add(get("tokens"), "div", "No bound variables found.", "entry");
+        for (const token of tokens) {
+          const item = add(get("tokens"), "div", "", "entry");
+          add(item, "strong", token.name);
+          add(item, "code", token.css || "No CSS mapping");
+          add(item, "div", [token.mode, token.value].filter(Boolean).join(" · "), "hint");
+        }
+        const summary = add(get("review"), "div", "", "entry");
+        add(summary, "strong", "Shared components");
+        add(summary, "code", components.join(", ") || "None");
+        for (const note of warnings) add(get("review"), "div", note, "entry");
+        if (!warnings.length) add(get("review"), "div", "No mapping warnings. Check the rendered result in your app.", "entry");
+        status(`${count} layers · ${components.length} components · ${warnings.length} to review`);
+        controls();
+        showTab(get("sourceTab"));
+        get("source").scrollTop = get("source").scrollLeft = 0;
+      }
+      function generate() {
+        if (pending || validation()) return;
+        reset();
+        pending = true;
+        controls();
+        status("Reading selection…");
+        send({ name: name(), type: "generate" });
+      }
+      get("name").oninput = get("name").onchange = () => {
+        if (!pending && output?.name !== name()) reset();
+      };
+      get("name").onkeydown = (event) => {
+        if (event.key === "Enter" && !event.isComposing) generate();
+      };
+      get("generate").onclick = generate;
+      get("copy").onclick = async () => {
+        if (!output) return;
+        const current = output;
+        try {
+          await navigator.clipboard.writeText(current.code);
+          if (current === output) status("Copied TSX");
+        } catch {
+          if (current !== output) return;
+          showTab(get("sourceTab"));
+          const range = document.createRange();
+          range.selectNodeContents(get("code"));
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          status("Press ⌘C or Ctrl+C to copy the selected code.");
+          try {
+            if (document.execCommand?.("copy")) status("Copied TSX");
+          } catch {
+            // Sandboxed frames can block both clipboard APIs. Leave the text selected.
+          }
+        }
+      };
+      get("download").onclick = () => {
+        if (!output) return;
+        try {
+          const file = new Blob([output.code], { type: "text/plain;charset=utf-8" });
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(file);
+          link.download = `${output.name}.tsx`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        } catch {
+          status("Could not save this file. Use Copy TSX instead.", true);
+        }
+      };
+      window.onmessage = (event) => {
+        if (event.source && event.source !== parent) return;
+        const message = event.data?.pluginMessage;
+        if (!message) return;
+        if (message.type === "selection") {
+          selected = message.count;
+          get("selection").textContent = selected ? message.label : "No selection";
+          get("selection").title = get("selection").textContent;
+          get("version").textContent = `@mystudio/ui ${message.version}`;
+          reset();
+          return;
+        }
+        if (!pending) return;
+        if (message.type === "progress") status(`Reading ${message.count} layers…`);
+        if (message.type === "error") {
+          reset();
+          status(message.message, true);
+        }
+        if (message.type === "result") preview(message);
+      };
+      showTab(get("sourceTab"));
+      reset();
+      send({ type: "ready" });
+    </script>
+  </body>
+</html>

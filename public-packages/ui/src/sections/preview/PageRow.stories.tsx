@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { StoryGallery } from "../../__mocks__/StoryGallery";
+import { SectionStoryGallery } from "../../__mocks__/SectionStoryGallery";
 import { PageRow } from "./PageRow";
 
 const intro = (
@@ -25,11 +25,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Contained: Story = {};
-export const Reading: Story = {
+const Contained: Story = {};
+const Reading: Story = {
   args: { slots: [details], surface: "muted", width: "reading" },
 };
-export const PinnedSplit: Story = {
+const PinnedSplit: Story = {
   args: {
     gap: "roomy",
     leftPercent: 35,
@@ -45,7 +45,7 @@ export const PinnedSplit: Story = {
   },
 };
 
-export const OversizedRightColumn: Story = {
+const OversizedRightColumn: Story = {
   args: {
     leftPercent: 65,
     pinnedIndex: 1,
@@ -61,7 +61,7 @@ export const OversizedRightColumn: Story = {
   },
 };
 
-export const VideoWithReadingColumn: Story = {
+const VideoWithReadingColumn: Story = {
   args: {
     backgroundMotion: {
       crop: "cover",
@@ -88,7 +88,7 @@ export const VideoWithReadingColumn: Story = {
   },
 };
 
-export const VideoWithSplitColumns: Story = {
+const VideoWithSplitColumns: Story = {
   args: {
     ...VideoWithReadingColumn.args,
     leftPercent: 35,
@@ -104,17 +104,12 @@ export const VideoWithSplitColumns: Story = {
 };
 
 export const AllVariants: Story = {
-  render: () => (
-    <StoryGallery
-      stories={{
-        Contained,
-        default: meta,
-        OversizedRightColumn,
-        PinnedSplit,
-        Reading,
-        VideoWithReadingColumn,
-        VideoWithSplitColumns,
-      }}
-    />
-  ),
+  ...SectionStoryGallery(meta, [
+    ["Contained", Contained],
+    ["Reading", Reading],
+    ["Pinned Split", PinnedSplit],
+    ["Oversized Right Column", OversizedRightColumn],
+    ["Video With Reading Column", VideoWithReadingColumn],
+    ["Video With Split Columns", VideoWithSplitColumns],
+  ]),
 };

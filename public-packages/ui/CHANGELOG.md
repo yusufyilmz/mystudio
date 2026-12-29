@@ -1,5 +1,11 @@
 # @mystudio/ui
 
+## 6.2.1
+
+### Patch Changes
+
+- 0084644: Improve Royal Indigo Light footer contrast and keep the compact profile menu trigger and avatar at consistent sizes when text scaling changes.
+
 ## 6.2.0
 
 ### Minor Changes

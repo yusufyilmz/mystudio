@@ -1,5 +1,17 @@
 # @mystudio/ui
 
+## 7.1.0
+
+### Minor Changes
+
+- 0c1e762: Align Card borders, heading spacing, body typography, glass and gradient treatments with the design library.
+  
+  Use `<Card type="glass" />` for a flat blur and `<Card type="liquid-glass" />` for the lens. Switch slotted cards and cards that previously repeated `surface="glass"` to `type="liquid-glass"` to keep the lens.
+
+### Patch Changes
+
+- df957eb: Add `--json` and `--ai` output shortcuts to Devtools and use the shorter flags in shared agent guidance. Use `--pretty` for the workspace check scripts.
+
 ## 7.0.0
 
 ### Major Changes

@@ -1,7 +1,11 @@
+import { resolve } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
+import { componentRecipes } from "./component-recipes.ts";
 import { type DesignLayer, generate, type Library } from "./generate.ts";
 
+const recipes = componentRecipes(resolve(import.meta.dirname, "../../../../ui"));
 const library: Library = {
   Badge: {
     ids: ["199:2260"],
@@ -21,12 +25,27 @@ const library: Library = {
       startIcon: "node",
       variant: ["primary", "outline", "glass"],
     },
+    recipe: recipes.Button,
     required: [],
   },
   Card: {
     ids: [],
     path: "@mystudio/ui/card",
-    props: { children: "node", title: "node", type: ["glass", "outline"] },
+    props: {
+      borderAccent: ["top"],
+      borderEffect: ["beam"],
+      children: "node",
+      effect: ["aurora"],
+      gradient: ["accent-glow"],
+      hoverEffect: ["spotlight"],
+      layout: ["custom", "plain", "stack"],
+      lighting: ["edge"],
+      pattern: ["dots"],
+      surface: ["glass", "frosted"],
+      title: "node",
+      type: ["glass", "liquid-glass", "outline"],
+    },
+    recipe: recipes.Card,
     required: [],
   },
   Example: {
@@ -58,6 +77,38 @@ const button = layer("MyDevStudio / Button", {
 const render = (...nodes: DesignLayer[]) => generate(nodes, library, "Checkout");
 
 describe("Figma TSX", () => {
+  it("matches reviewed file and variant IDs before names and ignores foreign IDs", () => {
+    const fileKey = "FictionalLibrary";
+    const reviewed = {
+      ...library,
+      Button: { ...library.Button!, mappings: { [fileKey]: ["2:7"] } },
+    };
+    const renamed = {
+      ...layer("Badge", { Label: "Confirm" }),
+      masterFileKey: fileKey,
+      masterId: "2:4",
+      masterVariantId: "2:7",
+    };
+    expect(generate([renamed], reviewed, "Choice").code).toContain("<Button");
+    expect(generate([{ ...renamed, masterFileKey: "Foreign" }], reviewed, "Choice").code).toContain(
+      "<Badge",
+    );
+  });
+
+  it("generates identical code for equivalent prop and CSS input order", () => {
+    const wrapper = {
+      ...layer("", {}, [button]),
+      style: { backgroundColor: "var(--card)", gap: "var(--spacing-md)" },
+      type: "FRAME",
+    };
+    const reversed = {
+      ...wrapper,
+      children: [{ ...button, props: Object.fromEntries(Object.entries(button.props).reverse()) }],
+      style: { backgroundColor: "var(--card)", gap: "var(--spacing-md)" },
+    };
+    expect(render(wrapper).code).toBe(render(reversed).code);
+  });
+
   it("uses the master and typed public prop values, escapes labels and deduplicates imports", () => {
     const result = render(button, button);
     expect(result.code.match(/from "@mystudio\/ui\/button"/g)).toHaveLength(1);
@@ -93,6 +144,79 @@ describe("Figma TSX", () => {
     expect(code).toContain('placeholder="Note"');
     expect(code).toContain(" textarea");
     expect(code).not.toContain('type="textarea"');
+  });
+  it.each(["glass", "liquid-glass"])(
+    "omits the built-in %s surface in every Card layout",
+    (type) => {
+      for (const layout of ["custom", "plain", "stack"]) {
+        const card = (material: string) =>
+          layer("Card", { Layout: layout, Type: type }, [
+            { ...layer("Surface", { Material: material }), name: "Surface" },
+          ]);
+        const implicit = render(card("Glass")).code;
+        expect(implicit).toContain(`layout="${layout}"`);
+        expect(implicit).toContain(`type="${type}"`);
+        expect(implicit).not.toContain("surface=");
+        expect(render(card("Frosted")).code).toContain('surface="frosted"');
+        const glass = card("Glass");
+        expect(render({ ...glass, props: { ...glass.props, Surface: "Frosted" } }).code).toContain(
+          'surface="frosted"',
+        );
+      }
+    },
+  );
+  it("uses named nested effect properties regardless of property order and warns on unsupported values", () => {
+    const layers = [
+      ["Surface", "Material", "Frosted", "surface", "frosted"],
+      ["Background effect", "effect", "Aurora", "effect", "aurora"],
+      ["Border effect", "Effect", "Shimmer sweep", "borderEffect", "beam"],
+      ["Lighting", "Lighting", "Edge glow", "lighting", "edge"],
+      ["Gradient", "Gradient", "Accent glow", "gradient", "accent-glow"],
+      ["Pattern", "Pattern", "Dots", "pattern", "dots"],
+      ["Border accent", "borderAccent", "Top", "borderAccent", "top"],
+      ["Hover spotlight", "hoverEffect", "Spotlight", "hoverEffect", "spotlight"],
+    ];
+    const effects = layers.map(([name, key, value]) => ({
+      ...layer("Effect", { "Unrelated#1:0": "Wrong", [`${key}#42:3`]: value! }),
+      name: name === "Border effect" ? "Effect" : name!,
+      slot: name === "Border effect" ? "Border effect#7:1" : undefined,
+    }));
+    const card = render(layer("Card", {}, effects));
+    for (const [, , , prop, value] of layers) expect(card.code).toContain(`${prop}="${value}"`);
+    const reversed = effects.map((effect) => ({
+      ...effect,
+      props: Object.fromEntries(Object.entries(effect.props).reverse()),
+    }));
+    expect(render(layer("Card", {}, reversed))).toEqual(card);
+    expect(card.warnings).toEqual([]);
+    const buttonResult = render(
+      layer(
+        "Button",
+        {},
+        [layer("Button decoration", { "Decoration#9:1": "Aurora", Other: "Luminous" })].map(
+          (effect) => ({ ...effect, slot: "Decoration" }),
+        ),
+      ),
+    );
+    expect(buttonResult.code).toContain('effect="aurora"');
+    const unsupported = render(
+      layer("Card", {}, [
+        { ...layer("Lighting", { Lighting: "Unknown", Other: "Edge glow" }), name: "Lighting" },
+      ]),
+    );
+    expect(unsupported.code).not.toContain("lighting=");
+    expect(unsupported.warnings.join(" ")).toContain("Unknown");
+  });
+  it("keeps a foreign or unverified component ID from changing Input props", () => {
+    for (const masterFileKey of ["ForeignFile", undefined]) {
+      const ordinary = { ...layer("Input"), masterFileKey, masterId: "199:2244" };
+      expect(render(ordinary).code).toContain("<Input />");
+      expect(render({ ...ordinary, props: { Type: "Textarea" } }).code).toContain(
+        "<Input textarea />",
+      );
+    }
+    expect(render(layer("Forms / Multiline Input")).code).toContain("<Input textarea />");
+    expect(render(layer("Forms / Textarea")).code).toContain("<Input textarea />");
   });
   it("leaves required data typed for the caller and rejects unrecognized props", () => {
     const result = render(
@@ -152,6 +276,31 @@ describe("Figma TSX", () => {
     );
     expect(result.code).toContain('NonNullable<ComponentProps<typeof Button>["aria-label"]>');
     expect(result.code).not.toContain("Invisible");
+  });
+  it("keeps a custom Card slot and handles a trailing Input icon without drawing raw paths", () => {
+    const example = generate(
+      [
+        layer("Card", { Body: "Details" }, [button]),
+        layer("Input", {}, [
+          { ...layer("Icon / Missing", {}, [layer("Vector")]), slot: "Trailing icon" },
+        ]),
+      ],
+      {
+        ...library,
+        Input: {
+          ids: [],
+          path: "@mystudio/ui/input",
+          props: { icon: "node", iconPosition: ["start", "end"] },
+          required: [],
+        },
+      },
+      "Demo",
+    );
+    expect(example.code).toContain('{"Details"}');
+    expect(example.code).toContain("<Button");
+    expect(example.code).toContain('iconPosition="end"');
+    expect(example.code).toContain("icon={props.slot1}");
+    expect(example.code).not.toContain("<div");
   });
   it("handles unknown icons and never injects hostile component names", () => {
     const result = render(

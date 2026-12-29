@@ -33,6 +33,12 @@ function app() {
 }
 
 describe("skills install", () => {
+  it("rejects the retired save-tokens skill without writing files", async () => {
+    const f = app();
+    expect((await f.install("save-tokens")).status).toBe(1);
+    expect(f.exists(".agents")).toBe(false);
+  });
+
   it("installs manage-skills on its own without pulling in authoring skills", async () => {
     const f = app();
     const result = await f.install("manage-skills");
@@ -89,7 +95,7 @@ describe("skills install", () => {
 
   it("does not reactivate disabled dependencies when updating linked skills", async () => {
     const f = app();
-    expect((await f.install("save-tokens")).status).toBe(0);
+    expect((await f.install("compact-context")).status).toBe(0);
     const disabled = ".agents/skills/create-skill/SKILL.md";
     fs.renameSync(join(f.root, disabled), join(f.root, `${disabled}.devtools-disabled`));
     const result = await f.install("--update");
@@ -194,14 +200,12 @@ describe("skills install", () => {
 
   it("also installs the skills a named skill links to", async () => {
     const f = app();
-    const result = await f.install("save-tokens");
+    const result = await f.install("compact-context");
     expect(result.status).toBe(0);
     expect(result.stdout).toContain("Also installing");
     expect(fs.readdirSync(join(f.root, ".agents/skills")).sort()).toEqual([
       "compact-context",
       "create-skill",
-      "repository-lookup",
-      "save-tokens",
     ]);
   });
 

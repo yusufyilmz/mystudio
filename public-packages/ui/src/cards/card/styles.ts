@@ -1,22 +1,27 @@
 import { cva, type VariantProps } from "class-variance-authority";
 
 export const cardVariants = cva(
-  "relative flex min-w-0 flex-col rounded-xl border text-card-foreground motion-safe:transition-[background-color,box-shadow,border-color,filter,translate,scale,transform] motion-safe:duration-[calc(var(--transition-fast)*var(--motion-scale,1))]",
+  "relative flex min-w-0 flex-col rounded-xl text-card-foreground motion-safe:transition-[background-color,box-shadow,border-color,filter,translate,scale,transform] motion-safe:duration-[calc(var(--transition-fast)*var(--motion-scale,1))]",
   {
-    defaultVariants: { layout: "stack", type: "default" },
+    defaultVariants: { layout: "stack", stroke: "all", type: "default" },
     variants: {
       layout: {
         custom: "gap-0 p-0",
         plain: "gap-s border-transparent bg-transparent p-0",
         stack: "gap-md p-md",
       },
+      stroke: {
+        all: "border",
+        none: "",
+        top: "border-t-[length:var(--border-width,1px)]",
+      },
       type: {
         default: "border-border/75 bg-card shadow-md",
         elevated: "border-border/75 bg-card shadow-lg",
         ghost: "border-transparent bg-transparent shadow-none",
         glass: "shadow-lg",
-        gradient:
-          "border-border/75 bg-linear-to-br from-primary/35 via-card to-accent/40 shadow-md",
+        gradient: "border-border/75 bg-card card-gradient shadow-md",
+        "liquid-glass": "shadow-lg",
         outline: "border-border bg-transparent shadow-md",
         subtle: "border-border/50 bg-muted shadow-md",
       },

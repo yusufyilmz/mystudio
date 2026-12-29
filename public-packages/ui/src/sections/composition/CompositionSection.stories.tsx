@@ -24,7 +24,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultExample: Story = {};
+const Default: Story = {};
 
 const items = [
   { body: "Fold and sew a notebook.", icon: "palette", meta: "€45", title: "Bookbinding" },
@@ -161,9 +161,9 @@ const InContext: Story = {
   ),
 };
 
-export const Default: Story = {
+export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", DefaultExample],
+    ["AllVariants", Default],
     ...listVariants,
     ["Questions", Questions],
     ["Gallery", Gallery],

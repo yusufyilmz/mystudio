@@ -37,7 +37,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultExample: Story = {};
+const Default: Story = {};
 
 const TemplateGallery: Story = {
   args: {
@@ -49,9 +49,9 @@ const TemplateGallery: Story = {
   },
 };
 
-export const Default: Story = {
+export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", DefaultExample],
+    ["AllVariants", Default],
     ["Template Gallery", TemplateGallery],
   ]),
   name: "All variants",

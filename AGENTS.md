@@ -49,9 +49,12 @@ Use the pins in `.nvmrc` and the root `packageManager`. Align workflow pins with
 
 1. Run `pwd`, `git rev-parse --show-toplevel` and `git status --short`. Read files before editing, preserve staged and unstaged work, and compare before copying between checkouts.
 2. Read the `AGENTS.md` of the app or package you edit: [devstudio](apps/devstudio/AGENTS.md) or [devportfolio](apps/devportfolio/AGENTS.md). Then read the relevant [skills](#skill-map). For a known file, go directly to the needed heading, prerequisites and source lines.
-3. For discovery, use lookup before `grep`, `rg` or `find` across `apps`, `packages` or `public-packages`. Start with `pnpm --silent lookup --ai "Button" --package @mystudio/ui --limit 1 --max-tokens 1000`. Replace the query and omit the package if unknown. Search exact export names, check every plausible owner against source and pass a result ID as the next query for details. See [lookup](.agents/skills/repository-lookup/SKILL.md) for cursors and budgets.
-4. Use `--ai` for Devtools output read by agents and `--json` when a script parses the result. Use `--` before options meant for the underlying tool.
-5. Keep reads of large catalogs and `DESIGN.md` bounded. For a skill symlink error, run `rg -n --glob SKILL.md "<keyword>" .agents/skills`. Check `git status` again before debugging failing tests, especially when shared UI has local edits.
+3. Check `docs/plans` for a relevant plan and `.agents/handoffs` for a prior handoff. Verify the assumptions your change depends on. For code changes, read the related tests first.
+4. For discovery, use lookup before `grep`, `rg` or `find` across `apps`, `packages` or `public-packages`. Start with `pnpm --silent lookup --ai "Button" --package @mystudio/ui --limit 1 --max-tokens 1000`. Replace the query and omit the package if unknown. Search exact export names, check every plausible owner against source and pass a result ID as the next query for details. See [lookup](.agents/skills/repository-lookup/SKILL.md) for cursors and budgets.
+5. Use `--ai` for Devtools output read by agents and `--json` when a script parses the result. Use `--` before options meant for the underlying tool.
+6. Limit searches to the question at hand and read only relevant sections of large files, including catalogs and `DESIGN.md`. For a skill symlink error, run `rg -n --glob SKILL.md "<keyword>" .agents/skills`. Check `git status` again before debugging failing tests, especially when shared UI has local edits.
+7. During long sessions, batch independent reads, inspect focused diffs and target exact Notion cards or Figma nodes. Log verbose checks to temporary files, preserve exit codes and report failures and skipped checks. If two fixes fail, revisit the cause before trying again.
+8. When switching sessions, save a [handoff](.agents/skills/compact-context/SKILL.md#mode-1-conversation-handoff) and give the user a short resume prompt.
 
 <!-- mystudio:agents.md:end id=session-start -->
 
@@ -73,7 +76,7 @@ For a first run, use `pnpm dev:setup --ai` to create the app's local environment
 - `pnpm build:devstudio` — Build MyStudio for production
 - `pnpm check` — Check staged changes without writing
 - `pnpm check:agents` — Check AGENTS.md without writing
-- `pnpm check:design` — Check the DESIGN.md values without writing
+- `pnpm check:design` — Check DESIGN.md and the theme reference without writing
 - `pnpm check:health` — Run maintenance checks and save the report
 - `pnpm check:security:scan` — Scan local files for secrets and unsafe settings. Add `--extended --osv-offline` for the installed security tools
 - `pnpm dev:both` — Start Studio and MyDevPortfolio together
@@ -83,7 +86,7 @@ For a first run, use `pnpm dev:setup --ai` to create the app's local environment
 - `pnpm generate:agents-md` — Regenerate this guide after changing its inputs
 - `pnpm generate:artifacts` — Regenerate package exports, catalogs and this guide
 - `pnpm generate:catalogs` — Regenerate package catalogs
-- `pnpm generate:design-md` — Refill the DESIGN.md values from the CSS
+- `pnpm generate:design-md` — Refresh DESIGN.md and the theme reference from UI sources
 - `pnpm generate:exports` — Refill the UI and services exports from their folders
 - `pnpm lookup` — Add a query to search all repository references
 - `pnpm skills:update` — Refresh installed shared skills. For inventory, audits, updates and toggles, use [manage-skills](public-packages/devtools/agents/skills/shared/manage-skills/SKILL.md)
@@ -122,6 +125,8 @@ To run the tests that import a source file, use `pnpm exec vitest related <file>
 
 Choose the row that matches the task. Follow linked skills in order and open only the relevant references. If no skill matches, use the manifest, catalog and nearest implementation.
 
+Before coding from Figma, follow the [CLI workflow](.agents/skills/design-implementation/workflows/build-from-figma.md#inspect-and-generate). Inspect the node with `pnpm exec devtools --ai figma inspect` and review `figma tsx --explain` for the same revision.
+
 ### Process Skills
 
 When the Superpowers skills are installed, use `brainstorming` for open design choices, `test-driven-development` before behavior changes and `verification-before-completion` before completion claims. Repository rules take precedence. See [optional skills](.agents/README.md#optional-user-installed-skills).
@@ -131,7 +136,6 @@ When the Superpowers skills are installed, use `brainstorming` for open design c
 | When you need to… | Skill |
 | --- | --- |
 | Find a symbol, guide or design rule | [repository-lookup](.agents/skills/repository-lookup/SKILL.md) |
-| Keep a long task or session cheap | [save-tokens](.agents/skills/save-tokens/SKILL.md) |
 | Decide where a change belongs | [repo-architecture](.agents/skills/repo-architecture/SKILL.md) |
 | Set up the workspace or fix CI | [repo-workflow](.agents/skills/repo-workflow/SKILL.md) |
 | Scope a product change and check business rules | [repo-product-direction](.agents/skills/repo-product-direction/SKILL.md) → [repo-business](.agents/skills/repo-business/SKILL.md) |
@@ -254,6 +258,7 @@ Use the [workflow index](docs/README.md#current-studio-workflows) to locate a ma
 - [Easy builder: later steps and background](docs/plans/2026-12-24-easy-builder-later.md) — Read this only when you start Step 6 or later, or need the reason behind a choice.
 - [Studio page structure plan](docs/plans/2026-12-26-page-structure.md) — Goal: Moving around Studio no longer reloads the page, and likely next pages load ahead.
 - [DevStudio and DevPortfolio page alignment plan](docs/plans/2026-12-29-app-page-alignment.md) — Goal — Use the same header and footer on every platform page and keep only Next.js entries and metadata in both apps’ src/app trees.
+- [Figma CLI for coding agents plan](docs/plans/2026-12-29-figma-agent-cli.md) — Goal — An agent can inspect a Figma frame, generate reviewable React TSX, audit a library and preview layout or naming changes from the terminal.
 - [DTCG verification links](docs/plans/2026-12-29-ui-dtcg.md) — The DTCG adoption plan and its evidence moved to Notion.
 - [Shared UI theme audit plan](docs/plans/ui-theme-audit-plan.md) — Goal — A developer can choose an effect or motion setting once, see it work on the page and in previews, and tell which Figma variable controls the result.
 - [Reference records](docs/reference/README.md) — Ownership, routing and access decisions for package integration and publishing.

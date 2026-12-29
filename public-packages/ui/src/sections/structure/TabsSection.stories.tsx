@@ -33,7 +33,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultExample: Story = {
+const Default: Story = {
   play: async ({ canvas, userEvent }) => {
     const overview = canvas.getByRole("tab", { name: "Overview" });
     await userEvent.click(overview);
@@ -52,9 +52,9 @@ const PreselectedResult: Story = {
   args: { defaultSelectedItemId: "result" },
 };
 
-export const Default: Story = {
+export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", DefaultExample],
+    ["AllVariants", Default],
     ["Preselected Result", PreselectedResult],
   ]),
   name: "All variants",

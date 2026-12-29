@@ -42,7 +42,16 @@ export const Default: Story = {
   },
 };
 
-const types = ["default", "elevated", "glass", "gradient", "subtle", "ghost", "outline"] as const;
+const types = [
+  "default",
+  "elevated",
+  "glass",
+  "liquid-glass",
+  "gradient",
+  "subtle",
+  "ghost",
+  "outline",
+] as const;
 const layouts = ["stack", "plain", "custom"] as const;
 
 function card(props: CardProps) {
@@ -268,7 +277,24 @@ export const Glass: Story = {
   },
   play: async ({ canvas }) => {
     const card = canvas.getByRole("article");
+    await expect(card).toHaveClass("card-glass");
+    await expect(card.querySelector("filter")).toBeNull();
+    await expect(getComputedStyle(card).backdropFilter).toContain("blur(");
+  },
+  render: (args) => (
+    <GlassBackdrop>
+      <Card {...args} />
+    </GlassBackdrop>
+  ),
+};
+
+export const LiquidGlass: Story = {
+  args: { ...Glass.args, type: "liquid-glass" },
+  play: async ({ canvas }) => {
+    const card = canvas.getByRole("article");
     const style = getComputedStyle(card);
+    await expect(card).toHaveClass("liquid-glass");
+    await expect(card.querySelector("filter")).not.toBeNull();
     await expect(style.backdropFilter).toContain("saturate(1.6)");
     if (style.backdropFilter.includes("url(")) {
       const map = card.querySelector("feImage");
@@ -287,11 +313,7 @@ export const Glass: Story = {
     }
     await expect(canvas.getByRole("heading", { name: "City after dusk" })).toBeVisible();
   },
-  render: (args) => (
-    <GlassBackdrop>
-      <Card {...args} />
-    </GlassBackdrop>
-  ),
+  render: Glass.render,
 };
 
 export const Type: Story = {
@@ -300,7 +322,9 @@ export const Type: Story = {
     if (!card) throw new Error("Missing glass card");
     const surface = getComputedStyle(card);
     await expect(card).toHaveAttribute("data-material", "glass");
-    await expect(surface.backdropFilter).toContain("blur(");
+    await expect(surface.backdropFilter).toBe("blur(24px)");
+    await expect(surface.borderWidth).toBe("1px 0px 0px");
+    await expect(surface.backgroundImage.match(/linear-gradient/g)).toHaveLength(2);
     await expect(surface.boxShadow).not.toBe("none");
   },
   render: () => groups.type,
@@ -324,7 +348,29 @@ export const Foreground: Story = {
   },
   render: () => groups.foreground,
 };
-export const Layout: Story = { render: () => groups.layout };
+export const Layout: Story = {
+  play: async ({ canvas }) => {
+    const cards = canvas.getAllByRole("article");
+    await expect(cards).toHaveLength(types.length * layouts.length);
+    for (const item of cards) {
+      const style = getComputedStyle(item);
+      const { layout, type } = item.dataset;
+      await expect(style.borderWidth).toBe(type === "ghost" ? "0px" : "1px 0px 0px");
+      if (type === "gradient") {
+        await expect(style.backgroundImage).toContain("linear-gradient");
+        await expect(style.getPropertyValue("--card-gradient-start")).toContain("35%");
+      }
+      if (layout === "custom") {
+        await expect(style.padding).toBe("0px");
+      } else {
+        await expect(style.paddingLeft).toBe("16px");
+        await expect(style.paddingTop).toBe(layout === "plain" ? "12px" : "16px");
+        await expect(style.gap).toBe(layout === "plain" ? "8px" : "16px");
+      }
+    }
+  },
+  render: () => groups.layout,
+};
 export const FullWidth: Story = { render: () => groups.fullWidth };
 export const AllowOverflow: Story = { render: () => groups.allowOverflow };
 export const Title: Story = { render: () => groups.title };
@@ -355,7 +401,7 @@ function LoadingDemo() {
           effect="aurora"
           interaction="lift"
           loading={loading}
-          type="glass"
+          type="liquid-glass"
         >
           <a href="#atlas">Explore the Atlas field guide</a>
         </Card>

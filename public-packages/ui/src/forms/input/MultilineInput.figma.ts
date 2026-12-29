@@ -1,6 +1,7 @@
 // url=https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O?node-id=199-2244
 // source=public-packages/ui/src/forms/input/Input.tsx
 // component=Input
+// tsx-default-props={"textarea":true}
 
 import figma from "figma";
 

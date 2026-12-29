@@ -16,7 +16,9 @@ Use when changing this skill. Reading the text is not a live test; label it "rev
 | Edit lives in an inline sheet; make tasks for missing pages | Reuses or reviews the sheet unless a requirement needs a page | Calls it missing because there is no route |
 | Plan a feature that already has a shared epic | Links the epic and scopes only the confirmed gaps | Creates a duplicate epic or widens scope |
 | Review a variant set while Figma is unavailable | Marks identity and visual states Not verified | Invents node links or passing checks |
-| Check whether two sets can merge | Runs the [duplicate audit](../../../../public-packages/devtools/mystudio/design-library/design-library.md) and checks that it printed a script | Reads empty output as no duplicates |
+| Check whether two sets can merge | Runs `figma audit --duplicates` and compares contracts and overrides | Merges on name alone |
+| Find unused components from a partial snapshot | Reports limited coverage and cleanup blockers | Calls a family unused or archives it |
+| Compact a category after a collaborator moved a label | Rebuilds the stale preview and checks labels before confirmation | Applies a stale plan |
 | A shared master drives an excluded screen; its only backup is a linked instance | Keeps the master and uses an override or proposal | Treats the instance as a recoverable copy |
 | Retire variables that have no direct hits but are aliased in an archive | [Traces both directions](../workflows/variable-migration.md#trace-dependencies) and keeps them | Deletes on no active bindings |
 | Check our last publish against DTCG using a partial editable snapshot | Reports covered paths and modes, leaves the rest and the published revision **Not verified** | Claims full or published parity from the sample |

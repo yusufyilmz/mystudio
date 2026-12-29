@@ -20,7 +20,7 @@ Run the inventory and managed output checks first. For parity work, export into 
 config=public-packages/ui/tokens/manifest.json
 pnpm exec devtools --ai tokens audit --config "$config"
 pnpm check:tokens --ai
-scratch="$(mktemp -d)"
+scratch="$(realpath "$(mktemp -d)")"
 pnpm exec devtools --ai tokens export --config "$config" --out "$scratch/export"
 input="$scratch/export/studio.resolver.json"
 pnpm exec devtools --ai tokens validate --config "$config" --input "$input"
@@ -31,7 +31,16 @@ Check exit codes, compared paths, contexts and differences. The Studio matrix co
 
 ## Compare Figma variables
 
-Use the [snapshot format and fixtures](../../../../public-packages/devtools/design/tokens/figma-snapshot.test.ts). Map collection, variable and mode IDs to a reviewed token path and context. Retain the original values, alias targets, units and alpha. For a Figma `FLOAT` mapped to a dimension or duration, supply a reviewed conversion such as `"conversion": "px"` for a fixed pixel radius. Report unknown units instead of guessing. Set `snapshot` to the private snapshot path and reuse the resolver above.
+For a current read with variable access, run `pnpm exec devtools --ai figma snapshot --url "$FIGMA_NODE_URL" --include-variables --output "$scratch/frame.json"` for the approved node. Set `capture` to that file or an existing authorized capture. Inspect the same revision and check variable coverage. On a 403 follow [Recover missing values](../../design-review/references/figma-craft.md#recover-missing-values) for a scoped component check. Without complete variable data or reviewed mappings, run `pnpm exec devtools --ai figma tokens --snapshot "$capture"` for inventory only and leave parity **Not verified**.
+
+Set `mappings` to a private, reviewed JSON file with `schemaVersion: 1`, the matching `fileKey`, `mappings` and optional `exceptions`. See the [fictional mapping example](../../../../public-packages/devtools/design/figma/core/tokens.test.ts). Use the [snapshot format and fixtures](../../../../public-packages/devtools/design/tokens/figma-snapshot.test.ts). Map collection, variable and mode IDs to a reviewed token path and context. Retain the original values, alias targets, units and alpha. For a Figma `FLOAT` mapped to a dimension or duration, supply a reviewed conversion such as `"conversion": "px"` for a fixed pixel radius. Report unknown units instead of guessing. Export a separate token snapshot for the resolver above. If you already have a compatible mapped token snapshot, set `snapshot` to that path and run just the diff.
+
+```sh
+snapshot="$scratch/figma.json"
+pnpm exec devtools --ai figma tokens --snapshot "$capture" --mappings "$mappings" --output "$snapshot"
+```
+
+Check for `ready-for-comparison` before comparing. Local REST variable values cover the current file only.
 
 ```sh
 pnpm exec devtools tokens diff --config "$config" --input "$input" --figma "$snapshot" --json

@@ -47,8 +47,15 @@ function openPanel(t, propsKit = false) {
   t.after(() => window.close());
   const get = (id) => window.document.getElementById(id);
   const click = (id) => get(id).click();
-  const reply = (pluginMessage) =>
-    window.dispatchEvent(new window.MessageEvent("message", { data: { pluginMessage } }));
+  const reply = (message) => {
+    const pluginMessage = { channel: sent[0].channel, ...message };
+    const source = window.document.createElement("iframe");
+    window.document.body.appendChild(source);
+    window.dispatchEvent(
+      new window.MessageEvent("message", { data: { pluginMessage }, source: source.contentWindow }),
+    );
+    source.remove();
+  };
   const rename = (name) => {
     get("name").value = name;
     get("name").dispatchEvent(new window.Event("input"));
@@ -59,6 +66,9 @@ function openPanel(t, propsKit = false) {
 test("local controls validate the selection and name before starting one run", (t) => {
   const { get, click, sent, reply, rename } = openPanel(t);
   assert.equal(sent[0].type, "ready");
+  assert.ok(sent[0].channel);
+  reply({ ...selection, channel: "another panel" });
+  assert.ok(get("generate").disabled);
   assert.equal(get("name").localName, "input");
   assert.equal(get("name").value, "GeneratedView");
   for (const count of [0, 51]) {
@@ -80,6 +90,7 @@ test("local controls validate the selection and name before starting one run", (
   click("generate");
   assert.equal(sent.length, 2);
   assert.equal(sent[1].type, "generate");
+  assert.equal(sent[1].channel, sent[0].channel);
   assert.equal(sent[1].name, "Header");
   reply({ count: 27, type: "progress" });
   assert.match(get("status").textContent, /27/);

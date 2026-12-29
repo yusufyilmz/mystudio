@@ -32,7 +32,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultExample: Story = {
+const Default: Story = {
   play: async ({ canvas, userEvent }) => {
     const question = canvas.getByText("Do I need to bring materials?", { selector: "summary" });
     await userEvent.click(question);
@@ -45,9 +45,9 @@ const Reversed: Story = {
   args: { section: { ...section, options: { layout: "faq-reversed" } } },
 };
 
-export const Default: Story = {
+export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", DefaultExample],
+    ["AllVariants", Default],
     ["Reversed", Reversed],
   ]),
   name: "All variants",

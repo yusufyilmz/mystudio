@@ -896,11 +896,73 @@ function nameKey(kind, r, name) {
       .join("/")
   );
 }
-function previewNames(m) {
+function componentRenamePath(node, item) {
+  const masters = [];
+  let page;
+  for (let layer = node; layer; layer = layer.parent) {
+    // Keep the standalone manifest compatible with the bundled archive metadata.
+    const marker = layer.getPluginData?.("mystudio-archive-root");
+    if (marker === "true" || marker === `v1:${layer.id}`)
+      throw new Error(`“${layer.name}” is archived. Use an active layer instead.`);
+    if (layer.type === "PAGE") {
+      page = layer;
+      break;
+    }
+    if (
+      layer.removed ||
+      layer.remote ||
+      layer.locked ||
+      layer.visible === false ||
+      layer.type === "INSTANCE" ||
+      (layer !== node && layer.sectionContentsHidden)
+    )
+      throw new Error(
+        `“${layer.name}” is locked, hidden or protected. Select an editable local layer.`,
+      );
+    if (layer.type === "COMPONENT" || layer.type === "COMPONENT_SET") masters.push(layer);
+  }
+  if (
+    !node ||
+    !["COMPONENT", "COMPONENT_SET"].includes(node.type) ||
+    node.name !== item.from ||
+    page?.id !== item.pageId
+  ) {
+    throw new Error("A component changed or moved. Scan again.");
+  }
+  return masters;
+}
+async function checkComponentRename(node, item) {
+  try {
+    const masters = componentRenamePath(node, item);
+    for (const layer of masters) {
+      let status;
+      try {
+        status = await layer.getPublishStatusAsync?.();
+      } catch {
+        // A failed publication lookup leaves status unknown.
+      }
+      if (status === "CURRENT" || status === "CHANGED")
+        return `“${layer.name}” is published. Rename only unpublished components.`;
+      if (status !== "UNPUBLISHED")
+        return `Publication status for “${layer.name}” could not be verified. Preview it again in Figma.`;
+    }
+    const currentMasters = componentRenamePath(node, item);
+    if (
+      currentMasters.length !== masters.length ||
+      currentMasters.some((layer, index) => layer.id !== masters[index].id)
+    )
+      return "A component moved. Scan again.";
+  } catch (error) {
+    return error instanceof Error ? error.message : "The component could not be verified.";
+  }
+}
+async function previewNames(m) {
   renameDraft = null;
   if (!inventory || !Array.isArray(m.ids) || !m.ids.length || m.ids.length > 200)
     throw new Error("Scan first, then narrow the change to 1–200 items.");
-  const { kind, rows } = inventory;
+  const source = inventory;
+  const epoch = operation;
+  const { kind, rows } = source;
   const ids = new Set(m.ids);
   const items = rows.filter((r) => ids.has(r.id));
   if (items.length !== m.ids.length) throw new Error("Results changed. Scan again.");
@@ -912,8 +974,7 @@ function previewNames(m) {
     (m.action === "group" && !dest)
   )
     throw new Error("Enter a folder or text to find.");
-  const rename = [];
-  const existing = new Set(rows.map((r) => nameKey(kind, r, r.name)));
+  const proposals = [];
   for (const r of items) {
     const from = r.name;
     const path = from.split("/");
@@ -929,11 +990,7 @@ function previewNames(m) {
       to.split("/").some((s) => !s.trim())
     )
       throw new Error("Check empty folders, control characters or names over 240 characters.");
-    const key = nameKey(kind, r, to);
-    if (existing.has(key) && key !== nameKey(kind, r, from))
-      throw new Error(`Name conflict · ${to}`);
-    existing.add(key);
-    rename.push({
+    proposals.push({
       collectionId: r.collectionId,
       from,
       group: r.group,
@@ -942,14 +999,50 @@ function previewNames(m) {
       to,
     });
   }
-  if (!rename.length) throw new Error("No names would change.");
-  const ticket = String(++serial);
-  renameDraft = { kind, pageId: inventory.pageId, rename, scope: inventory.scope, ticket };
-  send({ rename, ticket });
+  if (!proposals.length) throw new Error("No names would change.");
+  const rename = [];
+  const renameSkipped = [];
+  const existing = new Set(rows.map((r) => nameKey(kind, r, r.name)));
+  for (let offset = 0; offset < proposals.length; offset += 24) {
+    const batch = proposals.slice(offset, offset + 24);
+    const reasons =
+      kind === "components"
+        ? await Promise.all(
+            batch.map(async (item) => {
+              const node = await figma.getNodeByIdAsync(item.id).catch(() => null);
+              return checkComponentRename(node, item);
+            }),
+          )
+        : [];
+    if (
+      epoch !== operation ||
+      source !== inventory ||
+      (kind === "components" && source.scope === "page" && figma.currentPage.id !== source.pageId)
+    ) {
+      throw new Error("Results changed. Scan again.");
+    }
+    for (let index = 0; index < batch.length; index++) {
+      const item = batch[index];
+      const reason = reasons[index];
+      if (reason) {
+        renameSkipped.push({ from: item.from, id: item.id, reason });
+        continue;
+      }
+      const key = nameKey(kind, item, item.to);
+      if (existing.has(key) && key !== nameKey(kind, item, item.from))
+        throw new Error(`Name conflict · ${item.to}`);
+      existing.add(key);
+      rename.push(item);
+    }
+  }
+  const ticket = rename.length ? String(++serial) : "";
+  if (ticket) renameDraft = { kind, pageId: source.pageId, rename, scope: source.scope, ticket };
+  send({ rename, renameSkipped, ticket });
 }
 async function applyNames(m) {
   const plan = renameDraft;
   renameDraft = null;
+  const epoch = operation;
   if (!plan || plan.ticket !== m.ticket) throw new Error("Preview this change again.");
   const { kind, scope, pageId, rename } = plan;
   let current = [];
@@ -985,6 +1078,20 @@ async function applyNames(m) {
     }
   }
   const byId = new Map(current.map((r) => [r.id, r]));
+  if (kind === "components") {
+    for (let offset = 0; offset < rename.length; offset += 24) {
+      const blockers = await Promise.all(
+        rename
+          .slice(offset, offset + 24)
+          .map((item) => checkComponentRename(byId.get(item.id)?.node, item)),
+      );
+      if (epoch !== operation) throw new Error("The rename was cancelled. Preview it again.");
+      const blocker = blockers.find(Boolean);
+      if (blocker) throw new Error(blocker);
+    }
+    if (scope === "page" && figma.currentPage.id !== pageId)
+      throw new Error("Page changed. Scan again.");
+  }
   const keys = new Set(current.map((r) => nameKey(kind, r, r.node.name)));
   for (const item of rename) {
     const r = byId.get(item.id);
@@ -997,16 +1104,7 @@ async function applyNames(m) {
       ((kind === "styles" || kind === "effects") && r.group !== item.group)
     )
       throw new Error("A source changed. Scan again.");
-    if (kind === "components") {
-      let ancestor = r.node;
-      while (ancestor && ancestor.type !== "PAGE") {
-        if (ancestor.locked || ancestor.type === "INSTANCE" || !ancestor.visible)
-          throw new Error(`Locked or hidden master · ${item.from}`);
-        ancestor = ancestor.parent;
-      }
-      if (!ancestor || ancestor.id !== item.pageId)
-        throw new Error("A component moved. Scan again.");
-    }
+    if (kind === "components") componentRenamePath(r.node, item);
     const key = nameKey(kind, r, item.to);
     if (keys.has(key) && key !== nameKey(kind, r, item.from))
       throw new Error(`Name conflict · ${item.to}`);
@@ -1225,8 +1323,24 @@ figma.ui.onmessage = async (m) => {
       return;
     }
     if (busy) return;
+    if (m.type === "reviewComponentInventory") {
+      // The bundled scanner populates the legacy folder actions from the shared audit.
+      inventory = {
+        kind: "components",
+        pageId: m.pageId,
+        rows: m.rows,
+        scope: m.scope,
+      };
+      renameDraft = null;
+      return;
+    }
     if (m.type === "renamePreview") {
-      previewNames(m);
+      busy = true;
+      try {
+        await previewNames(m);
+      } finally {
+        busy = false;
+      }
       return;
     }
     if (m.type === "renameApply") {

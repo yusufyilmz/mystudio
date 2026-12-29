@@ -29,7 +29,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultExample: Story = {};
+const Default: Story = {};
 
 const LocationAndHours: Story = {
   args: {
@@ -43,9 +43,9 @@ const VisitDetails: Story = {
   },
 };
 
-export const Default: Story = {
+export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", DefaultExample],
+    ["AllVariants", Default],
     ["Location And Hours", LocationAndHours],
     ["Visit Details", VisitDetails],
   ]),

@@ -172,6 +172,21 @@ describe("Figma REST access", () => {
     await expect(api.releases()).rejects.not.toThrow("sensitive");
   });
 
+  it("stops bounded reads when successful responses exhaust the shared capture budget", async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ version: "98" }))
+      .mockResolvedValueOnce(Response.json({ document: {}, version: "98" }));
+    const api = figmaClient("test", "fixture", fetcher, {
+      boundedCapture: true,
+      maxCaptureBytes: 40,
+    });
+    await expect(api.readFile({ depth: 1 })).resolves.toEqual({ version: "98" });
+    await expect(api.readNodes({ ids: ["2:3"], version: "98" })).rejects.toThrow(/response budget/);
+    await expect(api.readNodes({ ids: ["2:4"], version: "98" })).rejects.toThrow(/response budget/);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
   it("only accepts version links for the configured design, without branch substitutions", () => {
     for (const link of [
       "https://figma.com/design/test/branch/other/example?version-id=10",

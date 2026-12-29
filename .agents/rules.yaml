@@ -11,9 +11,12 @@ dependencies: |-
 session: |-
   1. Run `pwd`, `git rev-parse --show-toplevel` and `git status --short`. Read files before editing, preserve staged and unstaged work, and compare before copying between checkouts.
   2. Read the `AGENTS.md` of the app or package you edit: [devstudio](apps/devstudio/AGENTS.md) or [devportfolio](apps/devportfolio/AGENTS.md). Then read the relevant [skills](#skill-map). For a known file, go directly to the needed heading, prerequisites and source lines.
-  3. For discovery, use lookup before `grep`, `rg` or `find` across `apps`, `packages` or `public-packages`. Start with `pnpm --silent lookup --ai "Button" --package @mystudio/ui --limit 1 --max-tokens 1000`. Replace the query and omit the package if unknown. Search exact export names, check every plausible owner against source and pass a result ID as the next query for details. See [lookup](.agents/skills/repository-lookup/SKILL.md) for cursors and budgets.
-  4. Use `--ai` for Devtools output read by agents and `--json` when a script parses the result. Use `--` before options meant for the underlying tool.
-  5. Keep reads of large catalogs and `DESIGN.md` bounded. For a skill symlink error, run `rg -n --glob SKILL.md "<keyword>" .agents/skills`. Check `git status` again before debugging failing tests, especially when shared UI has local edits.
+  3. Check `docs/plans` for a relevant plan and `.agents/handoffs` for a prior handoff. Verify the assumptions your change depends on. For code changes, read the related tests first.
+  4. For discovery, use lookup before `grep`, `rg` or `find` across `apps`, `packages` or `public-packages`. Start with `pnpm --silent lookup --ai "Button" --package @mystudio/ui --limit 1 --max-tokens 1000`. Replace the query and omit the package if unknown. Search exact export names, check every plausible owner against source and pass a result ID as the next query for details. See [lookup](.agents/skills/repository-lookup/SKILL.md) for cursors and budgets.
+  5. Use `--ai` for Devtools output read by agents and `--json` when a script parses the result. Use `--` before options meant for the underlying tool.
+  6. Limit searches to the question at hand and read only relevant sections of large files, including catalogs and `DESIGN.md`. For a skill symlink error, run `rg -n --glob SKILL.md "<keyword>" .agents/skills`. Check `git status` again before debugging failing tests, especially when shared UI has local edits.
+  7. During long sessions, batch independent reads, inspect focused diffs and target exact Notion cards or Figma nodes. Log verbose checks to temporary files, preserve exit codes and report failures and skipped checks. If two fixes fail, revisit the cause before trying again.
+  8. When switching sessions, save a [handoff](.agents/skills/compact-context/SKILL.md#mode-1-conversation-handoff) and give the user a short resume prompt.
 
 setup: |-
   For a first run, use `pnpm dev:setup --ai` to create the app's local environment file and `pnpm dev:studio` to start the app. Setup never overwrites an existing file. For hosted dev sign-in, follow [hosted dev setup](README.md#hosted-dev). For a local database, first run `pnpm supabase:setup` to start the database and apply local migrations, then use `pnpm dev:setup --ai --supabase` instead. See [local setup](README.md#start-locally) for details and [browser tests](docs/testing.md#focused-runs) for fixtures.
@@ -31,13 +34,14 @@ constraints: |-
 process: |-
   Choose the row that matches the task. Follow linked skills in order and open only the relevant references. If no skill matches, use the manifest, catalog and nearest implementation.
 
+  Before coding from Figma, follow the [CLI workflow](.agents/skills/design-implementation/workflows/build-from-figma.md#inspect-and-generate). Inspect the node with `pnpm exec devtools --ai figma inspect` and review `figma tsx --explain` for the same revision.
+
   ### Process Skills
 
   When the Superpowers skills are installed, use `brainstorming` for open design choices, `test-driven-development` before behavior changes and `verification-before-completion` before completion claims. Repository rules take precedence. See [optional skills](.agents/README.md#optional-user-installed-skills).
 
 skillRoutes:
   Find a symbol, guide or design rule: [ repository-lookup ]
-  Keep a long task or session cheap: [ save-tokens ]
   Decide where a change belongs: [ repo-architecture ]
   Set up the workspace or fix CI: [ repo-workflow ]
   Scope a product change and check business rules: [ repo-product-direction, repo-business ]

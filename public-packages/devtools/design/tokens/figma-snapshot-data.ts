@@ -5,6 +5,7 @@ type SnapshotSource = {
 } & (
   | { kind: "versioned"; version: string }
   | { kind: "editable"; capturedAt: string }
+  | { kind: "editable"; revision: string }
   | { kind: "synthetic"; revision: string }
 );
 
@@ -50,6 +51,11 @@ export function asRecord(value: unknown): Record<string, unknown> | undefined {
     : undefined;
 }
 
+export function aliasId(value: unknown) {
+  const ref = asRecord(value);
+  return ref?.type === "VARIABLE_ALIAS" && typeof ref.id === "string" ? ref.id : undefined;
+}
+
 function record(value: unknown, at: string) {
   const result = asRecord(value);
   if (!result) throw new Error(`${at}: expected an object.`);
@@ -84,6 +90,9 @@ function readSource(input: unknown, at: string): SnapshotSource {
     return { fileKey, kind: source.kind, version: name(source.version, `${at}.version`) };
   }
   if (source.kind === "editable") {
+    if (source.revision !== undefined && source.capturedAt === undefined) {
+      return { fileKey, kind: source.kind, revision: name(source.revision, `${at}.revision`) };
+    }
     const capturedAt = name(source.capturedAt, `${at}.capturedAt`);
     if (!Number.isFinite(Date.parse(capturedAt)))
       throw new Error(`${at}.capturedAt: invalid date.`);

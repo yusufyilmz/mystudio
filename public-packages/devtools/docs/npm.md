@@ -13,7 +13,7 @@ Run these commands at the project root. `cli-agents --dry-run` previews agent in
 
 ## Output formats
 
-Use `--format=text` for the command's usual output, `--json` for one JSON document on stdout or `--ai` for concise local output. AI prints a line per finding and counts on checks with structured diagnostics, compact JSON on other native reports and plain text for delegated tools. Conventions, security scan, skill checks and inventory, lookup, Figma diff, `ci changes` and dashboards preserve their report data. Other commands stream a JSON object with an `output` array of stdout lines and an `exitCode`. Stderr stays separate and the process keeps its exit status.
+Use `--format=text` for the command's usual output, `--json` for one JSON document on stdout or `--ai` for concise local output. AI prints a line per finding and counts on checks with structured diagnostics, compact JSON on other native reports and plain text for delegated tools. Conventions, security scan, skill checks and inventory, lookup, Figma reports, `ci changes` and dashboards preserve their report data. Other commands stream a JSON object with an `output` array of stdout lines and an `exitCode`. Stderr stays separate and the process keeps its exit status.
 
 Use `--pretty` for two-space indentation and `--no-pretty` for compact JSON. JSON mode defaults to indentation on terminals and compact output in pipes. Lookup defaults to compact JSON and highlights pretty terminal output in process, without jq. AI stays compact and uncolored. For other modes `NO_COLOR` or `--no-color` takes precedence over `--color`. Otherwise color is automatic and respects `TERM=dumb` and `FORCE_COLOR`. JSON pipes are uncolored unless you pass `--color` explicitly.
 
@@ -103,9 +103,25 @@ Set `packageManager` to `npm@<version>` or `pnpm@<version>` in `package.json`. W
 
 For catalog guides with custom registry markers, set `catalogRenderer` in the invoking project's `repo-cli.json` to a trusted local module. Its default export takes the template, the contents of `registry.json` and the package name, and returns the rendered Markdown. Ordinary guides need no renderer.
 
+## Figma CLI
+
+Run `pnpm exec devtools figma --help` in the consumer project. The installed package includes the versioned UI catalog used by both the TSX CLI and plugin. An offline run uses one private snapshot. Live scope comes from `--file` and `--node`, or from `--url`. Use `FIGMA_ACCESS_TOKEN` for live reads and check optional variable access with `doctor --file <key> --variables`.
+
+```sh
+pnpm exec devtools --ai figma doctor
+pnpm exec devtools --json figma inspect --snapshot capture.json --limit 12
+pnpm exec devtools --ai figma tsx --snapshot capture.json --name Example --explain --output Example.tsx
+pnpm exec devtools --ai figma audit --snapshot capture.json --duplicates
+pnpm exec devtools --ai figma clean --snapshot capture.json --unused --archived
+pnpm exec devtools --json figma compact --snapshot capture.json --output layout.json
+pnpm exec devtools --json figma validate --snapshot capture.json --plan layout.json
+```
+
+Use a geometry capture with complete sibling bounds for layout previews. Inspect coverage before drawing usage conclusions or comparing token values. `squash` is an alias for `compact`. Plans and TSX files are written only with `--output`, relative to the directory you run the command from. `--force` replaces a regular file. Report exits are 0 for results, 1 for failed operations and stale plans, and 2 for invalid usage. Run `pnpm exec devtools figma <command> --help` for the flags accepted by each verb.
+
 ## Figma plugin
 
-In Figma Desktop, select **Plugins → Development → Import plugin from manifest** and choose `node_modules/@mystudio/devtools/dist/design/figma/plugin/manifest.json`. Open **@mystudio/figma** to arrange layers, inspect local variables and styles, check component usage or preview name changes. Keep the manifest, script and panel together.
+In Figma Desktop, select **Plugins → Development → Import plugin from manifest** and choose `node_modules/@mystudio/devtools/dist/design/figma/plugin/manifest.json`. Open **@mystudio/figma** to arrange layers, inspect local variables and styles, check component usage or preview name changes. Keep the manifest, script and panel together. Open **Clean up** under **Components** to review archive candidates. Import a plan in an editor host with access to the current file key and confirm its fresh preview to apply. Use Figma Undo to restore the prior canvas state.
 
 For **@mystudio/figma-to-tsx**, import `node_modules/@mystudio/devtools/dist/design/figma/tsx/manifest.json` separately. Select a frame or instance, enter a component name and click **Generate TSX**. The plugin uses the UI catalog and token snapshot bundled with this release. Compare the displayed UI version with your installed `@mystudio/ui`. Inspect **Tokens** and **Review** before copying the code. Your React app supplies the required data, actions and missing assets.
 
@@ -119,5 +135,5 @@ Try `npx devtools generate agents --dry-run`, `npx devtools check exports` or `n
 - `typegen` needs local Supabase, Biome and a project-relative `supabase.typesFile` in `repo-cli.json`.
 - `sync-ui-models` reads `uiModels.files` from that file. Map each output under `uiSource` (default `src`) to a project-relative TypeScript source. Use `--dry-run` to preview changes.
 - `ci playwright-summary "Browser tests" results.json` prints Markdown. `ci visual-report results.json screenshots/ [output.html]` embeds PNG baselines and differences in an HTML page. Paths are relative to the current directory.
-- `figma diff` uses `figma.fileUrl`, `figma.pages` and a project-relative `figma.register` CSV in `repo-cli.json`. The CSV needs the columns `record,figma_nodes,export,source,stories,tests,css,code_connect` and one `family` row per mapped component. Supply `--from before.json --to after.json` for offline snapshots or set `FIGMA_ACCESS_TOKEN` for online comparisons. The other `figma` commands use the project's Code Connect CLI and `figma.config.json`.
+- `figma diff` uses `figma.fileUrl`, `figma.pages` and a project-relative `figma.register` CSV in `repo-cli.json`. The CSV needs the columns `record,figma_nodes,export,source,stories,tests,css,code_connect` and one `family` row per mapped component. Supply `--from before.json --to after.json` for offline snapshots or set `FIGMA_ACCESS_TOKEN` for online comparisons. The `check`, `parse`, `preview` and `publish` verbs use the project's Code Connect CLI and `figma.config.json`.
 - `check-ui-effects` reads Code Connect mappings under `uiSource` and project snapshots in `ui-effects/` under `checkConfigDirectory` (default `.config`), or `ui-effects-` prefixed files in that directory. Set the first entry in `figma.pages` for a design library export.

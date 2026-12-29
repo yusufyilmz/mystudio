@@ -74,7 +74,9 @@ export function runWithOutput(
       childArgs = [...args.slice(0, end), "--json", ...args.slice(end)];
     } else output.format = "json";
   }
-  const native = capability?.native(childArgs);
+  const native =
+    capability?.native(childArgs) ||
+    (module.startsWith("design/figma/") && module.endsWith("-cli"));
   const env = childEnvironment(output);
   const loader = new URL(
     file.endsWith(".ts") ? "../logger/child-output.ts" : "../logger/child-output.js",

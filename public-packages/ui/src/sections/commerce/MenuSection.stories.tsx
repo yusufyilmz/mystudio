@@ -44,16 +44,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultExample: Story = {};
+const Default: Story = {};
 
 const FeaturedDish: Story = {
   args: { layout: "featured" },
   globals: { mode: "dark", theme: "bloom", viewport: { isRotated: false, value: "phone" } },
 };
 
-export const Default: Story = {
+export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", DefaultExample],
+    ["AllVariants", Default],
     ["Featured Dish", FeaturedDish],
   ]),
   name: "All variants",

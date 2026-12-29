@@ -24,7 +24,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultExample: Story = {};
+const Default: Story = {};
 
 const RegisteredCallToAction: Story = {
   args: {
@@ -42,9 +42,9 @@ const RegisteredCallToAction: Story = {
   },
 };
 
-export const Default: Story = {
+export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", DefaultExample],
+    ["AllVariants", Default],
     ["Registered Call To Action", RegisteredCallToAction],
   ]),
   name: "All variants",

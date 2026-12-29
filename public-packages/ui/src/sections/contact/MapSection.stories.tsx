@@ -25,7 +25,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultExample: Story = {
+const Default: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: "Load location map" })).toBeVisible();
   },
@@ -35,9 +35,9 @@ const WithoutCoordinates: Story = {
   args: { section: { ...section, options: {} } },
 };
 
-export const Default: Story = {
+export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", DefaultExample],
+    ["AllVariants", Default],
     ["Without Coordinates", WithoutCoordinates],
   ]),
   name: "All variants",

@@ -12,9 +12,9 @@ await new Command("devtools check design")
       const result = await generateDesign({ check: true, root });
       for (const warning of result.warnings) console.warn(warning);
       if (result.changed) {
-        console.error("DESIGN.md values are out of date. Run pnpm generate:design-md.");
+        console.error(`${result.names} values are out of date. Run pnpm generate:design-md.`);
         process.exitCode = 1;
-      } else console.info("DESIGN.md is up to date");
+      } else console.info(`Up to date: ${result.names}`);
     } catch (error) {
       console.error(formatError(error));
       process.exitCode = 2;

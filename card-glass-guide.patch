@@ -1,0 +1,31 @@
+--- a/.agents/skills/using-mystudio-ui/references/cards-and-buttons.md
++++ b/.agents/skills/using-mystudio-ui/references/cards-and-buttons.md
+@@ -43,17 +43,18 @@
+ | `allowOverflow` | boolean | Lets a popover pass the edge of a decorated card. Foreground effects remain clipped. |
+ | `fullWidth` | boolean | Fills the container |
+ 
+-| `type`     | Looks like                        | Use for                          |
+-| ---------- | --------------------------------- | -------------------------------- |
+-| `default`  | Card color, border, medium shadow | Most cards                       |
+-| `elevated` | Larger shadow                     | The one card that leads          |
+-| `subtle`   | Muted fill                        | Secondary cards                  |
+-| `outline`  | Border, transparent fill          | Cards on a tinted background     |
+-| `ghost`    | No border, fill or shadow         | Grouping without a surface       |
+-| `glass`    | Tint and background blur          | Over an image or background only |
+-| `gradient` | Primary to accent tint            | One promoted card                |
++| `type`         | Looks like                        | Use for                          |
++| -------------- | --------------------------------- | -------------------------------- |
++| `default`      | Card color, border, medium shadow | Most cards                       |
++| `elevated`     | Larger shadow                     | The one card that leads          |
++| `subtle`       | Muted fill                        | Secondary cards                  |
++| `outline`      | Border, transparent fill          | Cards on a tinted background     |
++| `ghost`        | No border, fill or shadow         | Grouping without a surface       |
++| `glass`        | Tint and background blur          | Over an image or background only |
++| `liquid-glass` | Refractive lens and lit rim       | Detailed artwork                 |
++| `gradient`     | Primary to accent tint            | One promoted card                |
+ 
+-Cards use a top stroke except for ghost. For the liquid lens and lit rim, set `surface="glass"` on `type="glass"`. Slotted glass cards already use the lens.
++Cards use a top stroke except for ghost. Choose `type="glass"` for flat blur or `type="liquid-glass"` for the lens. Using `asChild` preserves the finish.
+ 
+ If the actions are buttons inside a card, keep the card static. For two cards side by side, use a grid and set each composition directly.
+ 

@@ -45,7 +45,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultExample: Story = {};
+const Default: Story = {};
 
 const Editorial: Story = {
   args: { section: { ...section, options: { ...section.options, layout: "services-editorial" } } },
@@ -59,9 +59,9 @@ const Index: Story = {
   args: { section: { ...section, options: { ...section.options, layout: "services-index" } } },
 };
 
-export const Default: Story = {
+export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", DefaultExample],
+    ["AllVariants", Default],
     ["Editorial", Editorial],
     ["Packages", Packages],
     ["Index", Index],

@@ -2,10 +2,12 @@
 
 Comparing reads both sides. Fixes follow [what may change](../SKILL.md#what-may-change).
 
+For a single design, [inspect the requested node](../../design-review/references/figma-craft.md#inspect) at its target revision. Use the [TSX draft](build-from-figma.md#inspect-and-generate) when implementing the approved changes.
+
 ## Published releases
 
 1. Read "Figma release comparison" in the `README.md` of `@mystudio/devtools`. Run `pnpm --silent exec devtools figma diff --json` for the latest pair, or give `--from` and `--to` on the first run, older first. Keep IDs as strings and reuse the same pair.
-2. Use `--node` only for a page or master present in both versions. If history cannot be read, use known version links or matching offline snapshots. A failed read is never an empty diff.
+2. Use `--node` only for a page or master present in both versions. If history cannot be read, use known version links or matching offline inputs in the release diff format. Keep those separate from `figma snapshot` captures. A failed read is never an empty diff.
 3. Group changes by master ID. Check moves, variants, bindings and unmapped IDs. Compare variable values, aliases and modes too, even when no master changed. Mark the release delta Not verified when only current values are available.
 4. Report the pair, changed families, variable-only changes, owners and gaps.
 

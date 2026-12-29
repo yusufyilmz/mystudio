@@ -11,7 +11,9 @@ Find the closest composition with `pnpm --silent exec devtools --ai lookup Butto
 
 ## Build or change UI
 
-Before visual edits, check the approved design and affected states in [DESIGN.md](../../../DESIGN.md) and complete the Storybook prerequisites in `AGENTS.md`. For design work inside Figma, start with the `design-review` skill. To build from Figma, use `design-implementation`. For a design and code comparison, check the requested edit scope before changing a component.
+Before visual edits, check the approved design and affected states in [DESIGN.md](../../../DESIGN.md) and complete the Storybook prerequisites in `AGENTS.md`. For work inside Figma, start with `design-review`.
+
+For a Figma target, check edit scope and use `design-implementation`. Run `pnpm exec devtools --ai figma inspect` for the node and `figma tsx --explain` for implementation. Reuse matching evidence from the same revision. Check the proposed composition against the public API, a story and a real caller.
 
 - Keep portable components in the shared UI package. The app supplies data, navigation, routes and callbacks. Preserve props, variants and type exports.
 - Keep contracts, variants and CSS beside the component, following the pattern of its folder. Centralize tokens and resets. Update `DESIGN.md` for changed sizes, variants or paths.

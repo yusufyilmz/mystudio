@@ -1,41 +1,33 @@
 import figma from "figma";
 
-import { borderEffectValues } from "../../effects/border/Border.figma.helpers";
+import { buttonDecoration, buttonNestedEffects } from "./ButtonMapping.figma.helpers";
 
 function readDecoration(instance: figma.InstanceHandle, active: boolean) {
-  const decoration = instance.getInstanceSwap("Decoration");
-  const finish =
-    decoration?.type === "INSTANCE"
-      ? decoration.getEnum("Decoration", {
-          Aurora: "aurora",
-          Glass: "glass",
-          Luminous: "luminous",
-          None: "none",
-          Primary: "primary",
-        })
-      : undefined;
-  if (!active) return { finish };
+  const swap = ({
+    layer,
+    property,
+    values,
+  }: {
+    layer: string;
+    property: string;
+    values: Record<string, string>;
+  }) => {
+    const found = instance.getInstanceSwap(layer);
+    return found?.type === "INSTANCE" ? found.getEnum(property, values) : undefined;
+  };
+  const finish = swap(buttonDecoration);
+  const decoration = finish ? buttonDecoration.props[finish] : undefined;
+  const variant = decoration?.variant;
+  if (!active) return { variant };
 
-  const effectLayer = instance.getInstanceSwap("Effect");
-  const effect =
-    effectLayer?.type === "INSTANCE"
-      ? effectLayer.getEnum("Effect", {
-          Aurora: "aurora",
-          Shimmer: "shimmer",
-          Spotlight: "spotlight",
-        })
-      : undefined;
-  const borderLayer = instance.getInstanceSwap("Border effect");
-  const borderEffect =
-    borderLayer?.type === "INSTANCE"
-      ? borderLayer.getEnum("Effect", borderEffectValues)
-      : undefined;
+  const effect = swap(buttonNestedEffects.effect);
+  const borderEffect = swap(buttonNestedEffects.borderEffect);
 
   // Older instances selected either the face or the edge through Decoration.
   return {
-    borderEffect: borderEffect ?? (finish === "luminous" ? "luminous" : undefined),
-    effect: effect ?? (finish === "aurora" ? "aurora" : undefined),
-    finish,
+    borderEffect: borderEffect ?? decoration?.borderEffect,
+    effect: effect ?? decoration?.effect,
+    variant,
   };
 }
 
@@ -105,10 +97,10 @@ export const buttonTemplate = {
     const fallbackIcon = iconOnly && !startIcon;
 
     const active = !unstyled && !disabled && !loading;
-    const { finish, effect, borderEffect } = readDecoration(instance, active);
+    const { effect, borderEffect, variant: decoratedVariant } = readDecoration(instance, active);
 
     return {
-      example: figma.code`<Button${renderProp("unstyled", unstyled ? true : undefined)}${renderProp("variant", unstyled ? undefined : finish === "glass" ? "glass" : variant)}${renderProp("size", size)}${renderProp("aria-label", iconOnly ? label : undefined)}${renderProp("borderEffect", borderEffect)}${renderProp("effect", effect)}${renderProp("hoverEffect", active ? hoverEffect : undefined)}${renderProp("disabled", disabled)}${renderProp("loading", loading)}${renderProp("loadingLabel", loading ? instance.getString("Loading label") : undefined)}${startIcon && !iconOnly ? figma.code` startIcon={${startIcon}}` : ""}${endIcon ? figma.code` endIcon={${endIcon}}` : ""}>${iconOnly ? (startIcon ?? figma.code`<Plus aria-hidden="true" />`) : label}</Button>`,
+      example: figma.code`<Button${renderProp("unstyled", unstyled ? true : undefined)}${renderProp("variant", unstyled ? undefined : (decoratedVariant ?? variant))}${renderProp("size", size)}${renderProp("aria-label", iconOnly ? label : undefined)}${renderProp("borderEffect", borderEffect)}${renderProp("effect", effect)}${renderProp("hoverEffect", active ? hoverEffect : undefined)}${renderProp("disabled", disabled)}${renderProp("loading", loading)}${renderProp("loadingLabel", loading ? instance.getString("Loading label") : undefined)}${startIcon && !iconOnly ? figma.code` startIcon={${startIcon}}` : ""}${endIcon ? figma.code` endIcon={${endIcon}}` : ""}>${iconOnly ? (startIcon ?? figma.code`<Plus aria-hidden="true" />`) : label}</Button>`,
       imports: [
         'import { Button } from "@mystudio/ui/button";',
         ...iconImports,

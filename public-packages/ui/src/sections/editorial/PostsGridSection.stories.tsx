@@ -25,7 +25,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultExample: Story = {};
+const Default: Story = {};
 
 const FeaturedArticle: Story = {
   args: { layout: "featured-article" },
@@ -48,9 +48,9 @@ const FilteredIndex: Story = {
   },
 };
 
-export const Default: Story = {
+export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", DefaultExample],
+    ["AllVariants", Default],
     ["Featured Article", FeaturedArticle],
     ["Issue Index", IssueIndex],
     ["Filtered Index", FilteredIndex],

@@ -25,15 +25,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultExample: Story = {};
+const Default: Story = {};
 
 const Comparison: Story = {
   args: { section: { ...section, options: { ...section.options, layout: "pricing-comparison" } } },
 };
 
-export const Default: Story = {
+export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", DefaultExample],
+    ["AllVariants", Default],
     ["Comparison", Comparison],
   ]),
   name: "All variants",

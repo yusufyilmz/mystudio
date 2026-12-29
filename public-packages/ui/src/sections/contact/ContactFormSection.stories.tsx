@@ -27,7 +27,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultExample: Story = {};
+const Default: Story = {};
 
 const SplitLayout: Story = {
   args: { section: { ...section, options: { ...section.options, layout: "contact-split" } } },
@@ -37,9 +37,9 @@ const Preview: Story = {
   args: { preview: true },
 };
 
-export const Default: Story = {
+export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", DefaultExample],
+    ["AllVariants", Default],
     ["Split Layout", SplitLayout],
     ["Preview", Preview],
   ]),

@@ -26,7 +26,7 @@ Read this to pick a card or button and its variants. Defaults are in **bold**. T
 | Prop | Values | Use |
 | --- | --- | --- |
 | `type` | **default**, elevated, subtle, outline, ghost, glass, gradient | The surface. See the table below |
-| `layout` | **stack**, plain, custom | `stack` adds padding and gap. `plain` is transparent and has no padding. `custom` puts children directly on the surface without padding |
+| `layout` | **stack**, plain, custom | `stack` adds padding and gap. `plain` and `custom` stay flush without a built-in heading. With a heading, plain has compact spacing and custom uses stack spacing. Custom keeps children directly on the surface |
 | `title`, `description` | node | The heading and the line below it |
 | `showDescription`, `showBody` | boolean | Set `false` to hide that part |
 | `interaction` | **static**, lift | `lift` adds hover and focus styling. Use it only when the card can be activated |
@@ -43,15 +43,18 @@ Read this to pick a card or button and its variants. Defaults are in **bold**. T
 | `allowOverflow` | boolean | Lets a popover pass the edge of a decorated card. Foreground effects remain clipped. |
 | `fullWidth` | boolean | Fills the container |
 
-| `type`     | Looks like                        | Use for                          |
-| ---------- | --------------------------------- | -------------------------------- |
-| `default`  | Card color, border, medium shadow | Most cards                       |
-| `elevated` | Larger shadow                     | The one card that leads          |
-| `subtle`   | Muted fill                        | Secondary cards                  |
-| `outline`  | Border, transparent fill          | Cards on a tinted background     |
-| `ghost`    | No border, fill or shadow         | Grouping without a surface       |
-| `glass`    | Blur, saturation and a lit rim    | Over an image or background only |
-| `gradient` | Primary to accent tint            | One promoted card                |
+| `type`         | Looks like                        | Use for                          |
+| -------------- | --------------------------------- | -------------------------------- |
+| `default`      | Card color, border, medium shadow | Most cards                       |
+| `elevated`     | Larger shadow                     | The one card that leads          |
+| `subtle`       | Muted fill                        | Secondary cards                  |
+| `outline`      | Border, transparent fill          | Cards on a tinted background     |
+| `ghost`        | No border, fill or shadow         | Grouping without a surface       |
+| `glass`        | Tint and background blur          | Over an image or background only |
+| `liquid-glass` | Refractive lens and lit rim       | Detailed artwork                 |
+| `gradient`     | Primary to accent tint            | One promoted card                |
+
+Cards use a top stroke except for ghost. Choose `type="glass"` for flat blur or `type="liquid-glass"` for the lens. Using `asChild` preserves the finish.
 
 If the actions are buttons inside a card, keep the card static. For two cards side by side, use a grid and set each composition directly.
 

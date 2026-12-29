@@ -6,6 +6,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, it } from "node:test";
+import { runInNewContext } from "node:vm";
 
 import { packCandidate } from "./candidate.mjs";
 import { checkClientCommands } from "./client-commands.mjs";
@@ -393,15 +394,46 @@ function checkServices(t, dir, entries, pkg, workspace) {
 
 async function checkTools(t, dir, entries, pkg, workspace, folder) {
   t.assert.ok(!entries.some((path) => path.startsWith("package/dist/mystudio/")));
-  const plugins = ["plugin", "tsx"].map((name) => "package/dist/design/figma/" + name + "/");
+  const plugins = ["plugin", "tsx"].map((name) => `package/dist/design/figma/${name}/`);
   for (const plugin of plugins) {
     t.assert.deepEqual(
       entries.filter((path) => path.startsWith(plugin)).sort(),
       ["code.js", "manifest.json", "ui.html"].map((file) => plugin + file),
     );
   }
+  const catalog = "package/dist/design/figma/tsx-catalog.json";
+  t.assert.ok(entries.includes(catalog));
+  const uiVersion = JSON.parse(readFileSync(join(dir, catalog), "utf8")).version;
+  for (const [index, plugin] of plugins.entries()) {
+    const messages = [];
+    let shown = 0;
+    const figma = {
+      currentPage: { selection: [] },
+      on() {},
+      root: { setRelaunchData() {} },
+      showUI() {
+        shown++;
+      },
+      ui: { postMessage: (message) => messages.push(message) },
+    };
+    runInNewContext(readFileSync(join(dir, plugin, "code.js"), "utf8"), {
+      __html__: readFileSync(join(dir, plugin, "ui.html"), "utf8"),
+      clearTimeout,
+      figma,
+      setTimeout,
+    });
+    t.assert.equal(shown, 1);
+    if (index === 0) {
+      await figma.ui.onmessage({ type: "reviewReady" });
+      t.assert.equal(messages[0]?.reviewReady, true);
+    } else {
+      await figma.ui.onmessage({ channel: "packaged-plugin", type: "ready" });
+      t.assert.equal(messages[0]?.type, "selection");
+      t.assert.equal(messages[0]?.version, uiVersion);
+    }
+  }
   for (const file of entries) {
-    if (plugins.some((plugin) => file.startsWith(plugin))) continue;
+    if (file === catalog || plugins.some((plugin) => file.startsWith(plugin))) continue;
     t.assert.match(
       file,
       /^package\/(?:LICENSE|README\.md|package\.json|dist\/(?:.*\.(?:js|d\.ts)|(?:lint|compile\/typescript)\/[^/]+\.json|\.config\/[^/]+|(?:[\w-]+\/)+templates\/.*\.hbs|agents\/skills\/shared\/.*\.(?:md|mjs|yaml)))$/,

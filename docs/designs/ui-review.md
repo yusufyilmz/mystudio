@@ -24,7 +24,7 @@ pnpm --silent lookup "118:1103" --package @mystudio/ui --limit 4 --max-tokens 40
 pnpm --silent lookup "<record-id>" --max-tokens 4000
 ```
 
-Check screens and templates on the [live Figma pages](#figma-library). Use the [Plugin API](../../public-packages/devtools/mystudio/design-library/design-library.md#look-up-one-variable-or-frame) for current layer values and bindings.
+Check screens and templates on the [live Figma pages](#figma-library). Start with [CLI inspection](../../.agents/skills/design-review/references/figma-craft.md#inspect). Use the [Plugin API](../../public-packages/devtools/mystudio/design-library/design-library.md#look-up-one-variable-or-frame) for missing layer values and bindings.
 
 ### Design principles and sources of truth
 
@@ -169,6 +169,8 @@ See the [archived design reference](https://app.notion.com/p/44431f7bdb56812d856
 
 ### Figma UI handoff
 
+When building from a node, [inspect and generate a draft](../../.agents/skills/design-implementation/workflows/build-from-figma.md#inspect-and-generate) from one capture. Verify suggested props, variants and slots against the installed UI package.
+
 For published changes start with [release comparison](../../.agents/skills/design-implementation/workflows/compare-and-sync.md#published-releases) and [`pnpm figma:diff`](../../public-packages/devtools/README.md#figma-release-comparison). Confirm both version IDs and scope. Even an empty master diff requires separate variable evidence for that pair. Mark missing release evidence **Not verified**.
 
 Use [design and code review](../../.agents/skills/design-implementation/workflows/compare-and-sync.md#match-the-same-experience) to separate shared token changes from component differences. Report where code is better and where behavior or structure diverges substantially. Both may apply. Its approved follow-up retained the searchable picker, one System and Page default reset, the readable Footer and the selected card's border and badge.
@@ -231,7 +233,7 @@ Use shared Carousel commands and the autoplay toggle when a composed carousel st
 
 ### Capture the baseline
 
-Use the [extraction workflow](../../public-packages/devtools/mystudio/design-library/design-library.md#run-a-category-check). For example, `node public-packages/devtools/mystudio/design-library/figma-design-library.mjs --effects "Overlays"` emits a script to run with `use_figma`. Use `--page` for another page and narrow large reads by family, variant and layer range. Check for truncation. Inspect standalone layers and overrides outside the extractor's master inventory separately.
+For details missing from `figma inspect` and `figma tokens`, use the [extraction workflow](../../public-packages/devtools/mystudio/design-library/design-library.md#run-a-category-check). For example, `node public-packages/devtools/mystudio/design-library/figma-design-library.mjs --effects "Overlays"` emits a script to run with `use_figma`. Use `--page` for another page and narrow large reads by family, variant and layer range. Check for truncation. Inspect standalone layers and overrides outside the extractor's master inventory separately.
 
 Capture before screenshots and exact layer values for each affected set or standalone component. Record the state, content, width, mode IDs, variable aliases, style IDs, instance scale, overrides, visible and hidden children, layer order, Auto Layout, fill/hug/fixed sizing, constraints and clipping. Compare the same fixture in Storybook when applicable. Mark unavailable evidence **Not verified**.
 

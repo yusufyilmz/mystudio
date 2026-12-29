@@ -21,7 +21,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultExample: Story = {
+const Default: Story = {
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.type(canvas.getByRole("spinbutton", { name: "Reps" }), "8");
     await expect(args.inputs?.onChange).toHaveBeenCalledWith({ reps: "8" });
@@ -43,9 +43,9 @@ const Logged: Story = {
   args: { detail: "16 kg", mode: "logged", value: "8 reps" },
 };
 
-export const Default: Story = {
+export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", DefaultExample],
+    ["AllVariants", Default],
     ["Read Only", ReadOnly],
     ["Rest", Rest],
     ["Logged", Logged],

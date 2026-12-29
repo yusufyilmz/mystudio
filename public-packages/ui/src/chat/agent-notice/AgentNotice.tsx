@@ -59,7 +59,7 @@ export function AgentNotice({
         className,
       )}
       layout="custom"
-      type="glass"
+      type="liquid-glass"
     >
       <div
         data-arriving={arriving || undefined}

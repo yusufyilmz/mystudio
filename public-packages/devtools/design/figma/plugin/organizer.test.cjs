@@ -87,3 +87,65 @@ test("folder actions keep nested paths and roll back partial writes", async () =
   assert.equal(styles[0].name, "Shadow/Card");
   assert.equal(undo(), 0);
 });
+
+test("legacy component folder previews skip published and unknown masters and recheck confirmation", async () => {
+  const commits = [];
+  let reply;
+  const page = { id: "0:1", loadAsync: async () => {}, type: "PAGE" };
+  const masters = ["UNPUBLISHED", "CURRENT", undefined].map((status, index) => ({
+    getPublishStatusAsync: async () => status,
+    id: `3:${index}`,
+    name: `Example ${index}`,
+    parent: page,
+    type: index === 1 ? "COMPONENT_SET" : "COMPONENT",
+    visible: true,
+  }));
+  page.findAllWithCriteria = () => masters;
+  const figma = {
+    commitUndo: () => commits.push(true),
+    currentPage: page,
+    getNodeByIdAsync: async (id) => masters.find((node) => node.id === id),
+    on() {},
+    root: { children: [page] },
+    showUI() {},
+    ui: {
+      postMessage: (message) => {
+        reply = message;
+      },
+    },
+  };
+  vm.runInNewContext(source, { __html__: "", clearTimeout, figma, setTimeout });
+  await figma.ui.onmessage({
+    pageId: page.id,
+    rows: masters.map(({ id, name }) => ({ id, name, pageId: page.id })),
+    scope: "page",
+    type: "reviewComponentInventory",
+  });
+  await figma.ui.onmessage({
+    action: "group",
+    ids: masters.map(({ id }) => id),
+    to: "Reviewed",
+    type: "renamePreview",
+  });
+  const { rename, renameSkipped, ticket } = reply;
+  assert.equal(rename.length, 1);
+  assert.equal(rename[0].id, masters[0].id);
+  assert.match(renameSkipped[0].reason, /is published/);
+  assert.match(renameSkipped[1].reason, /could not be verified/);
+  masters[0].getPublishStatusAsync = async () => "CHANGED";
+  await figma.ui.onmessage({ ticket, type: "renameApply" });
+  assert.match(reply.error, /is published/);
+  assert.equal(masters[0].name, "Example 0");
+  assert.equal(commits.length, 0);
+
+  masters[0].getPublishStatusAsync = async () => "UNPUBLISHED";
+  page.getPluginData = () => `v1:${page.id}`;
+  await figma.ui.onmessage({
+    action: "group",
+    ids: [masters[0].id],
+    to: "Reviewed",
+    type: "renamePreview",
+  });
+  assert.equal(reply.ticket, "");
+  assert.match(reply.renameSkipped[0].reason, /archived/);
+});

@@ -10,9 +10,37 @@ import {
   TypeFlags,
 } from "typescript/sync";
 
-import type { Library } from "./generate.ts";
+import type { ComponentSpec, Library } from "../core/component-mapping.ts";
+import { componentRecipes } from "./component-recipes.ts";
 
 type Prop = Library[string]["props"][string];
+
+// Keep the glyphs used by Code Connect and common control slots. Check each
+// against the public icons entry point, without embedding every Lucide alias.
+const slotIcons = new Set([
+  "ArrowDownIcon",
+  "ArrowLeftIcon",
+  "ArrowRightIcon",
+  "ArrowUpIcon",
+  "ArrowUpRightIcon",
+  "BoldIcon",
+  "BookmarkIcon",
+  "CheckIcon",
+  "ChevronDownIcon",
+  "ChevronRightIcon",
+  "DownloadIcon",
+  "EyeIcon",
+  "EyeOffIcon",
+  "HeartIcon",
+  "MailIcon",
+  "MinusIcon",
+  "PlusIcon",
+  "SearchIcon",
+  "SendIcon",
+  "StarIcon",
+  "TrashIcon",
+  "XIcon",
+]);
 
 // Only expose presentation and content. Routes, events, HTML and application state belong to the host.
 const fields = new Set(
@@ -30,23 +58,56 @@ const fields = new Set(
   ),
 );
 
-function masterIds(ui: string) {
-  const result = new Map<string, Set<string>>();
-  function add(name: string, url: string) {
-    const id = /[?&]node-id=(\d+)-(\d+)/.exec(url);
-    if (!name || !id) return;
-    if (!result.has(name)) result.set(name, new Set());
-    result.get(name)?.add(`${id[1]}:${id[2]}`);
+function codeConnectMappings(ui: string) {
+  const result = new Map<string, Map<string, Set<string>>>();
+  const defaults = new Map<string, NonNullable<ComponentSpec["defaults"]>>();
+  function add(name: string, url: string, defaultProps?: string) {
+    const link = URL.parse(url);
+    const fileKey =
+      link && ["https://figma.com", "https://www.figma.com"].includes(link.origin)
+        ? /^\/(?:file|design)\/([A-Za-z0-9]+)/.exec(link.pathname)?.[1]
+        : undefined;
+    const id = link?.searchParams.get("node-id")?.replace("-", ":");
+    if (!name || !fileKey || !id || !/^\d+:\d+$/.test(id)) return;
+    if (!result.has(name)) result.set(name, new Map());
+    const files = result.get(name);
+    if (!files?.has(fileKey)) files?.set(fileKey, new Set());
+    files?.get(fileKey)?.add(id);
+    if (defaultProps) {
+      const parsed: unknown = JSON.parse(defaultProps);
+      if (
+        !parsed ||
+        typeof parsed !== "object" ||
+        Array.isArray(parsed) ||
+        Object.entries(parsed).some(
+          ([name, value]) =>
+            !/^[a-z][a-z\d-]*$/i.test(name) ||
+            !["boolean", "number", "string"].includes(typeof value),
+        )
+      ) {
+        throw new Error(`Invalid Figma TSX defaults for ${name} at ${url}.`);
+      }
+      const component = defaults.get(name) ?? {};
+      const file = component[fileKey] ?? {};
+      if (Object.hasOwn(file, id)) throw new Error(`Duplicate Figma TSX defaults at ${url}.`);
+      file[id] = parsed as Record<string, string | boolean | number>;
+      component[fileKey] = file;
+      defaults.set(name, component);
+    }
   }
-  for (const file of globSync("src/**/*.{figma.ts,figma.batch.json}", { cwd: ui })) {
+  for (const file of globSync("src/**/*.{figma.ts,figma.batch.json}", { cwd: ui }).sort()) {
     const data = readFileSync(resolve(ui, file), "utf8");
     if (file.endsWith(".json")) {
       for (const { component, url } of JSON.parse(data).components) add(component, url);
     } else {
-      add(/^\/\/ component=(\w+)/m.exec(data)?.[1] ?? "", /^\/\/ url=(\S+)/m.exec(data)?.[1] ?? "");
+      add(
+        /^\/\/ component=(\w+)/m.exec(data)?.[1] ?? "",
+        /^\/\/ url=(\S+)/m.exec(data)?.[1] ?? "",
+        /^\/\/ tsx-default-props=(.+)$/m.exec(data)?.[1],
+      );
     }
   }
-  return result;
+  return { defaults, identities: result };
 }
 
 function parts(type: Type) {
@@ -132,7 +193,8 @@ export function buildComponents(root: string) {
     const file = resolve(ui, source);
     if (!entries.has(file)) entries.set(file, `@mystudio/ui${path.slice(1)}`);
   }
-  const ids = masterIds(ui);
+  const { defaults, identities } = codeConnectMappings(ui);
+  const recipes = componentRecipes(ui);
   const components: Library = {};
   const api = new API({ cwd: ui });
   try {
@@ -143,7 +205,6 @@ export function buildComponents(root: string) {
       const source = program.getSourceFile(file);
       const symbol = source && checker.getSymbolAtLocation(source);
       if (!symbol) throw new Error(`Missing component entry point: ${file}`);
-      // The icons subpath also re-exports third-party glyphs. Keep only the library’s own exports.
       const symbols = checker
         .getExportsOfModule(symbol)
         .filter(
@@ -151,7 +212,8 @@ export function buildComponents(root: string) {
             /^[A-Z]\w*$/.test(s.name) &&
             !s.name.endsWith("Props") &&
             !Object.hasOwn(components, s.name) &&
-            s.declarations.some((d) => !d.path.includes("/node_modules/")),
+            ((path === "@mystudio/ui/icons" && slotIcons.has(s.name)) ||
+              s.declarations.some((d) => !d.path.includes("/node_modules/"))),
         );
       const types = checker.getTypeOfSymbol(symbols);
       for (const [index, type] of types.entries()) {
@@ -160,9 +222,20 @@ export function buildComponents(root: string) {
         if (!name || !signature) continue;
         const returns = checker.typeToString(checker.getReturnTypeOfSignature(signature));
         if (!/\b(?:Element|ReactElement|ReactNode|ReactPortal)\b/.test(returns)) continue;
+        const records = identities.get(name);
+        const mappings = records
+          ? Object.fromEntries(
+              [...records]
+                .sort(([a], [b]) => a.localeCompare(b))
+                .map(([file, values]) => [file, [...values].sort()]),
+            )
+          : undefined;
         components[name] = {
-          ids: [...(ids.get(name) ?? [])].sort(),
+          defaults: defaults.get(name),
+          ids: [...new Set(mappings ? Object.values(mappings).flat() : [])].sort(),
+          mappings,
           path,
+          recipe: Object.hasOwn(recipes, name) ? recipes[name] : undefined,
           ...readProps(checker, signature.getParameters()[0]),
         };
       }

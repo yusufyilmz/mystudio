@@ -429,6 +429,42 @@
       #orgPanel input {
         width: 100%;
       }
+      #reviewChanges, #cleanupRows {
+        display: grid;
+        gap: 6px;
+        margin-block: 8px;
+      }
+      #reviewChanges {
+        max-height: 220px;
+        overflow: auto;
+      }
+      #reviewChanges p, #cleanupRows p {
+        overflow-wrap: anywhere;
+      }
+      #reviewPagination {
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        margin-block: 8px;
+      }
+      #reviewPageButtons {
+        padding: 0;
+        margin: 0;
+        border: 0;
+      }
+      #reviewPanel, #cleanupPanel {
+        padding-top: 10px;
+        border-top: 1px solid var(--border, #b9b9b9);
+      }
+      #sharedLayoutTools, #reviewActions, #cleanupActions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+      #sharedLayoutTools[hidden], #reviewActions[hidden], #cleanupActions[hidden] {
+        display: none;
+      }
       #nameGuide {
         font-size: 11px;
         color: var(--mute);
@@ -526,6 +562,14 @@
           <label class="check" id="relocateRow"
             ><input checked id="relocate" type="checkbox" />Move category or expand its section to fit</label
           >
+          <div hidden id="sharedLayoutTools">
+            <label class="check"><input id="afterLayout" type="checkbox" />Compact after layout</label>
+            <label for="compactDepth">Depth</label>
+            <input id="compactDepth" max="8" min="1" type="number" value="1" />
+            <button id="compactPreview" type="button">Compact</button>
+            <button id="importPlan" type="button">Import plan</button>
+            <input accept=".json,application/json" hidden id="planFile" type="file" />
+          </div>
           <p class="small" id="guide">
             Select one container to arrange its contents. Family labels stay attached. Multiple
             selections move as whole layers.
@@ -540,6 +584,49 @@
             </select>
           </div>
           <p id="help"></p>
+          <button aria-pressed="false" hidden id="cleanupToggle" type="button">Clean up</button>
+          <section hidden id="cleanupPanel">
+            <p class="small" id="cleanupSummary" role="status"></p>
+            <div class="row">
+              <fig-field>
+                <label for="cleanupSearch">Search families</label>
+                <input id="cleanupSearch" type="search" />
+              </fig-field>
+              <fig-field>
+                <label for="cleanupFilter">Filter</label>
+                <select id="cleanupFilter">
+                  <option value="">All</option>
+                  <option value="unused">Unused in this file</option>
+                  <option value="archived">Archived</option>
+                  <option value="in-use">In use</option>
+                  <option value="needs-review">Needs review</option>
+                </select>
+              </fig-field>
+            </div>
+            <div class="row">
+              <fig-field>
+                <label for="archiveDestination">Archive destination</label>
+                <select id="archiveDestination">
+                  <option value="">Choose marked archive</option>
+                </select>
+              </fig-field>
+              <button id="useSelection" type="button">Use selected as archive</button>
+            </div>
+            <div id="cleanupActions">
+              <button id="loadEvidence" type="button">Import code evidence</button>
+              <button id="loadCleanupReport" type="button">Import cleanup report</button>
+              <button disabled id="exportCleanup" type="button">Export private snapshot</button>
+              <input accept=".json,application/json" hidden id="evidenceFile" type="file" />
+              <input accept=".json,application/json" hidden id="cleanupFile" type="file" />
+            </div>
+            <div id="cleanupRows"></div>
+            <div class="spread">
+              <button disabled id="cleanupPrev" type="button">Previous</button>
+              <span class="small" id="cleanupRange"></span>
+              <button disabled id="cleanupNext" type="button">Next</button>
+              <button disabled id="previewArchive" type="button">Preview archive</button>
+            </div>
+          </section>
           <div hidden id="result">
             <p class="small" id="summary"></p>
             <div class="row block">
@@ -595,6 +682,23 @@
             <textarea aria-label="JSON for copying" hidden id="clipboard" readonly></textarea>
           </div>
         </section>
+        <section hidden id="reviewPanel">
+          <h2 id="reviewTitle">Review changes</h2>
+          <p class="small" id="reviewSummary" role="status"></p>
+          <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Keep scrollable review details reachable by keyboard. -->
+          <section aria-labelledby="reviewTitle" id="reviewChanges" tabindex="0"></section>
+          <div class="spread" hidden id="reviewPagination">
+            <small id="reviewRange" role="status"></small>
+            <fieldset aria-label="Review pages" hidden id="reviewPageButtons">
+              <button aria-controls="reviewChanges" disabled id="reviewPrevious" type="button">Previous</button>
+              <button aria-controls="reviewChanges" disabled id="reviewNext" type="button">Next</button>
+            </fieldset>
+          </div>
+          <div id="reviewActions">
+            <button id="cancelReview" type="button">Cancel preview</button>
+            <button class="primary" disabled id="confirmReview" type="button">Confirm changes</button>
+          </div>
+        </section>
       </fig-content>
       <fig-footer
         ><span aria-live="polite" id="status" role="status">Ready</span
@@ -629,6 +733,17 @@
       let seed = 1;
       let request = 0;
       let refreshAfterLayout = false;
+      let reviewAvailable = false;
+      let reviewTicket = "";
+      let reviewKind = "";
+      let reviewPaging;
+      let reviewExpiryTimer;
+      let reviewPageFocus;
+      let cleanupOpen = false;
+      let cleanupCursor = 0;
+      let archiveDestination = "";
+      let cleanupFilterTimer;
+      const candidates = new Set();
       let timer;
       let rows = [];
       let pending = [];
@@ -650,16 +765,22 @@
         for (const t of tabs) t.disabled = !!busy;
         el("organize").inert = !!busy;
         el("scanScope").disabled = !!busy;
+        el("cleanupPanel").inert = !!busy;
+        disable("confirmReview", !!busy || !reviewTicket);
         hide("refresh", tab !== "layout" && !busy);
         text(
           "refresh",
-          busy === "scan" ? "Cancel" : value("order") === "shuffle" ? "Shuffle" : "Refresh"
+          busy === "scan" || busy === "review" || busy === "cleanup"
+            ? "Cancel"
+            : value("order") === "shuffle" ? "Shuffle" : "Refresh"
         );
         disable("refresh", busy === "layout" || busy === "rename");
         text(
           "apply",
           tab === "layout"
-            ? "Organize"
+            ? reviewTicket ? "Confirm changes" : "Organize"
+            : cleanupOpen
+            ? "Scan for cleanup"
             : report
             ? "Scan again"
             : `Scan ${tab === "components" ? value("scanScope") : "library"}`
@@ -715,16 +836,31 @@
           }
           if (value("crossCount")) m.crossCount = el("crossCount").valueAsNumber;
         }
+        if (reviewAvailable && el("afterLayout").checked && !sharedLayout(m)) {
+          status("Compacting needs columns, Canvas order or Longest first, and up to 32 grid rows.", "error");
+          buttons();
+          return;
+        }
         if (apply) busy = "layout";
         status(apply ? "Arranging layers…" : "Reading selection…", "busy");
         buttons();
-        post(m);
+        if (reviewAvailable && sharedLayout(m)) {
+          if (apply && reviewTicket) confirmShared();
+          else post({
+            ...m,
+            compact: el("afterLayout").checked,
+            depth: Number(value("compactDepth")),
+            reviewRequest: request,
+            type: "reviewLayout",
+          });
+        } else post(m);
       }
       function schedule() {
         if (tab !== "layout" || busy) return;
         // Invalidate in-flight previews before the debounce, while the user is still editing.
         request++;
         token = "";
+        if (reviewTicket || !el("reviewPanel").hidden) clearReview(true);
         hide("growth", true);
         gridControls();
         buttons();
@@ -779,6 +915,7 @@
       let editing = false;
       let ticket = "";
       function invalidate() {
+        if (reviewKind === "organize") clearReview(true);
         ticket = "";
         disable("confirmNames", true);
         text("confirmNames", "Apply names");
@@ -815,7 +952,14 @@
       });
       on("propose", () => {
         invalidate();
-        post({
+        if (reviewAvailable && tab === "components" && value("renameAction") === "replace") {
+          beginReview({
+            find: value("findName"),
+            ids: filtered.map((r) => r.id),
+            to: value("toName"),
+            type: "reviewNames",
+          });
+        } else post({
           action: value("renameAction"),
           find: value("findName"),
           ids: filtered.map((r) => r.id),
@@ -854,6 +998,13 @@
         clearTimeout(timer);
         request++;
         tab = next;
+        clearReview(true);
+        cleanupOpen = false;
+        cleanupCursor = 0;
+        candidates.clear();
+        el("cleanupToggle").setAttribute("aria-pressed", "false");
+        hide("cleanupPanel", true);
+        hide("cleanupToggle", !reviewAvailable || tab !== "components");
         reset();
         token = "";
         for (const t of tabs) t.setAttribute("aria-pressed", String(tab === t.dataset.tab));
@@ -1075,7 +1226,11 @@
         render();
       });
       on("refresh", () => {
-        if (busy === "scan") {
+        if (busy === "review" || busy === "cleanup") {
+          clearReview(true);
+          status("Review cancelled.");
+          buttons();
+        } else if (busy === "scan") {
           post({ type: "cancel" });
           status("Stopping scan…");
         } else {
@@ -1086,12 +1241,21 @@
       on("apply", () => {
         if (!busy) {
           if (tab === "layout") {
-            if (token) layout(true);
-          } else scan();
+            if (reviewTicket) confirmShared();
+            else if (token) layout(true);
+          } else if (cleanupOpen) sendCleanup("cleanupScan");
+          else scan();
         }
       });
       el("scanScope").onchange = () => {
         reset();
+        if (cleanupOpen) {
+          candidates.clear();
+          cleanupCursor = 0;
+          el("cleanupRows").replaceChildren();
+          disable("exportCleanup", true);
+          disable("previewArchive", true);
+        }
         buttons();
         status("Read-only scan");
       };
@@ -1100,9 +1264,342 @@
       el("filter").addEventListener("change", filter);
       el("organize").addEventListener("change", schedule, true);
       el("organize").addEventListener("input", schedule, true);
+      function sharedLayout(m) {
+        return !m.horizontal && (m.order === "visual" || m.order === "long") && (!m.crossCount || m.crossCount <= 32);
+      }
+      function clearReview(notify = false) {
+        const open = reviewPaging || reviewTicket || busy === "review" || busy === "cleanup";
+        reviewTicket = "";
+        reviewKind = "";
+        reviewPaging = undefined;
+        reviewPageFocus = undefined;
+        clearTimeout(reviewExpiryTimer);
+        el("reviewChanges").replaceChildren();
+        hide("reviewPagination", true);
+        hide("reviewPageButtons", true);
+        disable("reviewPrevious", true);
+        disable("reviewNext", true);
+        disable("confirmReview", true);
+        hide("reviewPanel", true);
+        if (busy === "review" || busy === "cleanup") busy = "";
+        if (notify && open) post({ reviewRequest: ++request, type: "reviewCancel" });
+      }
+      function beginReview(payload, kind = "review") {
+        clearTimeout(timer);
+        clearReview();
+        busy = kind;
+        if (payload.type === "reviewNames") reviewKind = "organize";
+        status("Preparing review…", "busy");
+        buttons();
+        post({ ...payload, reviewRequest: ++request });
+      }
+      function showReview(m) {
+        const pageChanged = reviewPaging?.id === m.previewId && reviewPaging?.page !== m.page;
+        reviewPaging = { id: m.previewId, page: m.page, pageCount: m.pageCount };
+        clearTimeout(reviewExpiryTimer);
+        if (typeof m.timeRemaining === "number") {
+          reviewExpiryTimer = setTimeout(() => {
+            if (reviewPaging?.id !== m.previewId) return;
+            request++;
+            clearReview();
+            status("Preview expired. Preview again.", "error");
+            buttons();
+          }, Math.max(0, m.timeRemaining));
+        }
+        reviewTicket = m.token;
+        reviewKind = m.kind;
+        token = "";
+        text("reviewTitle", m.kind === "archive" ? "Review archive move" : "Review changes");
+        text("confirmReview", m.kind === "archive" ? "Archive selected" : "Confirm changes");
+        const measures = m.before && m.after
+          ? ` · ${m.before.width} × ${m.before.height} → ${m.after.width} × ${m.after.height} px · ${m.savedPercent}% area saved`
+          : "";
+        const counts = m.moved !== undefined && m.resized !== undefined
+          ? ` · ${m.moved} moved · ${m.resized} resized`
+          : "";
+        const destination = m.archiveName ? ` → ${m.archiveName}` : "";
+        const marker = m.marksArchiveDestination ? " · Marks the destination as an archive" : "";
+        text("reviewSummary", `${m.count} changes${destination}${measures}${counts}${m.skippedCount ? ` · ${m.skippedCount} skipped` : ""}${marker}`);
+        const box = el("reviewChanges");
+        box.replaceChildren();
+        box.scrollTop = 0;
+        for (const conflict of m.conflicts) box.append(make("p", conflict));
+        for (const edit of m.details) {
+          const label = `${edit.layer} (${edit.id})`;
+          const detail = edit.kind === "rename"
+            ? `${edit.before} → ${edit.after}`
+            : edit.kind === "archive"
+            ? `${edit.source ?? edit.before.parentId} → ${edit.destination ?? edit.after.parentId}`
+            : edit.kind === "move"
+            ? `(${edit.before.x}, ${edit.before.y}) → (${edit.after.x}, ${edit.after.y})`
+            : `${edit.before.width} × ${edit.before.height} → ${edit.after.width} × ${edit.after.height}`;
+          box.append(make("p", `${edit.kind} · ${label} · ${detail}`, "small"));
+        }
+        for (const skip of m.skipped) {
+          const label = skip.layer && skip.layer !== skip.id ? `${skip.layer} (${skip.id})` : skip.id;
+          box.append(make("p", `Skipped · ${label} · ${skip.reason}`, "small"));
+        }
+        if (!m.count && !m.conflicts.length && !m.skippedCount) {
+          box.append(make("p", "No changes required.", "small"));
+        }
+        hide("reviewPanel", false);
+        const total = m.count + m.skippedCount;
+        hide("reviewPagination", !total);
+        text("reviewRange", total ? `${m.start}–${m.end} of ${total}` : "");
+        hide("reviewPageButtons", !(m.pageCount > 1));
+        disable("reviewPrevious", !(m.page > 0));
+        disable("reviewNext", !(m.page < m.pageCount - 1));
+        if (reviewPageFocus && el(reviewPageFocus).disabled) {
+          el(reviewPageFocus === "reviewNext" ? "reviewPrevious" : "reviewNext").focus();
+        }
+        reviewPageFocus = undefined;
+        if (!pageChanged && m.view !== "canvas") el("reviewTitle").scrollIntoView?.({ block: "nearest" });
+        const instruction = m.count ? "Review the proposed changes." : m.skippedCount ? "Review the skipped layers." : "No changes required.";
+        status(m.conflicts[0] || instruction, m.conflicts.length ? "error" : "");
+        buttons();
+      }
+      function navigateReviewPage(direction, button) {
+        if (busy || !reviewPaging) return;
+        const page = reviewPaging.page + direction;
+        if (page < 0 || page >= reviewPaging.pageCount) return;
+        reviewPageFocus = document.activeElement === el(button) ? button : undefined;
+        busy = "review";
+        buttons();
+        post({ page, previewId: reviewPaging.id, reviewRequest: ++request, type: "reviewPage" });
+      }
+      on("reviewPrevious", () => navigateReviewPage(-1, "reviewPrevious"));
+      on("reviewNext", () => navigateReviewPage(1, "reviewNext"));
+      function confirmShared() {
+        if (!reviewTicket) return;
+        const ticket = reviewTicket;
+        const confirm = reviewKind === "archive" ? "archive" : "apply";
+        reviewTicket = "";
+        clearTimeout(reviewExpiryTimer);
+        busy = "review";
+        status("Checking the live file…", "busy");
+        buttons();
+        post({ confirm, reviewRequest: ++request, token: ticket, type: "reviewConfirm" });
+      }
+      on("confirmReview", confirmShared);
+      on("cancelReview", () => {
+        clearReview(true);
+        status("Preview cancelled.");
+        buttons();
+      });
+      on("compactPreview", () => {
+        const settings = {
+          count: Number(value("count")),
+          crossCount: value("layout") === "grid" && value("crossCount") ? Number(value("crossCount")) : undefined,
+          depth: Number(value("compactDepth")),
+          grid: value("layout") === "grid",
+          gx: Number(value("gx")),
+          gy: Number(value("gy")),
+          horizontal: value("axis") === "rows",
+          order: value("order"),
+          relocate: el("relocate").checked,
+          scope: value("scope"),
+          standalone: true,
+          type: "reviewLayout",
+        };
+        if (!sharedLayout(settings)) {
+          status("Choose columns with Canvas order or Longest first and up to 32 grid rows.", "error");
+          return;
+        }
+        beginReview(settings);
+      });
+      function importFile(button, input, type) {
+        on(button, () => el(input).click());
+        el(input).onchange = async () => {
+          const file = el(input).files?.[0];
+          el(input).value = "";
+          if (busy || !file) return;
+          if (file.size > 8 * 1024 * 1024) {
+            status("Choose a JSON file smaller than 8 MiB.", "error");
+            return;
+          }
+          try {
+            const json = await file.text();
+            if (busy) return;
+            if (type !== "reviewImport" && !cleanupOpen) return;
+            beginReview({ json, scope: value("scanScope"), type }, type === "reviewImport" ? "review" : "cleanup");
+          } catch {
+            status("The file could not be opened.", "error");
+          }
+        };
+      }
+      importFile("importPlan", "planFile", "reviewImport");
+      importFile("loadEvidence", "evidenceFile", "cleanupEvidence");
+      importFile("loadCleanupReport", "cleanupFile", "cleanupImport");
+      function sendCleanup(type, extra = {}) {
+        beginReview({
+          ...extra,
+          filter: value("cleanupFilter"),
+          offset: cleanupCursor,
+          scope: value("scanScope"),
+          search: value("cleanupSearch"),
+          type,
+        }, "cleanup");
+      }
+      on("cleanupToggle", () => {
+        cleanupOpen = !cleanupOpen;
+        clearReview(true);
+        el("cleanupToggle").setAttribute("aria-pressed", String(cleanupOpen));
+        text("cleanupToggle", cleanupOpen ? "Back to components" : "Clean up");
+        hide("cleanupPanel", !cleanupOpen);
+        hide("result", cleanupOpen || !report);
+        if (cleanupOpen) status("Scan to review archive candidates.");
+        buttons();
+      });
+      on("useSelection", () => sendCleanup("cleanupDestination", { current: true }));
+      el("archiveDestination").onchange = () => {
+        if (value("archiveDestination"))
+          sendCleanup("cleanupDestination", { id: value("archiveDestination") });
+      };
+      on("exportCleanup", () => sendCleanup("cleanupExport"));
+      on("previewArchive", () => {
+        if (candidates.size && archiveDestination)
+          beginReview({ ids: [...candidates], type: "cleanupArchive" });
+      });
+      on("cleanupPrev", () => {
+        cleanupCursor = Math.max(0, cleanupCursor - 24);
+        sendCleanup("cleanupFilter");
+      });
+      on("cleanupNext", () => {
+        cleanupCursor += 24;
+        sendCleanup("cleanupFilter");
+      });
+      function filterCleanup() {
+        clearTimeout(cleanupFilterTimer);
+        cleanupFilterTimer = setTimeout(() => {
+          if (busy || !cleanupOpen) return;
+          cleanupCursor = 0;
+          sendCleanup("cleanupFilter");
+        }, 200);
+      }
+      el("cleanupSearch").oninput = filterCleanup;
+      el("cleanupFilter").onchange = filterCleanup;
+      function displayCleanup(m) {
+        archiveDestination = m.archiveId || "";
+        const picker = el("archiveDestination");
+        picker.replaceChildren(
+          new Option("Choose marked archive", ""),
+          ...m.destinations.map(({ id, name }) => new Option(name, id))
+        );
+        picker.value = archiveDestination;
+        cleanupCursor = m.offset;
+        text("cleanupSummary", `${m.families} families · ${m.eligible} eligible · ${m.archived} archived · ${m.coverage.status} usage. ${m.warnings.join(" ")}`);
+        text("cleanupRange", m.total ? `${m.offset + 1}–${m.offset + m.rows.length} of ${m.total}` : "No matching families");
+        disable("cleanupPrev", !m.offset);
+        disable("cleanupNext", m.offset + m.rows.length >= m.total);
+        disable("exportCleanup", !m.canExport);
+        const enable = () => disable("previewArchive", !archiveDestination || !candidates.size || candidates.size > 200);
+        const rows = el("cleanupRows");
+        rows.replaceChildren();
+        for (const row of m.rows) {
+          const wrapper = make("section", null, "detail");
+          const name = make("strong", row.name);
+          if (row.url) {
+            const link = make("a", row.id);
+            link.href = row.url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            wrapper.append(name, make("span", " · "), link);
+          } else wrapper.append(name);
+          const label = make("label", null, "check");
+          const choice = make("input");
+          choice.type = "checkbox";
+          choice.disabled = row.action !== "eligible-for-archive";
+          if (choice.disabled) candidates.delete(row.id);
+          choice.checked = candidates.has(row.id);
+          choice.onchange = () => {
+            if (reviewKind === "archive") clearReview(true);
+            if (choice.checked) candidates.add(row.id);
+            else candidates.delete(row.id);
+            enable();
+          };
+          label.append(choice, make("span", `Review ${row.name} for archive`));
+          wrapper.append(
+            make("p", [row.page, ...row.parentPath].filter(Boolean).join(" / "), "small"),
+            make("p", `${row.variantIds.length} variants · ${row.references} references · ${row.activePlacements} active placements`, "small"),
+            make("p", [row.usage, row.lifecycle, row.action].join(" · "), "small"),
+            ...(row.archiveEvidence ? [make("p", `Archive ${row.archiveEvidence.type} · ${row.archiveEvidence.nodeId}`, "small")] : []),
+            ...(row.blockers.length ? [make("p", row.blockers.join(" · "), "small")] : []),
+            ...row.codeMappings.map(({ symbol, kind }) => make("p", `${kind} · ${symbol}`, "small")),
+            ...row.localReferences.map(({ location }) => make("p", location, "small")),
+            label,
+            linkButton("Go to layer", row.id)
+          );
+          rows.append(wrapper);
+        }
+        enable();
+      }
+      function saveCleanup(snapshot) {
+        const json = JSON.stringify(snapshot, null, 2);
+        if (json.length > 32 * 1024 * 1024) {
+          status("The snapshot is too large to export. Narrow the scope.", "error");
+          return;
+        }
+        const blob = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+        const a = make("a");
+        a.href = blob;
+        a.download = "mystudio-cleanup-snapshot.json";
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blob), 10000);
+        status("Private snapshot downloaded.");
+      }
+      function reviewMessage(m) {
+        if (m.reviewReady) {
+          reviewAvailable = true;
+          hide("sharedLayoutTools", false);
+          hide("cleanupToggle", tab !== "components");
+          if (tab === "layout") schedule();
+          return true;
+        }
+        if (!("reviewRequest" in m) && !("reviewStale" in m)) return false;
+        if (m.reviewRequest !== undefined && m.reviewRequest !== request) return true;
+        if (m.reviewRequest === undefined && m.reviewStale && m.reviewStale !== reviewPaging?.id) return true;
+        if (m.reviewProgress) {
+          status(m.reviewProgress, "busy");
+          return true;
+        }
+        busy = "";
+        if (m.reviewDraft) {
+          if (m.reviewCanvas && tab === "layout") draw(m.reviewCanvas);
+          showReview(m.reviewDraft);
+        } else if (m.reviewError || m.reviewStale !== undefined) {
+          if (m.reviewStale !== undefined) request++;
+          clearReview();
+          token = "";
+          status(m.reviewError || "Editor changed. Preview again.", "error");
+        } else if (m.reviewCancelled) {
+          clearReview();
+          status("Preview cancelled.");
+        } else if (m.reviewApplied !== undefined) {
+          clearReview();
+          status(`Applied ${m.reviewApplied} changes. Use Figma Undo to restore.`);
+          if (cleanupOpen) {
+            candidates.clear();
+            el("cleanupRows").replaceChildren();
+            disable("exportCleanup", true);
+            disable("previewArchive", true);
+            text("cleanupSummary", "Scan again to review the current file.");
+          }
+        } else if (m.cleanupResult) {
+          displayCleanup(m.cleanupResult);
+          status("Review component evidence.");
+        } else if (m.cleanupEvidence || m.cleanupDestination) {
+          candidates.clear();
+          sendCleanup("cleanupScan");
+          return true;
+        } else if (m.cleanupExport) saveCleanup(m.cleanupExport);
+        buttons();
+        return true;
+      }
       window.onmessage = (event) => {
         const m = event.data.pluginMessage;
-        if (!m) return;
+        if (!m || reviewMessage(m)) return;
         if (m.refresh) {
           if (busy === "layout") refreshAfterLayout = true;
           else if (tab === "layout") schedule();
@@ -1121,9 +1618,13 @@
             p.append(make("span", `→ ${entry.to}`));
             el("changes").append(p);
           }
-          text("confirmNames", `Apply ${m.rename.length} names`);
-          disable("confirmNames", false);
-          status(`Review all ${m.rename.length} changes.`);
+          const skipped = m.renameSkipped || [];
+          for (const entry of skipped) {
+            el("changes").append(make("p", `Skipped · ${entry.from} (${entry.id}) · ${entry.reason}`));
+          }
+          text("confirmNames", m.rename.length ? `Apply ${m.rename.length} names` : "Apply names");
+          disable("confirmNames", !ticket || !m.rename.length);
+          status(`${m.rename.length} proposed changes${skipped.length ? ` · ${skipped.length} skipped` : ""}.`);
           return;
         }
         if (m.renamed) {

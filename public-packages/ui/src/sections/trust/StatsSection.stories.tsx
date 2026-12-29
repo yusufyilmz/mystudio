@@ -34,7 +34,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultExample: Story = {};
+const Default: Story = {};
 
 const MetricIndex: Story = {
   args: { section: { ...section, options: { layout: "stats-metric-index" } } },
@@ -44,9 +44,9 @@ const SummaryBand: Story = {
   args: { section: { ...section, options: { layout: "stats-summary-band" } } },
 };
 
-export const Default: Story = {
+export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", DefaultExample],
+    ["AllVariants", Default],
     ["Metric Index", MetricIndex],
     ["Summary Band", SummaryBand],
   ]),

@@ -18,7 +18,7 @@ The entry point is [cli/index.ts](cli/index.ts). [cli/register.ts](cli/register.
 | `generate` | Generates the package catalogs, agent guide, `DESIGN.md` values and database types. | [Agent instructions](#agent-instructions), [Generate catalogs](#generate-catalogs-for-every-workspace-package) |
 | `tokens` | Audits, exports, validates, compares and generates design tokens. | [Audit design tokens](#audit-design-tokens) |
 | `pr` | Prepares, verifies, commits and pushes changes for a pull request. | [Pull requests](#pull-requests) |
-| `figma` | Compares releases, manages Code Connect and syncs UI models. | [Figma commands](#figma-commands) |
+| `figma` | Captures designs, generates TSX, audits libraries and previews edits. | [Figma commands](#figma-commands) |
 | `ci` | Turns Playwright results into Markdown summaries and HTML screenshot reports. | [CI reports](#ci-reports) |
 | `agents`, `ai-report` | Inspect instructions and local usage. | [Local AI dashboard](#local-ai-dashboard) |
 | `skills` | Browse, toggle, create, validate and link repository skills. | [Skills and checks](#skills-and-checks) |
@@ -88,7 +88,7 @@ Pass display options before, between or after command names. Place arguments for
 
 AI mode always suppresses color. Next in precedence are `NO_COLOR` and `--no-color`, followed by `--color`. Otherwise Devtools checks the terminal and honors `FORCE_COLOR` and `TERM=dumb`. Pretty output alone never forces color.
 
-Native JSON includes lookup, conventions, security scans, skill checks, skill inventory, Figma diff, `ci changes` and the local dashboards. Use `--ai` in agent instructions and `--json` when a script parses stdout. The long forms `--format json` and `--format ai` are also accepted. Commands with a built-in `--json` keep their existing schema and indentation defaults. To wrap the output of `check skills --fix` as JSON, use `--format json`. Stderr stays separate and exit statuses are preserved. Help and version are text. Machine formats select the terminal path for `agents`, `ai-report` and the Skills dashboard and reject `--web` and `--no-open`.
+Native JSON includes lookup, conventions, security scans, skill checks, skill inventory, Figma reports, `ci changes` and the local dashboards. Use `--ai` in agent instructions and `--json` when a script parses stdout. The long forms `--format json` and `--format ai` are also accepted. Commands with a built-in `--json` keep their existing schema and indentation defaults. To wrap the output of `check skills --fix` as JSON, use `--format json`. Stderr stays separate and exit statuses are preserved. Help and version are text. Machine formats select the terminal path for `agents`, `ai-report` and the Skills dashboard and reject `--web` and `--no-open`.
 
 ```sh
 pnpm exec devtools check conventions --json --pretty
@@ -301,7 +301,7 @@ Any other folder with an index file becomes public, so check the added and remov
 
 ## DESIGN.md values
 
-Run `devtools generate design --dry-run` to preview the full file on stdout. Run `devtools generate design` to write the managed YAML blocks, then `devtools check design` to check without writing. In MyStudio the equivalent scripts are `pnpm generate:design-md` and `pnpm check:design`. Install `jsdom` and `@tailwindcss/node` in the host.
+Run `devtools generate design --dry-run` to preview the proposed guides on stdout. Run `devtools generate design` to write the managed YAML and Markdown blocks, then `devtools check design` to check without writing. In MyStudio the equivalent scripts are `pnpm generate:design-md` and `pnpm check:design`. Install `jsdom` and `@tailwindcss/node` in the host.
 
 Add the following settings to `repo-cli.json` and use the CSS properties your host defines.
 
@@ -328,9 +328,24 @@ Add the following settings to `repo-cli.json` and use the CSS properties your ho
 - To migrate an existing role, move its definition into settings and remove the matching manual entry in the same change. Keep other entries and all rationale outside the `# mystudio:design.md` markers. Compare the preview before writing.
 - Use the [design format](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md) section order. Put motion after shapes and before components. End the guidance with `## Do's and Don'ts` and short rules starting with Do or Don't. Keep dated evidence in the audit plan.
 
+### Optional theme reference
+
+For a project using the MyStudio appearance model, set `design.reference.file` to an existing project-relative Markdown template. Set `design.reference.css` to an ordered array of raw CSS paths or globs covering appearance, effects, motion and shared animations. List imported files explicitly or match them with a glob. The reference keeps CSS aliases and selectors, while the YAML uses computed values from `design.css`.
+
+Install `tsx` at the project root. Both commands load the trusted `hostModules.themeOptions` module, typically `@mystudio/ui/theme/appearance`, relative to `hostManifest` (default `package.json`). It supplies `appearanceOptions`, `appearanceAttributeName` and `interfaceThemePresets`. Keep all five YAML categories configured.
+
+Add the following pair to the body of DESIGN.md. In the reference, use the same syntax with `theme-reference.md` in place of `design.md` and one pair each for `options`, `appearance`, `animations` and `presets` in place of `theme`. Everything outside the blocks stays manual.
+
+```md
+<!-- mystudio:design.md:begin id=theme -->
+<!-- mystudio:design.md:end id=theme -->
+```
+
+The preview prints DESIGN.md followed by the reference. The size budgets apply only to DESIGN.md. Omitting `design.reference` and the theme block keeps single-file generation.
+
 ### Check results
 
-Exit 1 means stale output in check mode. Exit 2 means invalid input or a failed check. Fix missing or cyclic references, duplicate or out-of-order standard sections and broken same-page anchors before regenerating. Custom headings are allowed. Run the separate repository link check when moving content between files.
+Exit 1 means stale output in check mode. Exit 2 means invalid input or a failed check. Fix missing or cyclic references, duplicate or out-of-order standard sections and broken same-page anchors before regenerating. With a reference enabled, the check also names stale files and rejects missing categories, missing block markers, unsupported preset choices and broken anchors between the two guides. Custom headings are allowed. Run the separate repository link check when moving content between files.
 
 Component text and background pairs in opaque hex or integer RGB must meet 4.5:1 for normal text. Check inherited, transparent and mixed colors on their actual surface. Check states without explicit pairs in the app. A successful static check cannot establish rendered accessibility.
 
@@ -363,7 +378,7 @@ Exit codes are 0 for matches, 1 for command syntax, 2 for invalid inputs or arti
 
 ## Figma commands
 
-Import [@mystudio/figma](design/figma/plugin/manifest.json) from Figma Desktop under **Plugins → Development → Import plugin from manifest**. The build also copies the plugin to `dist/design/figma/plugin/`. Run `node --test "public-packages/devtools/design/figma/plugin/*.test.cjs"` from the repository root for the standalone checks.
+Run `pnpm --filter @mystudio/devtools build` in the repository. In Figma Desktop, select **Plugins → Development → Import plugin from manifest** and choose `public-packages/devtools/dist/design/figma/plugin/manifest.json` for **@mystudio/figma**. The [source manifest](design/figma/plugin/manifest.json) runs the original organizer script. The built manifest adds shared plan review and cleanup. Run `node --test "public-packages/devtools/design/figma/plugin/*.test.cjs"` from the repository root for the standalone checks.
 
 Use **Layout** to preview a selection, a section's contents or visible page layers. Select a single section to arrange its direct children. **Masonry** places the longest items first by default and uses at most one column per item. **Aligned grid** accepts columns × rows, or leave the second dimension on Auto. The preview blocks a grid with too few cells. Disable **Move category or expand its section to fit** to keep a category at its current origin. When enabled, the preview shows any expansion of the enclosing section before you apply it.
 
@@ -375,7 +390,44 @@ Open [@mystudio/figma-to-tsx in the Design Library](https://www.figma.com/design
 2. Set **Component name** and choose **Generate TSX**. In **TSX**, check the public imports and props. **Tokens** shows the variable, mode, resolved value and available CSS mapping. Mapped styles keep their semantic CSS references.
 3. Check **Review** for unsupported properties, effects and missing inputs. Supply required data through the generated `ComponentProps` slots and unresolved artwork through `ReactNode` slots. Use **Copy TSX** or **Download**, wire up actions in the app, typecheck and compare the rendered result in both modes. See the [manual checks](../../docs/testing/manual-testing.md#figma-to-tsx).
 
-Run `pnpm exec devtools figma --help` to list the commands. Code Connect uses the host's `@figma/code-connect` CLI and [figma.config.json](../../figma.config.json). The [UI guide](../../public-packages/ui/docs/storybook.md#code-connect-migration) covers standalone templates and batch manifests.
+Generate again after editing the active page. The panel clears the previous output when the editor reports a page edit or selection change. [Figma page events](https://developers.figma.com/docs/plugins/api/PageNode/).
+
+### Capture, generate and preview
+
+Run `pnpm exec devtools figma --help` to see every command. Supply one of `--snapshot <path>`, `--file <key>` or `--url <Figma design link>`. A link can include a node and version. If you also supply those options, their values must agree with the link. REST reads use `FIGMA_ACCESS_TOKEN` with file content access. Variables need separate file variables access. Historical captures carry variable coverage separately because Figma only exposes the current local variables. Use `snapshot --include-variables` to save those values for later comparison. Use `--scope file` to require a file-wide capture and `--scope page` with a page ID to require page coverage. Keep saved captures and generated TSX in private storage. Layer names remain part of the capture. Request design text explicitly with `--include-text`.
+
+The examples use a saved layout capture with a category selected. Replace `$FIGMA_FILE_KEY` and `$FIGMA_CATEGORY_ID` with values from an authorized file and use an empty private directory for artifacts. If it was created by `mktemp`, enter it with `cd -P` to resolve system path aliases.
+
+```sh
+pnpm exec devtools --ai figma doctor --file "$FIGMA_FILE_KEY" --variables
+pnpm exec devtools --json figma snapshot --file "$FIGMA_FILE_KEY" --node "$FIGMA_CATEGORY_ID" --include-text --geometry --output capture.json
+pnpm exec devtools --ai figma inspect --snapshot capture.json --limit 15
+pnpm exec devtools --ai figma tsx --snapshot capture.json --name CategoryView --explain --output CategoryView.tsx
+pnpm exec devtools --ai figma audit --file "$FIGMA_FILE_KEY" --scope file --duplicates --unused
+pnpm exec devtools --json figma tokens --file "$FIGMA_FILE_KEY" --output variables.json
+pnpm exec devtools --ai figma clean --file "$FIGMA_FILE_KEY" --scope file --unused --archived --dry-run
+pnpm exec devtools --json figma layout --file "$FIGMA_FILE_KEY" --node "$FIGMA_CATEGORY_ID" --mode grid --columns 5 --rows 4 --output layout.json
+pnpm exec devtools --ai figma compact --file "$FIGMA_FILE_KEY" --node "$FIGMA_CATEGORY_ID" --depth 2 --columns 5 --order longest-first
+pnpm exec devtools --ai figma squash --file "$FIGMA_FILE_KEY" --node "$FIGMA_CATEGORY_ID" --depth 2 --columns 5 --order longest-first
+pnpm exec devtools --ai figma organize --file "$FIGMA_FILE_KEY" --node "$FIGMA_CATEGORY_ID" --find 'Old/' --replace 'New/'
+pnpm exec devtools --json figma validate --plan layout.json --file "$FIGMA_FILE_KEY"
+```
+
+- **Capture and generate.** Read the scope and coverage in `inspect`, then use `tsx --explain` to check component and token decisions. The CLI and both bundled plugins use the component registry built from UI exports and Code Connect metadata. Master ID rules are scoped to the mapped Figma file. Review unresolved inputs and effects, including named properties on nested effect controls, and typecheck the generated React code in your app. Card `type="glass"` and `type="liquid-glass"` carry their default surface. A distinct surface override remains in the output.
+- **Audit and export.** Usage counts include hidden and nested references. A complete scan can establish no references in the captured file. Review similarly named families as candidates. Variable inventory is available independently of token parity. Supply reviewed `--mappings` for an export intended for [tokens diff](#audit-design-tokens).
+- **Review cleanup.** Use **Components → Clean up** or `clean` to review usage, archive status and blockers. Candidate selection and an existing archive destination are required for an archive plan. Complete file coverage, known local unpublished status and reviewed code mapping evidence are required before a family can be eligible. Published or mapped families and families with unresolved usage are blocked. A confirmed archive move marks its destination in the document so subsequent plugin sessions recognize archived families. For CLI replay of those markers, export a snapshot from **Clean up** and use `clean --snapshot`. Undo restores the move and the previous archive marker.
+- **Preview geometry.** Use `--target children` for the items inside one category. Use `--target siblings` with repeated `--node` flags for selected peers. `compact` and `squash` run the same planner. Use `--depth 2` to fit child categories first and `--compact` to combine fitting with a layout or name preview.
+- **Confirm a plan.** Review the JSON and run `validate` against the source. Import a current preview into the organizer in Figma Desktop. Use **Previous** and **Next** to review all changes and skipped reasons before confirming. Rename previews protect published masters, component sets and their descendants, including when publication cannot be verified. Import and confirmation use current editor data. If a checked layer or component reference changes, or the preview expires, create a fresh preview. An accepted edit uses one undo boundary. Imported plans and archive execution require the current Figma file key. A private development plugin can expose it with the `enablePrivatePluginApi` manifest setting. When the key is unavailable, create layout and name previews from the organizer panel in the active file. [Figma plugin API](https://developers.figma.com/docs/plugins/api/figma/#filekey-string--undefined-readonly).
+
+REST file and node responses do not establish local master publication status. Use **Organize names** in the editor to verify publication when the CLI reports it as unknown. [REST file endpoints](https://developers.figma.com/docs/rest-api/file-endpoints/), [editor publication status](https://developers.figma.com/docs/plugins/api/PublishStatus/).
+
+`--ai` returns a compact report and `--json` returns one versioned report. Review `status`, `coverage`, `summary` and `warnings` before using a result. `--cursor` continues a paged result for the same revision and filters. Output artifacts use paths relative to the caller, require `--output` and can replace a regular file with `--force`. Findings can exit 0. Failed operations and stale plans exit 1. Invalid flags exit 2.
+
+For a cleanup plan, pass `--candidate <id>` once per reviewed family, `--archive-to <id>` for the verified destination, and `--evidence <path>` for the reviewed code inventory. The inventory includes `schemaVersion: 1`, `fileKey`, `complete`, `mappings` with `nodeId`, `symbol` and `kind`, and optionally `localReferences` with `nodeId` and `location`. Set `complete` only after reviewing the file's mappings and code references. The built-in catalog supplements that review.
+
+### Code Connect and release commands
+
+Code Connect uses the host's `@figma/code-connect` CLI and [figma.config.json](../../figma.config.json). The [UI guide](../../public-packages/ui/docs/storybook.md#code-connect-migration) covers standalone templates and batch manifests.
 
 | Root command | Devtools command | Purpose |
 | --- | --- | --- |
@@ -757,7 +809,7 @@ Install [manage-skills](agents/skills/shared/manage-skills/SKILL.md) once to man
 | `@mystudio` packages | `using-mystudio-ui`, `using-mystudio-services`, `developing-page` |
 | Repository work | `repo-development`, `repo-workflow`, `repo-pr`, `repo-review`, `repo-ui`, `repo-storybook`, `repository-lookup` |
 | Design | `design-review`, `design-implementation` |
-| Agents and sessions | `manage-skills`, `create-plan`, `create-skill`, `create-subagent`, `compact-context`, `save-tokens` |
+| Agents and sessions | `manage-skills`, `create-plan`, `create-skill`, `create-subagent`, `compact-context` |
 
 Skills that a named skill links to are installed with it. Each one is copied into the app's `.agents/skills`. For the `using-mystudio-*` skills the command also writes the package's catalog to `references/CATALOG.md`, from the installed release of `@mystudio/ui` or `@mystudio/services`. If the package is missing or its release has no catalog, the command exits 1. Some skills link to `DESIGN.md` at the project root.
 

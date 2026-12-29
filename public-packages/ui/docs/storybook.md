@@ -71,6 +71,8 @@ Check icons in their consuming components for the correct glyph, sizing, stroke,
 
 [figma.config.json](../../../figma.config.json) selects standalone `.figma.ts` templates and `.figma.batch.json` groups under `public-packages/ui/src` with the `React` label. For a group, check every entry against its own source and import. The [previous mappings](https://github.com/yusufyilmz/mystudio/blob/e2ed5844d4bbb857f0c2b5430a92abf882981777/figma.config.json) also used `React`. Verify the source and snippet on each shared target before treating a remote match as current.
 
+The [Card batch](../src/cards/card/Card.figma.batch.json) maps secondary Card and CardContent nodes through [one template](../src/cards/card/Card.figma.batch.ts). Keep each entry's `name` stable so the effects check can distinguish nodes with the same React export. Preserve its `id` when changing the snippet. Run `node --test public-packages/ui/tools/card-code-connect.test.mjs` to check the mappings locally.
+
 1. Run `pnpm figma:parse` and check each canonical node, label, public import and source path. Keep compatibility IDs distinct from active masters.
 2. Compare enum keys, booleans, text fields, slots and swaps against Figma. Verify the public examples. Use `pnpm figma:preview` and `pnpm figma:check` for authenticated preview and dry-run validation when authorized.
 3. Publish only with explicit approval. Verify Dev Mode and nested imports separately after publication.

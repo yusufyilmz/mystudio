@@ -32,7 +32,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultExample: Story = {
+const Default: Story = {
   play: async ({ canvas, userEvent }) => {
     const chapter = canvas.getByRole("button", { name: /proof the layout/i });
     await userEvent.click(chapter);
@@ -47,9 +47,9 @@ const InitiallyExpanded: Story = {
   args: { defaultExpandedItemId: "proof" },
 };
 
-export const Default: Story = {
+export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", DefaultExample],
+    ["AllVariants", Default],
     ["Initially Expanded", InitiallyExpanded],
   ]),
   name: "All variants",

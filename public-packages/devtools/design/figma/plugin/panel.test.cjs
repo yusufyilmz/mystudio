@@ -255,3 +255,223 @@ test("preview, scoped scans, safe search results, pagination, navigation and exp
     win.close();
   }
 });
+
+test("the built organizer reviews compact measurements and requires a separate confirmation", (t) => {
+  const { win, events, click, find, reply } = openPanel();
+  t.after(() => win.close());
+  assert.equal(find("#sharedLayoutTools").hidden, true);
+  reply({ reviewReady: true });
+  assert.equal(find("#sharedLayoutTools").hidden, false);
+  click("#compactPreview");
+  const preview = events.at(-1);
+  assert.equal(preview.type, "reviewLayout");
+  assert.equal(preview.standalone, true);
+  reply({
+    reviewDraft: {
+      after: { height: 200, width: 300 },
+      before: { height: 500, width: 600 },
+      conflicts: [],
+      count: 1,
+      details: [],
+      kind: "compact",
+      moved: 0,
+      resized: 1,
+      savedPercent: 80,
+      skipped: [],
+      skippedCount: 0,
+      token: "fresh-plan",
+      view: "review",
+    },
+    reviewRequest: preview.reviewRequest,
+  });
+  assert.match(find("#reviewSummary").textContent, /600 × 500 → 300 × 200 px · 80% area saved/);
+  assert.equal(events.at(-1).type, "reviewLayout");
+  click("#confirmReview");
+  assert.equal(events.at(-1).type, "reviewConfirm");
+  assert.equal(events.at(-1).token, "fresh-plan");
+  assert.equal(events.at(-1).confirm, "apply");
+});
+
+test("cancelled compact requests cannot reopen an older review", (t) => {
+  const { win, events, click, find, reply } = openPanel();
+  t.after(() => win.close());
+  reply({ reviewReady: true });
+  click("#compactPreview");
+  const stale = events.at(-1).reviewRequest;
+  click("#refresh");
+  assert.equal(events.at(-1).type, "reviewCancel");
+  reply({
+    reviewDraft: {
+      conflicts: [],
+      count: 1,
+      details: [],
+      kind: "compact",
+      skipped: [],
+      skippedCount: 0,
+      token: "stale",
+      view: "review",
+    },
+    reviewRequest: stale,
+  });
+  assert.equal(find("#reviewPanel").hidden, true);
+  assert.equal(find("#confirmReview").disabled, true);
+});
+
+test("review page buttons expose the current range and cannot reopen stale previews", (t) => {
+  const { win, events, click, find, reply } = openPanel();
+  t.after(() => win.close());
+  reply({ reviewReady: true });
+  click("#compactPreview");
+  const first = {
+    conflicts: [],
+    count: 25,
+    details: Array.from({ length: 24 }, (_, index) => ({
+      after: { x: 9, y: 9 },
+      before: { x: 0, y: 0 },
+      id: `1:${index}`,
+      kind: "move",
+      layer: `Layer ${index}`,
+    })),
+    end: 24,
+    kind: "compact",
+    page: 0,
+    pageCount: 2,
+    previewId: "active-preview",
+    skipped: [],
+    skippedCount: 1,
+    start: 1,
+    timeRemaining: 300000,
+    token: "ready",
+    view: "review",
+  };
+  reply({ reviewDraft: first, reviewRequest: events.at(-1).reviewRequest });
+  assert.match(find("#reviewRange").textContent, /1–24 of 26/);
+  assert.equal(find("#reviewChanges").childElementCount, 24);
+  assert.equal(find("#reviewPrevious").disabled, true);
+  assert.equal(find("#reviewNext").disabled, false);
+
+  find("#reviewNext").focus();
+  click("#reviewNext");
+  const next = events.at(-1);
+  assert.equal(next.type, "reviewPage");
+  assert.equal(next.page, 1);
+  assert.equal(next.previewId, "active-preview");
+  assert.equal(find("#confirmReview").disabled, true);
+  reply({
+    reviewDraft: {
+      ...first,
+      details: [{ after: "Ready", before: "Draft", id: "2:1", kind: "rename", layer: "Final" }],
+      end: 26,
+      page: 1,
+      skipped: [{ id: "2:2", reason: "Locked layer" }],
+      start: 25,
+    },
+    reviewRequest: next.reviewRequest,
+  });
+  assert.match(find("#reviewRange").textContent, /25–26 of 26/);
+  assert.match(find("#reviewChanges").textContent, /Draft → Ready.*Locked layer/);
+  assert.equal(find("#reviewNext").disabled, true);
+  assert.equal(find("#reviewPrevious").disabled, false);
+  assert.equal(win.document.activeElement, find("#reviewPrevious"));
+
+  click("#reviewPrevious");
+  const pending = events.at(-1);
+  assert.equal(pending.page, 0);
+  reply({ reviewStale: first.previewId });
+  reply({ reviewDraft: first, reviewRequest: pending.reviewRequest });
+  assert.equal(find("#reviewPanel").hidden, true);
+  assert.equal(find("#confirmReview").disabled, true);
+  assert.equal(find("#reviewNext").disabled, true);
+  assert.equal(find("#reviewChanges").childElementCount, 0);
+});
+
+test("legacy name previews show skipped reasons with no confirmation for empty edits", (t) => {
+  const { win, find, reply } = openPanel();
+  t.after(() => win.close());
+  reply({
+    rename: [],
+    renameSkipped: [{ from: "Example", id: "2:5", reason: "Published component" }],
+    ticket: "",
+  });
+  assert.match(find("#changes").textContent, /Example.*Published component/);
+  assert.match(find("#status").textContent, /0 proposed changes.*1 skipped/);
+  assert.ok(find("#confirmNames").disabled);
+});
+
+test("cleanup review renders reference blockers and requires Archive selected", (t) => {
+  const { win, events, click, find, reply } = openPanel();
+  t.after(() => win.close());
+  reply({ reviewReady: true });
+  click("[data-tab=components]");
+  click("#cleanupToggle");
+  click("#apply");
+  const scan = events.at(-1);
+  assert.equal(scan.type, "cleanupScan");
+  const base = {
+    activePlacements: 0,
+    codeMappings: [],
+    lifecycle: "active",
+    localReferences: [],
+    page: "Fixtures",
+    parentPath: ["Category"],
+    variantIds: [],
+  };
+  reply({
+    cleanupResult: {
+      archived: 0,
+      archiveId: "8:1",
+      canExport: true,
+      coverage: { status: "complete" },
+      destinations: [{ id: "8:1", name: "Archive" }],
+      eligible: 1,
+      families: 2,
+      offset: 0,
+      rows: [
+        {
+          ...base,
+          action: "blocked",
+          blockers: ["has-dependencies"],
+          id: "1:1",
+          name: "Referenced",
+          references: 1,
+          usage: "in-use",
+        },
+        {
+          ...base,
+          action: "eligible-for-archive",
+          blockers: [],
+          id: "1:2",
+          name: "Eligible",
+          references: 0,
+          usage: "no-references-in-file",
+        },
+      ],
+      total: 2,
+      warnings: [],
+    },
+    reviewRequest: scan.reviewRequest,
+  });
+  assert.match(find("#cleanupRows").textContent, /has-dependencies/);
+  assert.equal(find("#cleanupRows input").disabled, true);
+  click("#cleanupRows section:nth-child(2) input");
+  click("#previewArchive");
+  assert.equal(events.at(-1).type, "cleanupArchive");
+  assert.equal(events.at(-1).ids[0], "1:2");
+  reply({
+    reviewDraft: {
+      archiveName: "Archive",
+      conflicts: [],
+      count: 1,
+      details: [],
+      kind: "archive",
+      skipped: [],
+      skippedCount: 0,
+      token: "archive-preview",
+      view: "review",
+    },
+    reviewRequest: events.at(-1).reviewRequest,
+  });
+  assert.equal(find("#confirmReview").textContent, "Archive selected");
+  click("#confirmReview");
+  assert.equal(events.at(-1).confirm, "archive");
+});

@@ -1,0 +1,93 @@
+{
+  "components": [
+    {
+      "component": "Card",
+      "id": "mystudio-v2-card-accent",
+      "module": "card",
+      "name": "Card.accent",
+      "source": "public-packages/ui/src/cards/card/Card.tsx",
+      "url": "https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O?node-id=135-597"
+    },
+    {
+      "component": "Card",
+      "id": "mystudio-v2-card-appearance",
+      "module": "card",
+      "name": "Card.appearance",
+      "source": "public-packages/ui/src/cards/card/Card.tsx",
+      "url": "https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O?node-id=135-587"
+    },
+    {
+      "component": "Card",
+      "id": "mystudio-v2-card-backdrop",
+      "module": "card",
+      "name": "Card.backdrop",
+      "source": "public-packages/ui/src/cards/card/Card.tsx",
+      "url": "https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O?node-id=2651-2271"
+    },
+    {
+      "component": "Card",
+      "id": "mystudio-v2-card-composition",
+      "module": "card",
+      "name": "Card.composition",
+      "source": "public-packages/ui/src/cards/card/Card.tsx",
+      "url": "https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O?node-id=3936-99778"
+    },
+    {
+      "component": "Card",
+      "id": "mystudio-v2-card-hover-effect",
+      "module": "card",
+      "name": "Card.hover-effect",
+      "source": "public-packages/ui/src/cards/card/Card.tsx",
+      "url": "https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O?node-id=2662-2931"
+    },
+    {
+      "component": "Card",
+      "id": "mystudio-v2-card-motion",
+      "module": "card",
+      "name": "Card.motion",
+      "source": "public-packages/ui/src/cards/card/Card.tsx",
+      "url": "https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O?node-id=2662-3018"
+    },
+    {
+      "component": "Card",
+      "id": "mystudio-v2-card-pattern",
+      "module": "card",
+      "name": "Card.pattern",
+      "source": "public-packages/ui/src/cards/card/Card.tsx",
+      "url": "https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O?node-id=135-605"
+    },
+    {
+      "component": "Card",
+      "id": "mystudio-v2-card-spotlight",
+      "module": "card",
+      "name": "Card.spotlight",
+      "source": "public-packages/ui/src/cards/card/Card.tsx",
+      "url": "https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O?node-id=2651-2277"
+    },
+    {
+      "component": "CardContent",
+      "id": "mystudio-v2-card-content-layout",
+      "module": "card-content",
+      "name": "CardContentLayout",
+      "source": "public-packages/ui/src/cards/card/CardContent.tsx",
+      "url": "https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O?node-id=2655-2497"
+    },
+    {
+      "component": "CardContent",
+      "id": "mystudio-v2-card-content-media-scrim",
+      "module": "card-content",
+      "name": "CardContentMediaScrim",
+      "source": "public-packages/ui/src/cards/card/CardContent.tsx",
+      "url": "https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O?node-id=2655-2812"
+    },
+    {
+      "component": "CardContent",
+      "id": "mystudio-card-content-overlay",
+      "module": "card-content",
+      "name": "CardContentOverlay",
+      "source": "public-packages/ui/src/cards/card/CardContent.tsx",
+      "url": "https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O?node-id=136-732"
+    }
+  ],
+  "templateFile": "./Card.figma.batch.ts"
+}

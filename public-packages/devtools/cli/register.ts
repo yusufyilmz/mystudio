@@ -9,6 +9,7 @@ import { checkDescriptions } from "../shared/cli/help.ts";
 import type { OutputOptions } from "../shared/logger/presentation.ts";
 
 export interface Subcommand {
+  args?: readonly string[];
   /** Set when the command works on the caller's directory instead of the repository. */
   cwd?: string;
   description: string;
@@ -41,7 +42,11 @@ function group(
 ) {
   groups.push({ description, name, subcommands });
   const routes = new Map(
-    Object.entries(subcommands).map(([sub, { module, cwd }]) => [sub, entry(module, cwd)]),
+    Object.entries(subcommands).map(([sub, { args: prefix, module, cwd }]) => {
+      const run = entry(module, cwd);
+      const invoke: typeof run = (args, display) => run([...(prefix ?? []), ...args], display);
+      return [sub, invoke];
+    }),
   );
   const fallbackRun = fallback ? entry(fallback) : undefined;
   const list = () =>
@@ -233,8 +238,43 @@ export function registerCommands(program: Command, output: OutputOptions = {}) {
     program,
     output,
     "figma",
-    "Compare releases, manage Code Connect and sync UI models",
+    "Inspect Figma designs, preview changes and manage Code Connect",
     {
+      ...Object.fromEntries(
+        Object.entries({
+          audit: "Review component duplicates and usage",
+          clean: "Review unused and archived component families",
+          compact: "Fit and repack Figma containers",
+          doctor: "Check Figma tooling and optional file access",
+          inspect: "Inspect layers, bindings and available resources",
+          layout: "Preview masonry or grid layout",
+          organize: "Preview name changes",
+          snapshot: "Save a versioned Figma capture",
+          squash: "Alias for compact",
+          tokens: "Inventory Figma variables, styles and effects",
+          tsx: "Generate React TSX using the shared UI catalog",
+          validate: "Check an operation plan against a capture",
+        }).map(([name, description]) => [
+          name,
+          {
+            cwd: process.cwd(),
+            description,
+            module: `design/figma/${name === "squash" ? "compact" : name}-cli`,
+          },
+        ]),
+      ),
+      ...Object.fromEntries(
+        Object.entries({
+          check: "Validate Code Connect mappings",
+          diff: "Compare published component releases",
+          parse: "Parse Code Connect mappings",
+          preview: "Preview Code Connect mappings",
+          publish: "Publish Code Connect mappings",
+        }).map(([name, description]) => [
+          name,
+          { args: [name], description, module: "design/figma/cli" },
+        ]),
+      ),
       "sync-ui-models": {
         description: "Sync files listed in repo-cli.json",
         module: "design/sync-ui-models/cli",

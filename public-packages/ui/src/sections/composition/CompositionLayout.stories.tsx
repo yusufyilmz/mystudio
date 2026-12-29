@@ -28,7 +28,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultExample: Story = {
+const Default: Story = {
   decorators: [
     (Story) => (
       <div className="@container">
@@ -38,15 +38,15 @@ const DefaultExample: Story = {
   ],
 };
 
-const Flow: Story = { ...DefaultExample, args: { layout: "flow" } };
+const Flow: Story = { ...Default, args: { layout: "flow" } };
 
-const Cover: Story = { ...DefaultExample, args: { layout: "cover" } };
+const Cover: Story = { ...Default, args: { layout: "cover" } };
 
-const Gallery: Story = { ...DefaultExample, args: { layout: "gallery" } };
+const Gallery: Story = { ...Default, args: { layout: "gallery" } };
 
-export const Default: Story = {
+export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", DefaultExample],
+    ["AllVariants", Default],
     ["Flow", Flow],
     ["Cover", Cover],
     ["Gallery", Gallery],

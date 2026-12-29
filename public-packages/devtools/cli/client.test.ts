@@ -24,6 +24,30 @@ function client(extraEnv: NodeJS.ProcessEnv = {}) {
 }
 
 describe("standalone client", () => {
+  it("lists Figma doctor and returns one native report from a consumer", ({ onTestFinished }) => {
+    const f = client({ FIGMA_ACCESS_TOKEN: "" });
+    onTestFinished(f.cleanup);
+    expect(f.run("figma", "--help").stdout).toContain("doctor");
+    const result = f.run("--json", "figma", "doctor");
+    expect(result.status, result.stderr).toBe(0);
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      command: "doctor",
+      schemaVersion: 1,
+      status: "ok",
+      summary: { credential: "unavailable" },
+    });
+  });
+
+  it("requires a named Figma scope before reading a whole file", ({ onTestFinished }) => {
+    const f = client({ FIGMA_ACCESS_TOKEN: "" });
+    onTestFinished(f.cleanup);
+    for (const verb of ["snapshot", "inspect", "audit", "clean"]) {
+      const result = f.run("--json", "figma", verb, "--file", "FictionalLibrary");
+      expect(result.status, result.stderr).toBe(2);
+      expect(JSON.parse(result.stdout).warnings[0]).toContain("explicit Figma roots");
+    }
+  });
+
   it("loads the client's catalog renderer only for registry markers", ({ onTestFinished }) => {
     const f = client();
     onTestFinished(f.cleanup);

@@ -33,7 +33,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
+export const AllVariants: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: /cancellations/i })).toHaveAttribute(
       "href",

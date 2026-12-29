@@ -229,6 +229,15 @@ export const pageForgeSectionCardSchema = z
     showDescription: z.boolean(),
     spotlight: z.enum(["none", "accent", "primary"]),
     theme: pageForgeSectionThemeSchema.pick({ brand: true, font: true, mode: true }),
-    type: z.enum(["default", "elevated", "glass", "gradient", "subtle", "ghost", "outline"]),
+    type: z.enum([
+      "default",
+      "elevated",
+      "glass",
+      "liquid-glass",
+      "gradient",
+      "subtle",
+      "ghost",
+      "outline",
+    ]),
   })
   .partial();

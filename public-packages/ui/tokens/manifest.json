@@ -2472,7 +2472,14 @@
       "disposition": "runtime",
       "family": "effect-materials",
       "owner": "../src/styles/tokens/effects/materials.css",
-      "properties": ["--glass-elevation", "--glass-lens", "--glass-rim", "--glass-tint"],
+      "properties": [
+        "--card-glass-layer",
+        "--card-glass-tint",
+        "--glass-elevation",
+        "--glass-lens",
+        "--glass-rim",
+        "--glass-tint"
+      ],
       "reason": "Material recipes resolve paint and resets on the active element."
     },
     {

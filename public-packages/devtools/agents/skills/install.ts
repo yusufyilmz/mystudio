@@ -68,7 +68,6 @@ export const sharedSkills: Record<string, readonly string[]> = {
   "repo-ui": ["SKILL.md", "references/rendered-review.md"],
   "repo-workflow": ["SKILL.md"],
   "repository-lookup": ["SKILL.md", "references/commands.md", "workflows/search-and-stop.md"],
-  "save-tokens": ["SKILL.md"],
   "using-mystudio-services": [
     "SKILL.md",
     "references/auth.md",

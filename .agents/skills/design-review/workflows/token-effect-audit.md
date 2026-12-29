@@ -14,7 +14,7 @@ For one component, family, composition or category. Work in order. The rules are
 ## Steps
 
 1. **Scope and reuse.** Record target, IDs, owner, allowed edits, exclusions and baseline, and check the design library for each visible part.
-2. **Baseline.** Screenshots and exact layer values before any change.
+2. **Baseline.** Follow [node inspection](../references/figma-craft.md#inspect). Check `figma tokens` coverage and capture screenshots and exact layer values before any change.
 3. **Theme bindings.** Colour, type, layout, corners and surface in every mode, including spacing conversions.
 4. **Tokens in code.** What the code would use for each value, including extra theme values.
 5. **Effects in Figma.** The whole stack, including raw effects without a style.

@@ -51,6 +51,14 @@ function html(card: object, background?: object) {
 }
 
 describe("Saved card and background presentation", () => {
+  it.each(["glass", "liquid-glass"])("preserves %s after saving and reopening a card", (type) => {
+    const markup = html({ type });
+    expect(markup).toContain(`data-type="${type}"`);
+    expect(markup).toContain('data-material="glass"');
+    expect(markup).toContain(type === "glass" ? "card-glass" : "liquid-glass");
+    expect(markup.includes("<filter")).toBe(type === "liquid-glass");
+  });
+
   it("renders current borders after saving and reopening old surface choices", () => {
     const markup = html({ borderEffect: "shimmer" }, { borderEffect: "reflective" });
     expect(markup).toContain('data-border-effect="beam"');

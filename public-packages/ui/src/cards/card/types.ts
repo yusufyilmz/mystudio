@@ -13,7 +13,7 @@ export type CardAppearance = "default" | "header" | "muted" | "none" | "subtle";
 export type CardOptions = BackgroundOptions & {
   /** Pointer ring and confetti confined to this card. */
   foreground?: LocalForegroundOptions;
-  /** Surface treatment. Matches the Figma `Type` property. */
+  /** Surface treatment. Choose glass for a flat blur or liquid-glass for a refractive lens, including on slotted links. */
   type?: CardType;
   /** Figma `appearance`: overrides the surface colour and border. */
   appearance?: CardAppearance;
@@ -34,7 +34,7 @@ export type CardProps = Omit<ComponentProps<"article">, "title"> &
     loadingHeading?: ReactNode;
     /** Accessible loading message. Defaults to the localized card loading text. */
     loadingLabel?: string;
-    /** Stack adds padding and gap. Plain leaves content unpadded. Custom places children directly on the surface. */
+    /** Stack is padded. Plain and custom stay flush without a built-in heading. Custom renders children directly. */
     layout?: CardLayout;
     title?: ReactNode;
     description?: ReactNode;

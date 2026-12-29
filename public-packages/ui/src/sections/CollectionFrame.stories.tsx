@@ -32,7 +32,7 @@ const WithoutDescription: Story = {
 
 export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", Default],
+    ["AllVariants", Default],
     ["Without Description", WithoutDescription],
   ]),
 };

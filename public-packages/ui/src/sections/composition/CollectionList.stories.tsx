@@ -45,7 +45,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultExample: Story = {
+const Default: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "Hand-sewn notebooks" })).toHaveAttribute(
       "href",
@@ -64,9 +64,9 @@ const List: Story = { args: { layout: "list" } };
 
 const Empty: Story = { args: { browseHref: undefined, entries: [] } };
 
-export const Default: Story = {
+export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", DefaultExample],
+    ["AllVariants", Default],
     ["Gallery", Gallery],
     ["List", List],
     ["Empty", Empty],

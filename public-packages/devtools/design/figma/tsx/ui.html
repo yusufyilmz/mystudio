@@ -33,8 +33,10 @@
         flex: 1;
         flex-direction: column;
         gap: 12px;
+        max-width: calc(100% - 28px);
         min-height: 0;
-        padding: 16px;
+        padding-block: 14px;
+        margin-inline: 14px;
         overflow: auto;
       }
       header, .row, [role="tablist"], #plugin-root > fig-footer {
@@ -122,6 +124,8 @@
         padding: 14px;
         margin: 0;
         font: 12px/1.65 var(--mono);
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
         cursor: text;
         user-select: text;
       }
@@ -186,6 +190,8 @@
       }
 
       const get = (id) => document.getElementById(id);
+      // Figma can relay replies through another frame. Match the panel that requested them.
+      const channel = crypto.getRandomValues(new Uint32Array(4)).join("-");
       const send = (pluginMessage) => parent.postMessage({ pluginMessage }, "*");
       const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
       const name = () => String(get("name").value || "").trim();
@@ -281,7 +287,8 @@
         add(summary, "code", components.join(", ") || "None");
         for (const note of warnings) add(get("review"), "div", note, "entry");
         if (!warnings.length) add(get("review"), "div", "No mapping warnings. Check the rendered result in your app.", "entry");
-        status(`${count} layers · ${components.length} components · ${warnings.length} to review`);
+        const label = (n, item) => `${n} ${item}${n === 1 ? "" : "s"}`;
+        status(`${label(count, "layer")} · ${label(components.length, "component")} · ${warnings.length} to review`);
         controls();
         showTab(get("sourceTab"));
         get("source").scrollTop = get("source").scrollLeft = 0;
@@ -292,7 +299,7 @@
         pending = true;
         controls();
         status("Reading selection…");
-        send({ name: name(), type: "generate" });
+        send({ channel, name: name(), type: "generate" });
       }
       get("name").oninput = get("name").onchange = () => {
         if (!pending && output?.name !== name()) reset();
@@ -339,9 +346,8 @@
         }
       };
       window.onmessage = (event) => {
-        if (event.source && event.source !== parent) return;
         const message = event.data?.pluginMessage;
-        if (!message) return;
+        if (!message || message.channel !== channel) return;
         if (message.type === "selection") {
           selected = message.count;
           get("selection").textContent = selected ? message.label : "No selection";
@@ -360,7 +366,7 @@
       };
       showTab(get("sourceTab"));
       reset();
-      send({ type: "ready" });
+      send({ channel, type: "ready" });
     </script>
   </body>
 </html>

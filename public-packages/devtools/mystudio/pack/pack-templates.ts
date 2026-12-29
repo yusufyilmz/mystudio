@@ -10,7 +10,11 @@ const output = resolve(root, "dist");
 // Start each archive from a clean build so renamed commands are not shipped twice.
 rmSync(output, { force: true, recursive: true });
 
-buildPlugin(resolve(root, "../.."), resolve(output, "design/figma/tsx"));
+buildPlugin(
+  resolve(root, "../.."),
+  resolve(output, "design/figma/tsx"),
+  resolve(output, "design/figma/tsx-catalog.json"),
+);
 
 // The check defaults sit directly in .config/.
 const checkDefaults = readdirSync(resolve(root, ".config"), { withFileTypes: true })
@@ -23,7 +27,6 @@ for (const asset of [
   "generators/catalog/templates",
   ...checkDefaults,
   "design/figma/plugin/manifest.json",
-  "design/figma/plugin/code.js",
   "design/figma/plugin/ui.html",
   "design/ui-effects/figma-export.js",
   "generators/templates",

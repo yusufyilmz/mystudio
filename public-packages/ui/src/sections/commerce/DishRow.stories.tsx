@@ -19,7 +19,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultExample: Story = {};
+const Default: Story = {};
 
 const SoldOut: Story = { args: { availability: "Sold out" } };
 
@@ -27,9 +27,9 @@ const NameOnly: Story = {
   args: { description: undefined, note: undefined, price: undefined, title: "Filter coffee" },
 };
 
-export const Default: Story = {
+export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", DefaultExample],
+    ["AllVariants", Default],
     ["Sold Out", SoldOut],
     ["Name Only", NameOnly],
   ]),

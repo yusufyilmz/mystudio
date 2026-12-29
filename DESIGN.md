@@ -156,6 +156,10 @@ typography:
 
 motion:
   # mystudio:design.md:begin id=motion
+  effect-motion:
+    delay: 60ms
+    duration: 300ms
+    timingFunction: cubic-bezier(0.4, 0, 0.2, 1)
   state-change:
     duration: 150ms
     timingFunction: cubic-bezier(0.4, 0, 0.2, 1)
@@ -325,7 +329,18 @@ The YAML describes the White brand in light mode at Comfortable density and Base
 | Change a token, theme or effect | [Theme reference](docs/designs/theme-reference.md) and [UI maintainer guide](public-packages/ui/docs/README.md#change-a-token-or-effect) |
 | Review a design | [Figma and Storybook review](docs/designs/ui-review.md) and [design registers](docs/designs/README.md) |
 
-Keep the decisions here. Put implementation details in the relevant guide and record comparisons in the [audit plan](docs/designs/ui-theme-audit-plan.md#phase-register). For generated values, change the CSS or role mapping and follow the [generator workflow](public-packages/devtools/README.md#designmd-values). Preserve manual entries outside the marked YAML blocks.
+Keep the decisions here. Put implementation details in the relevant guide and record comparisons in the [audit plan](docs/designs/ui-theme-audit-plan.md#phase-register). For generated values, change the CSS or role mapping and follow the [generator workflow](public-packages/devtools/README.md#designmd-values). Keep manual guidance outside generated blocks.
+
+### Theme controls
+
+<!-- mystudio:design.md:begin id=theme -->
+
+- Choose from 22 interface themes with `data-theme`. Resolve system mode to light or dark before setting `data-mode`.
+- `data-shadow` controls elevation (none, soft, medium, strong). `data-border` sets `--border-width` (thin 1px, base 2px, thick 3px, none 0). Use `--transition-fast` (150ms) or `--transition-base` (200ms).
+- `data-effect-intensity` supports none, subtle, balanced, expressive. Balanced uses `20px` glow blur, `12px` glass blur and `var(--transition-medium)` motion duration.
+- Reserve `data-hover` (`lift`) for actionable surfaces. The reference lists 47 shared keyframe definitions. Respect reduced motion and provide a pause control for loops.
+
+<!-- mystudio:design.md:end id=theme -->
 
 ## Colors
 
@@ -383,7 +398,7 @@ Use spacing and typography to establish hierarchy first. A raised surface should
 - Keep ordinary rows and nested content flat. A card can provide the shared boundary for a group.
 - Use the component's resting shadow for controls and cards. Give overlays enough separation to be readable over busy content.
 - Reserve the strongest elevation for floating navigation and lightboxes. Avoid combining a wrapper shadow with a child's existing elevation.
-- Use glass where the backdrop contributes to the composition. Provide a legible fallback when blur or lens effects are unavailable.
+- Use `Card type="glass"` for a flat blur and `type="liquid-glass"` for a refractive rim. Both work with `asChild`. Provide a legible fallback when blur or lens effects are unavailable.
 
 A static card stays still. Give an actionable card a visible focus treatment and keep its nested controls independently reachable. See the [shadow rules](docs/designs/theme-reference.md#which-components-need-a-shadow).
 
@@ -395,7 +410,7 @@ Keep the focus ring outside the clipping layer. Check images and gradients at sq
 
 ## Motion
 
-Use `{motion.state-change}` for local feedback and `{motion.surface-enter}` for a panel or dialog. A transition should make the change easier to follow without delaying input. Prefer opacity and transforms, and avoid moving an entire page of controls in sequence.
+Use `{motion.state-change}` for local feedback and `{motion.surface-enter}` for a panel or dialog. A transition should make the change easier to follow without delaying input. Use `{motion.effect-motion}` for the default effect timing. Prefer opacity and transforms, and avoid moving an entire page of controls in sequence.
 
 - Keep functional feedback visible when motion is disabled. A completed save, failed request or changed selection needs a readable state.
 - Respect reduced motion and disabled transition or animation settings, including in nested previews. Remove decorative movement, parallax and autoplay when motion is disallowed.
@@ -425,6 +440,8 @@ Start with a shared component and its supported variants. Confirm its [public ex
 | Build a creator page | [Section library](docs/designs/component-recipes.md#section-library) | Consistent rhythm, creator theme and responsive content order. |
 
 ### Figma UI handoff
+
+For a Figma node, follow the [CLI workflow](.agents/skills/design-implementation/workflows/build-from-figma.md#inspect-and-generate). Use `figma inspect` for the baseline and review `figma tsx --explain` as a draft before coding. Verify [token mappings](.agents/skills/repo-ui-theme-audit/references/token-workflow.md#compare-figma-variables) separately. For published releases start with `pnpm figma:diff --ai`.
 
 Match the master, variant, width, theme and state before judging a difference. Compare the story with a real consumer. Follow the [review workflow](docs/designs/ui-review.md#figma-ui-handoff) and record open differences and evidence with the owning task.
 

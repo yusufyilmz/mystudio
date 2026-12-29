@@ -21,7 +21,16 @@ function CardStyle({ node, edit }: { node: CardNode; edit: Edit }) {
         choose={(type) => change({ type })}
         name="Card style"
         options={
-          ["default", "elevated", "glass", "gradient", "subtle", "ghost", "outline"] as const
+          [
+            "default",
+            "elevated",
+            "glass",
+            "liquid-glass",
+            "gradient",
+            "subtle",
+            "ghost",
+            "outline",
+          ] as const
         }
         preview={(type) => (
           <Card asChild className="flex h-14 items-center px-sm font-semibold" type={type}>

@@ -26,7 +26,9 @@ const variables = {
             ? "var(--spacing-md)"
             : id === "unsafe"
               ? "var(--bad); injected"
-              : "var(--foreground)",
+              : id === "background"
+                ? "var(--primary)"
+                : "var(--foreground)",
       },
       name: id === "gap" ? "spacing/md" : "foreground",
       resolveForConsumer(layer: CanvasLayer) {
@@ -68,6 +70,32 @@ describe("Selection capture", () => {
     expect(result.nodes[0]?.style?.gap).toBe("var(--spacing-md)");
     expect(result.nodes[0]?.children[0]?.style?.color).toBe("var(--foreground)");
   });
+  it("keeps hidden paint bindings from styling an unbound visible fill", async () => {
+    const result = await run([
+      scene("FRAME", {
+        boundVariables: { fills: [{ id: "hidden-color" }] },
+        fills: [{ type: "SOLID", visible: false }, { type: "SOLID" }],
+      }),
+    ]);
+    expect(result.nodes[0]?.style?.backgroundColor).toBeUndefined();
+    expect(result.tokens).toEqual([]);
+    expect(result.warnings).toContain("FRAME · Unbound fills need a semantic token.");
+  });
+  it("inventories bindings from each visible paint without styling a layered fill", async () => {
+    const result = await run([
+      scene("FRAME", {
+        boundVariables: { fills: [{ id: "hidden-color" }, { id: "color" }, { id: "background" }] },
+        fills: [
+          { type: "SOLID", visible: false },
+          { boundVariables: { color: { id: "color" } }, type: "SOLID" },
+          { boundVariables: { color: { id: "background" } }, type: "SOLID" },
+        ],
+      }),
+    ]);
+    expect(result.nodes[0]?.style?.backgroundColor).toBeUndefined();
+    expect(result.tokens.map(({ css }) => css)).toEqual(["var(--foreground)", "var(--primary)"]);
+    expect(result.warnings).toContain("FRAME · Review layered, translucent or non-solid fills.");
+  });
   it("reads overrides and uses only the default of a selected master set", async () => {
     const parent = scene("COMPONENT_SET", { id: "199:2260", name: "MyDevStudio / Badge" });
     const variant = scene("COMPONENT", {
@@ -89,6 +117,39 @@ describe("Selection capture", () => {
     });
     expect(result.nodes[1]?.props.Label).toBe("Draft");
     expect(result.warnings.join(" ")).toMatch(/default/i);
+  });
+  it("uses bound component text in the consumer mode instead of the default label", async () => {
+    const result = await collect(
+      [
+        scene("INSTANCE", {
+          componentProperties: {
+            "Label#42:3": {
+              boundVariables: { value: { id: "locale" } },
+              type: "TEXT",
+              value: "Hello",
+            },
+          },
+          getMainComponentAsync: async () => scene("COMPONENT", { name: "Badge" }),
+          resolvedVariableModes: { c: "tr" },
+        }),
+      ],
+      catalog,
+      {
+        ...variables,
+        async getVariableByIdAsync() {
+          return {
+            name: "Welcome",
+            resolveForConsumer: (node) => ({
+              value: node.resolvedVariableModes?.c === "tr" ? "Merhaba" : "Hello",
+            }),
+            variableCollectionId: "c",
+          };
+        },
+      },
+      () => {},
+    );
+    expect(result.nodes[0]?.props["Label#42:3"]).toBe("Merhaba");
+    expect(result.tokens[0]).toMatchObject({ mode: "tr", value: "Merhaba" });
   });
   it("skips hidden nodes, rejects unverified Web syntax and caps large selections", async () => {
     const result = await run([

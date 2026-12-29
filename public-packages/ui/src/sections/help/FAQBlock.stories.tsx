@@ -23,7 +23,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultExample: Story = {};
+const Default: Story = {};
 
 const Stacked: Story = { args: { layout: "faq-stacked" } };
 
@@ -52,9 +52,9 @@ const Landing: Story = {
   },
 };
 
-export const Default: Story = {
+export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", DefaultExample],
+    ["AllVariants", Default],
     ["Stacked", Stacked],
     ["Reversed", Reversed],
     ["Landing", Landing],

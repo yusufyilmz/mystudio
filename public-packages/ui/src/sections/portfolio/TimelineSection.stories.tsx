@@ -37,15 +37,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultExample: Story = {};
+const Default: Story = {};
 
 const OriginalHeading: Story = {
   args: { eyebrow: "Studio history", heading: "original" },
 };
 
-export const Default: Story = {
+export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", DefaultExample],
+    ["AllVariants", Default],
     ["Original Heading", OriginalHeading],
   ]),
   name: "All variants",

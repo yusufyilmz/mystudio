@@ -66,15 +66,34 @@ function hasDecoration({ background, spotlight }: CardLayersProps) {
 
 function resolveCardDecoration(type: CardProps["type"], layers: CardLayersProps) {
   const decorated = hasDecoration(layers);
-  const glass = type === "glass" && layers.background.surface === "glass";
+  const glass = layers.background.surface === "glass";
+  const liquid = glass && type === "liquid-glass";
   const decoration =
-    glass || decorated ? (
+    liquid || decorated ? (
       <>
-        {glass && <GlassFilter />}
+        {liquid && <GlassFilter />}
         {decorated && <CardLayers {...layers} />}
       </>
     ) : null;
-  return { decorated, decoration, glass };
+  const material = liquid ? "liquid-glass" : glass && type === "glass" && "card-glass";
+  return { decorated, decoration, material };
+}
+
+function cardLayout({
+  asChild,
+  description,
+  layout,
+  showDescription,
+  title,
+  type,
+}: CardSlotProps & Pick<CardProps, "type">) {
+  // The built-in heading and body form an inset group. Caller compositions stay flush.
+  const hasHeading = !asChild && Boolean(title || (showDescription && description));
+  return [
+    cardVariants({ layout, stroke: type === "ghost" ? "none" : "top", type }),
+    hasHeading && layout === "plain" && "px-md py-sm",
+    hasHeading && layout === "custom" && "gap-md p-md text-sm leading-5",
+  ];
 }
 
 function cardFill({ fill, surface }: ResolvedEffect["background"]) {
@@ -166,10 +185,13 @@ export function Card({
   const interaction = loading ? "static" : requestedInteraction;
   const { attributes, background, border, hoverEffect, motion, props } = resolveBackgroundProps(
     loading ? { ...options, hoverEffect: "none" } : options,
-    type === "glass" ? { surface: "glass" } : undefined,
+    type === "glass" || type === "liquid-glass" ? { surface: "glass" } : undefined,
   );
   const spotlight = hoverEffect === "spotlight";
-  const { decorated, decoration, glass } = resolveCardDecoration(type, { background, spotlight });
+  const { decorated, decoration, material } = resolveCardDecoration(type, {
+    background,
+    spotlight,
+  });
   const foregroundLayer = foreground ? <LocalForeground {...foreground} /> : null;
   const clipped = decorated || border === "shine";
   const shell = {
@@ -178,8 +200,8 @@ export function Card({
     "data-interaction": interaction,
     ...(loading ? loadingProps(props, loadingHeading) : props),
     className: cn(
-      cardVariants({ layout, type }),
-      glass && "liquid-glass",
+      cardLayout({ asChild, description, layout, showDescription, title, type }),
+      material,
       cardInteractionVariants({ interaction }),
       cardAppearanceVariants({ appearance }),
       hoverEffectVariants({ hoverEffect }),

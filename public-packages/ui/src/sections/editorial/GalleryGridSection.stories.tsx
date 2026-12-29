@@ -42,7 +42,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultExample: Story = {
+const Default: Story = {
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /view orbit identity/i }));
     const page = within(canvasElement.ownerDocument.body);
@@ -71,9 +71,9 @@ const CollectionShowcase: Story = {
   },
 };
 
-export const Default: Story = {
+export const AllVariants: Story = {
   ...SectionStoryGallery(meta, [
-    ["Default", DefaultExample],
+    ["AllVariants", Default],
     ["Photography Mosaic", PhotographyMosaic],
     ["Collection Showcase", CollectionShowcase],
   ]),

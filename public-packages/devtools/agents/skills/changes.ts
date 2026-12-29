@@ -8,7 +8,7 @@ import { printReport, report } from "./report.ts";
 import { validateSkills } from "./validate.ts";
 
 const globalChanges =
-  /^(?:repo-cli\.json|pnpm-workspace\.yaml|pnpm-lock\.yaml|package\.json|turbo\.json|AGENTS\.md|\.agents\/(?:rules\.yaml|skills\/\.gitignore)|\.husky\/pre-commit|\.github\/workflows\/ci\.yml|public-packages\/devtools\/(?:cli\.ts|pr\/(?:affected|precommit|scripts|staged)\.ts|shared\/settings\.ts))$|^public-packages\/devtools\/(?:checks\/check-(?:skills|staged|links|agents)\.|(?:skills|agents|links)\/)/;
+  /^(?:repo-cli\.json|pnpm-workspace\.yaml|pnpm-lock\.yaml|package\.json|turbo\.json|AGENTS\.md|\.agents\/(?:rules\.yaml|skills\/\.gitignore)|\.husky\/pre-commit|\.github\/workflows\/ci\.yml|public-packages\/devtools\/(?:cli\.ts|repository\/pr\/(?:affected|changed-checks|scripts|staged)\.ts|shared\/settings\.ts))$|^public-packages\/devtools\/(?:checks\/check-(?:skills|staged|links|agents)\.|(?:skills|agents|links)\/)/;
 
 function owner(relative: string) {
   return relative.startsWith(`${skillRoot}/`) ? relative.split("/")[2] : undefined;

@@ -9,11 +9,7 @@ type ContentPlacement = CardContentLayout | "embedded";
 export type CardContentSize = "sm" | "md" | "lg" | "xl";
 export type CardContentTone = "semantic" | "media";
 export type CardContentTreatment =
-  | "default-empty"
-  | "default-media"
-  | "solid"
-  | "gradient"
-  | "minimal";
+  "default-empty" | "default-media" | "solid" | "gradient" | "minimal";
 export type CardContentOverlay = "none" | "light" | "medium" | "heavy" | "gradient";
 
 export type CardContentProps = Omit<ComponentProps<"article">, "title"> & {

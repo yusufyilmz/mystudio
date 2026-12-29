@@ -38,7 +38,7 @@ const catalog: CatalogData = {
     SearchIcon: { ids: [], path: "@mystudio/ui/icons", props: {}, required: [] },
   },
   tokens: { spacingmd: "--spacing-md" },
-  version: "7.0.0",
+  version: "7.0.0-fixture",
 };
 const complete = { status: "complete" } as const;
 const unavailable = { reason: "Not requested", status: "unavailable" } as const;
@@ -176,9 +176,10 @@ describe("Figma TSX CLI", () => {
       });
       await ui.onmessage({ channel: "panel", type: "ready" });
       await ui.onmessage({ channel: "panel", name: "SettingsView", type: "generate" });
+      const caller = { catalog, uiVersion: catalog.version };
       const result = await runTsx(
         { explain: true, name: "SettingsView", output, snapshot: path },
-        { catalog },
+        caller,
       );
       const code = readFileSync(output, "utf8");
       expect(code).toContain("<Card");
@@ -249,7 +250,10 @@ describe("Figma TSX CLI", () => {
           output: liveOutput,
           url: "https://www.figma.com/design/FictionalLibrary/Sample?node-id=1-1",
         },
-        { catalog, read: (options) => readSource(options, { request, token: "fictional-token" }) },
+        {
+          ...caller,
+          read: (options) => readSource(options, { request, token: "fictional-token" }),
+        },
       );
       expect(readFileSync(liveOutput, "utf8")).toBe(code);
       expect(live.summary?.imports).toEqual(result.summary?.imports);
@@ -270,7 +274,10 @@ describe("Figma TSX CLI", () => {
         uiVersion: "1.0.0",
       },
     );
-    expect(result.summary).toMatchObject({ callerUiVersion: "1.0.0", catalogVersion: "7.0.0" });
+    expect(result.summary).toMatchObject({
+      callerUiVersion: "1.0.0",
+      catalogVersion: catalog.version,
+    });
     expect(result.warnings?.join(" ")).toMatch(/caller has 1.0.0.*text:/s);
     expect(result.artifacts).toEqual([]);
   });

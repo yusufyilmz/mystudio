@@ -56,7 +56,6 @@
   "dependencies": {
     "@babel/parser": "catalog:",
     "@csstools/css-tokenizer": "catalog:",
-    "@turbo/gen": "catalog:",
     "commander": "catalog:",
     "glob": "catalog:",
     "js-tiktoken": "catalog:",

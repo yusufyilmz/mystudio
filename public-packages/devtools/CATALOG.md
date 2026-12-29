@@ -94,8 +94,6 @@ Run `pnpm exec devtools --help` to list the installed checks. See [check categor
 | `devtools help` | Show the options of a command | `devtools help --help` |
 | `devtools lookup` | Search repository symbols and guides | `devtools lookup --help` |
 | `devtools pr` | Prepare, commit and push changes | `devtools pr --help` |
-| `devtools pr precommit` | Run package.json scripts before a commit | `devtools pr precommit --help` |
-| `devtools pr prepush` | Run package.json scripts before a push | `devtools pr prepush --help` |
 | `devtools publish` | Publish local Changesets releases or check npm archives | `devtools publish --help` |
 | `devtools setup` | Prepare the Studio workspace | `devtools setup --help` |
 | `devtools skills` | Browse, manage, install and validate skills | `devtools skills --help` |

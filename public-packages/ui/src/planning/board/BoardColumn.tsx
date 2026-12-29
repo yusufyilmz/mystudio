@@ -14,12 +14,7 @@ import { Typography } from "../../typography/typography";
 import { BoardComposer } from "./BoardControls";
 
 export type BoardColumnState =
-  | "filled"
-  | "empty"
-  | "loading"
-  | "creating"
-  | "creating-empty"
-  | "drop-target";
+  "filled" | "empty" | "loading" | "creating" | "creating-empty" | "drop-target";
 
 export type BoardColumnProps = {
   className?: string;

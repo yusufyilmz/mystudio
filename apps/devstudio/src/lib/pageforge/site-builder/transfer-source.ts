@@ -64,5 +64,4 @@ export async function reviewPageForgeSource(form: FormData) {
 }
 
 export type TransferReview =
-  | { error: string }
-  | (Awaited<ReturnType<typeof reviewPageForgeSource>> & { requestId: string });
+  { error: string } | (Awaited<ReturnType<typeof reviewPageForgeSource>> & { requestId: string });

@@ -1,13 +1,7 @@
 import { z } from "zod";
 
 export type PlanAccess =
-  | "free"
-  | "active"
-  | "expired"
-  | "scheduled"
-  | "past_due"
-  | "canceled"
-  | "inactive";
+  "free" | "active" | "expired" | "scheduled" | "past_due" | "canceled" | "inactive";
 
 export interface SubscriptionPeriod {
   end: string;

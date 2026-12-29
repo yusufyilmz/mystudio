@@ -35,29 +35,34 @@ function versionFixture(fixture: ReturnType<typeof project>, env: NodeJS.Process
 describe("GitHub workflows", () => {
   it("isolates Changesets PRs, read-only validation and publishing on main", () => {
     const workflow = yaml(".github/workflows/publish.yml");
-    expect(workflow.permissions).toEqual({ contents: "read" });
+    expect(workflow.permissions).toEqual({});
     expect(Object.keys(workflow.on)).toEqual(["push"]);
     expect(workflow.on.push.branches).toEqual(["main"]);
     expect(workflow.on.push.paths).toContain(".changeset/**");
     expect(workflow.concurrency["cancel-in-progress"]).toBe(false);
 
-    const { packages, publish, version } = workflow.jobs;
-    const merge = packages.steps.find((step: { id?: string }) => step.id === "merge");
+    const { "select-mode": select, pack, publish, version } = workflow.jobs;
+    const merge = select.steps.find((step: { id?: string }) => step.id === "merge");
     expect(merge.if).toContain("github.event_name == 'push'");
     expect(merge.if).toContain("github.event.forced == false");
     expect(merge.run).toContain("commits/$GITHUB_SHA/pulls");
     expect(merge.run).toContain("--check-merge");
-    expect(packages.permissions).toEqual({ contents: "read", "pull-requests": "read" });
-    expect(packages.outputs.merge).toContain("steps.merge.outputs.merge");
+    expect(select.permissions).toEqual({ contents: "read", "pull-requests": "read" });
+    expect(select.outputs.merge).toContain("steps.merge.outputs.merge");
     expect(version.if).toContain("github.event_name == 'push'");
     expect(version.if).toContain("github.ref == 'refs/heads/main'");
     expect(version.if).toContain("github.repository == 'yusufyilmz/mystudio'");
     expect(version.permissions).toEqual({ contents: "write", "pull-requests": "write" });
-    const mode = packages.steps.find((step: { id?: string }) => step.id === "mode");
+    const mode = select.steps.find((step: { id?: string }) => step.id === "mode");
     expect(mode?.uses).toMatch(/^changesets\/action\/select-mode@[a-f0-9]{40}$/);
-    expect(mode.if).toBe("github.event_name == 'push'");
-    expect(packages.outputs.mode).toContain("steps.mode.outputs.mode");
-    expect(version.if).toContain("needs.packages.outputs.mode == 'version'");
+    expect(merge.if).toContain("steps.mode.outputs.mode == 'publish'");
+    expect(version.needs).toBe("select-mode");
+    expect(pack.needs).toBe("select-mode");
+    expect(pack.if).toContain("needs.select-mode.outputs.mode == 'publish'");
+    expect(pack.if).toContain("needs.select-mode.outputs.merge == github.sha");
+    expect(pack.if).toContain("needs.select-mode.outputs.releases != ''");
+    expect(select.outputs.mode).toContain("steps.mode.outputs.mode");
+    expect(version.if).toContain("needs.select-mode.outputs.mode == 'version'");
     expect(version.steps.at(-1).uses).toMatch(/^changesets\/action\/version@[a-f0-9]{40}$/);
     // Keep the skip instruction out of the PR title and the resulting merge commit.
     expect(version.steps.at(-1).with).toMatchObject({
@@ -66,29 +71,43 @@ describe("GitHub workflows", () => {
       script: "pnpm changeset:version",
     });
     expect(JSON.stringify(version)).not.toMatch(/NPM_TOKEN|id-token|publish-script/);
-    expect(JSON.stringify(packages)).not.toMatch(/secrets\.|id-token|NPM_TOKEN/);
-    expect(JSON.stringify(packages.steps)).toContain("pnpm exec vitest run");
-    expect(packages.steps).toContainEqual(
+    expect(JSON.stringify([select, pack])).not.toMatch(/secrets\.|id-token|NPM_TOKEN/);
+    expect(JSON.stringify(workflow.jobs)).not.toMatch(
+      /vitest run|typecheck|pnpm check:|pnpm changeset:status|release.node-test/,
+    );
+    expect(JSON.stringify([select, version])).not.toContain("test:publish");
+    expect(pack.permissions).toEqual({ actions: "read", checks: "read", contents: "read" });
+    const ci = pack.steps.find((step: { run?: string }) => step.run?.includes("gh run list"));
+    expect(ci.run).toContain('--workflow ci.yml --branch main --event push --commit "$GITHUB_SHA"');
+    expect(ci.run).toContain('gh run watch "$run_id" --exit-status');
+    expect(pack.steps).toContainEqual(
       expect.objectContaining({
         env: { NPM_RELEASE_DIR: expect.any(String) },
         run: "pnpm test:publish",
       }),
     );
-    expect(publish.needs).toBe("packages");
+    expect(publish.needs).toEqual(["select-mode", "pack"]);
     expect(publish.if).toContain("github.event_name == 'push'");
-    expect(publish.if).toContain("needs.packages.outputs.merge == github.sha");
+    expect(publish.if).toContain("needs.select-mode.outputs.merge == github.sha");
     expect(publish.if).toContain("github.ref == 'refs/heads/main'");
     expect(publish.if).toContain("github.repository == 'yusufyilmz/mystudio'");
     expect(publish.if).toContain("github.event.repository.private == false");
-    expect(publish.if).toContain("needs.packages.outputs.releases != ''");
-    expect(packages.outputs.releases).toContain("steps.release.outputs.releases");
-    const upload = packages.steps.find((step: { uses?: string }) =>
+    expect(publish.if).toContain("needs.select-mode.outputs.releases != ''");
+    expect(select.outputs.releases).toContain("steps.release.outputs.releases");
+    const upload = pack.steps.find((step: { uses?: string }) =>
       step.uses?.startsWith("actions/upload-artifact@"),
     );
-    expect(upload.if).toContain("steps.release.outputs.releases != ''");
+    expect(upload.with.name).toBe("npm-release");
+    expect(pack.steps.indexOf(ci)).toBeLessThan(pack.steps.indexOf(upload));
+    expect(pack.outputs.digest).toContain("steps.checksums.outputs.digest");
+    expect(publish.steps).toContainEqual(
+      expect.objectContaining({
+        env: { DIGEST: expect.stringContaining("needs.pack.outputs.digest") },
+      }),
+    );
     expect(publish.environment).toBe("npm");
     expect(publish.permissions).toEqual({ contents: "read", "id-token": "write" });
-    for (const job of [version, packages, publish]) {
+    for (const job of [select, version, pack, publish]) {
       expect(job.steps[0].with["persist-credentials"]).toBe(false);
       // Only check out the event SHA. Never substitute the PR head or a moving ref.
       expect(job.steps[0].with.ref).toBeUndefined();
@@ -97,8 +116,8 @@ describe("GitHub workflows", () => {
     expect(last.run).toBe("node public-packages/devtools/mystudio/pack/release.mjs");
     expect(JSON.stringify(publish.steps.slice(0, -1))).not.toMatch(/secrets\.|NPM_TOKEN/);
     expect(last.env.NODE_AUTH_TOKEN).toContain("secrets.NPM_TOKEN");
-    expect(last.env.NPM_RELEASE_MERGE).toContain("needs.packages.outputs.merge");
-    expect(last.env.NPM_RELEASE_PACKAGES).toContain("needs.packages.outputs.releases");
+    expect(last.env.NPM_RELEASE_MERGE).toContain("needs.select-mode.outputs.merge");
+    expect(last.env.NPM_RELEASE_PACKAGES).toContain("needs.select-mode.outputs.releases");
   });
 
   it("runs only release-specific checks after the full PR gates", () => {
@@ -169,7 +188,7 @@ describe("GitHub workflows", () => {
   it("only selects stable increases for packages in changesets consumed by the merge", ({
     onTestFinished,
   }) => {
-    const { steps } = yaml(".github/workflows/publish.yml").jobs.packages;
+    const { steps } = yaml(".github/workflows/publish.yml").jobs["select-mode"];
     const gate = steps.find((step: { id?: string }) => step.id === "release");
     expect(gate?.if).toBe("steps.merge.outputs.merge == github.sha");
     expect(gate.run).toContain("git rev-parse HEAD^1");

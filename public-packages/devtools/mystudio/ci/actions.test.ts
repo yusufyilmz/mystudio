@@ -80,7 +80,12 @@ describe("shared workflow actions", () => {
     });
     const workflow = yaml(".github/workflows/publish.yml");
     const ci = yaml(".github/workflows/ci.yml");
-    for (const job of [ci.jobs.packages, workflow.jobs.packages, workflow.jobs.version]) {
+    for (const job of [
+      ci.jobs.packages,
+      workflow.jobs["select-mode"],
+      workflow.jobs.version,
+      workflow.jobs.pack,
+    ]) {
       expect(job.steps).toContainEqual(
         expect.objectContaining({ uses: workspace, with: { release: "true" } }),
       );

@@ -213,7 +213,7 @@
     "markdownlint-cli2-formatter-pretty": "catalog:",
     "tsdown": "catalog:",
     "tsx": "catalog:",
-    "turbo": "catalog:",
+    "turbo": "^2.11.18",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },

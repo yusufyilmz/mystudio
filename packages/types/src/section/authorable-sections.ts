@@ -125,12 +125,7 @@ export const authorableSectionTypes = [
   "pinterest",
 ] as const;
 export type SectionSourceField =
-  | "projects"
-  | "experiences"
-  | "education"
-  | "skills"
-  | "languages"
-  | "about";
+  "projects" | "experiences" | "education" | "skills" | "languages" | "about";
 
 export type SectionSource = {
   type: "profile";

@@ -26,12 +26,10 @@ const inputSchema = z
 type GoogleFailure = { ok: false; error: string; status: number };
 
 export type GoogleSetupResult =
-  | { ok: true; clientId: string | null; enabled: boolean }
-  | GoogleFailure;
+  { ok: true; clientId: string | null; enabled: boolean } | GoogleFailure;
 
 export type GoogleImportResult =
-  | { ok: true; review: Awaited<ReturnType<typeof readGoogleProfile>> }
-  | GoogleFailure;
+  { ok: true; review: Awaited<ReturnType<typeof readGoogleProfile>> } | GoogleFailure;
 
 /** Tells the signed-in user whether the Google import is configured. */
 export async function googleProfileSetup(): Promise<GoogleSetupResult> {

@@ -13,6 +13,5 @@ export type BoardCommand =
   | { type: "addComment"; cardId: string; text: string };
 
 export type BoardCommandResult =
-  | { ok: true; comment?: TrelloComment }
-  | { ok: false; error: string };
+  { ok: true; comment?: TrelloComment } | { ok: false; error: string };
 export type BoardCommentsResult = { comments: TrelloComment[] } | { error: string };

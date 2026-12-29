@@ -12,15 +12,7 @@ import { SelectField, SelectItem } from "@mystudio/ui/select";
 import { SiteHandleField, SiteNameField } from "../shared/SiteFields";
 
 export type StarterApplyIssue =
-  | "title"
-  | "handle"
-  | "pages"
-  | "look"
-  | "starter"
-  | "duplicate"
-  | "capacity"
-  | "paused"
-  | "save";
+  "title" | "handle" | "pages" | "look" | "starter" | "duplicate" | "capacity" | "paused" | "save";
 
 const messages: Record<StarterApplyIssue, string> = {
   capacity: "Your plan limit has been reached. Free a site slot, then try again.",

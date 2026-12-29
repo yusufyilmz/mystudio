@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { Command, Option } from "commander";
 
 import { checkStagedSkills } from "../../agents/skills/changes.ts";
-import { prepush } from "../../repository/pr/prepush.ts";
+import { runChangedChecks } from "../../repository/pr/changed-checks.ts";
 import { guards, hasScript, stagedPaths, withIndex } from "../../repository/pr/staged.ts";
 import { runScript } from "../../shared/cli/run.ts";
 import { configFile } from "../../shared/configs.ts";
@@ -74,7 +74,6 @@ type Options = {
   fix?: boolean;
   hook?: string;
   list?: boolean;
-  precommit?: boolean;
   stagedRoot?: string;
 };
 
@@ -82,7 +81,10 @@ function main(tasks: string[], options: Options) {
   if (options.changed !== undefined) {
     if (!options.changed || !tasks.length)
       throw new Error("Provide a base ref and one or more root scripts with --changed.");
-    return prepush(tasks, { ...options, dryRun: options.dryRun || options.list });
+    return runChangedChecks(tasks, options.changed, {
+      dryRun: options.dryRun || options.list,
+      hook: options.hook,
+    });
   }
   if (options.hook) throw new Error("--hook requires --changed.");
   const [task] = tasks;
@@ -92,7 +94,7 @@ function main(tasks: string[], options: Options) {
   }
   if (options.fix && task) throw new Error("--fix runs the full staged check group.");
 
-  const group = options.fix || options.precommit ? "//#check:precommit:tasks" : "//#check:tasks";
+  const group = options.fix ? "//#check:precommit:tasks" : "//#check:tasks";
   if (options.list || options.dryRun) return preview(group);
   let paths = stagedPaths();
   if (!paths.length) {
@@ -124,7 +126,6 @@ try {
       new Option("--changed <ref>", "Run affected root scripts against a base ref").conflicts([
         "staged",
         "fix",
-        "precommit",
         "stagedRoot",
       ]),
     )
@@ -135,7 +136,6 @@ try {
         "STAGED_CHECK_ROOT",
       ),
     )
-    .addOption(new Option("--precommit", "Skip lint after lint-staged has run").hideHelp())
     .option("--dry-run", "Show the selected checks without running them")
     .option("--list", "Show the configured tasks without executing them")
     .action((tasks, options) => {

@@ -6,9 +6,7 @@ import {
 import type { BillingStore } from "@mystudio/services/billing/stripe";
 
 type CheckoutUpdate =
-  | { customer_id: string }
-  | { checkout_id: string }
-  | { checkout_id: null; checkout_key: string };
+  { customer_id: string } | { checkout_id: string } | { checkout_id: null; checkout_key: string };
 
 export function createStripeStore(
   settings: BillingServiceSettings,

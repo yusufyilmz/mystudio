@@ -20,8 +20,7 @@ export type PublicationStatusResult =
   | { ok: false; error: string };
 
 export type PublicationChangeResult =
-  | { ok: true; isPublic: boolean; revision: number }
-  | { ok: false; error: string };
+  { ok: true; isPublic: boolean; revision: number } | { ok: false; error: string };
 
 export type ProfileHistoryListResult =
   | {

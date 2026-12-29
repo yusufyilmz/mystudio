@@ -1,4 +1,4 @@
-import type { PlopTypes } from "@turbo/gen";
+// import type { PlopTypes } from "@turbo/gen";
 
 import { settings } from "../shared/settings.ts";
 

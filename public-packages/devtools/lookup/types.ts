@@ -1,12 +1,5 @@
 export type LookupKind =
-  | "symbol"
-  | "capability"
-  | "design"
-  | "docs"
-  | "skills"
-  | "catalog"
-  | "ledger"
-  | "section";
+  "symbol" | "capability" | "design" | "docs" | "skills" | "catalog" | "ledger" | "section";
 export interface LookupOptions {
   audience?: CatalogAudience;
   cursor?: string;

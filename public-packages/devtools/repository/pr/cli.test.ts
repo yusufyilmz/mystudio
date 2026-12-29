@@ -80,10 +80,24 @@ function steps(commands: string[]) {
 
 describe("pull request commands", () => {
   it.each([
+    ["pr", "precommit", "test"],
+    ["pr", "prepush", "test"],
+    ["check", "--precommit"],
+  ])("rejects retired command %j %s without running checks", (...command) => {
+    const f = fixture();
+    try {
+      const result = f.run(command);
+      expect(result.status).toBe(1);
+      expect(result.stderr).toMatch(/unknown (command|option)/);
+      expect(steps(result.commands)).toEqual([]);
+    } finally {
+      f.cleanup();
+    }
+  });
+
+  it.each([
     ["pr", "prepare"],
     ["pr", "commit-push"],
-    ["pr", "precommit"],
-    ["pr", "prepush"],
   ])("shows help for %s %s before running any tools", (...command) => {
     const f = fixture();
     try {
@@ -94,29 +108,6 @@ describe("pull request commands", () => {
     } finally {
       f.cleanup();
     }
-  });
-
-  it("runs any package.json script in order and narrows it to the staged change", ({
-    onTestFinished,
-  }) => {
-    const f = fixture();
-    onTestFinished(f.cleanup);
-    const result = f.run(["pr", "precommit", "check:secrets", "typecheck", "test"]);
-    expect(result.status, result.stderr).toBe(0);
-    expect(steps(result.commands)).toEqual([
-      "pnpm check:secrets",
-      "pnpm typecheck",
-      "pnpm test:affected",
-    ]);
-    expect(result.commands).toContain(`base=${head} head=`);
-  });
-
-  it("skips the commit scripts when nothing is staged", ({ onTestFinished }) => {
-    const f = fixture(undefined, "");
-    onTestFinished(f.cleanup);
-    const result = f.run(["pr", "precommit", "test"]);
-    expect(result).toMatchObject({ status: 0, stdout: "Nothing staged\n" });
-    expect(steps(result.commands)).toEqual([]);
   });
 
   it("runs named checks against a branch and passes the commits to Turbo", ({ onTestFinished }) => {
@@ -130,8 +121,6 @@ describe("pull request commands", () => {
   });
 
   it.each([
-    ["pr", "precommit"],
-    ["pr", "prepush"],
     ["pr", "prepare"],
     ["check", "--changed=main"],
   ])("rejects missing and unknown scripts in %s %s before running any", (...command) => {
@@ -150,7 +139,7 @@ describe("pull request commands", () => {
   it("stops at the first failed script and keeps its exit code", ({ onTestFinished }) => {
     const f = fixture();
     onTestFinished(f.cleanup);
-    const result = f.run(["pr", "prepush", "typecheck", "test"], "", "typecheck");
+    const result = f.run(["check", "--changed=origin/main", "typecheck", "test"], "", "typecheck");
     expect(result.status).toBe(7);
     expect(steps(result.commands)).toEqual(["pnpm typecheck"]);
   });

@@ -265,15 +265,7 @@ export function StylePicker({
 }
 
 type Diagram =
-  | "masonry"
-  | "single"
-  | "stack"
-  | "row"
-  | "grid"
-  | "split"
-  | "tight"
-  | "normal"
-  | "roomy";
+  "masonry" | "single" | "stack" | "row" | "grid" | "split" | "tight" | "normal" | "roomy";
 export function LayoutSample({ layout, width }: { layout: Diagram; width?: number }) {
   const count =
     layout === "single"

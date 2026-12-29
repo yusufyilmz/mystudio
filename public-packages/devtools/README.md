@@ -890,8 +890,6 @@ devtools check --changed=origin/main lint typecheck
 
 Use [`pr prepare`](repository/pr/prepare.ts) for changes you want to prepare before a PR. Add `--require-clean` to fail when files are still uncommitted. [`pr commit-push`](repository/pr/commit-push.ts) runs the host's preparation and verification workflow before committing and pushing.
 
-The older `pr precommit`, `pr prepush` and `check --precommit` forms are accepted for existing clients.
-
 ## Shared helpers
 
 - [repository.ts](shared/repository/repository.ts) finds the project root and workspace packages from the caller's directory. It supports pnpm workspace patterns and npm workspaces.

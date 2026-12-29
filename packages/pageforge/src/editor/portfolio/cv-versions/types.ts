@@ -23,8 +23,7 @@ export type CvJobReviewProps = {
 };
 
 export type CvLibraryResult =
-  | { ok: true; revision: number; variants: CvVariant[] }
-  | { ok: false; error: string };
+  { ok: true; revision: number; variants: CvVariant[] } | { ok: false; error: string };
 
 /** Server-backed CV version operations an app passes to its CV versions screen. */
 export type CvLibraryActions = {

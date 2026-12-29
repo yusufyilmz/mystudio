@@ -109,6 +109,8 @@ For catalog guides with custom registry markers, set `catalogRenderer` in the in
 
 In Figma Desktop, select **Plugins → Development → Import plugin from manifest** and choose `node_modules/@mystudio/devtools/dist/design/figma/plugin/manifest.json`. Open **@mystudio/figma** to arrange layers, inspect local variables and styles, check component usage or preview name changes. Keep the manifest, script and panel together.
 
+For **@mystudio/figma-to-tsx**, import `node_modules/@mystudio/devtools/dist/design/figma/tsx/manifest.json` separately. Select a frame or instance, enter a component name and click **Generate TSX**. The plugin uses the UI catalog and token snapshot bundled with this release. Compare the displayed UI version with your installed `@mystudio/ui`. Inspect **Tokens** and **Review** before copying the code. Your React app supplies the required data, actions and missing assets.
+
 ## Using the installed commands
 
 Try `npx devtools generate agents --dry-run`, `npx devtools check exports` or `npx devtools check links --no-external` from the client root. A named package can run `npx devtools generate catalog` and then `npx devtools check catalogs`. These commands work in a single project or a workspace.

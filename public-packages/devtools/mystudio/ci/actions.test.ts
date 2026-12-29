@@ -34,11 +34,14 @@ describe("shared workflow actions", () => {
   });
 
   it("loads the CI module from the pinned action before workspace installation", () => {
-    const { runs } = yaml("public-packages/devtools/ci/action.yml");
+    const { runs, outputs } = yaml("public-packages/devtools/ci/action.yml");
+    expect(outputs.module.value).toMatch(/^\$\{\{ steps\.entry\.outputs\.module \}\}$/);
+    expect(runs.steps[0].id).toBe("entry");
     expect(runs.steps).toHaveLength(1);
     expect(runs.steps[0].run).toContain('test -f "$GITHUB_ACTION_PATH/affected.ts"');
-    expect(runs.steps[0].run).toContain("MYSTUDIO_CI_MODULE=%s/affected.ts");
-    expect(runs.steps[0].run).toContain('>> "$GITHUB_ENV"');
+    expect(runs.steps[0].run).toContain("module=%s/affected.ts");
+    expect(runs.steps[0].run).toContain('>> "$GITHUB_OUTPUT"');
+    expect(runs.steps[0].run).not.toContain("GITHUB_ENV");
   });
 
   it("uses the workspace pins and keeps release installs uncached and script-free", () => {

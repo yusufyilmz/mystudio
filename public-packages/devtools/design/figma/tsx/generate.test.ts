@@ -64,7 +64,7 @@ describe("Figma TSX", () => {
     expect(result.code).toContain('variant="outline"');
     expect(result.code).toContain('size="md"');
     expect(result.code).toMatch(/ disabled[ />]/);
-    expect(result.code).toContain("{" + JSON.stringify(button.props["Label#118:291"]) + "}");
+    expect(result.code).toContain(`{${JSON.stringify(button.props["Label#118:291"])}}`);
     expect(result.warnings).toEqual([]);
   });
   it("retains nested instances and semantic variable settings on the containing auto layout", () => {
@@ -113,6 +113,45 @@ describe("Figma TSX", () => {
     expect(result.code.match(/<Button\b/g)).toHaveLength(1);
     expect(result.code).not.toContain("<Badge");
     expect(result.warnings.join(" ")).toContain("Unknown");
+  });
+  it("keeps toggle state without nesting the instance used for its glyph", () => {
+    const toggles = {
+      ids: [],
+      path: "@mystudio/ui/checkbox",
+      props: {
+        "aria-label": "string",
+        checked: "boolean",
+        children: "node",
+        defaultChecked: "boolean",
+      },
+      required: [],
+    } as const;
+    const { code } = generate(
+      [
+        layer("Checkbox", { Label: "OK", state: "checked" }, [layer("Checkbox")]),
+        layer("Checkbox", { state: "indeterminate" }),
+        layer("Switch", { state: "off" }),
+      ],
+      {
+        Checkbox: { ...toggles, ids: [], required: [] },
+        Switch: { ...toggles, ids: [], path: "@mystudio/ui/switch", required: [] },
+      },
+      "Toggles",
+    );
+    expect(code.match(/<Checkbox/g)).toHaveLength(2);
+    expect(code).toContain('aria-label="OK"');
+    expect(code).toContain("defaultChecked");
+    expect(code).toContain('checked="indeterminate"');
+    expect(code).toContain("defaultChecked={false}");
+    expect(code).toContain('NonNullable<ComponentProps<typeof Switch>["aria-label"]>');
+  });
+  it("requires a label on icon sizes and drops hidden card content", () => {
+    const result = render(
+      layer("Button", { size: "Icon SM" }),
+      layer("Card", { Body: "Invisible", "Show body": false }),
+    );
+    expect(result.code).toContain('NonNullable<ComponentProps<typeof Button>["aria-label"]>');
+    expect(result.code).not.toContain("Invisible");
   });
   it("handles unknown icons and never injects hostile component names", () => {
     const result = render(

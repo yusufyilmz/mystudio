@@ -69,7 +69,7 @@
         z-index: 3;
         gap: 2px;
         padding: 0 12px;
-        margin: 0 -16px 14px;
+        margin: 0 -16px 8px;
         background: var(--paper);
         border-bottom: 1px solid var(--line);
       }
@@ -175,11 +175,11 @@
       }
       .row + .row,
       .block {
-        margin-top: 11px;
+        margin-top: 7px;
       }
       #preview {
         position: relative;
-        margin: 12px 0;
+        margin: 8px 0;
         overflow: hidden;
         background: var(--soft);
         background-image: radial-gradient(var(--line) 0.85px, transparent 1px);
@@ -190,7 +190,7 @@
       canvas {
         display: block;
         width: 100%;
-        height: 171px;
+        height: 112px;
       }
       #growth {
         padding: 7px 10px;
@@ -200,7 +200,7 @@
         border-radius: 4px;
       }
       #growth:not([hidden]) + #preview canvas {
-        height: 111px;
+        height: 90px;
         object-fit: contain;
       }
       #blank {
@@ -460,7 +460,7 @@
           </div>
           <p hidden id="growth" role="status"></p>
           <div id="preview">
-            <canvas aria-label="Layout preview" height="342" id="view" width="752"></canvas>
+            <canvas aria-label="Layout preview" height="224" id="view" width="752"></canvas>
             <div id="blank">Select a frame, a category or several layers.</div>
           </div>
           <div class="row">
@@ -671,8 +671,8 @@
         const horizontal = value("axis") === "rows";
         const cross = el("crossCount");
         const axis = horizontal ? "Columns" : "Rows";
-        el("count").labels[0].textContent = horizontal ? "Rows" : "Columns";
-        cross.labels[0].textContent = axis;
+        el("count").closest("fig-field").querySelector("label").textContent = horizontal ? "Rows" : "Columns";
+        cross.closest("fig-field").querySelector("label").textContent = axis;
         hide("crossField", !grid);
         hide("capacity", !grid);
         cross.disabled = !grid;
@@ -734,7 +734,7 @@
       function draw(m) {
         const canvas = el("view");
         const ctx = canvas.getContext("2d");
-        ctx.clearRect(0, 0, 752, 342);
+        ctx.clearRect(0, 0, 752, 224);
         hide("blank", !!m.boxes);
         text("name", m.title || "Arrange layers");
         text(
@@ -751,7 +751,7 @@
           text("blank", m.error || "Select a frame, a category or several layers.");
           return;
         }
-        const scale = Math.min(702 / Math.max(1, m.w), 296 / Math.max(1, m.h));
+        const scale = Math.min(702 / Math.max(1, m.w), 196 / Math.max(1, m.h));
         const x = m.inside ? 0 : Math.min(...m.boxes.map((b) => b.x));
         const y = m.inside ? 0 : Math.min(...m.boxes.map((b) => b.y));
         const colors = ["#7760da", "#348582", "#5775d9", "#b064ad", "#b67536"];
@@ -759,7 +759,7 @@
           ctx.fillStyle = m.error ? "#cf6646" : colors[b.lane % 5];
           ctx.fillRect(
             (752 - m.w * scale) / 2 + (b.x - x) * scale,
-            (342 - m.h * scale) / 2 + (b.y - y) * scale,
+            (224 - m.h * scale) / 2 + (b.y - y) * scale,
             Math.max(1, b.w * scale - 1),
             Math.max(1, b.h * scale - 1)
           );

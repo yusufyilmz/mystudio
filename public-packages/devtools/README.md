@@ -369,6 +369,12 @@ Use **Layout** to preview a selection, a section's contents or visible page laye
 
 **Components** shows potential duplicates and instance counts for the selected scope. A zero count cannot rule out use in other files. **Variables**, **Styles** and **Effects** expose local definitions and bindings. Review exported variable mappings before comparing snapshots. **Organize names** previews folder and name changes before you apply them.
 
+Open [@mystudio/figma-to-tsx in the Design Library](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1174-1041&try-tool-resource-content-id=e024e259-de23-4845-95c6-54c07be1e7f8&try-tool-resource-type=gen_tool) to generate React TypeScript from a selection. For a local copy, run `pnpm --filter @mystudio/devtools build` at the repository root and import `public-packages/devtools/dist/design/figma/tsx/manifest.json` in Figma Desktop. Each build embeds a snapshot of the UI exports, prop types, master mappings and CSS tokens. Rebuild the local plugin when these change. Check the version in the panel against your app's `@mystudio/ui` version.
+
+1. Select 1–50 visible layers, up to 500 layers including children. Select a specific variant for its settings. A component set uses its default variant.
+2. Set **Component name** and choose **Generate TSX**. In **TSX**, check the public imports and props. **Tokens** shows the variable, mode, resolved value and available CSS mapping. Mapped styles keep their semantic CSS references.
+3. Check **Review** for unsupported properties, effects and missing inputs. Supply required data through the generated `ComponentProps` slots and unresolved artwork through `ReactNode` slots. Use **Copy TSX** or **Download**, wire up actions in the app, typecheck and compare the rendered result in both modes. See the [manual checks](../../docs/testing/manual-testing.md#figma-to-tsx).
+
 Run `pnpm exec devtools figma --help` to list the commands. Code Connect uses the host's `@figma/code-connect` CLI and [figma.config.json](../../figma.config.json). The [UI guide](../../public-packages/ui/docs/storybook.md#code-connect-migration) covers standalone templates and batch manifests.
 
 | Root command | Devtools command | Purpose |

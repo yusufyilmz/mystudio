@@ -22,7 +22,7 @@ Dependabot groups routine npm and Actions updates in one PR every other Monday a
 
 Other repositories can use `yusufyilmz/mystudio/.github/actions/<name>@<full-commit-SHA>`. Pin all actions to the same reviewed commit. After checkout, `setup-workspace` reads `packageManager` and `.nvmrc` and installs the frozen lockfile. Use `release: "true"` for an uncached install without lifecycle scripts. Run `setup-chromium` after installation. Use `pr-comment` with a stable `id` and `body` in a separate trusted job with pull request write permission and no PR checkout.
 
-For jobs selecting tests before installation, `yusufyilmz/mystudio/public-packages/devtools/ci@<full-commit-SHA>` sets `MYSTUDIO_CI_MODULE` to the absolute path of the dependency-free TypeScript entry point. Use the pinned Node version to import it. Installed consumers can import `@mystudio/devtools/ci` instead. Each consumer owns its path rules and journey groups. An empty journey selection means run the entire suite.
+For jobs selecting tests before installation, `yusufyilmz/mystudio/public-packages/devtools/ci@<full-commit-SHA>` returns the absolute path of the dependency-free TypeScript entry point in its `module` output. Assign that output to `MYSTUDIO_CI_MODULE` only in the step that imports it. Use the pinned Node version to import it. Installed consumers can import `@mystudio/devtools/ci` instead. Each consumer owns its path rules and journey groups. An empty journey selection means run the entire suite.
 
 ## npm package checks
 

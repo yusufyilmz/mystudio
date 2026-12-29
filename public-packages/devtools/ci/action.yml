@@ -1,11 +1,18 @@
 name: Load Devtools CI helpers
 description: Make the pinned Git and browser selection helpers available before dependencies are installed.
 
+outputs:
+  module:
+    description: Absolute path of the dependency-free CI entry point.
+    value: ${{ steps.entry.outputs.module }}
+
 runs:
   using: composite
   steps:
     - name: Expose the dependency-free CI entry point
+      id: entry
       shell: bash
       run: |
         test -f "$GITHUB_ACTION_PATH/affected.ts"
-        printf 'MYSTUDIO_CI_MODULE=%s/affected.ts\n' "$GITHUB_ACTION_PATH" >> "$GITHUB_ENV"
+        [[ "$GITHUB_ACTION_PATH" != *$'\n'* && "$GITHUB_ACTION_PATH" != *$'\r'* ]]
+        printf 'module=%s/affected.ts\n' "$GITHUB_ACTION_PATH" >> "$GITHUB_OUTPUT"

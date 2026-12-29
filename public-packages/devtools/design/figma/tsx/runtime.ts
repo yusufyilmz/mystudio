@@ -4,7 +4,10 @@ import { generate } from "./generate.ts";
 type PluginHost = {
   currentPage: { selection: readonly CanvasLayer[] };
   root: { setRelaunchData(data: Record<string, string>): void };
-  ui: { postMessage(data: unknown): void; onmessage: ((msg: unknown) => void) | undefined };
+  ui: {
+    postMessage(data: unknown): void;
+    onmessage: ((msg: unknown, props: { origin: string }) => void) | undefined;
+  };
   variables: VariableReader;
   on(event: "selectionchange", callback: () => void): void;
 };
@@ -16,7 +19,7 @@ export function mount(api: PluginHost, catalog: CatalogData, command: string) {
   function refresh() {
     revision++;
     const nodes = api.currentPage.selection;
-    const label = nodes.length > 1 ? nodes.length + " layers" : nodes[0]?.name || "";
+    const label = nodes.length > 1 ? `${nodes.length} layers` : nodes[0]?.name || "";
     send({ count: nodes.length, label, type: "selection", version: catalog.version });
   }
   api.on("selectionchange", refresh);

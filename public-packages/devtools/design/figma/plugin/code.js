@@ -1201,7 +1201,7 @@ async function reveal(id) {
   figma.viewport.scrollAndZoomIntoView([n]);
   send({ notice: `Showing ${n.name}` });
 }
-figma.showUI(__html__, { height: 578, themeColors: true, width: 412 });
+figma.showUI(__html__, { height: 508, themeColors: true, width: 412 });
 markLayer(figma.root);
 function changed() {
   layoutRevision++;

@@ -27,6 +27,19 @@ function openPanel() {
   return { change, click, events, find, reply, win };
 }
 
+test("the panel keeps working when the editor retargets a numeric field label", (t) => {
+  const { win, find, change, events, click } = openPanel();
+  t.after(() => win.close());
+  const label = find("#count").closest("fig-field").querySelector("label");
+  label.htmlFor = "figma-generated-field";
+  change("#layout", "grid");
+  change("#axis", "rows");
+  click("#refresh");
+  assert.equal(label.textContent, "Rows");
+  assert.equal(find("#crossField").hidden, false);
+  assert.equal(events.at(-1).horizontal, true);
+});
+
 test("aligned grids support an optional capacity in either direction", (t) => {
   const { win, events, change, click, find, reply } = openPanel();
   t.after(() => win.close());

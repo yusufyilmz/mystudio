@@ -29,7 +29,7 @@ function propKey(key: string) {
   return normalize(key.replace(/#\d+:\d+$/, ""));
 }
 function indexed<T>(values: Record<string, T>, key: string) {
-  return Object.hasOwn(values, key) ? values[key] : undefined;
+  return Object.keys(values).includes(key) ? values[key] : undefined;
 }
 
 // Node IDs are file-local. Require matching family information before using one.
@@ -71,25 +71,31 @@ function literal(kind: PropKind, value: Value): Value | undefined {
 }
 
 function attribute(name: string, value: Value) {
-  if (value === true) return " " + name;
+  if (value === true) return ` ${name}`;
   if (typeof value === "string" && !/["<>&{}\n\r\\]/.test(value))
-    return " " + name + "=" + JSON.stringify(value);
-  return " " + name + "={" + JSON.stringify(value) + "}";
+    return ` ${name}=${JSON.stringify(value)}`;
+  return ` ${name}={${JSON.stringify(value)}}`;
 }
 
 function layoutAttributes(layer: DesignLayer) {
   const style = Object.entries(layer.style || {}).map(
-    ([field, value]) => field + ": " + JSON.stringify(value),
+    ([field, value]) => `${field}: ${JSON.stringify(value)}`,
   );
   return (
     (layer.classes?.length ? attribute("className", layer.classes.join(" ")) : "") +
-    (style.length ? " style={{ " + style.join(", ") + " }}" : "")
+    (style.length ? ` style={{ ${style.join(", ")} }}` : "")
   );
 }
 
 function designProps(node: DesignLayer, tag: string) {
   const result = new Map<string, Value>();
   for (const [key, value] of Object.entries(node.props)) result.set(propKey(key), value);
+  if (tag === "Card") {
+    for (const field of ["body", "description", "title"]) {
+      if (String(result.get(`show${field}`)) === "false") result.delete(field);
+      result.delete(`show${field}`);
+    }
+  }
   if (tag === "Input") {
     const state = result.get("state");
     const text = result.get("text");
@@ -157,7 +163,7 @@ function propName(key: string, spec: ComponentSpec) {
 }
 
 function indent(text: string) {
-  return "  " + text.split("\n").join("\n  ");
+  return `  ${text.split("\n").join("\n  ")}`;
 }
 
 export function generate(nodes: DesignLayer[], library: Library, name: string) {
@@ -173,25 +179,20 @@ export function generate(nodes: DesignLayer[], library: Library, name: string) {
     imports.set(path, names);
   }
   function hole(node: DesignLayer, tag?: string, prop?: string) {
-    const key = "slot" + (inputs.length + 1);
+    const key = `slot${inputs.length + 1}`;
     const typed = tag && prop;
     addImport("react", typed ? "ComponentProps" : "ReactNode");
-    inputs.push(
-      "  " +
-        key +
-        ": " +
-        (typed ? "ComponentProps<typeof " + tag + ">[" + JSON.stringify(prop) + "]" : "ReactNode") +
-        ";",
-    );
+    const type = typed ? `ComponentProps<typeof ${tag}>[${JSON.stringify(prop)}]` : "ReactNode";
+    inputs.push(`  ${key}: ${prop === "aria-label" ? `NonNullable<${type}>` : type};`);
     warnings.push(
       node.name +
         " · Supply " +
-        (typed ? tag + "." + prop : node.master || node.type) +
+        (typed ? `${tag}.${prop}` : node.master || node.type) +
         " as " +
         key +
         ".",
     );
-    return "{props." + key + "}";
+    return `{props.${key}}`;
   }
   function render(node: DesignLayer): string {
     const tag = matchComponent(node, library);
@@ -201,28 +202,45 @@ export function generate(nodes: DesignLayer[], library: Library, name: string) {
       addImport(spec.path, tag);
       return control(node, tag, spec);
     }
-    if (node.master) warnings.push(node.name + " · No unique UI match for " + node.master + ".");
+    if (node.master) warnings.push(`${node.name} · No unique UI match for ${node.master}.`);
     if (node.type === "TEXT")
-      return "<span" + layoutAttributes(node) + ">{" + JSON.stringify(node.text ?? "") + "}</span>";
+      return `<span${layoutAttributes(node)}>{${JSON.stringify(node.text ?? "")}}</span>`;
     if (!node.children.length && !["FRAME", "GROUP", "SECTION", "RECTANGLE"].includes(node.type))
       return hole(node);
-    const open = "<div" + layoutAttributes(node);
+    const open = `<div${layoutAttributes(node)}`;
     return node.children.length
-      ? open + ">\n" + indent(node.children.map(render).join("\n")) + "\n</div>"
-      : open + " />";
+      ? `${open}>\n${indent(node.children.map(render).join("\n"))}\n</div>`
+      : `${open} />`;
   }
   function control(node: DesignLayer, tag: string, spec: ComponentSpec) {
     const values = designProps(node, tag);
     const attrs = new Map<string, string>();
     let content = "";
-    const iconOnly = tag === "Button" && String(values.get("size")).startsWith("icon-");
-    if (iconOnly) {
-      const label = values.get("label") || values.get("arialabel") || values.get("tooltip");
+    const size = values.get("size");
+    const iconOnly =
+      tag === "Button" &&
+      spec.props.size &&
+      size &&
+      String(literal(spec.props.size, size)).startsWith("icon-");
+    const toggle = tag === "Checkbox" || tag === "Switch";
+    if (toggle) {
+      const state = normalize(String(values.get("state")));
+      if (["checked", "unchecked", "on", "off"].includes(state)) {
+        values.set("defaultchecked", state === "checked" || state === "on");
+        values.delete("state");
+      } else if (tag === "Checkbox" && state === "indeterminate") {
+        attrs.set("checked", attribute("checked", "indeterminate"));
+        values.delete("state");
+      }
+    }
+    if (iconOnly || toggle) {
+      const label = values.get("arialabel") || values.get("label") || values.get("tooltip");
       attrs.set(
         "aria-label",
-        label ? attribute("aria-label", label) : " aria-label=" + hole(node, tag, "aria-label"),
+        label ? attribute("aria-label", label) : ` aria-label=${hole(node, tag, "aria-label")}`,
       );
       values.delete("label");
+      values.delete("arialabel");
     }
     for (const [key, raw] of values) {
       if (key === "example" || /^show(start|end|leading|trailing)?icon$/.test(key)) continue;
@@ -249,16 +267,15 @@ export function generate(nodes: DesignLayer[], library: Library, name: string) {
         value === undefined ||
         /^(on[A-Z]|dangerously|href$|src$|as$|className$|style$)/.test(prop)
       ) {
-        warnings.push(
-          node.name + " · Review " + key + "=" + String(raw).slice(0, 90) + " for " + tag + ".",
-        );
+        warnings.push(`${node.name} · Review ${key}=${String(raw).slice(0, 90)} for ${tag}.`);
         continue;
       }
-      if (prop === "children") content = "{" + JSON.stringify(value) + "}";
+      if (prop === "children") content = `{${JSON.stringify(value)}}`;
       else attrs.set(prop, attribute(prop, value));
     }
     const nested: string[] = [];
     for (const child of node.children) {
+      if (toggle) continue;
       const key = propKey(child.slot || child.name);
       if (
         [
@@ -289,27 +306,28 @@ export function generate(nodes: DesignLayer[], library: Library, name: string) {
       }
       if (prop && prop !== "children" && spec.props[prop] === "node") {
         const body = render(child);
-        attrs.set(prop, " " + prop + "=" + (body.startsWith("{") ? body : "{" + body + "}"));
+        attrs.set(prop, ` ${prop}=${body.startsWith("{") ? body : `{${body}}`}`);
       } else if (spec.props.children === "node" && (!content || prop === "children"))
         nested.push(render(child));
-      else warnings.push(node.name + " · Review slot " + child.name + " in " + tag + ".");
+      else warnings.push(`${node.name} · Review slot ${child.name} in ${tag}.`);
     }
-    if (nested.length) content = "\n" + indent(nested.join("\n")) + "\n";
+    if (nested.length) content = `\n${indent(nested.join("\n"))}\n`;
     if (iconOnly && !content) content = hole(node);
     for (const key of spec.required) {
       if (key === "children") {
         if (!content) content = hole(node, tag, key);
-      } else if (!attrs.has(key)) attrs.set(key, " " + key + "=" + hole(node, tag, key));
+      } else if (!attrs.has(key)) attrs.set(key, ` ${key}=${hole(node, tag, key)}`);
     }
-    const open = "<" + tag + [...attrs.values()].join("");
-    return content ? open + ">" + content + "</" + tag + ">" : open + " />";
+    const open = `<${tag}${[...attrs.values()].join("")}`;
+    return content ? `${open}>${content}</${tag}>` : `${open} />`;
   }
   const lines = nodes.map(render);
   const body =
     lines.length === 1 && lines[0]?.startsWith("<")
       ? lines[0]
-      : "<>\n" + indent(lines.join("\n")) + "\n</>";
-  while (components.has(name) || name === "ReactNode" || name === "ComponentProps") name += "View";
+      : `<>\n${indent(lines.join("\n"))}\n</>`;
+  while (components.has(name) || ["ReactNode", "ComponentProps", "NonNullable"].includes(name))
+    name += "View";
   const header = Array.from(imports)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(
@@ -323,9 +341,9 @@ export function generate(nodes: DesignLayer[], library: Library, name: string) {
         ";\n",
     )
     .join("");
-  const signature = inputs.length ? "props: {\n" + inputs.join("\n") + "\n}" : "";
+  const signature = inputs.length ? `props: {\n${inputs.join("\n")}\n}` : "";
   const code =
-    (header ? header + "\n" : "") +
+    (header ? `${header}\n` : "") +
     "export function " +
     name +
     "(" +

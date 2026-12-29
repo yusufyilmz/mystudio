@@ -68,6 +68,7 @@
 - [App deployment routing and free Actions — manual testing](#deployments)
 - [Design system consistency and section heading sizes](#design-system-consistency)
 - [@mystudio/figma](#figma-design-tools)
+- [@mystudio/figma-to-tsx](#figma-to-tsx)
 - [Design token generation, validation and source audit](#design-values)
 - [Design skills](#design-skills)
 - [Figma release comparison](#figma-release-comparison)
@@ -236,6 +237,7 @@ Deployment tooling covers app routing, non-blocking Code Quality, and free Actio
 | Authentication, billing and assistant limits | Local fixtures and optional sandbox providers | [Open guide](#request-limits) |
 | Public policies and Google consent branding | Public English/Turkish policies and login/footer links; Google Cloud configuration pending | [Open guide](#auth-policies) |
 | @mystudio/figma | Figma masonry, usage, tokens and name changes | [Open guide](#figma-design-tools) |
+| @mystudio/figma-to-tsx | React code generation, component reuse, variables and typed inputs | [Open guide](#figma-to-tsx) |
 | Shared UI token workflow | Offline CSS inventory, export, parity and drift checks | [Open guide](#design-values) |
 | Design system typography and Figma reconciliation | Heading sizes checked in Chromium, historical Figma evidence | [Open guide](#design-system-consistency) |
 | LinkedIn job-alert imports | Local follow-up; live email relay verification pending | [Open guide](#linkedin-job-alerts) |
@@ -1201,9 +1203,21 @@ Use the [shared prerequisites](#before-you-start) and an editable test file. Ope
 | 3 | [Scratch file](https://www.figma.com/file/new) | Components | Make two similarly named masters. Place an instance on another page. Compare Current page with Entire file, reveal the instance and cancel a new scan. | Counts reflect the scope. Candidates require review. Cancellation leaves the canvas unchanged. | **Not run** in the editor. |
 | 4 | [Scratch file](https://www.figma.com/file/new) | Variables, Styles and Effects | Inspect an aliased color in two modes and a shadow. Export JSON and a token snapshot with the file key. | Raw aliases, modes and shadow properties survive export. The snapshot identifies editable input. | **Not run** in the editor. |
 | 5 | [Scratch file](https://www.figma.com/file/new) | Organize names | Filter to a folder, preview a folder change and try a conflicting name. Correct it and apply, then undo. | A conflict blocks writes. The approved batch changes only the previewed names. IDs and links survive. | **Not run** in the editor. |
-| 6 | [Section Templates](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=3352-36045) | Layout → Masonry | Select the enclosing Section Templates and preview Longest first, 5 columns, 160 × 192 px gaps. Repeat with Section Structure and Visible page layers. | 17 and 7 nested categories use five columns. Four visible page containers occupy four columns. | Live layout and readback passed through the plugin code. Editor panel **Not run**. |
-| 7 | [Pricing & Plans](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=2135-847) | Layout → Selection | Preview with relocation enabled. Check any expansion notice before applying in a copy. Repeat with Tasks & Productivity, Commerce & Catalogs and Compatibility. | No overlap or overflow. Headings stay above the content and the Family frame stays intact. | Live layout and readback passed in all four. Editor panel **Not run**. |
-| 8 | [Section Templates](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=3352-36045) | Layout → Aligned grid | Set 5 columns, enter 3 rows, then 4. Clear rows for Auto. Change settings rapidly before the next preview. | 3 rows cannot hold 17 items. 4 rows and Auto fit them. Only the latest preview can enable Organize. | Local grid and stale-reply tests passed. Editor panel **Not run**. |
+| 6 | [Section Templates](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=3352-36045) | Layout → Masonry | Select the enclosing Section Templates and preview Longest first, 5 columns, 160 × 192 px gaps. Repeat with Section Structure and Visible page layers. | 17 and 7 nested categories use five columns. Four visible page containers occupy four columns. | Passed in the Figma editor. Organize completed for the 17 templates, seven structure categories and four page layers. |
+| 7 | [Pricing & Plans](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=2135-847) | Layout → Selection | Preview with relocation enabled. Check any expansion notice before applying in a copy. Repeat with Tasks & Productivity, Commerce & Catalogs and Compatibility. | No overlap or overflow. Headings stay above the content and the Family frame stays intact. | All four layouts passed live geometry checks and completed in the Figma panel. |
+| 8 | [Section Templates](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=3352-36045) | Layout → Aligned grid | Set 5 columns, enter 3 rows, then 4. Clear rows for Auto. Change settings rapidly before the next preview. | 3 rows cannot hold 17 items. 4 rows and Auto fit them. Only the latest preview can enable Organize. | The editor showed four rows on Auto, blocked 5 × 3, then enabled 5 × 4. Local stale-reply tests passed. |
+
+## figma-to-tsx
+
+Follow the [shared prerequisites](#before-you-start) and open [@mystudio/figma-to-tsx](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1174-1041&try-tool-resource-content-id=e024e259-de23-4845-95c6-54c07be1e7f8&try-tool-resource-type=gen_tool) with access to the Design Library. For local builds follow the [manifest instructions](../../public-packages/devtools/README.md#figma-commands). Use a scratch file for overrides. The generator ran against nine real variants through the Figma API. Manual panel checks are pending.
+
+| Step | Location | Route | Action | Expected result | Actual result |
+| --- | --- | --- | --- | --- | --- |
+| 1 | [Button](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=118-1103) | `/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio` | Select one Button variant. Enter `HeaderAction` in **Component name** and click **Generate TSX**. | **TSX** imports Button from `@mystudio/ui/button` and uses the selected variant and size. The canvas stays unchanged. | **Not run** |
+| 2 | [Scratch file](https://www.figma.com/file/new) | `/file/new` | Bind an auto-layout frame's fill to a shared color with light and dark modes. Generate in each mode and open **Tokens**. | The resolved color follows the mode. The same CSS variable appears in both snippets. | **Not run** |
+| 3 | [Scratch file](https://www.figma.com/file/new) | `/file/new` | Select a standalone vector and generate. Open **Review**, then use **Copy TSX** and **Download**. | A warning identifies the `ReactNode` slot for the asset. The copied code and downloaded `.tsx` match **TSX**. | **Not run** |
+| 4 | [Scratch file](https://www.figma.com/file/new) | `/file/new` | Clear the selection, then select another layer. Enter `123`, correct it to `CardView` and generate again. | Old output clears. An empty selection or invalid name blocks generation. The corrected name works. | **Not run** |
+| 5 | [Scratch file](https://www.figma.com/file/new) | `/file/new` | With a long layer name, navigate the tabs by keyboard in both editor themes. | The selection label fits, keyboard focus stays visible and long output scrolls inside the panel. | **Not run** |
 
 ## design-values
 

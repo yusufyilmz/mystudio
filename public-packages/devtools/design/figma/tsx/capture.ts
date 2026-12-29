@@ -176,13 +176,13 @@ export async function collect(
         group?.name || "",
         variable.codeSyntax?.WEB,
       );
-      const css = property ? "var(" + property + ")" : "";
-      const name = (group ? group.name + " / " : "") + variable.name;
+      const css = property ? `var(${property})` : "";
+      const name = (group ? `${group.name} / ` : "") + variable.name;
       const display = displayValue(value);
       tokens.set(JSON.stringify([id, mode, display]), { css, mode, name, value: display });
       return { css, name, value };
     } catch {
-      warnings.add(node.name + " · Could not read binding " + id + ".");
+      warnings.add(`${node.name} · Could not read binding ${id}.`);
       return;
     }
   }
@@ -204,9 +204,9 @@ export async function collect(
       if (layers.length > 1 || paint.type !== "SOLID" || (paint.opacity ?? 1) !== 1) {
         skip.add(key);
         if (!shared)
-          warnings.add(node.name + " · Review layered, translucent or non-solid " + key + ".");
+          warnings.add(`${node.name} · Review layered, translucent or non-solid ${key}.`);
       } else if (!shared && !bindings[key])
-        warnings.add(node.name + " · Unbound " + key + " need a semantic token.");
+        warnings.add(`${node.name} · Unbound ${key} need a semantic token.`);
     }
     for (const [field, input] of Object.entries(bindings)) {
       const refs = presentAliases(input);
@@ -220,7 +220,7 @@ export async function collect(
               : "backgroundColor"
             : fieldStyles[field];
         if (!token.css || !key || refs.length !== 1) {
-          warnings.add(node.name + " · Review " + field + " binding " + token.name + ".");
+          warnings.add(`${node.name} · Review ${field} binding ${token.name}.`);
           continue;
         }
         style[key] = token.css;
@@ -229,11 +229,11 @@ export async function collect(
     }
     if (!shared) {
       if (node.effects?.some((e) => e.visible !== false))
-        warnings.add(node.name + " · Match effects to a shared recipe.");
+        warnings.add(`${node.name} · Match effects to a shared recipe.`);
       const raw = dimensions.filter((key) => node[key] && !bindings[key]);
-      if (raw.length) warnings.add(node.name + " · Unbound " + raw.join(", ") + ".");
+      if (raw.length) warnings.add(`${node.name} · Unbound ${raw.join(", ")}.`);
       if (node.layoutMode === "NONE" && (node.children?.length || 0) > 1)
-        warnings.add(node.name + " · Check freeform positioning and reading order.");
+        warnings.add(`${node.name} · Check freeform positioning and reading order.`);
     }
     return style;
   }
@@ -251,7 +251,7 @@ export async function collect(
     await enter(depth);
     if (node.type === "COMPONENT_SET" && node.defaultVariant) {
       warnings.add(
-        node.name + " · Showing the default variant. Select a variant for its exact settings.",
+        `${node.name} · Showing the default variant. Select a variant for its exact settings.`,
       );
       return read(node.defaultVariant, depth + 1);
     }
@@ -269,7 +269,7 @@ export async function collect(
       const master = main?.parent?.type === "COMPONENT_SET" ? main.parent : main;
       result.master = master?.name;
       result.masterId = master?.id;
-      if (!master) warnings.add(node.name + " · Missing component master.");
+      if (!master) warnings.add(`${node.name} · Missing component master.`);
       result.slot = node.componentPropertyReferences?.mainComponent?.split("#")[0];
       if (node.type === "INSTANCE") {
         for (const [key, prop] of Object.entries(node.componentProperties || {})) {

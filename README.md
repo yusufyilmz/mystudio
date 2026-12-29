@@ -156,6 +156,10 @@ pnpm dev:studio
 
 Open [the homepage](http://localhost:3001/) or [the sample portfolio](http://localhost:3001/portfolios/examples/maya-chen). In another terminal, run `pnpm storybook` for [local Storybook](http://localhost:6006/).
 
+### VS Code Dev Container
+
+With Docker running, open the repository in VS Code with the Dev Containers extension and select **Dev Containers: Reopen in Container**. The container uses the repository's pinned Node and pnpm versions and installs dependencies from the lockfile. Run the same setup and development commands from the container terminal. VS Code forwards DevStudio on `3001`, DevPortfolio on `3002`, and Storybook on `6006`.
+
 ### Hosted dev
 
 Studio and MyDevPortfolio share the `mystudio` Supabase project for local development. From the repository root, sign in to the Supabase CLI and run these commands.

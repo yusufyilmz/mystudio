@@ -1,0 +1,17 @@
+{
+  "api": "1.0.0",
+  "documentAccess": "dynamic-page",
+  "editorType": ["figma"],
+  "main": "code.js",
+  "name": "@mystudio/figma-to-tsx",
+  "networkAccess": {
+    "allowedDomains": ["none"]
+  },
+  "relaunchButtons": [
+    {
+      "command": "e024e259-de23-4845-95c6-54c07be1e7f8",
+      "name": "@mystudio/figma-to-tsx"
+    }
+  ],
+  "ui": "ui.html"
+}

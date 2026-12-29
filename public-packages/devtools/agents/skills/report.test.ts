@@ -11,7 +11,7 @@ describe("reporting and exit codes", () => {
     const f = project();
     onTestFinished(f.cleanup);
     f.entry("a", "[broken](missing.md)\n", "description: private fixture text");
-    const run = () => f.run("../../checks/check-skills.ts", "--json", "--root", f.root);
+    const run = () => f.run("../../checks/skills/cli.ts", "--json", "--root", f.root);
     const first = run();
     expect(first.status).toBe(1);
     expect(first.stdout).toBe(run().stdout);
@@ -37,7 +37,7 @@ describe("reporting and exit codes", () => {
       ["--strict", "--fix"],
       ["--fix", "--unknown"],
     ]) {
-      expect(f.run("../../checks/check-skills.ts", ...flags).status).not.toBe(0);
+      expect(f.run("../../checks/skills/cli.ts", ...flags).status).not.toBe(0);
       expect(fs.readFileSync(file)).toEqual(before);
     }
   });
@@ -47,15 +47,15 @@ describe("reporting and exit codes", () => {
     const f = project();
     onTestFinished(f.cleanup);
     f.entry("one", "example ".repeat(5100), "name: one\ndescription: Help.");
-    const normal = f.run("../../checks/check-skills.ts", "--json");
+    const normal = f.run("../../checks/skills/cli.ts", "--json");
     expect(normal.status).toBe(0);
     expect(JSON.parse(normal.stdout).findings.map((item: { rule: string }) => item.rule)).toEqual([
       "bytes",
     ]);
-    const audited = f.run("../../checks/check-skills.ts", "--audit", "--json");
+    const audited = f.run("../../checks/skills/cli.ts", "--audit", "--json");
     expect(audited.status).toBe(0);
     expect(JSON.parse(audited.stdout).totals.warnings).toBeGreaterThanOrEqual(2);
-    expect(f.run("../../checks/check-skills.ts", "--audit", "--strict").status).toBe(1);
+    expect(f.run("../../checks/skills/cli.ts", "--audit", "--strict").status).toBe(1);
   });
 });
 
@@ -69,7 +69,7 @@ describe("diagnostic scope", () => {
       "one",
       `[missing](other.md?private=private-value)\n[bad](</${f.root.slice(1)}/lost.md>)`,
     );
-    const result = f.run("../../checks/check-skills.ts", "--json");
+    const result = f.run("../../checks/skills/cli.ts", "--json");
     expect(result.status).toBe(1);
     expect(result.stdout).not.toContain("private-value");
     expect(result.stdout).not.toContain(f.root);
@@ -87,7 +87,7 @@ describe("diagnostic scope", () => {
     f.entry("two", "x\n".repeat(801));
     f.write(".agents/skills/one/references/guide.md", "x".repeat(20_001));
     f.write(".agents/skills/two/references/limit.md", "x".repeat(20_000));
-    const result = f.run("../../checks/check-skills.ts", "--json");
+    const result = f.run("../../checks/skills/cli.ts", "--json");
     expect(result.status).toBe(0);
     expect(
       JSON.parse(result.stdout)

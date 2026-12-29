@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn } from "storybook/test";
 
-import { StoryGallery } from "../../__mocks__/StoryGallery";
+import { SectionStoryGallery } from "../../__mocks__/SectionStoryGallery";
 import { WorkoutSection, type WorkoutSectionProps } from "./WorkoutSection";
 
 const base = {
@@ -59,7 +59,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const OutsideRange: Story = {
+const OutsideRange: Story = {
   args: {
     ...set,
     action: { ...set.action, disabled: true },
@@ -102,7 +102,7 @@ function PlanHost(props: WorkoutSectionProps) {
     />
   );
 }
-export const Overview: Story = {
+const Overview: Story = {
   args: overview,
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("status")).toHaveTextContent("In progress");
@@ -165,7 +165,7 @@ function LoggerHost(props: WorkoutSectionProps) {
     />
   );
 }
-export const WorkingSet: Story = {
+const WorkingSet: Story = {
   args: set,
   play: async ({ canvas, userEvent }) => {
     const reps = canvas.getByRole("spinbutton", { name: "Reps" });
@@ -180,7 +180,7 @@ export const WorkingSet: Story = {
   render: (args) => <LoggerHost {...args} />,
 };
 const finish = { invoke: fn(), label: "Finish workout" };
-export const LastSet: Story = {
+const LastSet: Story = {
   args: { ...set, action: finish, phase: "last-set", setLabel: "Set 3 of 3", status: "Last set" },
   globals: { mode: "dark" },
   play: async ({ canvas, userEvent }) => {
@@ -230,7 +230,7 @@ function RestHost(props: WorkoutSectionProps) {
   );
 }
 const resume = { invoke: fn(), label: "Resume" };
-export const Rest: Story = {
+const Rest: Story = {
   args: {
     ...set,
     action: resume,
@@ -250,7 +250,7 @@ export const Rest: Story = {
   },
   render: (args) => <RestHost {...args} />,
 };
-export const Logged: Story = {
+const Logged: Story = {
   args: {
     ...set,
     action: undefined,
@@ -263,21 +263,26 @@ export const Logged: Story = {
     await expect(canvas.getByText("8 reps · 12 kg")).toBeVisible();
   },
 };
-export const Empty: Story = { args: { ...overview, exercises: [] } };
-export const Pending: Story = {
+const Empty: Story = { args: { ...overview, exercises: [] } };
+const Pending: Story = {
   args: { ...set, pending: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: "Log set" })).toBeDisabled();
   },
 };
-export const ReadOnly: Story = { args: { ...overview, access: "read" } };
+const ReadOnly: Story = { args: { ...overview, access: "read" } };
 
 export const AllVariants: StoryObj = {
-  parameters: { layout: "padded" },
-  render: () => (
-    <StoryGallery
-      stories={{ default: meta, Empty, Logged, Pending, ReadOnly, Rest, WorkingSet }}
-      wide
-    />
-  ),
+  ...SectionStoryGallery(meta, [
+    ["Overview", Overview],
+    ["Working Set", WorkingSet],
+    ["Last Set", LastSet],
+    ["Outside Range", OutsideRange],
+    ["Rest", Rest],
+    ["Logged", Logged],
+    ["Empty", Empty],
+    ["Pending", Pending],
+    ["Read Only", ReadOnly],
+  ]),
+  parameters: { chromatic: { ignoreSelectors: ['[role="timer"]'] }, layout: "padded" },
 };

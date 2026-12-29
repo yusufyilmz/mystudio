@@ -10,7 +10,7 @@ To find code or documentation, start with `pnpm --silent lookup "Button"`. To re
 
 ## Command layout
 
-The entry point is [cli/index.ts](cli/index.ts). [cli/register.ts](cli/register.ts) registers the command groups. Standalone checks live in `checks/check-<name>.ts` and become `devtools check <name>`.
+The entry point is [cli/index.ts](cli/index.ts). [cli/register.ts](cli/register.ts) registers the command groups. Standalone checks live in `checks/<name>/cli.ts` and become `devtools check <name>`.
 
 | Command | Purpose | Where to start |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ The entry point is [cli/index.ts](cli/index.ts). [cli/register.ts](cli/register.
 | `generate` | Generates the package catalogs, agent guide, `DESIGN.md` values and database types. | [Agent instructions](#agent-instructions), [Generate catalogs](#generate-catalogs-for-every-workspace-package) |
 | `tokens` | Audits, exports, validates, compares and generates design tokens. | [Audit design tokens](#audit-design-tokens) |
 | `pr` | Prepares, verifies, commits and pushes changes for a pull request. | [Pull requests](#pull-requests) |
-| `figma` | Compares releases, manages Code Connect and syncs UI models. | [Figma commands](#figma-commands) |
+| `figma` | Captures designs, generates TSX, audits libraries and previews edits. | [Figma commands](#figma-commands) |
 | `ci` | Turns Playwright results into Markdown summaries and HTML screenshot reports. | [CI reports](#ci-reports) |
 | `agents`, `ai-report` | Inspect instructions and local usage. | [Local AI dashboard](#local-ai-dashboard) |
 | `skills` | Browse, toggle, create, validate and link repository skills. | [Skills and checks](#skills-and-checks) |
@@ -54,7 +54,7 @@ The other directories are generated locally. `dist/` contains compiled JavaScrip
 ## Audit design tokens
 
 ```sh
-pnpm exec devtools tokens audit --config path/to/manifest.json --format json
+pnpm exec devtools tokens audit --config path/to/manifest.json --json
 ```
 
 Supply a version 1 JSON manifest with a `sourceRoot` and ordered `inputs`. Both are relative to the manifest. List package or remote imports under `externalImports` to record them without fetching. Omit `mappings` for an inventory alone, or supply an explicit ownership map to check coverage. See the [MyStudio example](../ui/tokens/README.md) for the mapping and reference fields.
@@ -81,21 +81,21 @@ Pass display options before, between or after command names. Place arguments for
 | Option | Behavior |
 | --- | --- |
 | `--format text` or no format | Keep the command's usual output. Lookup defaults to compact JSON. |
-| `--format json` | Write one JSON document and a newline to stdout. Commands with a report return their existing data. Other commands stream stdout lines as `{"output":[...],"exitCode":0}`. |
-| `--format ai` | Show one line per finding and counts for diagnostic reports. Other native reports stay compact JSON. Delegated tool output keeps its text with terminal escapes removed. This runs locally. |
+| `--json` | Write one JSON document and a newline to stdout. Commands with a report return their existing data. Other commands stream stdout lines as `{"output":[...],"exitCode":0}`. |
+| `--ai` | Show one line per finding and counts for diagnostic reports. Other native reports stay compact JSON. Delegated tool output keeps its text with terminal escapes removed. This runs locally. |
 | `--pretty` / `--no-pretty` | Indent JSON by two spaces or keep it compact. JSON mode defaults to two spaces on a terminal and compact output in a pipe. AI output stays compact. |
 | `--color` / `--no-color` | Force or suppress colors. Only an explicit `--color` adds syntax colors to a JSON pipe. |
 
 AI mode always suppresses color. Next in precedence are `NO_COLOR` and `--no-color`, followed by `--color`. Otherwise Devtools checks the terminal and honors `FORCE_COLOR` and `TERM=dumb`. Pretty output alone never forces color.
 
-Native JSON includes lookup, conventions, security scans, skill checks, skill inventory, Figma diff, `ci changes` and the local dashboards. Existing `--json` keeps its schema and formatting when used alone. It can be combined with `--format json`. Native routes reject `--json` with an explicit AI or text format. `check skills --fix` uses the streamed format and still rejects its legacy `--json` flag. Stderr stays separate and exit statuses are preserved. Help and version are text. Machine formats select the terminal path for `agents`, `ai-report` and the Skills dashboard and reject `--web` and `--no-open`.
+Native JSON includes lookup, conventions, security scans, skill checks, skill inventory, Figma reports, `ci changes` and the local dashboards. Use `--ai` in agent instructions and `--json` when a script parses stdout. The long forms `--format json` and `--format ai` are also accepted. Commands with a built-in `--json` keep their existing schema and indentation defaults. To wrap the output of `check skills --fix` as JSON, use `--format json`. Stderr stays separate and exit statuses are preserved. Help and version are text. Machine formats select the terminal path for `agents`, `ai-report` and the Skills dashboard and reject `--web` and `--no-open`.
 
 ```sh
-pnpm exec devtools check conventions --format json --pretty
-pnpm exec devtools --format ai check conventions --errors
+pnpm exec devtools check conventions --json --pretty
+pnpm exec devtools check conventions --errors --ai
 pnpm exec devtools lookup Button --pretty --no-color
-pnpm exec devtools skills list --format=json --no-pretty
-pnpm exec devtools check lint --format --format=json
+pnpm exec devtools skills list --json --no-pretty
+pnpm exec devtools check lint --format --json
 ```
 
 A convention finding in AI mode looks like this.
@@ -105,7 +105,7 @@ src/foo.ts error [naming] Rename file -> bar.ts
 1 error, 0 warnings, 0 info
 ```
 
-In `check lint`, a bare `--format` still selects Biome formatting. A following value of `text`, `json` or `ai` selects the Devtools output format instead. Use `--format=json` to spell out the output option and use `--format -- json` to send a path named `json` to Biome.
+In `check lint`, a bare `--format` still selects Biome formatting. A following value of `text`, `json` or `ai` selects the Devtools output format instead. Use `--json` or `--ai` to select the output format without reusing the switch name and use `--format -- json` to send a path named `json` to Biome.
 
 ## Local AI dashboard
 
@@ -301,7 +301,7 @@ Any other folder with an index file becomes public, so check the added and remov
 
 ## DESIGN.md values
 
-Run `devtools generate design --dry-run` to preview the full file on stdout. Run `devtools generate design` to write the managed YAML blocks, then `devtools check design` to check without writing. In MyStudio the equivalent scripts are `pnpm generate:design-md` and `pnpm check:design`. Install `jsdom` and `@tailwindcss/node` in the host.
+Run `devtools generate design --dry-run` to preview the proposed guides on stdout. Run `devtools generate design` to write the managed YAML and Markdown blocks, then `devtools check design` to check without writing. In MyStudio the equivalent scripts are `pnpm generate:design-md` and `pnpm check:design`. Install `jsdom` and `@tailwindcss/node` in the host.
 
 Add the following settings to `repo-cli.json` and use the CSS properties your host defines.
 
@@ -328,9 +328,24 @@ Add the following settings to `repo-cli.json` and use the CSS properties your ho
 - To migrate an existing role, move its definition into settings and remove the matching manual entry in the same change. Keep other entries and all rationale outside the `# mystudio:design.md` markers. Compare the preview before writing.
 - Use the [design format](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md) section order. Put motion after shapes and before components. End the guidance with `## Do's and Don'ts` and short rules starting with Do or Don't. Keep dated evidence in the audit plan.
 
+### Optional theme reference
+
+For a project using the MyStudio appearance model, set `design.reference.file` to an existing project-relative Markdown template. Set `design.reference.css` to an ordered array of raw CSS paths or globs covering appearance, effects, motion and shared animations. List imported files explicitly or match them with a glob. The reference keeps CSS aliases and selectors, while the YAML uses computed values from `design.css`.
+
+Install `tsx` at the project root. Both commands load the trusted `hostModules.themeOptions` module, typically `@mystudio/ui/theme/appearance`, relative to `hostManifest` (default `package.json`). It supplies `appearanceOptions`, `appearanceAttributeName` and `interfaceThemePresets`. Keep all five YAML categories configured.
+
+Add the following pair to the body of DESIGN.md. In the reference, use the same syntax with `theme-reference.md` in place of `design.md` and one pair each for `options`, `appearance`, `animations` and `presets` in place of `theme`. Everything outside the blocks stays manual.
+
+```md
+<!-- mystudio:design.md:begin id=theme -->
+<!-- mystudio:design.md:end id=theme -->
+```
+
+The preview prints DESIGN.md followed by the reference. The size budgets apply only to DESIGN.md. Omitting `design.reference` and the theme block keeps single-file generation.
+
 ### Check results
 
-Exit 1 means stale output in check mode. Exit 2 means invalid input or a failed check. Fix missing or cyclic references, duplicate or out-of-order standard sections and broken same-page anchors before regenerating. Custom headings are allowed. Run the separate repository link check when moving content between files.
+Exit 1 means stale output in check mode. Exit 2 means invalid input or a failed check. Fix missing or cyclic references, duplicate or out-of-order standard sections and broken same-page anchors before regenerating. With a reference enabled, the check also names stale files and rejects missing categories, missing block markers, unsupported preset choices and broken anchors between the two guides. Custom headings are allowed. Run the separate repository link check when moving content between files.
 
 Component text and background pairs in opaque hex or integer RGB must meet 4.5:1 for normal text. Check inherited, transparent and mixed colors on their actual surface. Check states without explicit pairs in the app. A successful static check cannot establish rendered accessibility.
 
@@ -363,7 +378,56 @@ Exit codes are 0 for matches, 1 for command syntax, 2 for invalid inputs or arti
 
 ## Figma commands
 
-Run `pnpm exec devtools figma --help` to list the commands. Code Connect uses the host's `@figma/code-connect` CLI and [figma.config.json](../../figma.config.json). The [UI guide](../../public-packages/ui/docs/storybook.md#code-connect-migration) covers standalone templates and batch manifests.
+Run `pnpm --filter @mystudio/devtools build` in the repository. In Figma Desktop, select **Plugins → Development → Import plugin from manifest** and choose `public-packages/devtools/dist/design/figma/plugin/manifest.json` for **@mystudio/figma**. The [source manifest](design/figma/plugin/manifest.json) runs the original organizer script. The built manifest adds shared plan review and cleanup. Run `node --test "public-packages/devtools/design/figma/plugin/*.test.cjs"` from the repository root for the standalone checks.
+
+Use **Layout** to preview a selection, a section's contents or visible page layers. Select a single section to arrange its direct children. **Masonry** places the longest items first by default and uses at most one column per item. **Aligned grid** accepts columns × rows, or leave the second dimension on Auto. The preview blocks a grid with too few cells. Disable **Move category or expand its section to fit** to keep a category at its current origin. When enabled, the preview shows any expansion of the enclosing section before you apply it.
+
+**Components** shows potential duplicates and instance counts for the selected scope. A zero count cannot rule out use in other files. **Variables**, **Styles** and **Effects** expose local definitions and bindings. Review exported variable mappings before comparing snapshots. **Organize names** previews folder and name changes before you apply them.
+
+Open [@mystudio/figma-to-tsx in the Design Library](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1174-1041&try-tool-resource-content-id=e024e259-de23-4845-95c6-54c07be1e7f8&try-tool-resource-type=gen_tool) to generate React TypeScript from a selection. For a local copy, run `pnpm --filter @mystudio/devtools build` at the repository root and import `public-packages/devtools/dist/design/figma/tsx/manifest.json` in Figma Desktop. Each build embeds a snapshot of the UI exports, prop types, master mappings and CSS tokens. Rebuild the local plugin when these change. Check the version in the panel against your app's `@mystudio/ui` version.
+
+1. Select 1–50 visible layers, up to 500 layers including children. Select a specific variant for its settings. A component set uses its default variant.
+2. Set **Component name** and choose **Generate TSX**. In **TSX**, check the public imports and props. **Tokens** shows the variable, mode, resolved value and available CSS mapping. Mapped styles keep their semantic CSS references.
+3. Check **Review** for unsupported properties, effects and missing inputs. Supply required data through the generated `ComponentProps` slots and unresolved artwork through `ReactNode` slots. Use **Copy TSX** or **Download**, wire up actions in the app, typecheck and compare the rendered result in both modes. See the [manual checks](../../docs/testing/manual-testing.md#figma-to-tsx).
+
+Generate again after editing the active page. The panel clears the previous output when the editor reports a page edit or selection change. [Figma page events](https://developers.figma.com/docs/plugins/api/PageNode/).
+
+### Capture, generate and preview
+
+Run `pnpm exec devtools figma --help` to see every command. Supply one of `--snapshot <path>`, `--file <key>` or `--url <Figma design link>`. A link can include a node and version. If you also supply those options, their values must agree with the link. REST reads use `FIGMA_ACCESS_TOKEN` with file content access. Variables need separate file variables access. Historical captures carry variable coverage separately because Figma only exposes the current local variables. Use `snapshot --include-variables` to save those values for later comparison. Use `--scope file` to require a file-wide capture and `--scope page` with a page ID to require page coverage. Keep saved captures and generated TSX in private storage. Layer names remain part of the capture. Request design text explicitly with `--include-text`.
+
+The examples use a saved layout capture with a category selected. Replace `$FIGMA_FILE_KEY` and `$FIGMA_CATEGORY_ID` with values from an authorized file and use an empty private directory for artifacts. If it was created by `mktemp`, enter it with `cd -P` to resolve system path aliases.
+
+```sh
+pnpm exec devtools --ai figma doctor --file "$FIGMA_FILE_KEY" --variables
+pnpm exec devtools --json figma snapshot --file "$FIGMA_FILE_KEY" --node "$FIGMA_CATEGORY_ID" --include-text --geometry --output capture.json
+pnpm exec devtools --ai figma inspect --snapshot capture.json --limit 15
+pnpm exec devtools --ai figma tsx --snapshot capture.json --name CategoryView --explain --output CategoryView.tsx
+pnpm exec devtools --ai figma audit --file "$FIGMA_FILE_KEY" --scope file --duplicates --unused
+pnpm exec devtools --json figma tokens --file "$FIGMA_FILE_KEY" --output variables.json
+pnpm exec devtools --ai figma clean --file "$FIGMA_FILE_KEY" --scope file --unused --archived --dry-run
+pnpm exec devtools --json figma layout --file "$FIGMA_FILE_KEY" --node "$FIGMA_CATEGORY_ID" --mode grid --columns 5 --rows 4 --output layout.json
+pnpm exec devtools --ai figma compact --file "$FIGMA_FILE_KEY" --node "$FIGMA_CATEGORY_ID" --depth 2 --columns 5 --order longest-first
+pnpm exec devtools --ai figma squash --file "$FIGMA_FILE_KEY" --node "$FIGMA_CATEGORY_ID" --depth 2 --columns 5 --order longest-first
+pnpm exec devtools --ai figma organize --file "$FIGMA_FILE_KEY" --node "$FIGMA_CATEGORY_ID" --find 'Old/' --replace 'New/'
+pnpm exec devtools --json figma validate --plan layout.json --file "$FIGMA_FILE_KEY"
+```
+
+- **Capture and generate.** Read the scope and coverage in `inspect`, then use `tsx --explain` to check component and token decisions. The CLI and both bundled plugins use the component registry built from UI exports and Code Connect metadata. Master ID rules are scoped to the mapped Figma file. Review unresolved inputs and effects, including named properties on nested effect controls, and typecheck the generated React code in your app. Card `type="glass"` and `type="liquid-glass"` carry their default surface. A distinct surface override remains in the output.
+- **Audit and export.** Usage counts include hidden and nested references. A complete scan can establish no references in the captured file. Review similarly named families as candidates. Variable inventory is available independently of token parity. Supply reviewed `--mappings` for an export intended for [tokens diff](#audit-design-tokens).
+- **Review cleanup.** Use **Components → Clean up** or `clean` to review usage, archive status and blockers. Candidate selection and an existing archive destination are required for an archive plan. Complete file coverage, known local unpublished status and reviewed code mapping evidence are required before a family can be eligible. Published or mapped families and families with unresolved usage are blocked. A confirmed archive move marks its destination in the document so subsequent plugin sessions recognize archived families. For CLI replay of those markers, export a snapshot from **Clean up** and use `clean --snapshot`. Undo restores the move and the previous archive marker.
+- **Preview geometry.** Use `--target children` for the items inside one category. Use `--target siblings` with repeated `--node` flags for selected peers. `compact` and `squash` run the same planner. Use `--depth 2` to fit child categories first and `--compact` to combine fitting with a layout or name preview.
+- **Confirm a plan.** Review the JSON and run `validate` against the source. Import a current preview into the organizer in Figma Desktop. Use **Previous** and **Next** to review all changes and skipped reasons before confirming. Rename previews protect published masters, component sets and their descendants, including when publication cannot be verified. Import and confirmation use current editor data. If a checked layer or component reference changes, or the preview expires, create a fresh preview. An accepted edit uses one undo boundary. Imported plans and archive execution require the current Figma file key. A private development plugin can expose it with the `enablePrivatePluginApi` manifest setting. When the key is unavailable, create layout and name previews from the organizer panel in the active file. [Figma plugin API](https://developers.figma.com/docs/plugins/api/figma/#filekey-string--undefined-readonly).
+
+REST file and node responses do not establish local master publication status. Use **Organize names** in the editor to verify publication when the CLI reports it as unknown. [REST file endpoints](https://developers.figma.com/docs/rest-api/file-endpoints/), [editor publication status](https://developers.figma.com/docs/plugins/api/PublishStatus/).
+
+`--ai` returns a compact report and `--json` returns one versioned report. Review `status`, `coverage`, `summary` and `warnings` before using a result. `--cursor` continues a paged result for the same revision and filters. Output artifacts use paths relative to the caller, require `--output` and can replace a regular file with `--force`. Findings can exit 0. Failed operations and stale plans exit 1. Invalid flags exit 2.
+
+For a cleanup plan, pass `--candidate <id>` once per reviewed family, `--archive-to <id>` for the verified destination, and `--evidence <path>` for the reviewed code inventory. The inventory includes `schemaVersion: 1`, `fileKey`, `complete`, `mappings` with `nodeId`, `symbol` and `kind`, and optionally `localReferences` with `nodeId` and `location`. Set `complete` only after reviewing the file's mappings and code references. The built-in catalog supplements that review.
+
+### Code Connect and release commands
+
+Code Connect uses the host's `@figma/code-connect` CLI and [figma.config.json](../../figma.config.json). The [UI guide](../../public-packages/ui/docs/storybook.md#code-connect-migration) covers standalone templates and batch manifests.
 
 | Root command | Devtools command | Purpose |
 | --- | --- | --- |
@@ -446,7 +510,7 @@ The shortcuts below belong to this repository. Use the executable column when se
 | Check UI model copies | `devtools figma sync-ui-models --check` | `pnpm sync-ui-models --check` |
 | Preview cleanup | `devtools clean --all --dry-run` | `pnpm clean:all --dry-run` |
 | Generate database types | `devtools generate types` | `pnpm supabase:typegen` |
-| Preview the push checks | `devtools pr prepush test typecheck --dry-run` | `pnpm prepush --dry-run` |
+| Preview the push checks | `devtools check --changed=origin/main lint typecheck --dry-run` | `pnpm prepush --dry-run` |
 
 ## Project settings
 
@@ -513,8 +577,8 @@ These commands run through Turbo. Hosts with matching tasks can use `pnpm exec d
 | Command | Group in [turbo.json](../../turbo.json) | Behavior |
 | --- | --- | --- |
 | `pnpm check` | `//#check:tasks` | Run the pre-commit checks plus Biome and Markdownlint on the staged snapshot without writing fixes. |
-| `pnpm check:precommit` | `//#check:precommit:tasks` | Check affected skills, catalogs, agent instructions and staged secrets in parallel. The commit hook runs this group after `pnpm lint:staged` applies fixes. |
-| `pnpm verify` | `//#verify:tasks` | Run static checks, the vulnerability audit, the staged secret scan, `typecheck:affected` and `verify:tests` together. `verify:tests` runs every unit test except the devtools suite; run that with `pnpm test:cli`. |
+| `pnpm precommit` | `//#check:precommit:tasks` | Check affected skills, catalogs, agent instructions and staged secrets in parallel. The commit hook runs this group after `pnpm lint:staged` applies fixes. |
+| `pnpm verify` | `//#verify:tasks` | Run static checks, the vulnerability audit, the staged secret scan, workspace typechecks and unit tests. Pre-push and verify share `pnpm test:verify`, including affected Devtools tests. Both fall back to `pnpm test` if the branch base is unavailable. |
 | `pnpm exec devtools check verify --full` | `//#verify:full:tasks` then `//#check:quality:tasks` | For hosts that define both groups. This repository does not; CI runs the full typechecks, tests and builds. |
 | `pnpm check:health` | `//#health:tasks` | Run maintenance checks and write `reports/health/latest.md` and `latest.json`. Findings are advisory. Incomplete results fail the command. |
 | `pnpm exec devtools check health --audit` | `//#check:quality:tasks` | Run the full audit including package lint. |
@@ -586,7 +650,7 @@ Run `pnpm exec devtools check conventions` to check naming, source layout and im
 | `--fix` | Apply valid groups and report the remaining findings. A rename may also affect a matching companion or proven importer outside the selected path. |
 | `--list-rules`, `--explain <id>` | Inspect built-in rules and effective settings. Add `--path` to inspect a file or package. |
 | `--json`, `--format json` | Print the findings array. Add `--report` for a versioned object with scope, counts, effective settings and fix details. |
-| `--format ai` | Print concise findings with source positions when available, plus fix notes and counts. |
+| `--ai` | Print concise findings with source positions when available, plus fix notes and counts. |
 
 A staged run reads the snapshot's settings and files and defaults to errors only. Invalid policy, unsafe paths and failed writes exit 1. A filename collision, ambiguous reference or required change to a file ignored for the initiating rule can block a rename. Review the preview before applying it.
 
@@ -620,7 +684,7 @@ To add a rule, define its ID, default level, purpose, example and fix policy in 
 
 ### Add or remove a check
 
-1. Add a flag to an existing category or create `checks/check-<name>.ts` with Commander. The [dispatcher](cli/register.ts) discovers `check-<name>.ts` files automatically. Add its one-line summary to [help.ts](shared/cli/help.ts). Keep tests beside the command. Put reusable defaults in [.config/](.config/) and resolve them with `configFile()` from [shared/configs.ts](shared/configs.ts), as the [imports command](checks/check-imports.ts) does. Read project data from the host root.
+1. Add a flag to an existing category or create `checks/<name>/cli.ts` with Commander. The [dispatcher](cli/register.ts) discovers those entry points automatically. Add its one-line summary to [help.ts](shared/cli/help.ts). Keep tests beside the command. Put reusable defaults in [.config/](.config/) and resolve them with `configFile()` from [shared/configs.ts](shared/configs.ts), as the [imports command](checks/imports/cli.ts) does. Read project data from the host root.
 2. Add a script such as `"check:unused:docs": "devtools check unused --docs"` in the host [package.json](../../package.json). Keep root scripts for options or variants that should appear as distinct tasks.
 3. Register `//#check:<name>` under `tasks` in [turbo.json](../../turbo.json). Set `cache` to `false` for live checks. Add the task ID to the appropriate `dependsOn` list. Remove it from that list to stop running it in the group. For verification, add parallel checks to `//#verify:checks` so they finish before TypeScript.
 4. Preview the group and run the standalone command. A health check can use [runHealthCheck](checks/health/result.ts) to return details. One parent writes the report. Never include raw logs or secrets.
@@ -705,7 +769,7 @@ Run `pnpm check:unused:docs` from the repository root to list Markdown and MDX f
 
 ## Skills and checks
 
-Keep each skill in a real directory at `.agents/skills/<name>/SKILL.md`. The [checker](checks/check-skills.ts) runs offline on Node 26. The [authoring commands](agents/skills/cli.ts) use the same validator and the existing [draft templates](agents/skills/templates/).
+Keep each skill in a real directory at `.agents/skills/<name>/SKILL.md`. The [checker](checks/skills/cli.ts) runs offline on Node 26. The [authoring commands](agents/skills/cli.ts) use the same validator and the existing [draft templates](agents/skills/templates/).
 
 | Command | Behavior |
 | --- | --- |
@@ -717,7 +781,7 @@ Keep each skill in a real directory at `.agents/skills/<name>/SKILL.md`. The [ch
 | `pnpm check:skills --strict` | Fail on warnings too. |
 | `pnpm --silent check:skills --audit --json` | Emit one versioned JSON object with scope, counts, per-entry estimates and sorted findings, including on validation failure. |
 
-Use `--root <directory>` for another checkout or a fixture. Run `pnpm test:agent-authoring` for the authoring script tests.
+Use `--root <directory>` for another checkout or a fixture. Run `pnpm check:agent-authoring` for the authoring script tests.
 
 The documents are `.agents/skills`, the rest of `.agents/`, `docs/` except `plans/`, every `AGENTS.md`, `CLAUDE.md` and `README.md`, and the root `DESIGN.md`, `CONTRIBUTING.md` and `SECURITY.md`. All get Biome formatting, markdownlint and local link checks. `AGENTS.md`, `CLAUDE.md` and `.agents/` files also get the placeholder, helper path and retired package rules. A project without Biome or markdownlint sees a notice that the check was skipped. A `pnpm --filter <name> <script>` command must name a workspace package, other than the root, that can run the script. Records under `docs/evidence/` are exempt.
 
@@ -745,7 +809,7 @@ Install [manage-skills](agents/skills/shared/manage-skills/SKILL.md) once to man
 | `@mystudio` packages | `using-mystudio-ui`, `using-mystudio-services`, `developing-page` |
 | Repository work | `repo-development`, `repo-workflow`, `repo-pr`, `repo-review`, `repo-ui`, `repo-storybook`, `repository-lookup` |
 | Design | `design-review`, `design-implementation` |
-| Agents and sessions | `manage-skills`, `create-plan`, `create-skill`, `create-subagent`, `compact-context`, `save-tokens` |
+| Agents and sessions | `manage-skills`, `create-plan`, `create-skill`, `create-subagent`, `compact-context` |
 
 Skills that a named skill links to are installed with it. Each one is copied into the app's `.agents/skills`. For the `using-mystudio-*` skills the command also writes the package's catalog to `references/CATALOG.md`, from the installed release of `@mystudio/ui` or `@mystudio/services`. If the package is missing or its release has no catalog, the command exits 1. Some skills link to `DESIGN.md` at the project root.
 
@@ -802,8 +866,8 @@ Use these entry points from the repository root. Preview cleanup before removing
 
 | Script | What it does |
 | --- | --- |
-| [Export check](checks/check-exports.ts) | Checks package export keys, target files, wildcards and configured path restrictions. |
-| [Skills check](checks/check-skills.ts) | Validates repository skills, including `--fix` and `--dry-run`. |
+| [Export check](checks/exports/cli.ts) | Checks package export keys, target files, wildcards and configured path restrictions. |
+| [Skills check](checks/skills/cli.ts) | Validates repository skills, including `--fix` and `--dry-run`. |
 | [Catalogs](generators/catalog/cli.ts) | Runs the generic catalog generator. Use `--check` to detect stale catalogs without writing. |
 | [Clean](repository/clean/cli.ts) | Remove build output by default, test results and reports with `--artifacts`, caches with `--cache`, dependencies with `--dependencies`, or everything with `--all`. Add `--dry-run` to preview. |
 | [kebab-folders](checks/kebab-folders/cli.ts) | Preview with `pnpm exec devtools check kebab-folders <directory> --dry-run`. Omit `--dry-run` to rename child folders and update references. Use `--search <directory>` to limit the reference search. |
@@ -812,30 +876,21 @@ Use these entry points from the repository root. Preview cleanup before removing
 
 ## Pull requests
 
-These commands run any root `package.json` scripts that you name, in order, and stop at the first failure. An unknown name fails before anything runs.
+Use `devtools check` for both staged checks and branch checks. Put the mode first to select it before any named check.
 
 ```sh
-devtools pr precommit check:secrets check:exports typecheck
-devtools pr prepush test typecheck --base main
-devtools pr prepare format:affected generate:catalogs
+devtools check --staged
+devtools check --staged --fix
+devtools check --changed=origin/main lint typecheck
 ```
 
-| Command | What it does |
-| --- | --- |
-| [precommit](repository/pr/precommit.ts) | Compares with `HEAD`. Skips the scripts when nothing is staged. |
-| [prepush](repository/pr/prepush.ts) | Compares with the pull request base or `--base <ref>`. `--hook <remote>` reads the pushed refs from Git. |
-| [pr prepare](repository/pr/prepare.ts) | Compares with the pull request base. `--require-clean` fails if files are still uncommitted. |
-| [pr commit-push](repository/pr/commit-push.ts) | Runs `precommit` for `staged` or `pr:prepare` for `all`, then verifies, commits and pushes. `all` also stages every change. |
+`--staged` reads the Git index and skips an empty index. Add `--fix` to run the project's `lint:staged` script before the remaining staged checks. Use `--list` to preview the staged checks.
 
-The first three accept `--dry-run`. When there is a commit to compare with, `<name>:affected` replaces `<name>` if the project defines it. The commit is passed in `TURBO_SCM_BASE`, which Turbo's `--affected` also reads. Without one, the full script runs. `check lint`, `check docs lint`, `check links` and `check skills` accept `--affected` for use in such scripts.
+`--changed=<ref>` runs the named root scripts in order and stops at the first failure. With a merge base, it uses `<name>:affected` where available and passes the comparison commits to Turbo. If the base is unavailable, it uses the full scripts. Use `--dry-run` to preview the selected scripts. In a Git push hook, add `--hook <remote>` to read the pushed refs from stdin and choose the comparison base for that push.
 
-To use these commands in another project, set `pr` in `repo-cli.json` if its names differ from the defaults.
+Use [`pr prepare`](repository/pr/prepare.ts) for changes you want to prepare before a PR. Add `--require-clean` to fail when files are still uncommitted. [`pr commit-push`](repository/pr/commit-push.ts) runs the host's preparation and verification workflow before committing and pushing.
 
-```json
-{ "pr": { "base": "origin/main", "verify": "verify:affected" } }
-```
-
-`base` is the `<remote>/<branch>` that pull requests target. `verify` is the root script that `commit-push` runs before each commit. `commit-push` also needs `precommit` and `pr:prepare` scripts.
+The older `pr precommit`, `pr prepush` and `check --precommit` forms are accepted for existing clients.
 
 ## Shared helpers
 

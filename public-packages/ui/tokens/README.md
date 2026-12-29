@@ -5,7 +5,7 @@ Run these commands from the MyStudio root with the pinned Node and pnpm versions
 ```sh
 node public-packages/ui/scripts/audit-tokens.mjs
 pnpm exec devtools tokens audit --config public-packages/ui/tokens/manifest.json
-pnpm exec devtools tokens audit --config public-packages/ui/tokens/manifest.json --format json > /tmp/mystudio-ui-token-audit.json
+pnpm exec devtools tokens audit --config public-packages/ui/tokens/manifest.json --json > /tmp/mystudio-ui-token-audit.json
 ```
 
 The existing scan checks references throughout the UI package. The new audit follows the token stylesheet imports and records each custom property declaration in source order. The JSON includes selector and at-rule ancestry, import conditions, raw values, CSS-wide resets, `@property` registrations and `var()` references. References are checked for a definition in the import tree or a documented outside source. Browser precedence is checked separately. Repeat imports add declaration occurrences and retain their import locations. File counts use physical files.

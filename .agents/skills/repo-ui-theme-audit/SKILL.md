@@ -17,13 +17,13 @@ Follow the [audit plan](../../../docs/designs/ui-theme-audit-plan.md) on every p
 
 Follow the [documentation steps](../../../docs/designs/ui-theme-audit-plan.md#update-designmd-after-each-phase) after every phase. Keep dates, outcomes and evidence links in the [phase register](../../../docs/designs/ui-theme-audit-plan.md#phase-register). Change DESIGN.md only for verified design decisions. Record unchanged guidance in the plan.
 
-For approved token changes, follow the [DTCG workflow](references/token-workflow.md#change-an-approved-token) before refreshing the [design guide](../../../public-packages/devtools/README.md#designmd-values). Run `pnpm check:design`, `pnpm check:docs` and `pnpm check:links` before closing P1.3, P2.3, P3.2, P4.3 or P5.4. Verify inherited colors and transparent surfaces in the rendered UI. If evidence or checks are missing, leave the phase open and report the next action. For an explicitly read-only run, provide proposed edits without writing them.
+For approved token changes, follow the [DTCG workflow](references/token-workflow.md#change-an-approved-token) before refreshing the [design guide](../../../public-packages/devtools/README.md#designmd-values). Run `pnpm check:design --ai`, `pnpm check:docs --ai` and `pnpm check:links --ai` before closing P1.3, P2.3, P3.2, P4.3 or P5.4. Verify inherited colors and transparent surfaces in the rendered UI. If evidence or checks are missing, leave the phase open and report the next action. For an explicitly read-only run, provide proposed edits without writing them.
 
 ## Work in order
 
 ### 1. Compare tokens with Figma
 
-1. Confirm the [library](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1174-1041) and target revision. Keep current editable values, published versions and saved snapshots distinct. Use the [variable lookup](../../../public-packages/devtools/mystudio/design-library/design-library.md#look-up-one-variable-or-frame). Enumerate collections, modes, variables, text and effect styles in bounded reads. Reconcile returned IDs and counts. Follow aliases across collections in the consumer's active modes, recording defaults, missing targets and cycles.
+1. Confirm the [library](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1174-1041) and target revision. Keep current editable values, published versions and saved snapshots distinct. Run [`figma inspect`](../design-review/references/figma-craft.md#inspect) and `figma tokens` on the same capture with variable data. For missing details use the [variable lookup](../../../public-packages/devtools/mystudio/design-library/design-library.md#look-up-one-variable-or-frame). Enumerate collections, modes, variables, text and effect styles in bounded reads. Reconcile returned IDs and counts. Follow aliases across collections in the consumer's active modes, recording defaults, missing targets and cycles.
 2. [Identify the author](references/token-workflow.md#find-the-owner) for each role. [Check the Studio export](references/token-workflow.md#check-the-studio-export) and [compare the Figma snapshot](references/token-workflow.md#compare-figma-variables) when available. Follow imports from `styles/tokens/index.css`, including the Tailwind mappings, per-theme overrides and recipes. Compare both directions by semantic role, WEB syntax, selector, unit and resolved value. Check alpha, gradients, individual shadow layers, typography, spacing, radius, borders, effects and motion. Distinguish an incorrect alias from an equal value. Identify derived code-only inputs and raw design values separately.
 3. Record one row per variable and mode with IDs, DTCG path or exclusion, authored source, alias chain, CSS selector, expected and actual values and outcome. For published changes use [release comparison](../design-implementation/workflows/compare-and-sync.md#published-releases). If access fails or a response is truncated, name the uncovered IDs and next read. Continue local checks and leave parity open.
 
@@ -56,8 +56,8 @@ Follow the [coverage workflow](workflows/component-coverage.md). Pilot a primiti
 Run from the root. Check matched file counts and exit codes.
 
 ```sh
-pnpm check:design
-pnpm check:ui-effects
+pnpm check:design --ai
+pnpm check:ui-effects --ai
 pnpm test public-packages/ui/src/theme/variables/ public-packages/ui/src/theme/apply/page/ public-packages/ui/src/theme/providers/ public-packages/ui/src/motion/ public-packages/ui/src/styles/
 pnpm test:storybook public-packages/ui/src/theme/providers/theme-provider/ThemeProvider.stories.tsx public-packages/ui/src/theme/providers/theme-scope/ThemeScopeProvider.stories.tsx public-packages/ui/src/cards/card/Card.stories.tsx
 ```

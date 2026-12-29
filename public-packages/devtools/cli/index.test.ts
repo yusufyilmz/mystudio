@@ -46,6 +46,22 @@ describe("devtools executable", () => {
     for (const command of ["audit", "diff", "export", "generate", "validate"]) {
       expect(catalog).toContain(`| \`devtools tokens ${command}\` |`);
     }
+    for (const command of [
+      "doctor",
+      "snapshot",
+      "inspect",
+      "tsx",
+      "audit",
+      "tokens",
+      "clean",
+      "layout",
+      "compact",
+      "squash",
+      "organize",
+      "validate",
+    ]) {
+      expect(catalog).toContain(`| \`devtools figma ${command}\` |`);
+    }
     for (const command of ["list", "enable", "disable", "remove", "apply", "find", "install"])
       expect(catalog).toContain(`| \`devtools skills ${command}\` |`);
   });

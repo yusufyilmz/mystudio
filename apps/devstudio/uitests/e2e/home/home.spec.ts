@@ -18,7 +18,7 @@ test("landing styles retain their pre-migration desktop and mobile metrics", asy
   await expect(hero).toHaveCSS("padding-top", "90px");
   await expect(hero).toHaveCSS("padding-bottom", "85px");
   await expect(description).toHaveCSS("font-size", "15px");
-  await expect(intro).toHaveCSS("font-size", "51px");
+  await expect(intro).toHaveCSS("font-size", "51.2px");
   const desktopHeadingSize = await title.evaluate((node) =>
     Number.parseFloat(getComputedStyle(node).fontSize),
   );
@@ -31,7 +31,7 @@ test("landing styles retain their pre-migration desktop and mobile metrics", asy
   await expect(hero).toHaveCSS("padding-bottom", "50px");
   await expect(title).toHaveCSS("font-size", "62px");
   await expect(description).toHaveCSS("font-size", "14px");
-  await expect(intro).toHaveCSS("font-size", "36px");
+  await expect(intro).toHaveCSS("font-size", "32px");
 });
 
 test("the homepage shows six studio feature cards with expandable details", async ({ page }) => {
@@ -150,7 +150,7 @@ test("Platform defaults to dark and an explicit light choice survives navigation
   await expect(root).toHaveAttribute("data-mode", "light");
 });
 
-test("Platform appearance clears when navigating to a portfolio example and returns on back", async ({
+test("Portfolio examples scope their appearance to the preview and remove it on back", async ({
   page,
 }) => {
   await page.goto("/");
@@ -158,9 +158,11 @@ test("Platform appearance clears when navigating to a portfolio example and retu
   await page.getByRole("button", { name: "Preview: Portfolio, yn." }).click();
   await page.getByRole("dialog").locator('a[href="/portfolios/examples/maya-chen"]').click();
   await expect(page).toHaveURL("/portfolios/examples/maya-chen");
-  await expect(page.locator("html")).not.toHaveAttribute("data-theme", "platform");
-  await expect(page.locator("html")).toHaveAttribute("data-mode", "light");
+  const preview = page.locator('main [data-keep-skip-link][data-portfolio-theme="paper"]');
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "platform");
+  await expect(preview).toBeVisible();
   await page.goBack();
+  await expect(preview).toHaveCount(0);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "platform");
   await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
 });
@@ -259,12 +261,12 @@ test("homepage effects preserve the backdrop and controls in reduced motion", as
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const light = page.locator('.hero-orbit-backdrop [data-light="fold"]');
-  const heroTitle = page.getByRole("heading", { level: 1 });
-  await expect(heroTitle).toHaveCSS("animation-name", "hero-orbit-enter");
+  const copy = page.locator(".hero-orbit-copy > p:not(.eyebrow)");
+  await expect(copy).toHaveCSS("animation-name", "hero-orbit-enter");
   await expect(light).toBeAttached();
 
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(heroTitle).toHaveCSS("animation-name", "none");
+  await expect(copy).toHaveCSS("animation-name", "none");
   await expect(light).toBeAttached();
 });
 

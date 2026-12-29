@@ -720,8 +720,8 @@ export function ProfileEditor({
                 requestAnimationFrame(() => {
                   const target = Array.from(
                     document.querySelectorAll<HTMLLabelElement>("#admin-content label"),
-                  ).find((node) => node.querySelector("span")?.textContent === label);
-                  const input = target?.querySelector<HTMLElement>("input, textarea");
+                  ).find((node) => node.textContent.replace(/\s*\*$/, "").trim() === label);
+                  const input = target?.control;
                   const heading = document.querySelector<HTMLElement>(".editor-body h2");
                   (input ?? heading)?.scrollIntoView({ behavior: "auto", block: "center" });
                   input?.focus({ preventScroll: true });

@@ -2,9 +2,18 @@
 
 ## Inspect
 
-Confirm the file, page and node from the live file, not from an old link. Start at the visible instance, follow it to its main component, set, page and library. List variants, properties, swaps, slots and nested instances. Check truncated output and excluded pages before counting. Exclude archives and test frames from usage counts.
+Set `FIGMA_NODE_URL` to the requested node link. For a read-only check, run `pnpm exec devtools --ai figma inspect --url "$FIGMA_NODE_URL" --limit 15`. For offline review, replace `--url` and its value with `--snapshot "$capture"` for an authorized capture. Keep artifacts private and omit `--output` for no-write requests.
 
-For many layers, use the repository's bounded extractor if it has one.
+Check status, file, revision, scope, coverage and warnings even on exit 0. Continue with `--cursor` for the same revision and filters. Follow the instance to its main component, set, page and library. Check variants, properties, swaps, slots and nested instances. For variable and style inventory run `pnpm exec devtools --ai figma tokens --snapshot "$capture"` on a capture with variable data, or use the authorized live URL.
+
+If the command is unavailable or fields are missing, use authorized Figma tools to verify exact layer values, overrides, reactions and renders. Mark uncovered states **Not verified**. Before edits confirm identity and current values in the live file.
+
+## Recover missing values
+
+- If text was omitted, recapture the approved live node with `--include-text`. Keep private text out of logs. For intentionally excluded copy, preserve the slot.
+- For a current live task with permission, request `--include-variables` on `figma snapshot`. A 403 can leave node and text coverage intact. Keep the original capture. Load `figma:figma-use` before using an authorized read-only `use_figma` session on the same file. For offline or historical work use matching evidence only.
+- Read the target and descendants, including hidden instances. Collect variable IDs recursively from `boundVariables`, fills, strokes, effects, text runs and component properties. Fetch each ID with `figma.variables.getVariableByIdAsync` and each collection with `getVariableCollectionByIdAsync`. Read in bounded batches. Follow aliases recursively in every mode, including color inside opacity expressions, with a visited set. Confirm final values via `resolveForConsumer` on the actual layer. Reconcile all referenced IDs even if the inventory reports zero external aliases. Preserve names, types, WEB syntax, values by mode, collection defaults and resolved modes per consumer. Check each style, individual stroke weight and prototype reaction separately.
+- For generation prefer a fresh plugin snapshot. For a scoped replay, confirm the same nodes, bindings, modes and values against the current capture. In a separate private copy, record plugin provenance and a distinct sample revision. Populate `resources.variables` and `resources.variableCollections` keyed by ID. Set `coverage.variables` to `partial` with the scope and reason. Rerun `inspect`, `tokens` and `tsx --explain` on that copy. Never use a combined sample for plan validation, release comparisons or file-wide parity. If inputs disagree, refresh or mark the gap **Not verified**.
 
 ## Build
 

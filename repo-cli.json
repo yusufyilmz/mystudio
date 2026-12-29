@@ -5,7 +5,7 @@
       "build:devstudio": "Build MyStudio for production",
       "check": "Check staged changes without writing",
       "check:agents": "Check AGENTS.md without writing",
-      "check:design": "Check the DESIGN.md values without writing",
+      "check:design": "Check DESIGN.md and the theme reference without writing",
       "check:health": "Run maintenance checks and save the report",
       "check:security:scan": "Scan local files for secrets and unsafe settings. Add `--extended --osv-offline` for the installed security tools",
       "dev:both": "Start Studio and MyDevPortfolio together",
@@ -15,7 +15,7 @@
       "generate:agents-md": "Regenerate this guide after changing its inputs",
       "generate:artifacts": "Regenerate package exports, catalogs and this guide",
       "generate:catalogs": "Regenerate package catalogs",
-      "generate:design-md": "Refill the DESIGN.md values from the CSS",
+      "generate:design-md": "Refresh DESIGN.md and the theme reference from UI sources",
       "generate:exports": "Refill the UI and services exports from their folders",
       "lookup": "Add a query to search all repository references",
       "skills:update": "Refresh installed shared skills. For inventory, audits, updates and toggles, use [manage-skills](public-packages/devtools/agents/skills/shared/manage-skills/SKILL.md)",
@@ -25,12 +25,11 @@
       "supabase:start:full": "Include Supabase Studio",
       "supabase:users:dev": "Create a confirmed test user on mystudio",
       "test": "Run unit tests, optionally filtered by path",
-      "test:affected": "Test what changed since origin/main",
-      "test:cli": "Run the devtools tests, which verify leaves out",
-      "test:fast": "Run unit tests except the devtools package",
-      "test:unit": "Run the unit projects in one Vitest invocation",
+      "test:affected": "Optionally run every test in affected workspaces through Turbo",
+      "test:changed": "Run tests affected by local uncommitted changes",
+      "test:verify": "Run tests affected by changes against origin/main, including Devtools, for pre-push and verify",
       "typecheck": "Check root and workspace types",
-      "verify": "Run repository and security checks, affected typechecks and `test:fast`"
+      "verify": "Run repository and security checks, typechecks and tests using the branch base when available"
     },
     "roots": ["apps/devstudio", "apps/devportfolio"],
     "workspaceGuides": false
@@ -65,6 +64,11 @@
       "public-packages/ui/src/layout/portfolio/pages/portfolio.css"
     ],
     "motion": {
+      "effect-motion": {
+        "delay": "--effect-motion-delay",
+        "duration": "--effect-motion-duration",
+        "timingFunction": "--effect-motion-easing"
+      },
       "state-change": {
         "duration": "--transition-fast",
         "timingFunction": "--easing-standard"
@@ -73,6 +77,15 @@
         "duration": "--transition-base",
         "timingFunction": "--easing-standard"
       }
+    },
+    "reference": {
+      "css": [
+        "public-packages/ui/src/styles/tokens/appearance/*.css",
+        "public-packages/ui/src/styles/tokens/effects/*.css",
+        "public-packages/ui/src/styles/tokens/motion.css",
+        "public-packages/ui/src/effects/**/*.css"
+      ],
+      "file": "docs/designs/theme-reference.md"
     },
     "rounded": ["xs", "sm", "md", "lg", "xl", "2xl", "full"],
     "spacing": ["unit", "xs", "s", "sm", "md", "lg", "xl", "2xl", "3xl"],

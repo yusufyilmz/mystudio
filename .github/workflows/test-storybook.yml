@@ -1,0 +1,37 @@
+name: Storybook fixture tests
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Test Storybook fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.event.repository.private == false
+    env:
+      STORYBOOK_DISABLE_TELEMETRY: "1"
+      STORYBOOK_SCOPE: combined
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Set up workspace
+        uses: $/.github/actions/setup-workspace
+
+      - name: Set up Chromium
+        uses: $/.github/actions/setup-chromium
+
+      - name: Test UI Storybook fixtures
+        run: >-
+          pnpm test:storybook
+          apps/storybook-app/src/stories/welcome.stories.tsx
+          apps/storybook-app/src/stories/foundations.stories.tsx
+          apps/storybook-app/src/stories/migration-qa.stories.tsx
+          public-packages/ui/src/typography/section-heading/SectionHeading.stories.tsx

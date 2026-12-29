@@ -114,7 +114,13 @@ test("the platform search carries its query from legal pages to the localized li
   await expect(page.locator(outerHeader).locator('a[href="/tr#examples"]')).toBeAttached();
 
   const header = page.locator(outerHeader);
-  await header.getByRole("button", { name: "Bölüm örneklerini filtrele" }).click();
+  await page.waitForLoadState("load");
+  const trigger = header.getByRole("button", { name: "Bölüm örneklerini filtrele" });
+  await trigger.click();
+  await expect(header.getByRole("button", { name: "Aramayı kapat" })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
   const search = header.getByRole("searchbox");
   await search.fill("timeline");
   await search.press("Enter");

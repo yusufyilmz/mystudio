@@ -30,6 +30,6 @@ For a proposal record the role, evidence of reuse, alternatives ruled out, owner
 
 ## Close a batch
 
-Record each component, source location, variant and state, expected role, current value, proposed action, computed evidence and result. Treat `pnpm check:ui-effects` as leads. Keep its saved baseline fixed. Inspect all manual findings and existing exceptions.
+Record each component, source location, variant and state, expected role, current value, proposed action, computed evidence and result. Treat `pnpm check:ui-effects --ai` as leads. Keep its saved baseline fixed. Inspect all manual findings and existing exceptions.
 
 Report total implementations, reviewed, pending and blocked. Each implementation must have exactly one review status. List findings separately as reused, fixed, intentionally local, proposed or unresolved. Count shared causes once and attach every affected component. Completion requires no unassigned files, no unexplained exclusions, no pending or blocked implementations, and passing checks for each claimed fix.

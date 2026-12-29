@@ -21,7 +21,7 @@ describe("skill audit", () => {
     );
     f.entry("two", `\`\`\`md\n${example}\n\`\`\``, `name: two\ndescription: ${shared}`);
     f.write("AGENTS.md", `${repeated}\n\n## Skill Map\n\n${example}\n\n## Conventions\n`);
-    const result = f.run("../../checks/check-skills.ts", "--json", "--audit");
+    const result = f.run("../../checks/skills/cli.ts", "--json", "--audit");
     expect(result.status).toBe(0);
     const json = JSON.parse(result.stdout);
     expect(json.encoding).toBe("cl100k_base");
@@ -51,9 +51,9 @@ describe("advisory references", () => {
       ].join("\n"),
     );
     f.write(".agents/skills/sample/scripts/current.mjs", "throw Error()");
-    const regular = f.run("../../checks/check-skills.ts", "--json");
+    const regular = f.run("../../checks/skills/cli.ts", "--json");
     expect(JSON.parse(regular.stdout).findings).toEqual([]);
-    const audit = f.run("../../checks/check-skills.ts", "--audit", "--json");
+    const audit = f.run("../../checks/skills/cli.ts", "--audit", "--json");
     expect(audit.status).toBe(0);
     expect(JSON.parse(audit.stdout).findings.map((x: { rule: string }) => x.rule)).toEqual([
       "ambiguous-resource",

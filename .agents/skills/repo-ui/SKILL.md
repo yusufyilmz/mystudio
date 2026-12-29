@@ -7,11 +7,13 @@ description: "Use when changing a shared UI library itself, such as a control, t
 
 If this skill's folder has `references/host.md`, read it for this repository's paths, commands and extra rules.
 
-Find the closest composition with `pnpm --silent exec devtools lookup Button --limit 1 --max-tokens 1000`. Replace `Button` with the target export. Confirm props and imports in the package manifest and source.
+Find the closest composition with `pnpm --silent exec devtools --ai lookup Button --limit 1 --max-tokens 1000`. Replace `Button` with the target export. Confirm props and imports in the package manifest and source.
 
 ## Build or change UI
 
-Before visual edits, check the approved design and affected states in [DESIGN.md](../../../DESIGN.md) and complete the Storybook prerequisites in `AGENTS.md`. For design work inside Figma, start with the `design-review` skill. To build from Figma, use `design-implementation`. For a design and code comparison, check the requested edit scope before changing a component.
+Before visual edits, check the approved design and affected states in [DESIGN.md](../../../DESIGN.md) and complete the Storybook prerequisites in `AGENTS.md`. For work inside Figma, start with `design-review`.
+
+For a Figma target, check edit scope and use `design-implementation`. Run `pnpm exec devtools --ai figma inspect` for the node and `figma tsx --explain` for implementation. Reuse matching evidence from the same revision. Check the proposed composition against the public API, a story and a real caller.
 
 - Keep portable components in the shared UI package. The app supplies data, navigation, routes and callbacks. Preserve props, variants and type exports.
 - Keep contracts, variants and CSS beside the component, following the pattern of its folder. Centralize tokens and resets. Update `DESIGN.md` for changed sizes, variants or paths.

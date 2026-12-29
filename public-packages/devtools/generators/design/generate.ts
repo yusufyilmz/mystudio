@@ -1,5 +1,5 @@
 import { realpathSync } from "node:fs";
-import { resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 
 import { parse } from "yaml";
 
@@ -8,6 +8,7 @@ import { type Block, parseBlocks } from "../../shared/blocks.ts";
 import { read } from "../../shared/filesystem/read-file.ts";
 import { replaceFile } from "../../shared/filesystem/replace-file.ts";
 import { type DesignSettings, readSettings } from "../../shared/settings.ts";
+import { renderReference } from "./reference.ts";
 import { roleEntries } from "./roles.ts";
 import { validateGuide, validateTokens } from "./validate.ts";
 import { loadTokens, type ReadToken, type ThemeData } from "./values.ts";
@@ -16,11 +17,12 @@ const file = "design.md";
 const sections = ["colors", "spacing", "rounded", "typography", "motion"] as const;
 type Section = (typeof sections)[number];
 
-function settingsFor(root: string): DesignSettings {
-  const design = readSettings(root).design;
+function settingsFor(root: string) {
+  const settings = readSettings(root);
+  const { design } = settings;
   if (!design?.css || !object(design.themes))
     throw new Error("Add design.css and design.themes to repo-cli.json.");
-  return design;
+  return { design, settings };
 }
 
 /** A theme adds its name as a suffix; the unnamed theme uses the CSS name alone. */
@@ -88,7 +90,7 @@ function validate(header: string) {
 
 export async function generateDesign(options: { check?: boolean; dryRun?: boolean; root: string }) {
   const root = realpathSync(options.root);
-  const design = settingsFor(root);
+  const { settings, design } = settingsFor(root);
   const previous = read(root, "DESIGN.md") ?? "";
   const parts = /^(---\n)([\s\S]*?\n)(---\n[\s\S]*)$/.exec(previous);
   if (!parts) throw new Error("DESIGN.md needs a YAML header between two --- lines.");
@@ -96,14 +98,27 @@ export async function generateDesign(options: { check?: boolean; dryRun?: boolea
   const token = await loadTokens([design.css].flat().map((file) => resolve(root, file)));
   const blocks = sections.flatMap((section) => {
     const lines = entries(design, section, token);
+    if (
+      !lines.length &&
+      (design.reference || header.includes(`# mystudio:design.md:begin id=${section}`))
+    )
+      throw new Error(`Missing design.${section} values for the managed guide.`);
     return lines.length ? [block(section, lines)] : [];
   });
   const next = fill(header, blocks);
   const warnings = validate(next);
-  const output = `${start}${next}${rest}`;
-  warnings.push(...validateGuide(rest.slice(4), output, design));
-  const changed = output !== previous;
-  if (changed && !options.check && !options.dryRun)
-    replaceFile(root, "DESIGN.md", previous, output);
-  return { changed, output, warnings };
+  const { body, document } = renderReference(root, settings, rest.slice(4));
+  const output = `${start}${next}---\n${body}`;
+  warnings.push(...validateGuide(body, output, design));
+  const documents = [{ file: "DESIGN.md", output, previous }, ...(document ? [document] : [])];
+  const changes = documents.filter((item) => item.previous !== item.output);
+  if (!options.check && !options.dryRun) {
+    for (const item of changes) {
+      // replaceFile stages its temporary file alongside the destination.
+      replaceFile(join(root, dirname(item.file)), basename(item.file), item.previous, item.output);
+    }
+  }
+  const changed = changes.length > 0;
+  const names = (changed ? changes : documents).map((item) => item.file).join(", ");
+  return { changed, names, output: documents.map((item) => item.output).join("\n"), warnings };
 }

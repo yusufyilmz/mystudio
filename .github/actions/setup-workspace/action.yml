@@ -1,0 +1,30 @@
+name: Set up workspace
+description: Install the pinned toolchain and frozen workspace dependencies after checkout.
+
+inputs:
+  release:
+    description: Disable dependency caches and lifecycle scripts for package release jobs.
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up pnpm
+      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      with:
+        # Use the packageManager pin from package.json. Only setup-node manages the store cache.
+        cache: false
+    - name: Set up Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .nvmrc
+        package-manager-cache: false
+        cache: ${{ inputs.release == 'false' && 'pnpm' || '' }}
+    - name: Install dependencies
+      if: inputs.release == 'false'
+      shell: bash
+      run: pnpm install --frozen-lockfile
+    - name: Install release dependencies without lifecycle scripts
+      if: inputs.release != 'false'
+      shell: bash
+      run: pnpm install --frozen-lockfile --ignore-scripts

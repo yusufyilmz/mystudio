@@ -23,6 +23,7 @@ export interface DesignSettings {
   maxBytes?: number;
   maxTokens?: number;
   motion?: Record<string, Partial<Record<"duration" | "delay" | "timingFunction", string>>>;
+  reference?: { file: string; css: string[] };
   rounded?: string[];
   spacing?: string[];
   /** Theme suffix to the data attributes that select it. "" is the default theme. */
@@ -57,6 +58,7 @@ interface RepositorySettings {
     keptCss?: string[];
   };
   hostManifest?: string;
+  hostModules?: { themeOptions?: string };
   i18n?: { project?: string; files?: string[] };
   pr?: {
     /** Remote-tracking branch that pull requests target. Defaults to origin/main. */

@@ -17,8 +17,9 @@ For “can we use this?” give the import, relevant props and defaults, a calle
 
 ## Read first
 
+- For a Figma build, follow `design-implementation` to run `figma inspect` and `figma tsx --explain` on one capture. For a reuse question alone, inspect the matching capture or run `pnpm exec devtools --ai figma inspect --url "$FIGMA_NODE_URL"`. Check suggestions against installed props, variants and slots. Report gaps and keep actions in the app.
 - Search the [UI catalog](references/CATALOG.md) for the component, its import and its story. It is large, so search it by name and read only the matching rows. It is generated from the package.
-- Read the parts of the [design guide](../../../DESIGN.md) on the property you change, such as spacing, theming or effects. Its values are generated with `pnpm exec devtools generate design`.
+- Read the parts of the [design guide](../../../DESIGN.md) on the property you change, such as spacing, theming or effects. Its values are generated with `pnpm exec devtools --ai generate design`.
 - Check the `exports` in the installed `@mystudio/ui/package.json`. The installed release can be older than this skill, so confirm that a name exists before using it.
 - Read `docs/styling.md` in the package before changing styles or themes.
 - Before a visual edit follow the `repo-ui` and `repo-storybook` skills, if the repository has them.

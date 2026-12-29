@@ -12,16 +12,19 @@ async function generate(options: Parameters<typeof generateDesign>[0]) {
   for (const warning of result.warnings) console.warn(warning);
   if (options.dryRun) process.stdout.write(result.output);
   else if (options.check && result.changed) {
-    process.stderr.write("DESIGN.md values are out of date. Rerun without --check.\n");
+    process.stderr.write(`${result.names} values are out of date. Rerun without --check.\n`);
     process.exitCode = 1;
-  } else process.stdout.write(result.changed ? "Updated DESIGN.md\n" : "DESIGN.md is up to date\n");
+  } else
+    process.stdout.write(
+      result.changed ? `Updated ${result.names}\n` : `Up to date: ${result.names}\n`,
+    );
 }
 
 try {
   await new Command("devtools generate design")
-    .description("Generate design tokens and validate DESIGN.md.")
+    .description("Generate design tokens and validate the design guides.")
     .option("--root <path>", "Project root", repoRoot)
-    .option("--dry-run", "Print the proposed file without writing")
+    .option("--dry-run", "Print the proposed guides without writing")
     .option("--check", "Report stale values without writing (exit 1)")
     .exitOverride()
     .action(generate)

@@ -26,7 +26,7 @@ Run `pnpm exec devtools --help` to list the installed checks. See [check categor
 | --- | --- | --- |
 | `devtools agents` | Inspect and manage active AGENTS.md files | `devtools agents --help` |
 | `devtools ai-report` | Report local AI usage, cost and context | `devtools ai-report --help` |
-| `devtools check` | Check staged changes by default, or run one named check | `devtools check --help` |
+| `devtools check` | Check the Git index with --staged or run affected scripts with --changed=<ref> | `devtools check --help` |
 | `devtools check accessibility` | Check source files with Biome accessibility rules | `devtools check accessibility --help` |
 | `devtools check agents` | Check that AGENTS.md is up to date | `devtools check agents --help` |
 | `devtools check boundaries` | Check workspace imports and package boundaries | `devtools check boundaries --help` |
@@ -64,8 +64,26 @@ Run `pnpm exec devtools --help` to list the installed checks. See [check categor
 | `devtools check verify` | Check, typecheck and test affected code | `devtools check verify --help` |
 | `devtools ci` | Create Playwright summaries and visual reports | `devtools ci --help` |
 | `devtools clean` | Remove build output, test artifacts or caches | `devtools clean --help` |
-| `devtools figma` | Compare releases, manage Code Connect and sync UI models | `devtools figma --help` |
+| `devtools e2e` | Build Studio with local fixtures and run all or affected browser journeys | `devtools e2e --help` |
+| `devtools figma` | Inspect Figma designs, preview changes and manage Code Connect | `devtools figma --help` |
+| `devtools figma audit` | Review component duplicates and usage | `devtools figma audit --help` |
+| `devtools figma check` | Validate Code Connect mappings | `devtools figma check --help` |
+| `devtools figma clean` | Review unused and archived component families | `devtools figma clean --help` |
+| `devtools figma compact` | Fit and repack Figma containers | `devtools figma compact --help` |
+| `devtools figma diff` | Compare published component releases | `devtools figma diff --help` |
+| `devtools figma doctor` | Check Figma tooling and optional file access | `devtools figma doctor --help` |
+| `devtools figma inspect` | Inspect layers, bindings and available resources | `devtools figma inspect --help` |
+| `devtools figma layout` | Preview masonry or grid layout | `devtools figma layout --help` |
+| `devtools figma organize` | Preview name changes | `devtools figma organize --help` |
+| `devtools figma parse` | Parse Code Connect mappings | `devtools figma parse --help` |
+| `devtools figma preview` | Preview Code Connect mappings | `devtools figma preview --help` |
+| `devtools figma publish` | Publish Code Connect mappings | `devtools figma publish --help` |
+| `devtools figma snapshot` | Save a versioned Figma capture | `devtools figma snapshot --help` |
+| `devtools figma squash` | Alias for compact | `devtools figma squash --help` |
 | `devtools figma sync-ui-models` | Sync files listed in repo-cli.json | `devtools figma sync-ui-models --help` |
+| `devtools figma tokens` | Inventory Figma variables, styles and effects | `devtools figma tokens --help` |
+| `devtools figma tsx` | Generate React TSX using the shared UI catalog | `devtools figma tsx --help` |
+| `devtools figma validate` | Check an operation plan against a capture | `devtools figma validate --help` |
 | `devtools fix:tailwind` | Canonicalize Tailwind classes in source files | `devtools fix:tailwind --help` |
 | `devtools generate` | Generate catalogs, exports, types, agent guides and DESIGN.md values | `devtools generate --help` |
 | `devtools generate agents` | Generate the repository agent guide | `devtools generate agents --help` |
@@ -105,7 +123,7 @@ Run `pnpm exec devtools --help` to list the installed checks. See [check categor
 
 ## MyStudio-only commands
 
-These commands are registered only in the MyStudio workspace: `devtools fix:tailwind`, `devtools publish`, `devtools setup`, and `devtools verify:changeset`. Use `--help` on each for details.
+These commands are registered only in the MyStudio workspace: `devtools e2e`, `devtools fix:tailwind`, `devtools publish`, `devtools setup`, and `devtools verify:changeset`. Use `--help` on each for details.
 
 ## Maintaining this catalog
 
@@ -123,6 +141,7 @@ pnpm exec devtools generate catalog --package @mystudio/devtools --check
 | Name                     | Description                                                                                | Import                              | Also exports                                                                                                                                                                                                                                                                                                                                    | Source                                        |
 | ------------------------ | ------------------------------------------------------------------------------------------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
 | addPresentationOptions   |                                                                                            | `@mystudio/devtools/logger`         | `cliLog`, `colorizeDetail`, `colorizeDiffLine`, `createCliLogger`, `createConsoleUI`, `formatAiFindings`, `formatCheckConsole`, `logDebug`, `logError`, `logInfo`, `logLine`, `logStep`, `logSuccess`, `logWarn`, `normalizeFindings`, `publicCheckReport`, `resetCliLogOnce`, `safeStringify`, `stringifyOutput`, `supportsColor`, `writeJson` | [Entry](shared/logger/index.ts)               |
+| affectedJourneys         | Return sorted identifiers, or an empty list to run everything on any ambiguous change.     | `@mystudio/devtools/ci`             | `changedPaths`, `classifyChanges`, `isGuide`, `localChanges`                                                                                                                                                                                                                                                                                    | [Entry](ci/affected.ts)                       |
 | code                     |                                                                                            | `@mystudio/devtools/catalog-table`  | `table`                                                                                                                                                                                                                                                                                                                                         | [Entry](generators/catalog/table.ts)          |
 | countLookupTokens        |                                                                                            | `@mystudio/devtools/lookup`         | `findSymbol`, `getArtifactSection`, `lookupRepository`, `makeLookupCommand`, `searchCapabilities`, `searchCatalog`, `searchDesign`, `searchDocs`, `searchLedgers`, `searchSkills`                                                                                                                                                               | [Entry](lookup/index.ts)                      |
 | default                  |                                                                                            | `@mystudio/devtools/generators`     |                                                                                                                                                                                                                                                                                                                                                 | [Entry](generators/config.ts)                 |

@@ -19,6 +19,10 @@ Work in the repository and read from Figma. Never edit Figma from this skill; ha
 
 A build ends with Code Connect.
 
+## Generate a TSX draft
+
+Before implementing a Figma node, follow the [CLI steps](workflows/build-from-figma.md#inspect-and-generate). Run `pnpm exec devtools --ai figma inspect` and `figma tsx --explain` on the same capture. For a current build, capture authorized text and variables. Check coverage before reuse and [recover missing values](../design-review/references/figma-craft.md#recover-missing-values) before generating. Report unresolved mappings and any skipped reads. For comparison alone, skip generation and compare the actual implementation.
+
 ## What may change
 
 A request to build, sync or fix is permission to change the repository code it covers, including its stories and tests. A request to review the code against a design also fixes it, unless the request says "review only".

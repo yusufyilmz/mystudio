@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 import type { Command } from "commander";
@@ -9,6 +9,7 @@ import { checkDescriptions } from "../shared/cli/help.ts";
 import type { OutputOptions } from "../shared/logger/presentation.ts";
 
 export interface Subcommand {
+  args?: readonly string[];
   /** Set when the command works on the caller's directory instead of the repository. */
   cwd?: string;
   description: string;
@@ -22,7 +23,7 @@ export interface CommandGroup {
 }
 
 // Checks with their own group entries; they are not listed as standalone checks.
-const groupedChecks = new Set(["check-staged", "check-verify", "check-health"]);
+const groupedChecks = new Set(["staged", "verify", "health", "kebab-folders", "scripts"]);
 let groups: CommandGroup[] = [];
 
 /** Groups from the last registerCommands call, with their nested commands, for the generated catalog. */
@@ -41,7 +42,11 @@ function group(
 ) {
   groups.push({ description, name, subcommands });
   const routes = new Map(
-    Object.entries(subcommands).map(([sub, { module, cwd }]) => [sub, entry(module, cwd)]),
+    Object.entries(subcommands).map(([sub, { args: prefix, module, cwd }]) => {
+      const run = entry(module, cwd);
+      const invoke: typeof run = (args, display) => run([...(prefix ?? []), ...args], display);
+      return [sub, invoke];
+    }),
   );
   const fallbackRun = fallback ? entry(fallback) : undefined;
   const list = () =>
@@ -59,7 +64,7 @@ function group(
       if (fallbackRun && !help) return fallbackRun(args, display);
       if (fallbackRun && help) {
         process.stdout.write(
-          `Usage: devtools ${name} [command] [options]\n\nCommands:\n${list()}\n`,
+          `Usage: devtools ${name} [command] [options]\n\n${description}\n\nCommands:\n${list()}\n`,
         );
         return 0;
       }
@@ -81,22 +86,22 @@ export function registerCommands(program: Command, output: OutputOptions = {}) {
     program,
     output,
     "check",
-    "Check staged changes by default, or run one named check",
+    "Check the Git index with --staged or run affected scripts with --changed=<ref>",
     {
-      health: { description: "Collect maintenance reports", module: "checks/check-health" },
+      health: { description: "Collect maintenance reports", module: "checks/health/cli" },
       "kebab-folders": {
         cwd: process.cwd(),
         description: "Rename folders and update references",
         module: "checks/kebab-folders/cli",
       },
-      scripts: { description: "List and run the host check scripts", module: "checks/cli" },
+      scripts: { description: "List and run the host check scripts", module: "checks/scripts/cli" },
       verify: {
         description: "Check, typecheck and test affected code",
-        module: "checks/check-verify",
+        module: "checks/verify/cli",
       },
       ...standaloneChecks(),
     },
-    "checks/check-staged",
+    "checks/staged/cli",
   );
   group(
     program,
@@ -233,8 +238,43 @@ export function registerCommands(program: Command, output: OutputOptions = {}) {
     program,
     output,
     "figma",
-    "Compare releases, manage Code Connect and sync UI models",
+    "Inspect Figma designs, preview changes and manage Code Connect",
     {
+      ...Object.fromEntries(
+        Object.entries({
+          audit: "Review component duplicates and usage",
+          clean: "Review unused and archived component families",
+          compact: "Fit and repack Figma containers",
+          doctor: "Check Figma tooling and optional file access",
+          inspect: "Inspect layers, bindings and available resources",
+          layout: "Preview masonry or grid layout",
+          organize: "Preview name changes",
+          snapshot: "Save a versioned Figma capture",
+          squash: "Alias for compact",
+          tokens: "Inventory Figma variables, styles and effects",
+          tsx: "Generate React TSX using the shared UI catalog",
+          validate: "Check an operation plan against a capture",
+        }).map(([name, description]) => [
+          name,
+          {
+            cwd: process.cwd(),
+            description,
+            module: `design/figma/${name === "squash" ? "compact" : name}-cli`,
+          },
+        ]),
+      ),
+      ...Object.fromEntries(
+        Object.entries({
+          check: "Validate Code Connect mappings",
+          diff: "Compare published component releases",
+          parse: "Parse Code Connect mappings",
+          preview: "Preview Code Connect mappings",
+          publish: "Publish Code Connect mappings",
+        }).map(([name, description]) => [
+          name,
+          { args: [name], description, module: "design/figma/cli" },
+        ]),
+      ),
       "sync-ui-models": {
         description: "Sync files listed in repo-cli.json",
         module: "design/sync-ui-models/cli",
@@ -245,17 +285,17 @@ export function registerCommands(program: Command, output: OutputOptions = {}) {
   register("ci", "Create Playwright summaries and visual reports", "ci/cli", process.cwd());
 }
 
-/** Every flat check-*.ts file in checks/ becomes one subcommand named after its suffix. */
+/** Each folder with a CLI entry becomes a subcommand named after the folder. */
 function standaloneChecks(): Record<string, Subcommand> {
   const found: Record<string, Subcommand> = {};
   const dir = join(import.meta.dirname, "..", "checks");
-  for (const file of readdirSync(dir, { withFileTypes: true })) {
-    if (!file.isFile() || !file.name.endsWith(`.${extension}`)) continue;
-    const base = file.name.slice(0, -extension.length - 1);
-    if (!/^check-[a-z0-9-]+$/.test(base) || groupedChecks.has(base)) continue;
-    found[base.slice("check-".length)] = {
-      description: checkDescriptions[base] ?? "",
-      module: `checks/${base}`,
+  for (const folder of readdirSync(dir, { withFileTypes: true })) {
+    const { name } = folder;
+    if (!folder.isDirectory() || !/^[a-z0-9-]+$/.test(name) || groupedChecks.has(name)) continue;
+    if (!existsSync(join(dir, name, `cli.${extension}`))) continue;
+    found[name] = {
+      description: checkDescriptions[name] ?? "",
+      module: `checks/${name}/cli`,
     };
   }
   return found;

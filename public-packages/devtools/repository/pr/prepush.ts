@@ -44,7 +44,7 @@ export function selectPushBase(
   return { base: bases.every((base) => base === first) ? first : undefined };
 }
 
-type PrepushOptions = { base?: string; dryRun?: boolean; hook?: string };
+type PrepushOptions = { base?: string; changed?: string; dryRun?: boolean; hook?: string };
 
 export function prepush(scripts: string[], options: PrepushOptions): number {
   const head = resolveCommit("HEAD");
@@ -63,11 +63,12 @@ export function prepush(scripts: string[], options: PrepushOptions): number {
     if ("skip" in selection) return 0;
     base = selection.base;
   } else {
-    base = mergeBase(options.base ?? target.ref);
+    base = mergeBase(options.base ?? options.changed ?? target.ref);
     if (options.base && !base) throw new Error(`Cannot compare with "${options.base}".`);
   }
   console.info(`Comparing with ${base ?? "nothing, so every check runs in full"}`);
-  return runScripts("pre-push", scripts, { base, dryRun: options.dryRun, head });
+  const label = options.changed && !options.hook ? "changed" : "pre-push";
+  return runScripts(label, scripts, { base, dryRun: options.dryRun, head });
 }
 
 if (import.meta.main) {

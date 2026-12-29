@@ -2,11 +2,6 @@ import { isDeepStrictEqual } from "node:util";
 
 import { asRecord, type FigmaBinding, type FigmaVariable } from "./figma-snapshot-data.ts";
 
-export function aliasId(value: unknown) {
-  const ref = asRecord(value);
-  return ref?.type === "VARIABLE_ALIAS" && typeof ref.id === "string" ? ref.id : undefined;
-}
-
 export function unit(value: unknown) {
   return asRecord(value)?.unit;
 }

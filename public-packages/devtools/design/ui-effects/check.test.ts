@@ -98,6 +98,38 @@ describe("scoped Figma export", () => {
     }
   });
 
+  it("keeps effect exceptions scoped to one named mapping when a batch shares an export", () => {
+    const repo = makeEffectsRepo();
+    try {
+      const dir = join(repo, "library/source/cards/card");
+      mkdirSync(dir, { recursive: true });
+      const components = ["Card.motion", "Card.spotlight"].map((name, index) => ({
+        component: "Card",
+        name,
+        source: "library/source/cards/card/Card.tsx",
+        url: `https://figma.com/design/test?node-id=1-${index + 1}`,
+      }));
+      writeFileSync(join(dir, "Card.figma.batch.json"), JSON.stringify({ components }));
+      const config = join(repo, "quality/ui-effects");
+      writeFileSync(
+        join(config, "figma-snapshot.json"),
+        JSON.stringify({ nodes: { "1:1": ["shader"], "1:2": ["shader"] } }),
+      );
+      writeFileSync(
+        join(config, "allowlist.json"),
+        JSON.stringify([
+          { component: "cards/card:Card.spotlight", effect: "shader", reason: "CSS" },
+        ]),
+      );
+      expect(audit(repo).rows.map(({ component, manual }) => [component, manual])).toEqual([
+        ["cards/card:Card.motion", ["shader"]],
+        ["cards/card:Card.spotlight", []],
+      ]);
+    } finally {
+      rmSync(repo, { force: true, recursive: true });
+    }
+  });
+
   it("checks the selected material recipe and does not infer a blur if the stylesheet is absent", () => {
     const repo = makeEffectsRepo();
     try {

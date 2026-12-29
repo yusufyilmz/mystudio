@@ -24,6 +24,30 @@ function client(extraEnv: NodeJS.ProcessEnv = {}) {
 }
 
 describe("standalone client", () => {
+  it("lists Figma doctor and returns one native report from a consumer", ({ onTestFinished }) => {
+    const f = client({ FIGMA_ACCESS_TOKEN: "" });
+    onTestFinished(f.cleanup);
+    expect(f.run("figma", "--help").stdout).toContain("doctor");
+    const result = f.run("--json", "figma", "doctor");
+    expect(result.status, result.stderr).toBe(0);
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      command: "doctor",
+      schemaVersion: 1,
+      status: "ok",
+      summary: { credential: "unavailable" },
+    });
+  });
+
+  it("requires a named Figma scope before reading a whole file", ({ onTestFinished }) => {
+    const f = client({ FIGMA_ACCESS_TOKEN: "" });
+    onTestFinished(f.cleanup);
+    for (const verb of ["snapshot", "inspect", "audit", "clean"]) {
+      const result = f.run("--json", "figma", verb, "--file", "FictionalLibrary");
+      expect(result.status, result.stderr).toBe(2);
+      expect(JSON.parse(result.stdout).warnings[0]).toContain("explicit Figma roots");
+    }
+  });
+
   it("loads the client's catalog renderer only for registry markers", ({ onTestFinished }) => {
     const f = client();
     onTestFinished(f.cleanup);
@@ -124,11 +148,11 @@ describe("standalone client", () => {
       ),
       0o755,
     );
-    const json = f.run("--format=json", "check", "unit");
+    const json = f.run("--json", "check", "unit");
     expect(json.status, json.stderr).toBe(17);
     expect(json.stderr).toBe("diagnostic\n");
     expect(JSON.parse(json.stdout)).toEqual({ exitCode: 17, output: ["failed", "run test"] });
-    const ai = f.run("check", "--format", "ai", "unit");
+    const ai = f.run("check", "--ai", "unit");
     expect(ai.status, ai.stderr).toBe(17);
     expect(ai.stdout).toBe("failed\nrun test\n");
     expect(ai.stderr).toBe("diagnostic\n");
@@ -144,7 +168,7 @@ describe("standalone client", () => {
       JSON.parse(f.run("check", "unit", "--format=json", "--", "--format", "other").stdout),
     ).toEqual({ exitCode: 0, output: ["run test --format other"] });
     for (const [args, expected] of [
-      [["--format", "--format", "json"], "exec biome format ."],
+      [["--format", "--json"], "exec biome format ."],
       [["--format", "src/sample.ts", "--format=json"], "exec biome format . src/sample.ts"],
       [["--format", "--format=json", "--", "json"], "exec biome format . json"],
     ] as const) {
@@ -217,7 +241,7 @@ describe("standalone client", () => {
     for (const flags of [
       ["--format", "json", "--pretty", "--no-color"],
       ["--format=json", "--no-pretty"],
-      ["--format=ai", "--pretty", "--color"],
+      ["--ai", "--pretty", "--color"],
     ]) {
       const result = f.run("lookup", "Independent", ...flags);
       expect(result.status, result.stderr).toBe(0);
@@ -241,8 +265,8 @@ describe("standalone client", () => {
     expect(result.status).toBe(1);
     expect(legacy.status).toBe(1);
     expect(JSON.parse(result.stdout)).toEqual(JSON.parse(legacy.stdout));
-    expect(f.run("check", "conventions", "--json", "--format=ai").stderr).toContain("conflict");
-    const ai = f.run("check", "conventions", "--format=ai", "--errors");
+    expect(f.run("check", "conventions", "--json", "--format=ai").stderr).toMatch(/conflict/i);
+    const ai = f.run("check", "conventions", "--ai", "--errors");
     expect(ai.status).toBe(1);
     expect(ai.stdout).toMatch(
       /^src\/Bad_Name.ts error \[file-naming\] Use kebab-case for modules\n1 error, 0 warnings, 0 info\n$/,
@@ -305,7 +329,7 @@ describe("standalone client", () => {
       HOME: f.root,
       NODE_OPTIONS: `--import=${guard}`,
     });
-    const agents = f.run("agents", "--format=json");
+    const agents = f.run("agents", "--json");
     expect(agents.status, agents.stderr).toBe(0);
     expect(JSON.parse(agents.stdout)).toEqual(
       expect.arrayContaining([expect.objectContaining({ name: "Client guidance" })]),

@@ -25,7 +25,7 @@ test("homepage replaces the example without mounting the previous section", asyn
     authorableSectionTypes.length + 9,
   );
   await search.fill("Gallery Grid");
-  const galleryTile = tiles.getByRole("button", { exact: true, name: "Gallery Grid" });
+  const galleryTile = tiles.getByRole("button", { name: /^Gallery Grid\b/ });
   await galleryTile.focus();
   await galleryTile.press("Enter");
   const gallery = library.getByRole("region", { name: "Gallery Grid section example" });
@@ -36,7 +36,7 @@ test("homepage replaces the example without mounting the previous section", asyn
   await page.keyboard.press("Escape");
   await expect(lightbox).toBeHidden();
   await search.fill("YouTube");
-  await tiles.getByRole("button", { exact: true, name: "YouTube" }).click();
+  await tiles.getByRole("button", { name: /^YouTube\b/ }).click();
   await expect(library.getByRole("button", { name: /load youtube video/i })).toBeDisabled();
   await expect(gallery).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);

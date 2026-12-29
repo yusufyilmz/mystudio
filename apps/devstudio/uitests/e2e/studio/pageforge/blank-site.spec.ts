@@ -278,7 +278,9 @@ fixtureTest(
     ]);
     await page.reload();
     await expect(heading("Garden table")).toBeVisible();
-    await expect(page.getByText("Request a table", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("link", { exact: true, name: "Request a table" }).filter({ visible: true }),
+    ).toBeVisible();
     await page.goto(`${home}/preview`);
     await page.getByText("Can we sit outside?", { exact: true }).click();
     await expect(page.getByText("Yes, in the garden.")).toBeVisible();
@@ -625,14 +627,20 @@ test("a saved FAQ keeps its questions and keyboard navigation after changing lay
     await page.goto(url);
     const first = page.getByRole("tab", { name: "Can we book a private room?" });
     await expect(first).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByText("Please call us before noon.")).toBeVisible();
+    await expect(
+      page
+        .getByRole("tabpanel", { name: "Can we book a private room?" })
+        .getByText("Please call us before noon."),
+    ).toBeVisible();
     await first.press("ArrowRight");
     await expect(page.getByRole("tab", { name: "Are there vegetarian menus?" })).toHaveAttribute(
       "aria-selected",
       "true",
     );
     await expect(
-      page.getByText("Yes, please mention dietary preferences when booking."),
+      page
+        .getByRole("tabpanel", { name: "Are there vegetarian menus?" })
+        .getByText("Yes, please mention dietary preferences when booking."),
     ).toBeVisible();
   }
 });

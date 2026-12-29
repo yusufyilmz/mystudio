@@ -34,22 +34,22 @@ Run `pnpm pr:prepare` before committing. Biome formats and organizes imports in 
 
 ## Verify before opening a PR
 
-Husky runs `pnpm precommit` before each commit and `pnpm prepush` before each branch push. Both are lists of root `package.json` scripts, run in order until one fails. To change what a hook runs, edit its list:
+Both Husky hooks use `devtools check`. The root scripts show which checks each hook runs.
 
 ```json
-"precommit": "devtools pr precommit lint:staged check:precommit",
-"prepush": "devtools pr prepush lint lint:docs check:links"
+"precommit": "devtools check --staged --fix --pretty",
+"prepush": "devtools check --changed=origin/main lint typecheck lint:docs check:links test:verify --pretty"
 ```
 
-`pnpm lint:staged` runs Biome before Markdownlint because both can edit `.md` files. Then `pnpm check:precommit` runs the remaining checks in parallel on the staged result. Use `pnpm check` to run all six checks without applying fixes.
+`--staged --fix` runs lint-staged once, then checks the result in the Git index. Biome runs before Markdownlint because both can edit Markdown files. Use `pnpm check` for read-only staged checks.
 
-If `<name>:affected` exists, the hook runs it in place of `<name>`, so `lint` becomes `lint:affected`. The push hook does not typecheck or run tests. Run `pnpm verify` for those before you push. `pnpm prepush` covers committed changes and pending edits. Changed documents also bring in the guides that link to them, and a change to the Markdown lint configuration checks every document. It never fixes or stages files.
+Pre-push and `pnpm verify` both run `pnpm test:verify` against `origin/main`, including affected Devtools tests. If the branch base is unavailable, both run `pnpm test`. Use `pnpm test:affected` on demand for complete suites in affected workspaces.
 
-The hook compares against the remote commit supplied by Git, or the merge base with remote `main` for a new branch. With missing or divergent history it runs the full scripts. Push the checked-out commit so the checks run on the intended code. Tag-only pushes and deletions skip the hook.
+For lint and typechecks, the hook compares against the remote commit supplied by Git, or the merge base with remote `main` for a new branch. Missing or divergent push history triggers full lint and typechecks. Changed documents also bring in the guides that link to them. Push the checked-out commit so the checks run on the intended code. Tag-only pushes and deletions skip the hook.
 
-Use `pnpm prepush` to compare against `origin/main`, `pnpm prepush --base HEAD~1` for a custom base, or `pnpm prepush --dry-run` to preview the scripts.
+For a custom base, run `pnpm exec devtools check --changed=HEAD~1 lint typecheck`. Preview the hooks with `pnpm precommit --list` and `pnpm prepush --dry-run`.
 
-During development, use `pnpm check` for staged changes and `pnpm verify` for repository checks and affected typechecks and tests. Run it before opening a PR; CI runs all typechecks, tests and both builds once the PR is ready. Run the separate browser tests for relevant changes.
+During development, use `pnpm test:changed` for local edits and `pnpm check` for staged changes. Run `pnpm verify` before opening a PR. CI runs all typechecks, tests and both builds once the PR is ready. Run the separate browser tests for relevant changes.
 
 ```sh
 pnpm verify

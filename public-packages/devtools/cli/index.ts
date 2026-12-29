@@ -2,15 +2,14 @@
 import { Command } from "commander";
 
 import { configureProgramHelp } from "../shared/cli/help.ts";
-import { parseOutputArgs } from "../shared/cli/output-options.ts";
-import type { OutputOptions } from "../shared/logger/presentation.ts";
+import { type CliOutputOptions, parseOutputArgs } from "../shared/cli/output-options.ts";
 import { registerHostCommands } from "./mystudio-commands.ts";
 import { registerCommands } from "./register.ts";
 
 export const program = new Command("devtools")
   .description("Project tools, code checks and Git workflows in one command.")
   .enablePositionalOptions();
-const output: OutputOptions = {};
+const output: CliOutputOptions = {};
 configureProgramHelp(program, output);
 registerCommands(program, output);
 registerHostCommands(program, output);

@@ -12,6 +12,13 @@ export function registerHostCommands(program: Command, output: OutputOptions = {
   program.commandsGroup("MyStudio");
   forward(
     program,
+    "e2e",
+    "Build Studio with local fixtures and run all or affected browser journeys",
+    entry("mystudio/ci/e2e", repoRoot),
+    output,
+  );
+  forward(
+    program,
     "fix:tailwind",
     "Canonicalize Tailwind classes in source files",
     entry("mystudio/fix-tailwind"),

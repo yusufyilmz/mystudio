@@ -1,40 +1,27 @@
-import { expect, test } from "@playwright/test";
-
-import { urls } from "@internal/config/urls";
-
 import { openDraftTools, openEditor, selectEditorOption } from "../support/editor";
+import { expect, readFixtureProfile, test } from "../support/fixture-owners";
+import {
+  actionNames,
+  mockCvActions,
+  respondToAction,
+  trackProfileSaves,
+} from "../support/server-actions";
 
 test("guided setup recovers unsaved work and reconciles a newer save from another tab", async ({
   page,
   context,
+  seedOwner,
 }, info) => {
   const mobile = info.project.name.startsWith("mobile");
-  const id = `65656565-6565-4565-8565-65656565656${mobile ? 1 : 0}`;
-  const exp = Math.floor(Date.now() / 1000) + 3600;
-  const token = [
-    "fixture",
-    Buffer.from(JSON.stringify({ exp, sub: id })).toString("base64url"),
-    "signature",
-  ].join(".");
-  await context.addCookies([
-    {
-      name: "sb-127-auth-token",
-      sameSite: "Lax",
-      url: "http://localhost:3100",
-      value: `base64-${Buffer.from(JSON.stringify({ access_token: token, expires_at: exp, expires_in: 3600, refresh_token: "fixture-refresh", token_type: "bearer", user: { email: "owner@example.test", id } })).toString("base64url")}`,
-    },
-  ]);
-
-  const ownerUrl = `/${mobile ? "mobile" : "desktop"}-workflow-owner/edit`;
-  let saves = 0;
-  page.on("request", (request) => {
-    if (request.method() === "PUT" && request.url().endsWith(urls.studio.profile())) saves++;
-  });
+  const owner = await seedOwner("workflow");
+  const ownerUrl = `/${owner.username}/edit`;
+  const saves = await trackProfileSaves(page);
   page.on("dialog", (dialog) => dialog.accept());
-  await page.route(`**${urls.studio.cvImport()}`, (route) => {
-    if (route.request().method() === "GET") return route.fulfill({ json: { enabled: true } });
-    return route.fulfill({ json: { error: "Import temporarily unavailable" }, status: 503 });
-  });
+  await mockCvActions(page, () => ({
+    error: "Import temporarily unavailable",
+    ok: false,
+    status: 503,
+  }));
   await page.goto(ownerUrl);
   await openEditor(page);
   await page.getByRole("radio", { name: /Designer/ }).check();
@@ -112,8 +99,7 @@ test("guided setup recovers unsaved work and reconciles a newer save from anothe
   await expect(page.getByRole("combobox", { exact: true, name: "Block layout" })).toHaveText(
     "Questions on the left",
   );
-  expect(saves).toBe(0);
-
+  expect(saves()).toBe(0);
   await selectEditorOption(page, "Section starter", "Heading");
   await page.getByRole("button", { exact: true, name: "Add custom section" }).click();
   await page.getByRole("textbox", { name: "Section name" }).fill("Featured work");
@@ -132,24 +118,26 @@ test("guided setup recovers unsaved work and reconciles a newer save from anothe
   await expect(page.getByRole("article", { name: "CV content preview" })).toContainText(
     "Recovered designer draft",
   );
-  expect(saves).toBe(0);
+  expect(saves()).toBe(0);
+  const actions = await actionNames();
   let failSave = true;
-  await page.route(`**${urls.studio.profile()}`, (route) => {
-    if (route.request().method() === "PUT" && failSave) {
+  await page.route(/\/edit(\?.*)?$/, (route) => {
+    if (
+      failSave &&
+      actions[route.request().headers()["next-action"] ?? ""]?.exportedName === "saveProfileAction"
+    ) {
       failSave = false;
-      return route.fulfill({ json: { error: "Temporary save failure" }, status: 503 });
+      return respondToAction(route, { error: "Temporary save failure", ok: false, status: 503 });
     }
-    return route.continue();
+    return route.fallback();
   });
   await page.getByRole("button", { name: "Save private draft" }).click();
   await expect(page.getByText("Temporary save failure", { exact: true })).toBeVisible();
   await expect(page.getByRole("dialog", { name: "Review your draft" })).toBeVisible();
   await page.getByRole("button", { name: "Save private draft" }).click();
   await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
-  const saved = await page.request.get(urls.studio.profile());
-  expect(saved.ok()).toBe(true);
-  expect(await saved.json()).toMatchObject({
-    profile: {
+  expect(await readFixtureProfile(page.request, owner)).toMatchObject({
+    document: {
       customSections: expect.arrayContaining([
         expect.objectContaining({
           options: expect.objectContaining({ layout: "faq-reversed" }),

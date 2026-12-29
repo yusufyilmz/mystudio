@@ -9,7 +9,12 @@ test("owner saves a video hero and YouTube section and visitors with reduced mot
 }) => {
   const { username } = await seedOwner("media");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.route("**/test-background.mp4", (route) => route.abort());
+  // A failed media request removes the controls. Check the paused state before testing failure.
+  const media = Promise.withResolvers<void>();
+  await page.route("**/test-background.mp4", async (route) => {
+    await media.promise;
+    await route.abort();
+  });
   await page.goto(`/${username}/edit`);
   await openEditor(page);
   await selectEditorSection(page, "Appearance");
@@ -35,15 +40,17 @@ test("owner saves a video hero and YouTube section and visitors with reduced mot
     "http://localhost:3100/test-background.mp4",
   );
   await context.clearCookies();
-  await page.goto(`/${username}`);
+  await page.goto(`/${username}`, { waitUntil: "domcontentloaded" });
   await expect(
     page.getByRole("button", { exact: true, name: "Play background video" }),
   ).toBeVisible();
   expect(
     await page
-      .locator(".hero-surface video")
+      .locator("[data-overlay] video")
       .evaluate((node: HTMLVideoElement) => node.paused && node.muted),
   ).toBe(true);
+  media.resolve();
+  await expect(page.locator("[data-overlay] video")).toHaveCount(0);
   const film = page.getByRole("article").filter({
     has: page.getByRole("heading", { exact: true, name: "A new film" }),
   });

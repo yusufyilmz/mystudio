@@ -92,7 +92,7 @@ describe("batch safety", () => {
         "---",
       ].join("\n"),
     );
-    const result = f.run("../../checks/check-skills.ts", "--fix");
+    const result = f.run("../../checks/skills/cli.ts", "--fix");
     expect(result.status, result.stderr).toBe(0);
     const next = fs.readFileSync(file, "utf8");
     expect(next).toContain("# host setting");

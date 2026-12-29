@@ -20,6 +20,10 @@ Work in Figma. Name the product, audience, goal, target and exclusions, then che
 | Create, redesign | Design | Compare two directions, build one example, then expand |
 | Plan, inventory | Plan | Write only the plans or tasks that were asked for |
 
+## CLI previews
+
+For existing designs, start with [node inspection](references/figma-craft.md#inspect) using `pnpm exec devtools --ai figma inspect`. Use `figma tokens` for bindings and effects. For duplicates, cleanup, moves and names, follow the [library previews](references/library-organization.md#preview-with-devtools). Run `audit` before `clean` and `validate` before importing a saved plan. Keep Report mode read-only.
+
 ## What may change
 
 A review request is permission to fix what it finds in the reviewed target. Do not ask again. Save a baseline first and report each change with before and after. A result with no change is valid.

@@ -13,17 +13,17 @@ Run these commands at the project root. `cli-agents --dry-run` previews agent in
 
 ## Output formats
 
-Use `--format=text` for the command's usual output, `--format=json` for one JSON document on stdout or `--format=ai` for concise local output. AI prints a line per finding and counts on checks with structured diagnostics, compact JSON on other native reports and plain text for delegated tools. Conventions, security scan, skill checks and inventory, lookup, Figma diff, `ci changes` and dashboards preserve their report data. Other commands stream a JSON object with an `output` array of stdout lines and an `exitCode`. Stderr stays separate and the process keeps its exit status.
+Use `--format=text` for the command's usual output, `--json` for one JSON document on stdout or `--ai` for concise local output. AI prints a line per finding and counts on checks with structured diagnostics, compact JSON on other native reports and plain text for delegated tools. Conventions, security scan, skill checks and inventory, lookup, Figma reports, `ci changes` and dashboards preserve their report data. Other commands stream a JSON object with an `output` array of stdout lines and an `exitCode`. Stderr stays separate and the process keeps its exit status.
 
 Use `--pretty` for two-space indentation and `--no-pretty` for compact JSON. JSON mode defaults to indentation on terminals and compact output in pipes. Lookup defaults to compact JSON and highlights pretty terminal output in process, without jq. AI stays compact and uncolored. For other modes `NO_COLOR` or `--no-color` takes precedence over `--color`. Otherwise color is automatic and respects `TERM=dumb` and `FORCE_COLOR`. JSON pipes are uncolored unless you pass `--color` explicitly.
 
 ```sh
-npx devtools --format ai check conventions --errors
-npx devtools skills list --format=json --no-pretty
-npx devtools check lint --format --format=json
+npx devtools check conventions --errors --ai
+npx devtools skills list --json --no-pretty
+npx devtools check lint --format --json
 ```
 
-Native `--json` keeps its original formatting and schema on its own. It can be combined with `--format json`. An explicit AI or text format conflicts with it. Display flags can appear anywhere before the literal `--`. Bare `check lint --format` still selects Biome formatting. Use `--format -- json` to pass a path named `json` to Biome. Help and version stay readable as text. JSON and AI modes run dashboards in the terminal and reject web-only options.
+The long forms `--format json` and `--format ai` are also accepted. Commands with a built-in `--json` keep their original formatting and schema. Display flags can appear anywhere before the literal `--`. Bare `check lint --format` still selects Biome formatting. Use `--format -- json` to pass a path named `json` to Biome. Help and version stay readable as text. JSON and AI modes run dashboards in the terminal and reject web-only options.
 
 ## Conventions policies
 
@@ -33,26 +33,24 @@ Use `--explain <rule> --path <file>` to see the winning setting and matched igno
 
 ## Local AI dashboard
 
-Run a command from the folder you want to inspect. Each command opens the corresponding view in your browser. Use the sidebar to switch views. Use Ctrl+C in the terminal to stop the server. Keep the printed URL private because it contains the local access token.
+Start the local dashboard in your project folder. Use the sidebar to switch between skills, instructions and usage. Press Ctrl+C to stop the server. Keep the URL private because it includes an access token.
 
 ```sh
-pnpm exec devtools skills
-pnpm exec devtools agents --cwd apps/devstudio
-pnpm exec devtools ai-report --days 7
-pnpm exec devtools skills --cli --filter enabled --search react
-pnpm exec devtools agents --cli --filter disabled
-pnpm exec devtools ai-report --cli --days 30
+npx devtools skills
+npx devtools agents --cwd apps/devstudio
+npx devtools ai-report --days 7
+npx devtools skills --cli --filter enabled --search react
+npx devtools agents --cli --filter disabled
+npx devtools ai-report --cli --days 30
 ```
 
-Use `--web` for the default browser view, `--no-open` to print the local URL without launching a browser, or `--cli` to stay in the terminal. The existing `skills install`, `skills symlink`, `skills validate` and `skills scaffold` commands still work.
+The default `--web` view opens your browser. Use `--no-open` to print the local URL or `--cli` to stay in the terminal.
 
 ### Scope and switches
 
-Skills come from local `.agents/skills`, `.claude/skills`, `.codex/skills` and `.cursor/skills` directories along the Git root to working directory path and in your home directory. Linked copies share one entry. Different installations with the same name stay separate. Managed system skills are read only. The inventory shows files on disk and cannot see remote plugins, runtime permissions or every provider setting.
+The skills view groups linked copies found in the project and home directories. Managed system skills are read-only. The agents view lists instructions from your home directory down to the working folder, including any `AGENTS.override.md` that takes precedence.
 
-Agents shows the default Codex instruction order from the user directory through the Git root to the working directory. Without a Git root it checks just the user and working directories. A nonempty `AGENTS.override.md` shadows `AGENTS.md` in the same directory. Check the notes on each card. Enabled means the file has its normal name. Custom fallback names and context byte limits can change what a session actually reads.
-
-Use a switch or run `pnpm exec devtools skills --disable ID` with the ID from the terminal list. Restore with `--enable ID`. The same options work for `agents`. Disabling appends `.devtools-disabled` to the filename and restoring removes the suffix. These changes affect every linked client. User files affect all projects. Tracked files will appear changed in Git and generators may recreate them. Restore before committing or regenerating. When both filenames exist the tool refuses to overwrite either. Start a new AI session after changes.
+Use `npx devtools skills --disable ID` or `--enable ID` with an ID from the list. The same switches work for `agents`. Disabling renames the file with a `.devtools-disabled` suffix and affects all linked clients. Restore tracked files before committing or regenerating them. Start a new session to pick up the change. See the [dashboard guide](https://github.com/yusufyilmz/mystudio/blob/main/public-packages/devtools/README.md#local-ai-dashboard) for discovery rules and limitations.
 
 ### Reading usage
 
@@ -63,15 +61,15 @@ The last turn token count approximates context. The percentage appears only when
 ## Manage, find and install skills
 
 ```sh
-pnpm exec devtools skills list --global --json
-pnpm exec devtools skills list --source vercel-labs/agent-skills
-pnpm exec devtools skills disable skill-a skill-b --scope folder --dry-run
-pnpm exec devtools skills enable skill-a skill-b --project
-pnpm exec devtools skills remove skill-a --global --dry-run
-pnpm exec devtools skills remove skill-a --global --yes
-pnpm exec devtools skills apply ./skills-cleanup-plan.json --dry-run
-pnpm exec devtools skills find react --owner vercel
-pnpm exec devtools skills install --source owner/repo --skill exact-skill --dry-run
+npx devtools skills list --global --json
+npx devtools skills list --source vercel-labs/agent-skills
+npx devtools skills disable skill-a skill-b --scope folder --dry-run
+npx devtools skills enable skill-a skill-b --project
+npx devtools skills remove skill-a --global --dry-run
+npx devtools skills remove skill-a --global --yes
+npx devtools skills apply ./skills-cleanup-plan.json --dry-run
+npx devtools skills find react --owner vercel
+npx devtools skills install --source owner/repo --skill exact-skill --dry-run
 ```
 
 Use an exact name or current inventory ID, and select a scope where names repeat. Permanent removal requires confirmation or `--yes`. The [inventory and plan schemas](https://github.com/yusufyilmz/mystudio/blob/main/public-packages/devtools/README.md#inventory-batch-actions-and-cleanup-plans) explain JSON fields, supported actions and recovery after a failed preflight.
@@ -83,9 +81,9 @@ The dashboard uses green Project, violet User, slate System and amber Folder car
 Install the skill once in each project. Then ask a coding agent with terminal access to “Use manage-skills to audit installed skills and preview available updates.”
 
 ```sh
-pnpm exec devtools skills install manage-skills
-pnpm exec devtools skills install --update --dry-run
-pnpm exec devtools skills install --update
+npx devtools skills install manage-skills
+npx devtools skills install --update --dry-run
+npx devtools skills install --update
 ```
 
 For a shortcut, add `"skills:update": "devtools skills install --update"` to the project's scripts. Upgrade `@mystudio/devtools` first to get newer instructions. Use named installs for new skills.
@@ -105,6 +103,28 @@ Set `packageManager` to `npm@<version>` or `pnpm@<version>` in `package.json`. W
 
 For catalog guides with custom registry markers, set `catalogRenderer` in the invoking project's `repo-cli.json` to a trusted local module. Its default export takes the template, the contents of `registry.json` and the package name, and returns the rendered Markdown. Ordinary guides need no renderer.
 
+## Figma CLI
+
+Run `pnpm exec devtools figma --help` in the consumer project. The installed package includes the versioned UI catalog used by both the TSX CLI and plugin. An offline run uses one private snapshot. Live scope comes from `--file` and `--node`, or from `--url`. Use `FIGMA_ACCESS_TOKEN` for live reads and check optional variable access with `doctor --file <key> --variables`.
+
+```sh
+pnpm exec devtools --ai figma doctor
+pnpm exec devtools --json figma inspect --snapshot capture.json --limit 12
+pnpm exec devtools --ai figma tsx --snapshot capture.json --name Example --explain --output Example.tsx
+pnpm exec devtools --ai figma audit --snapshot capture.json --duplicates
+pnpm exec devtools --ai figma clean --snapshot capture.json --unused --archived
+pnpm exec devtools --json figma compact --snapshot capture.json --output layout.json
+pnpm exec devtools --json figma validate --snapshot capture.json --plan layout.json
+```
+
+Use a geometry capture with complete sibling bounds for layout previews. Inspect coverage before drawing usage conclusions or comparing token values. `squash` is an alias for `compact`. Plans and TSX files are written only with `--output`, relative to the directory you run the command from. `--force` replaces a regular file. Report exits are 0 for results, 1 for failed operations and stale plans, and 2 for invalid usage. Run `pnpm exec devtools figma <command> --help` for the flags accepted by each verb.
+
+## Figma plugin
+
+In Figma Desktop, select **Plugins → Development → Import plugin from manifest** and choose `node_modules/@mystudio/devtools/dist/design/figma/plugin/manifest.json`. Open **@mystudio/figma** to arrange layers, inspect local variables and styles, check component usage or preview name changes. Keep the manifest, script and panel together. Open **Clean up** under **Components** to review archive candidates. Import a plan in an editor host with access to the current file key and confirm its fresh preview to apply. Use Figma Undo to restore the prior canvas state.
+
+For **@mystudio/figma-to-tsx**, import `node_modules/@mystudio/devtools/dist/design/figma/tsx/manifest.json` separately. Select a frame or instance, enter a component name and click **Generate TSX**. The plugin uses the UI catalog and token snapshot bundled with this release. Compare the displayed UI version with your installed `@mystudio/ui`. Inspect **Tokens** and **Review** before copying the code. Your React app supplies the required data, actions and missing assets.
+
 ## Using the installed commands
 
 Try `npx devtools generate agents --dry-run`, `npx devtools check exports` or `npx devtools check links --no-external` from the client root. A named package can run `npx devtools generate catalog` and then `npx devtools check catalogs`. These commands work in a single project or a workspace.
@@ -115,5 +135,5 @@ Try `npx devtools generate agents --dry-run`, `npx devtools check exports` or `n
 - `typegen` needs local Supabase, Biome and a project-relative `supabase.typesFile` in `repo-cli.json`.
 - `sync-ui-models` reads `uiModels.files` from that file. Map each output under `uiSource` (default `src`) to a project-relative TypeScript source. Use `--dry-run` to preview changes.
 - `ci playwright-summary "Browser tests" results.json` prints Markdown. `ci visual-report results.json screenshots/ [output.html]` embeds PNG baselines and differences in an HTML page. Paths are relative to the current directory.
-- `figma diff` uses `figma.fileUrl`, `figma.pages` and a project-relative `figma.register` CSV in `repo-cli.json`. The CSV needs the columns `record,figma_nodes,export,source,stories,tests,css,code_connect` and one `family` row per mapped component. Supply `--from before.json --to after.json` for offline snapshots or set `FIGMA_ACCESS_TOKEN` for online comparisons. The other `figma` commands use the project's Code Connect CLI and `figma.config.json`.
+- `figma diff` uses `figma.fileUrl`, `figma.pages` and a project-relative `figma.register` CSV in `repo-cli.json`. The CSV needs the columns `record,figma_nodes,export,source,stories,tests,css,code_connect` and one `family` row per mapped component. Supply `--from before.json --to after.json` for offline snapshots or set `FIGMA_ACCESS_TOKEN` for online comparisons. The `check`, `parse`, `preview` and `publish` verbs use the project's Code Connect CLI and `figma.config.json`.
 - `check-ui-effects` reads Code Connect mappings under `uiSource` and project snapshots in `ui-effects/` under `checkConfigDirectory` (default `.config`), or `ui-effects-` prefixed files in that directory. Set the first entry in `figma.pages` for a design library export.

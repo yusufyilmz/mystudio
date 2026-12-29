@@ -51,8 +51,8 @@ function fixture() {
     const result = spawnSync(
       process.execPath,
       check === "staged"
-        ? [fileURLToPath(new URL("../../checks/check-staged.ts", import.meta.url)), "skills"]
-        : [fileURLToPath(new URL("../../checks/check-skills.ts", import.meta.url)), "--affected"],
+        ? [fileURLToPath(new URL("../../checks/staged/cli.ts", import.meta.url)), "skills"]
+        : [fileURLToPath(new URL("../../checks/skills/cli.ts", import.meta.url)), "--affected"],
       {
         cwd: f.root,
         encoding: "utf8",

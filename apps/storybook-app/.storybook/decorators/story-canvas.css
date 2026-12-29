@@ -51,6 +51,33 @@ body.sb-main-padded:has(.story-canvas) {
   }
 }
 
+/* Stack the section previews' collections without changing their headers, controls or cards. */
+[data-stack-section-items]
+  :is(
+    :is(ul, ol):not(nav *, [role="tablist"]),
+    .gallery-lightbox-grid,
+    .team-identity-grid,
+    .workshop-plan-grid,
+    [data-pageforge-region="main"]:has(> article + article)
+  ) {
+  /* biome-ignore lint/complexity/noImportantStyles: The preview stacks flex collections too. */
+  flex-direction: column !important;
+  /* biome-ignore lint/complexity/noImportantStyles: The preview overrides responsive section styles. */
+  grid-template-columns: minmax(0, 1fr) !important;
+  /* biome-ignore lint/complexity/noImportantStyles: The preview overrides responsive section styles. */
+  grid-auto-flow: row !important;
+}
+
+[data-stack-section-items] :is(ul, ol):not(nav *, [role="tablist"]) > li {
+  /* biome-ignore lint/complexity/noImportantStyles: Featured items can span multiple grid columns. */
+  grid-column: auto !important;
+}
+
+[data-stack-section-items] [data-slot="masonry"] {
+  /* biome-ignore lint/complexity/noImportantStyles: The preview overrides responsive column utilities. */
+  column-count: 1 !important;
+}
+
 :is([data-motion="reduced"], [data-motion="reduced"] *),
 :is([data-motion="reduced"], [data-motion="reduced"] *)::before,
 :is([data-motion="reduced"], [data-motion="reduced"] *)::after {

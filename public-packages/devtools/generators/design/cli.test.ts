@@ -1,5 +1,13 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -53,6 +61,98 @@ describe("DESIGN.md values", () => {
     config();
   });
   afterEach(() => rmSync(project, { force: true, recursive: true }));
+
+  it("previews and checks both guides, preserves prose and rejects broken references before writing", async () => {
+    const source = join(import.meta.dirname, "../../../ui/src");
+    for (const dir of ["styles/tokens", "effects"]) {
+      cpSync(join(source, dir), file(dir), {
+        filter: (path) => path.endsWith(".css") || statSync(path).isDirectory(),
+        recursive: true,
+      });
+    }
+    const reference = {
+      css: [
+        "styles/tokens/appearance/*.css",
+        "styles/tokens/effects/*.css",
+        "styles/tokens/motion.css",
+        "effects/**/*.css",
+      ],
+      file: "docs/theme-reference.md",
+    };
+    write(
+      "repo-cli.json",
+      JSON.stringify({
+        design: {
+          ...design,
+          motion: { enter: { duration: "100ms" } },
+          reference,
+          typography: { body: { fontSize: "16px" } },
+        },
+        hostModules: { themeOptions: "./options.cjs" },
+      }),
+    );
+    write(
+      "options.cjs",
+      `module.exports = {
+      appearanceOptions: {theme: ["studio"], mode: ["light","dark"], border: ["thin"], shadow: ["soft"], animation: ["smooth"], transition: ["base"], "effect-intensity": ["none","subtle","balanced","expressive"]},
+      interfaceThemePresets: {studio: {border: "thin"}},
+      appearanceAttributeName: key => "data-" + key
+    }`,
+    );
+    const marker = (name: string, id: string) =>
+      `<!-- mystudio:${name}:begin id=${id} -->\n<!-- mystudio:${name}:end id=${id} -->`;
+    const initial = `${guide}\n${marker("design.md", "theme")}\n`;
+    write("DESIGN.md", initial);
+    const original = [
+      "# Reference",
+      "Own prose.",
+      ...["options", "appearance", "animations", "presets"].map((id) =>
+        marker("theme-reference.md", id),
+      ),
+    ].join("\n\n");
+    write(reference.file, original);
+    const readReference = () => readFileSync(file(reference.file), "utf8");
+    const preview = await run("--dry-run");
+    expect(preview.status, preview.stderr).toBe(0);
+    expect(preview.stdout).toContain("Own prose.");
+    expect(read()).toBe(initial);
+    expect(readReference()).toBe(original);
+    const result = await run();
+    expect(result.status, result.stderr).toBe(0);
+    const generated = readReference();
+    expect(generated).toContain("Own prose.");
+    expect(generated).toContain("data-border");
+    expect(generated).toContain("--shadow-md");
+    expect(read()).toContain("Own words stay.");
+    expect((await run("--check")).status).toBe(0);
+    const timing = "styles/tokens/appearance/timing.css";
+    const sourceTiming = readFileSync(file(timing), "utf8");
+    write(
+      timing,
+      sourceTiming.replace(/--transition-smooth: [^;]+;/, "--transition-smooth: 417ms;"),
+    );
+    expect((await run("--check")).status).toBe(1);
+    expect(readReference()).toBe(generated);
+    write(timing, sourceTiming);
+    const stale = generated.replace("--shadow-md", "--obsolete");
+    write(reference.file, stale);
+    const check = await runCli(join(import.meta.dirname, "../../checks/design/cli.ts"), [
+      "--root",
+      project,
+    ]);
+    expect(check.status).toBe(1);
+    expect(check.stderr).toContain(reference.file);
+    expect(readReference()).toBe(stale);
+    write("DESIGN.md", `${initial}\n[Old](docs/theme-reference.md#retired)\n`);
+    const before = read();
+    expect((await run()).status).toBe(2);
+    expect(read()).toBe(before);
+    expect(readReference()).toBe(stale);
+    write("DESIGN.md", initial);
+    write(reference.file, original.replace(marker("theme-reference.md", "appearance"), ""));
+    expect((await run()).stderr).toContain("appearance");
+    expect(read()).toBe(initial);
+  });
 
   it("fills marked header blocks with computed values for each theme", async () => {
     const result = await run();
@@ -146,6 +246,14 @@ describe("DESIGN.md values", () => {
     expect(read()).toBe(guide);
   });
 
+  it("rejects dropped settings instead of keeping a stale category", async () => {
+    await run();
+    const before = read();
+    config({ spacing: [] });
+    expect((await run("--check")).stderr).toContain("design.spacing");
+    expect(read()).toBe(before);
+  });
+
   it("resolves nested color aliases and skips comments", async () => {
     write(
       "DESIGN.md",
@@ -168,7 +276,7 @@ describe("DESIGN.md values", () => {
     expect(result.stdout.startsWith("---\n")).toBe(true);
     expect(read()).toBe(guide);
     await run();
-    const check = await runCli(join(import.meta.dirname, "../../checks/check-design.ts"), [
+    const check = await runCli(join(import.meta.dirname, "../../checks/design/cli.ts"), [
       "--root",
       project,
     ]);

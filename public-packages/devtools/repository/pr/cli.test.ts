@@ -119,10 +119,10 @@ describe("pull request commands", () => {
     expect(steps(result.commands)).toEqual([]);
   });
 
-  it("compares a push with --base and passes the commits to Turbo", ({ onTestFinished }) => {
+  it("runs named checks against a branch and passes the commits to Turbo", ({ onTestFinished }) => {
     const f = fixture();
     onTestFinished(f.cleanup);
-    const result = f.run(["pr", "prepush", "test", "typecheck", "--base", "main"]);
+    const result = f.run(["check", "--changed=main", "test", "typecheck"]);
     expect(result.status, result.stderr).toBe(0);
     expect(steps(result.commands)).toEqual(["pnpm test:affected", "pnpm typecheck"]);
     expect(result.commands).toContain("git rev-parse --verify --end-of-options main^{commit}");
@@ -133,6 +133,7 @@ describe("pull request commands", () => {
     ["pr", "precommit"],
     ["pr", "prepush"],
     ["pr", "prepare"],
+    ["check", "--changed=main"],
   ])("rejects missing and unknown scripts in %s %s before running any", (...command) => {
     const f = fixture();
     try {
@@ -240,7 +241,7 @@ describe("pull request commands", () => {
     const f = fixture();
     onTestFinished(f.cleanup);
     const result = f.run(
-      ["pr", "prepush", "test", "--hook", "origin", "--dry-run"],
+      ["check", "--changed=origin/main", "test", "--hook", "origin", "--dry-run"],
       `refs/heads/topic ${head} refs/heads/topic ${base}\n`,
     );
     expect(result.status, result.stderr).toBe(0);
@@ -253,7 +254,7 @@ describe("pull request commands", () => {
     const f = fixture();
     onTestFinished(f.cleanup);
     const result = f.run(
-      ["pr", "prepush", "test", "--hook", "origin"],
+      ["check", "--changed=origin/main", "test", "--hook", "origin"],
       `refs/heads/one ${head} refs/heads/one ${diverged}\nrefs/heads/two ${head} refs/heads/two ${base}\n`,
     );
     expect(result.status, result.stderr).toBe(0);
@@ -265,7 +266,7 @@ describe("pull request commands", () => {
     const f = fixture();
     onTestFinished(f.cleanup);
     const result = f.run(
-      ["pr", "prepush", "test", "--hook", "origin"],
+      ["check", "--changed=origin/main", "test", "--hook", "origin"],
       `refs/heads/topic ${base} refs/heads/topic ${head}\n`,
     );
     expect(result.status).toBe(1);

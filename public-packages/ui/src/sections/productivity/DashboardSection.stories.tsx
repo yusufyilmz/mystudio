@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { StoryGallery } from "../../__mocks__/StoryGallery";
+import { SectionStoryGallery } from "../../__mocks__/SectionStoryGallery";
 import { DashboardSection } from "./DashboardSection";
 
 const section = {
@@ -29,10 +29,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const WithMetrics: Story = {};
-export const ListOnly: Story = { args: { section: { ...section, items: [section.items[1]] } } };
-export const Empty: Story = { args: { section: { ...section, items: [] } } };
+const WithMetrics: Story = {};
+const ListOnly: Story = { args: { section: { ...section, items: [section.items[1]] } } };
+const Empty: Story = { args: { section: { ...section, items: [] } } };
 
 export const AllVariants: Story = {
-  render: () => <StoryGallery stories={{ default: meta, Empty, ListOnly, WithMetrics }} wide />,
+  ...SectionStoryGallery(meta, [
+    ["With Metrics", WithMetrics],
+    ["List Only", ListOnly],
+    ["Empty", Empty],
+  ]),
 };

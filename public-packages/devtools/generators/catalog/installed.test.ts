@@ -47,7 +47,7 @@ function client() {
     );
   return {
     ...f,
-    check: () => run("../../checks/check-catalogs.ts"),
+    check: () => run("../../checks/catalogs/cli.ts"),
     generate: () => run("cli.ts"),
     manifest,
     read: () => readFileSync(join(f.root, "UI-CATALOG.md"), "utf8"),

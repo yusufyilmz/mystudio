@@ -25,6 +25,34 @@
   backdrop-filter: blur(var(--effect-glass-blur));
 }
 
+/* Both the Card surface and its blur layer carry the same tint. */
+.card-glass[data-material="glass"] {
+  --card-glass-tint: color-mix(
+    in srgb,
+    var(--effect-glass-color) var(--effect-glass-opacity),
+    transparent
+  );
+  --card-glass-layer: linear-gradient(var(--card-glass-tint), var(--card-glass-tint));
+  background-image: var(--card-glass-layer);
+  border-width: var(--border-width, 1px) 0 0;
+  backdrop-filter: blur(calc(2 * var(--effect-glass-blur)));
+}
+
+/* Figma shows the large shadow through both tints. Outer CSS shadows stop at
+ * the edge, so paint the same shade behind them only while shadow-lg is active. */
+.card-glass:where(.shadow-lg)[data-material="glass"] {
+  background-color: rgb(
+    from var(--elevation-color) r g b /
+    calc(0.12 * var(--shadow-level) * var(--elevation-contrast))
+  );
+  background-image: var(--card-glass-layer), var(--card-glass-layer);
+}
+
+:where([data-effect-intensity="none"]) .card-glass[data-material="glass"] {
+  background: transparent;
+  backdrop-filter: none;
+}
+
 /* Glass controls and panels share a lit rim. The flat glass material above
  * remains available to backgrounds and compositions. */
 .liquid-glass {
@@ -59,7 +87,8 @@
 }
 
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  .liquid-glass {
+  .liquid-glass,
+  .card-glass[data-material="glass"] {
     background: var(--card);
     border-color: var(--border);
     backdrop-filter: none;

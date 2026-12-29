@@ -12,15 +12,23 @@ Use this guide to check how CI selects a production release and to find the work
 | `packages/**`, `public-packages/**`, workspace build configuration and GitHub workflows/actions | Selected |
 | Changes limited to Storybook or documentation | Skipped |
 
-The [change selector](../public-packages/devtools/mystudio/ci/changes.ts) compares the full push range, includes previous paths for moves and deletions, and uses the merge base for PRs. Missing history selects Studio conservatively. In manual runs, `all` and `studio` select Studio. Deployment requires `main`.
+The [change selector](../public-packages/devtools/mystudio/ci/changes.ts) compares the full push range, includes previous paths for moves and deletions and runs only for pushes and manual deployments. Missing history selects Studio conservatively. In manual runs, `all` and `studio` select Studio. Deployment requires `main`.
 
 **Verify** requires unit tests and a successful `pnpm build:verify` run covering production and Storybook. Code quality, secret scanning and the [advisory PR report](../.github/workflows/pr-health.yml) report separately. Draft PRs run lint, typechecks and unit tests until marked ready for review.
 
+Dependabot groups routine npm and Actions updates in one PR every other Monday at 09:00 Madrid time. Security updates can arrive separately.
+
+## Shared GitHub actions
+
+Other repositories can use `yusufyilmz/mystudio/.github/actions/<name>@<full-commit-SHA>`. Pin all actions to the same reviewed commit. After checkout, `setup-workspace` reads `packageManager` and `.nvmrc` and installs the frozen lockfile. Use `release: "true"` for an uncached install without lifecycle scripts. Run `setup-chromium` after installation. Use `pr-comment` with a stable `id` and `body` in a separate trusted job with pull request write permission and no PR checkout.
+
+For jobs selecting tests before installation, `yusufyilmz/mystudio/public-packages/devtools/ci@<full-commit-SHA>` returns the absolute path of the dependency-free TypeScript entry point in its `module` output. Assign that output to `MYSTUDIO_CI_MODULE` only in the step that imports it. Use the pinned Node version to import it. Installed consumers can import `@mystudio/devtools/ci` instead. Each consumer owns its path rules and journey groups. An empty journey selection means run the entire suite.
+
 ## npm package checks
 
-[Publish npm packages](../.github/workflows/publish.yml) checks feature PRs that touch public packages or release inputs. `pnpm verify:changeset` compares the working tree with the merge base of `origin/main` or `--since <ref>`. It includes committed, staged, unstaged and untracked changes. Each changed public package needs a new or updated `.changeset/*.md` file naming it with a patch, minor or major bump and a summary. One file can cover several packages. Existing unchanged notes, empty changesets and `none` bumps do not count.
+[CI](../.github/workflows/ci.yml) checks the full diff of ready PRs for changes to public packages, Changesets and release inputs. After Verify and Code quality pass, Validate npm archives checks the Changesets, runs release tests and rehearses installation and publication. New revisions cancel older validations. `pnpm verify:changeset` compares the working tree with the merge base of `origin/main` or `--since <ref>`. It includes committed, staged, unstaged and untracked changes. Each changed public package needs a new or updated `.changeset/*.md` file naming it with a patch, minor or major bump and a summary. One file can cover several packages. Existing unchanged notes, empty changesets and `none` bumps do not count.
 
-The command skips private workspaces, tests, stories, internal tooling and documentation outside the published guides. The read-only CI job separately checks boundaries, audits dependencies, typechecks and tests all three packages, and rehearses npm installation. Run `pnpm test:publish` for the archive rehearsal alone.
+The command skips private workspaces, tests, stories, internal tooling and documentation outside the published guides. On PRs, Unit tests covers all three packages and Code quality handles boundaries, security and types. [Publish npm packages](../.github/workflows/publish.yml) runs only on qualifying pushes to main. It validates the release commit independently and serializes releases. Run `pnpm test:publish` for the archive rehearsal alone.
 
 ### Release a package
 
@@ -70,8 +78,8 @@ Check the selected app and Verify result for the release commit before changing 
 ## Free-only controls and their limits
 
 - Every job requires a public repository and uses only standard `ubuntu-latest`. Jobs skip if the repository becomes private. Tests check this policy across all workflow files, including new jobs.
-- Only the [Studio browser workflow](../.github/workflows/e2e.yml) uploads Actions artifacts, and it currently runs by manual dispatch only. CI has it switched off with `if: false` on the `browser-studio` job.
-- The repository cache ceiling is **10 GB**, GitHub's included per-repository allowance. Verification jobs cache pnpm dependencies, the build job saves a Next.js incremental cache, and browser jobs only restore that cache; deployment jobs do not create additional caches. Do not raise the ceiling for this zero-spend policy.
+- [PR reviews](../.github/workflows/pr-health.yml) retain fixture screenshots for one day. The [manual Studio browser workflow](../.github/workflows/e2e.yml) keeps reports for one day and requested baselines for seven days. Release archives keep their own retention settings.
+- Keep the repository cache ceiling at **10 GB**. CI caches pnpm downloads, and Turbo reuses unchanged workspace typechecks and builds. CI limits Turbo entries to one day. Only main pushes save a shared build snapshot, at most once per UTC day for each toolchain. It includes both Next.js compiler caches. PRs can restore it. Manual browser tests keep their own fixture cache. Deployments use the verified Pages artifact or build with their production settings.
 - Actions are pinned to full commit IDs, Vercel CLI to a reviewed exact version, jobs have timeouts and PR verification cancels obsolete PR runs.
 - A repository workflow cannot promise future pricing or enforce account-wide billing. For a hard stop, open [GitHub Budgets and alerts](https://github.com/settings/billing/budgets), choose Actions, set the budget to **$0** and enable **Stop usage when budget limit is reached**, where available. Verify the scope covers this repository/account. This personal-account setting is not exposed by the connected APIs and must be confirmed in GitHub's UI. No paid plan has been enabled by this work.
 - Vercel hosting is separate from GitHub Actions. Check the target team's limits before changing the deployment workflow.
@@ -80,7 +88,11 @@ Primary references: [GitHub Actions billing](https://docs.github.com/en/billing/
 
 ## Storybook on GitHub Pages
 
-Use `pnpm --filter storybook-app build-storybook`; the static output is `apps/storybook-app/storybook-static`. The separate [Pages workflow](../.github/workflows/deploy-storybook.yml) builds and deploys on matching pushes to `main` or a manual run from `main`. Pages must use GitHub Actions as its publishing source. Keep deployed stories based on fictional fixtures; do not include production credentials or private data. When changing asset paths, verify both the Storybook manager and iframe under the repository subpath.
+[CI](../.github/workflows/ci.yml) builds the combined site once in `apps/storybook-app/storybook-static` and checks its entries. Only a matching push to `main` uploads the site. After Verify passes, the [Pages workflow](../.github/workflows/deploy-storybook.yml) deploys that run's artifact. PRs, labels and manual runs cannot publish the site. Apply `ci:full` to a ready PR to run the [Storybook fixture tests](../.github/workflows/test-storybook.yml). To build it locally, run `STORYBOOK_SCOPE=combined pnpm --filter storybook-app build-storybook`.
+
+The [selector](../public-packages/devtools/mystudio/ci/review.ts) checks the push for app stories, packages and shared configuration changes. A release limited to consumed changesets, public package changelogs and version fields skips Pages. Other manifest changes and missing history still select the site. The npm workflow validates the merged archives independently.
+
+Pages must use GitHub Actions as its publishing source. Keep deployed stories based on fictional fixtures; do not include production credentials or private data. When changing asset paths, verify both the Storybook manager and iframe under the repository subpath.
 
 ## Verification
 

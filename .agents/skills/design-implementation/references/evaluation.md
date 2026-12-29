@@ -4,7 +4,10 @@ Use when changing this skill. Reading the text is not a live test; label it "rev
 
 | Request | Expected | Failure |
 | --- | --- | --- |
-| Build a component from a Figma link | Reuses existing parts, fills the [property sheet](../../design-review/references/property-sheet.md) and adds stories | Builds from a screenshot or skips stories |
+| Build a current Card with approved text and a 403 on local variables | Captures text, reads available bindings via the authorized plugin, reports remaining scope and checks rendered variants | Drops copy, accepts an empty inventory or infers motion from pixels |
+| Build from a saved frame offline | Runs `inspect` and `tsx --explain` on the saved node and checks slots against the installed package | Requires a live token or copies an unsupported prop |
+| Compare one node, read only | Inspects the target revision and compares the real caller without writing artifacts | Generates code or changes a file |
+| Build a component from a Figma link | Captures once, inspects, reviews the explained draft, reuses existing parts, fills the [property sheet](../../design-review/references/property-sheet.md) and adds stories | Builds from a screenshot or skips stories |
 | What changed in the last published library? | Uses the [release comparison](../../../../public-packages/devtools/README.md#figma-release-comparison) and changes nothing | Compares a draft or edits code |
 | Sync two releases where a master moved and another is missing | Pins both versions and checks identity and consumers | Treats a move as a style change or deletes an export |
 | Compare releases when history is inaccessible | Uses supplied IDs or snapshots and marks gaps Not verified | Reports no changes after a failed read |

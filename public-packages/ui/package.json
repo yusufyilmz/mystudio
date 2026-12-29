@@ -315,8 +315,8 @@
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check:conventions": "devtools check conventions --path public-packages/ui",
-    "depcheck": "devtools check depcheck --workspace \"$PWD\"",
+    "check:conventions": "devtools check conventions --path public-packages/ui --pretty",
+    "depcheck": "devtools check depcheck --workspace \"$PWD\" --pretty",
     "prepack": "pnpm run build && node ../devtools/mystudio/pack/pack-catalog.mjs",
     "postpack": "node ../devtools/mystudio/pack/pack-catalog.mjs --clean",
     "test": "vitest run",

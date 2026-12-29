@@ -2,6 +2,8 @@
 
 Use these mappings when implementing a theme or comparing computed CSS with Figma. The [design guide](../../DESIGN.md) explains when to use each role. The [styling guide](../../public-packages/ui/docs/styling.md) covers setup and inheritance.
 
+Run `pnpm generate:design-md` after changing the UI sources. Keep manual guidance outside the marked blocks. The CSS tables preserve aliases so scoped themes can resolve them at runtime.
+
 ## Stylesheet architecture and mandatory styling policy
 
 ### Styling policy
@@ -52,35 +54,116 @@ UI includes its own [appearance choices](../../public-packages/ui/src/theme/vari
 
 The bootstrap records document theme and accent before applying saved overrides. Hydration validates saved choices before they reach the document. Reset restores the latest route defaults, including a route's portfolio theme after a saved override is cleared. Studio seeds account preferences at boot and mount. Explicit account values override corresponding guest choices, while disconnection restores the guest choices.
 
-For a persisted choice, [synchronize the packaged model](../reference/shared-packages.md#synchronize-persisted-choices). Use `appearanceOptions[key]` for the allowed list and `AppearanceValue<typeof key>` for its type. The list includes intensity and [46 effect overrides](#effects-and-motion-variables).
+For a persisted choice, [synchronize the packaged model](../reference/shared-packages.md#synchronize-persisted-choices). Use `appearanceOptions[key]` for the allowed list and `AppearanceValue<typeof key>` for its type. The [effect presets](#effects-and-motion-variables) describe the CSS values for each intensity. Saved choices below come from the UI model. The mode store resolves `system` before paint. Brand overrides affect primary and focus colors. Published pages can also select a portfolio theme independently.
 
-| Setting | Attribute | Accepted values | Runtime target |
-| --- | --- | --- | --- |
-| `theme` | `data-theme` | [`appearanceOptions.theme`](../../public-packages/ui/src/theme/variables/options.ts) | The attribute selects the [Platform or Studio palette](../../public-packages/ui/src/styles/tokens/color/themes.css) or a [named interface palette](../../public-packages/ui/src/styles/tokens/color/interface.css). ThemeScopeProvider and the personal editor apply the pack's other settings. |
-| `mode` | `data-mode` | `light`, `dark` | The mode store resolves the `system` preference before paint. |
-| `accent` | `data-accent` | `cyan`, `violet`, `emerald` | Platform accent selection for older settings. |
-| `brand` | `data-brand` | `white`, `sand`, `gray`, `slate`, `red`, `orange`, `yellow`, `moss`, `green`, `emerald`, `aqua`, `cyan`, `blue`, `indigo`, `violet`, `magenta`, `pink`, `burgundy`, `graphite`, `copper`, `aurora` | An optional brand sets primary and focus colors on named themes. Published pages use `data-accent`. |
-| `companion` | `data-companion` | `white`, `sand`, `gray`, `slate`, `red`, `orange`, `yellow`, `moss`, `green`, `emerald`, `aqua`, `cyan`, `blue`, `indigo`, `violet`, `magenta`, `pink` | `--companion-accent` |
-| `portfolio-theme` | `data-portfolio-theme` | `studio`, `paper`, `graphite`, `bloom`, `gloom`, `ink`, `dune`, `harbor` | `--portfolio-*` in [portfolio themes](../../packages/types/src/portfolio/themes.ts) |
-| `gradient` | `data-gradient` | `none`, `subtle`, `vivid` | `--gradient` |
-| `font` | `data-font` | `sans`, `serif`, `mono`, `noto-sans-thai`, `sarabun` | `--font-family` and the Studio font override |
-| `weight` | `data-weight` | `light`, `normal`, `medium`, `semibold`, `bold` | `--font-weight` |
-| `tracking` | `data-tracking` | `normal`, `tight`, `wide` | `--tracking` |
-| `font-size` | `data-font-size` | `xs`, `sm`, `base`, `lg`, `xl`, `2xl`, `3xl`, `4xl`, `5xl`, `6xl` | Document root `font-size` |
-| `line-height` | `data-line-height` | `none`, `tight`, `snug`, `normal`, `relaxed`, `loose` | Document root `line-height` |
-| `scale` | `data-scale` | `small`, `base`, `large`, `90`, `95`, `100`, `105`, `110`, `120` | `--scale-factor`, which sets `--text-scale` |
-| `spacing` | `data-spacing` | `compact`, `comfortable`, `spacious` | `--spacing-xs` through `--spacing-3xl` |
-| `radius` | `data-radius` | `none`, `square`, `small`, `base`, `moderate`, `rounded`, `pill`, `circle` | `--radius-scale` and radius tokens |
-| `container` | `data-container-size` | `small`, `medium`, `large` | `--container-*` |
-| `border` | `data-border` | `none`, `thin`, `base`, `thick`, `moderate` | `--border-width` |
-| `shadow` | `data-shadow` | `none`, `soft`, `medium`, `strong` | `--shadow-level` and [elevation](#elevation--depth) |
-| `blur` | `data-blur` | `none`, `soft`, `medium`, `strong`, `extra`, `huge`, `gigantic` | `--blur-level` |
-| `opacity` | `data-opacity` | `none`, `soft`, `medium`, `strong` | `--opacity-level` |
-| `animation` | `data-animation` | `none`, `smooth`, `bouncy` after normalization. Older preferences also accept `base` and `elastic`. | `--anim-speed`, `--anim-ease`, `--motion-decor` |
-| `transition` | `data-transition` | `none`, `base`, `smooth`, `bouncy` after normalization. Older preferences also accept `elastic`. | `--transition-duration`, `--transition-ease`, `--motion-scale` |
-| `ease` | `data-ease` | `standard`, `emphasized` | `--ease-in-out` |
-| `perspective` | `data-perspective` | `flat`, `normal`, `dramatic` | `--perspective` |
-| `effect-intensity` | `data-effect-intensity` | `none`, `subtle`, `balanced`, `expressive` | [Effect presets](#effects-and-motion-variables). Balanced is the default. |
+<!-- mystudio:theme-reference.md:begin id=options -->
+
+| Setting | Attribute | Saved choices |
+| --- | --- | --- |
+| `accent` | `data-accent` | `cyan`, `violet`, `emerald` |
+| `brand` | `data-brand` | `white`, `sand`, `gray`, `slate`, `red`, `orange`, `yellow`, `moss`, `green`, `emerald`, `aqua`, `cyan`, `blue`, `indigo`, `violet`, `magenta`, `pink`, `burgundy`, `graphite`, `copper`, `aurora` |
+| `companion` | `data-companion` | `white`, `sand`, `gray`, `slate`, `red`, `orange`, `yellow`, `moss`, `green`, `emerald`, `aqua`, `cyan`, `blue`, `indigo`, `violet`, `magenta`, `pink` |
+| `gradient` | `data-gradient` | `none`, `subtle`, `vivid` |
+| `icon-color` | `data-icon-color` | `inherit`, `primary`, `foreground`, `muted` |
+| `mode` | `data-mode` | `light`, `dark`, `system` |
+| `portfolio-theme` | `data-portfolio-theme` | `studio`, `paper`, `graphite`, `bloom`, `gloom`, `ink`, `dune`, `harbor` |
+| `theme` | `data-theme` | `platform`, `studio`, `paper`, `graphite`, `bloom`, `gloom`, `ink`, `dune`, `harbor`, `minimal`, `business`, `ecommerce`, `restaurant`, `saas`, `fitness`, `editorial`, `winter`, `royal-indigo`, `amarena`, `riviera`, `canopy`, `kiln` |
+| `font` | `data-font` | `sans`, `serif`, `mono`, `noto-sans-thai`, `sarabun` |
+| `tracking` | `data-tracking` | `normal`, `tight`, `wide` |
+| `weight` | `data-weight` | `light`, `normal`, `medium`, `semibold`, `bold` |
+| `container` | `data-container-size` | `small`, `medium`, `large` |
+| `font-size` | `data-font-size` | `xs`, `sm`, `base`, `lg`, `xl`, `2xl`, `3xl`, `4xl`, `5xl`, `6xl` |
+| `line-height` | `data-line-height` | `none`, `tight`, `snug`, `normal`, `relaxed`, `loose` |
+| `radius` | `data-radius` | `square`, `small`, `base`, `rounded`, `pill` |
+| `scale` | `data-scale` | `small`, `base`, `large`, `90`, `95`, `100`, `105`, `110`, `120` |
+| `spacing` | `data-spacing` | `compact`, `comfortable`, `spacious` |
+| `blur` | `data-blur` | `none`, `soft`, `medium`, `strong`, `extra`, `huge`, `gigantic` |
+| `border` | `data-border` | `none`, `thin`, `base`, `thick` |
+| `opacity` | `data-opacity` | `none`, `soft`, `medium`, `strong` |
+| `shadow` | `data-shadow` | `none`, `soft`, `medium`, `strong` |
+| `surface` | `data-surface` | `filled`, `translucent` |
+| `animation` | `data-animation` | `none`, `smooth`, `bouncy` |
+| `ease` | `data-ease` | `standard`, `emphasized` |
+| `perspective` | `data-perspective` | `flat`, `normal`, `dramatic` |
+| `transition` | `data-transition` | `none`, `base`, `smooth`, `bouncy` |
+| `effect-intensity` | `data-effect-intensity` | `none`, `subtle`, `balanced`, `expressive` |
+| `effect-allow-continuous` | `data-effect-allow-continuous` | `0`, `1` |
+| `effect-allow-motion` | `data-effect-allow-motion` | `0`, `1` |
+| `effect-allow-parallax` | `data-effect-allow-parallax` | `0`, `1` |
+| `effect-allow-pointer-effects` | `data-effect-allow-pointer-effects` | `0`, `1` |
+| `effect-ambient-shadow-blur` | `data-effect-ambient-shadow-blur` | `0px`, `18px`, `45px`, `60px` |
+| `effect-ambient-shadow-opacity` | `data-effect-ambient-shadow-opacity` | `0%`, `8%`, `13%`, `20%` |
+| `effect-ambient-shadow-spread` | `data-effect-ambient-shadow-spread` | `-12px`, `-8px`, `-3px`, `0px` |
+| `effect-ambient-shadow-y` | `data-effect-ambient-shadow-y` | `0px`, `6px`, `20px`, `28px` |
+| `effect-beam-intensity` | `data-effect-beam-intensity` | `0%`, `55%`, `100%` |
+| `effect-beam-width` | `data-effect-beam-width` | `0px`, `2px`, `3px` |
+| `effect-border-width` | `data-effect-border-width` | `0px`, `1px`, `2px`, `3px` |
+| `effect-distance-multiplier` | `data-effect-distance-multiplier` | `0`, `0.5`, `1`, `1.5` |
+| `effect-duration-multiplier` | `data-effect-duration-multiplier` | `0`, `0.5`, `1`, `1.5` |
+| `effect-frosted-blur` | `data-effect-frosted-blur` | `0px`, `12px`, `16px`, `40px` |
+| `effect-frosted-opacity` | `data-effect-frosted-opacity` | `0%`, `45%`, `68%`, `82%` |
+| `effect-glass-blur` | `data-effect-glass-blur` | `0px`, `4px`, `12px`, `24px` |
+| `effect-glass-border-opacity` | `data-effect-glass-border-opacity` | `0%`, `20%`, `40%`, `60%` |
+| `effect-glass-opacity` | `data-effect-glass-opacity` | `0%`, `20%`, `30%`, `45%` |
+| `effect-glow-blur` | `data-effect-glow-blur` | `0px`, `8px`, `20px`, `38px` |
+| `effect-glow-color` | `data-effect-glow-color` | `currentColor`, `transparent` |
+| `effect-glow-opacity` | `data-effect-glow-opacity` | `0%`, `15%`, `40%`, `75%` |
+| `effect-glow-spread` | `data-effect-glow-spread` | `0px`, `2px` |
+| `effect-gradient-angle` | `data-effect-gradient-angle` | `90deg`, `135deg`, `180deg` |
+| `effect-gradient-opacity` | `data-effect-gradient-opacity` | `0%`, `55%`, `100%` |
+| `effect-mask-feather` | `data-effect-mask-feather` | `0%`, `20%`, `35%`, `55%` |
+| `effect-mask-position` | `data-effect-mask-position` | `0%`, `25%`, `50%`, `75%`, `100%` |
+| `effect-mask-size` | `data-effect-mask-size` | `55%`, `65%`, `85%`, `100%` |
+| `effect-motion-delay` | `data-effect-motion-delay` | `0ms`, `60ms`, `100ms` |
+| `effect-motion-duration` | `data-effect-motion-duration` | `0ms`, `150ms`, `300ms`, `500ms` |
+| `effect-motion-easing` | `data-effect-motion-easing` | `linear`, `cubic-bezier(0.4, 0, 0.2, 1)`, `cubic-bezier(0.34, 1.56, 0.64, 1)` |
+| `effect-motion-perspective` | `data-effect-motion-perspective` | `300px`, `800px`, `1200px` |
+| `effect-motion-rotate` | `data-effect-motion-rotate` | `0deg`, `1deg`, `3deg`, `6deg` |
+| `effect-motion-scale` | `data-effect-motion-scale` | `1`, `1.01`, `1.03`, `1.06` |
+| `effect-motion-stagger` | `data-effect-motion-stagger` | `0ms`, `40ms`, `80ms`, `120ms` |
+| `effect-motion-tilt` | `data-effect-motion-tilt` | `0deg`, `3deg`, `8deg`, `12deg` |
+| `effect-motion-translate` | `data-effect-motion-translate` | `0px`, `2px`, `6px`, `12px` |
+| `effect-parallax-speed` | `data-effect-parallax-speed` | `0`, `0.12`, `0.25`, `0.4` |
+| `effect-pattern-gap` | `data-effect-pattern-gap` | `16px`, `22px`, `32px` |
+| `effect-pattern-opacity` | `data-effect-pattern-opacity` | `0%`, `15%`, `32%`, `50%` |
+| `effect-pattern-size` | `data-effect-pattern-size` | `16px`, `24px`, `32px` |
+| `effect-reveal-distance` | `data-effect-reveal-distance` | `0px`, `12px`, `24px`, `40px` |
+| `effect-shine-opacity` | `data-effect-shine-opacity` | `0%`, `55%`, `100%` |
+| `effect-spring-damping` | `data-effect-spring-damping` | `14`, `22`, `28` |
+| `effect-spring-mass` | `data-effect-spring-mass` | `0.5`, `1`, `1.5` |
+| `effect-spring-stiffness` | `data-effect-spring-stiffness` | `140`, `180`, `220` |
+| `effect-translucent-opacity` | `data-effect-translucent-opacity` | `0%`, `25%`, `40%`, `55%` |
+
+#### Interface theme defaults
+
+These are the settings each preset supplies before local overrides.
+
+| Theme | Settings |
+| --- | --- |
+| `platform` | `animation=smooth`, `blur=soft`, `border=thin`, `companion=cyan`, `container=medium`, `ease=standard`, `effect-intensity=balanced`, `font=sans`, `font-size=base`, `gradient=none`, `icon-color=inherit`, `line-height=normal`, `opacity=soft`, `perspective=normal`, `radius=base`, `scale=base`, `shadow=soft`, `spacing=comfortable`, `tracking=normal`, `transition=base`, `weight=normal` |
+| `studio` | `animation=smooth`, `blur=medium`, `border=thin`, `companion=aqua`, `container=medium`, `ease=standard`, `effect-intensity=balanced`, `font=sans`, `font-size=base`, `gradient=subtle`, `icon-color=primary`, `line-height=normal`, `opacity=medium`, `perspective=normal`, `radius=rounded`, `scale=base`, `shadow=medium`, `spacing=comfortable`, `tracking=tight`, `transition=smooth`, `weight=normal` |
+| `paper` | `animation=smooth`, `blur=none`, `border=thin`, `companion=sand`, `container=small`, `ease=standard`, `effect-intensity=subtle`, `font=serif`, `font-size=base`, `gradient=none`, `icon-color=inherit`, `line-height=relaxed`, `opacity=soft`, `perspective=flat`, `radius=small`, `scale=105`, `shadow=none`, `spacing=spacious`, `tracking=normal`, `transition=smooth`, `weight=normal` |
+| `graphite` | `animation=smooth`, `blur=none`, `border=base`, `companion=slate`, `container=medium`, `ease=standard`, `effect-intensity=subtle`, `font=mono`, `font-size=base`, `gradient=none`, `icon-color=foreground`, `line-height=snug`, `opacity=soft`, `perspective=flat`, `radius=square`, `scale=95`, `shadow=none`, `spacing=compact`, `tracking=normal`, `transition=base`, `weight=normal`, `surface=filled` |
+| `bloom` | `animation=bouncy`, `blur=medium`, `border=none`, `companion=pink`, `container=medium`, `ease=emphasized`, `effect-intensity=expressive`, `font=sans`, `font-size=base`, `gradient=vivid`, `icon-color=primary`, `line-height=relaxed`, `opacity=medium`, `perspective=normal`, `radius=rounded`, `scale=105`, `shadow=soft`, `spacing=spacious`, `tracking=tight`, `transition=bouncy`, `weight=medium` |
+| `gloom` | `animation=smooth`, `blur=strong`, `border=thin`, `companion=violet`, `container=medium`, `ease=standard`, `effect-intensity=balanced`, `font=sans`, `font-size=base`, `gradient=subtle`, `icon-color=primary`, `line-height=snug`, `opacity=strong`, `perspective=dramatic`, `radius=small`, `scale=base`, `shadow=strong`, `spacing=compact`, `tracking=tight`, `transition=smooth`, `weight=normal`, `surface=translucent` |
+| `ink` | `animation=smooth`, `blur=none`, `border=base`, `companion=gray`, `container=small`, `ease=standard`, `effect-intensity=subtle`, `font=serif`, `font-size=base`, `gradient=none`, `icon-color=foreground`, `line-height=normal`, `opacity=soft`, `perspective=flat`, `radius=square`, `scale=100`, `shadow=none`, `spacing=compact`, `tracking=tight`, `transition=base`, `weight=medium` |
+| `dune` | `animation=smooth`, `blur=soft`, `border=thin`, `companion=orange`, `container=medium`, `ease=standard`, `effect-intensity=subtle`, `font=serif`, `font-size=base`, `gradient=none`, `icon-color=inherit`, `line-height=relaxed`, `opacity=medium`, `perspective=flat`, `radius=rounded`, `scale=105`, `shadow=soft`, `spacing=spacious`, `tracking=normal`, `transition=smooth`, `weight=normal`, `surface=filled` |
+| `harbor` | `animation=smooth`, `blur=soft`, `border=thin`, `companion=blue`, `container=medium`, `ease=standard`, `effect-intensity=balanced`, `font=sans`, `font-size=base`, `gradient=none`, `icon-color=primary`, `line-height=relaxed`, `opacity=soft`, `perspective=normal`, `radius=small`, `scale=base`, `shadow=medium`, `spacing=comfortable`, `tracking=normal`, `transition=smooth`, `weight=normal` |
+| `minimal` | `animation=smooth`, `blur=none`, `border=thin`, `companion=gray`, `container=medium`, `ease=standard`, `effect-intensity=subtle`, `font=sans`, `font-size=base`, `gradient=none`, `icon-color=muted`, `line-height=normal`, `opacity=soft`, `perspective=flat`, `radius=square`, `scale=base`, `shadow=none`, `spacing=spacious`, `tracking=normal`, `transition=base`, `weight=normal` |
+| `business` | `animation=smooth`, `blur=soft`, `border=thin`, `companion=indigo`, `container=large`, `ease=standard`, `effect-intensity=balanced`, `font=sans`, `font-size=base`, `gradient=none`, `icon-color=foreground`, `line-height=normal`, `opacity=soft`, `perspective=normal`, `radius=small`, `scale=base`, `shadow=soft`, `spacing=comfortable`, `tracking=normal`, `transition=base`, `weight=medium`, `surface=filled` |
+| `ecommerce` | `animation=smooth`, `blur=soft`, `border=thin`, `companion=emerald`, `container=large`, `ease=standard`, `effect-intensity=balanced`, `font=sans`, `font-size=base`, `gradient=none`, `icon-color=primary`, `line-height=snug`, `opacity=soft`, `perspective=normal`, `radius=base`, `scale=base`, `shadow=medium`, `spacing=compact`, `tracking=normal`, `transition=base`, `weight=medium` |
+| `restaurant` | `animation=smooth`, `blur=none`, `border=thin`, `companion=red`, `container=medium`, `ease=standard`, `effect-intensity=subtle`, `font=serif`, `font-size=base`, `gradient=none`, `icon-color=primary`, `line-height=relaxed`, `opacity=medium`, `perspective=flat`, `radius=base`, `scale=105`, `shadow=soft`, `spacing=spacious`, `tracking=wide`, `transition=smooth`, `weight=normal` |
+| `saas` | `animation=smooth`, `blur=medium`, `border=thin`, `companion=indigo`, `container=large`, `ease=emphasized`, `effect-intensity=expressive`, `font=sans`, `font-size=base`, `gradient=subtle`, `icon-color=primary`, `line-height=normal`, `opacity=medium`, `perspective=normal`, `radius=base`, `scale=base`, `shadow=medium`, `spacing=compact`, `tracking=tight`, `transition=smooth`, `weight=normal`, `surface=translucent` |
+| `fitness` | `animation=bouncy`, `blur=soft`, `border=base`, `companion=green`, `container=large`, `ease=emphasized`, `effect-intensity=expressive`, `font=sans`, `font-size=base`, `gradient=none`, `icon-color=primary`, `line-height=snug`, `opacity=strong`, `perspective=dramatic`, `radius=small`, `scale=105`, `shadow=medium`, `spacing=comfortable`, `tracking=tight`, `transition=bouncy`, `weight=medium` |
+| `editorial` | `animation=smooth`, `blur=none`, `border=thin`, `companion=moss`, `container=small`, `ease=standard`, `effect-intensity=subtle`, `font=serif`, `font-size=lg`, `gradient=none`, `icon-color=inherit`, `line-height=loose`, `opacity=soft`, `perspective=flat`, `radius=square`, `scale=110`, `shadow=none`, `spacing=spacious`, `tracking=tight`, `transition=smooth`, `weight=normal` |
+| `winter` | `animation=smooth`, `blur=soft`, `border=thin`, `companion=cyan`, `container=medium`, `ease=standard`, `effect-intensity=balanced`, `font=sans`, `font-size=base`, `gradient=none`, `icon-color=inherit`, `line-height=normal`, `opacity=soft`, `perspective=normal`, `radius=base`, `scale=base`, `shadow=soft`, `spacing=comfortable`, `tracking=normal`, `transition=base`, `weight=normal` |
+| `royal-indigo` | `animation=smooth`, `blur=soft`, `border=thin`, `companion=cyan`, `container=medium`, `ease=standard`, `effect-intensity=balanced`, `font=sans`, `font-size=base`, `gradient=none`, `icon-color=inherit`, `line-height=normal`, `opacity=soft`, `perspective=normal`, `radius=base`, `scale=base`, `shadow=soft`, `spacing=comfortable`, `tracking=normal`, `transition=base`, `weight=normal` |
+| `amarena` | `animation=smooth`, `blur=none`, `border=thin`, `companion=pink`, `container=small`, `ease=standard`, `effect-intensity=subtle`, `font=sans`, `font-size=base`, `gradient=none`, `icon-color=inherit`, `line-height=relaxed`, `opacity=soft`, `perspective=flat`, `radius=square`, `scale=105`, `shadow=none`, `spacing=spacious`, `tracking=normal`, `transition=smooth`, `weight=normal` |
+| `riviera` | `animation=smooth`, `blur=soft`, `border=thin`, `companion=yellow`, `container=medium`, `ease=standard`, `effect-intensity=balanced`, `font=sans`, `font-size=base`, `gradient=none`, `icon-color=inherit`, `line-height=normal`, `opacity=soft`, `perspective=normal`, `radius=rounded`, `scale=base`, `shadow=soft`, `spacing=comfortable`, `tracking=tight`, `transition=smooth`, `weight=normal` |
+| `canopy` | `animation=smooth`, `blur=none`, `border=thin`, `companion=moss`, `container=small`, `ease=standard`, `effect-intensity=subtle`, `font=sans`, `font-size=base`, `gradient=none`, `icon-color=inherit`, `line-height=relaxed`, `opacity=soft`, `perspective=flat`, `radius=base`, `scale=105`, `shadow=none`, `spacing=spacious`, `tracking=normal`, `transition=smooth`, `weight=normal` |
+| `kiln` | `animation=smooth`, `blur=soft`, `border=thin`, `companion=orange`, `container=medium`, `ease=standard`, `effect-intensity=balanced`, `font=sans`, `font-size=base`, `gradient=none`, `icon-color=inherit`, `line-height=normal`, `opacity=soft`, `perspective=normal`, `radius=square`, `scale=base`, `shadow=none`, `spacing=compact`, `tracking=tight`, `transition=base`, `weight=normal` |
+
+<!-- mystudio:theme-reference.md:end id=options -->
 
 Use the theme, mode and brand props on [ThemeScopeProvider](../../public-packages/ui/src/theme/providers/theme-scope/ThemeScopeProvider.tsx). A nested named theme supplies its defaults and retains explicit parent appearance choices key by key. For example, an outer `appearance={{ radius: "pill" }}` also applies inside a nested Studio theme until that scope sets its own radius. Removing the local radius restores the inherited pill. An `isolated` scope starts with its own defaults and respects ancestor motion opt-outs. Spread the return value of `useThemeScope()` onto a detached portal surface to carry the resolved attributes and fallback variables.
 
@@ -275,23 +358,88 @@ For other combinations use `gap-x-(--spacing-lg)`, `gap-y-(--spacing-sm)`, `pb-(
 
 ## Elevation & Depth
 
-Surfaces are mostly flat. `lg` is the usual maximum; only floating navigation and the lightbox use `xl`.
+### Elevation and appearance tokens
 
-| Token | Offset Y | Blur | Light | Dark | Use |
-| --- | --- | --- | --- | --- | --- |
-| `xs` | 0.5px | 1px | 6% | 25% | Small chrome |
-| `sm` | 1px | 3px | 7.5% | 31.25% | Tags, chips, logo tiles, table frames |
-| `md` | 2px | 4px | 8% | 33.3% | Cards, folder tabs, carousel items, avatar, alert, select, inline toast |
-| `lg` | 5px | 10px | 12% | 50% | Dialogs, elevated and glass cards, media, menus, tooltips, pickers, floating toast |
-| `xl` | 8px | 16px | 16% | 66.7% | Floating navigation panels, lightbox |
-| `2xl` | 16px | 32px | 20% | 83.3% | Not used |
+Use `xs` for small chrome, `sm` for tags, chips and table frames, `md` for cards and fields, and `lg` for menus and dialogs. Reserve `xl` for floating navigation and lightboxes. The [shadow recipes](../../public-packages/ui/src/styles/tokens/appearance/shadow.css) scale with the active mode and strength.
 
-The percentages are Soft opacity. Values live in the [shadow recipes](../../public-packages/ui/src/styles/tokens/appearance/shadow.css).
+<!-- mystudio:theme-reference.md:begin id=appearance -->
 
-| Setting | Values | Sets |
+#### Shadow recipes
+
+The default `--shadow-level` is 1. It scales the opacity of theme shadows. Fixed drop shadows keep their own opacity.
+
+| Token | CSS recipe |
+| --- | --- |
+| `--shadow-xs` | `0 0.5px 1px rgb( from var(--elevation-color) r g b / calc(0.06 * var(--shadow-level) * var(--elevation-contrast)) )` |
+| `--shadow-sm` | `0 1px 3px rgb( from var(--elevation-color) r g b / calc(0.075 * var(--shadow-level) * var(--elevation-contrast)) )` |
+| `--shadow-md` | `0 2px 4px rgb( from var(--elevation-color) r g b / calc(0.08 * var(--shadow-level) * var(--elevation-contrast)) )` |
+| `--shadow-lg` | `0 5px 10px rgb( from var(--elevation-color) r g b / calc(0.12 * var(--shadow-level) * var(--elevation-contrast)) )` |
+| `--shadow-xl` | `0 8px 16px rgb( from var(--elevation-color) r g b / calc(0.16 * var(--shadow-level) * var(--elevation-contrast)) )` |
+| `--shadow-2xl` | `0 16px 32px rgb( from var(--elevation-color) r g b / calc(0.2 * var(--shadow-level) * var(--elevation-contrast)) )` |
+| `--drop-shadow-sm` | `0 1px 2px rgb(0 0 0 / 0.15)` |
+
+| Mode    | `--elevation-color`                                        | `--elevation-contrast` |
+| ------- | ---------------------------------------------------------- | ---------------------- |
+| `light` | `var(--clr-black)`                                         | `1`                    |
+| `dark`  | `color-mix(in srgb, var(--primary) 32%, var(--clr-black))` | `calc(0.5 / 0.12)`     |
+
+#### Appearance settings
+
+| Attribute | CSS choice | Declarations |
 | --- | --- | --- |
-| `data-shadow` | none, soft (default), medium, strong | `--shadow-level` (0, 1, 2, 3), which multiplies opacity |
-| `--elevation-color` | Light: black. Dark: 32% brand, 68% black | Shadow tint |
+| `data-animation` | `none` | `--anim-speed: 0s`, `--anim-ease: linear` |
+| `data-animation` | `smooth` | `--anim-speed: var(--transition-smooth)`, `--anim-ease: var(--easing-standard)` |
+| `data-animation` | `bouncy` | `--anim-speed: 0.6s`, `--anim-ease: var(--easing-bouncy)` |
+| `data-blur` | `none` | `--blur-level: 0` |
+| `data-blur` | `soft` | `--blur-level: 4px` |
+| `data-blur` | `medium` | `--blur-level: 12px` |
+| `data-blur` | `strong` | `--blur-level: 16px` |
+| `data-blur` | `extra` | `--blur-level: 24px` |
+| `data-blur` | `huge` | `--blur-level: 40px` |
+| `data-blur` | `gigantic` | `--blur-level: 64px` |
+| `data-border` | `thin` | `--border-width: 1px` |
+| `data-border` | `base` | `--border-width: 2px` |
+| `data-border` | `thick` | `--border-width: 3px` |
+| `data-border` | `none` | `--border-width: 0` |
+| `data-ease` | `standard` | `--ease-in-out: var(--easing-standard)` |
+| `data-ease` | `emphasized` | `--ease-in-out: var(--easing-bouncy)` |
+| `data-gradient` | `none` | `--gradient: none` |
+| `data-gradient` | `subtle` | `--gradient: linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%)` |
+| `data-gradient` | `vivid` | `--gradient: linear-gradient(120deg, var(--accent) 0%, var(--primary) 50%, var(--secondary) 100%)` |
+| `data-opacity` | `none` | `--opacity-level: 0` |
+| `data-opacity` | `soft` | `--opacity-level: 0.25` |
+| `data-opacity` | `medium` | `--opacity-level: 0.5` |
+| `data-opacity` | `strong` | `--opacity-level: 0.75` |
+| `data-perspective` | `flat` | `--perspective: 300px` |
+| `data-perspective` | `normal` | `--perspective: 800px` |
+| `data-perspective` | `dramatic` | `--perspective: 1200px` |
+| `data-shadow` | `none` | `--shadow-level: 0` |
+| `data-shadow` | `soft` | `--shadow-level: 1` |
+| `data-shadow` | `medium` | `--shadow-level: 2` |
+| `data-shadow` | `strong` | `--shadow-level: 3` |
+| `data-surface` | `filled` | `--card: color-mix(in srgb, var(--background) 94%, var(--foreground))`, `--card-foreground: var(--foreground)` |
+| `data-surface` | `translucent` | `--card: color-mix(in srgb, var(--background) 65%, transparent)`, `--card-foreground: var(--foreground)` |
+| `data-transition` | `none` | `--transition-duration: 0s`, `--transition-ease: linear` |
+| `data-transition` | `base` | `--transition-duration: var(--transition-base)`, `--transition-ease: var(--ease-in-out)` |
+| `data-transition` | `smooth` | `--transition-duration: var(--transition-smooth)`, `--transition-ease: var(--ease-in-out)` |
+| `data-transition` | `bouncy` | `--transition-duration: var(--transition-slow)`, `--transition-ease: var(--easing-bouncy)` |
+
+#### Timing scale
+
+| Token                 | Default                             |
+| --------------------- | ----------------------------------- |
+| `--ease-in-out`       | `var(--easing-standard)`            |
+| `--ease-out-expo`     | `cubic-bezier(0.22, 1, 0.36, 1)`    |
+| `--easing-bouncy`     | `cubic-bezier(0.34, 1.56, 0.64, 1)` |
+| `--easing-emphasized` | `cubic-bezier(0.4, 0, 0.6, 1)`      |
+| `--easing-standard`   | `cubic-bezier(0.4, 0, 0.2, 1)`      |
+| `--transition-base`   | `200ms`                             |
+| `--transition-fast`   | `150ms`                             |
+| `--transition-medium` | `300ms`                             |
+| `--transition-slow`   | `500ms`                             |
+| `--transition-smooth` | `400ms`                             |
+
+<!-- mystudio:theme-reference.md:end id=appearance -->
 
 Put one shadow on the outer surface and keep nested frames flat.
 
@@ -300,7 +448,8 @@ Put one shadow on the outer surface and keep nested frames flat.
 | Element | Treatment |
 | --- | --- |
 | Default card | `shadow-md`, 1px inside border at 75% |
-| Glass card | `shadow-lg`, 24px backdrop blur |
+| Glass card | `shadow-lg`, flat tint and 24px backdrop blur at balanced intensity |
+| Liquid glass card | `shadow-lg`, inset rim and a refractive lens with a saturated blur fallback |
 | Published card | `0 6px 26px rgb(0 0 0 / 0.05)` |
 | Site header | Floating glass: 65% card fill, `backdrop-blur-2xl`, hairline, soft shadow |
 | Dialog | Card fill, 145° primary-to-card gradient, hairline, `{rounded.2xl}`, `p-lg`, `shadow-lg` |
@@ -320,7 +469,7 @@ Give the visible surface one elevation treatment. Leave ordinary layout wrappers
 | Agent and assistant | AgentAvatar uses `md` while thinking or writing and `sm` otherwise. AgentCompanion’s notice owns `md`. Check the small AssistantFeedbackItem control in context. |
 | Editor | LookPicker uses `md`, PreviewFrame `lg` and AppearanceCustomizer `sm`. SortableList raises the dragged row from its `sm` panel to `lg` until drop or cancellation. Check slider and switch thumbs and resize handles separately. |
 | Calendar | [DatePicker](../../public-packages/ui/src/forms/calendar/DatePicker.tsx) uses `lg` and the [schedule](../../public-packages/ui/src/planning/event-calendar/EventCalendar.tsx) uses `md`. The reviewed Figma treatment used `sm`. |
-| Cards and collections | Standalone cards use `md`. Elevated, glass, lifted and direct Masonry cards use `lg`. Check keyboard focus, fine-pointer hover and clipping. FolderStack uses `md` on tabs, `lg` on its active sheet and `sm` on reset. |
+| Cards and collections | Standalone cards use `md`. Elevated, glass, liquid glass, lifted and direct Masonry cards use `lg`. Check keyboard focus, fine-pointer hover and clipping. FolderStack uses `md` on tabs, `lg` on its active sheet and `sm` on reset. |
 | Media | Standalone Media, VideoPlayer and a valid IFramePreview use `lg`. CodeBlock and the LocationMap viewport use `sm`. Lightbox uses a borderless `xl` panel. |
 | Navigation and menus | [Floating navigation](../../public-packages/ui/src/navigation/menu-styles.ts) and its context menus use `xl`. Other floating menus, popovers, tooltips, hover cards and standalone Command use `lg`. Keep menu rows borderless and avoid a second command surface inside dialogs. |
 | Overlays | Dialogs use `lg`. Sheet and Drawer use [directional panel shadows](../../public-packages/ui/src/overlays/panel.css) with a 50% black backdrop. Select lists and default or enhanced Paper use `md`. Glass Paper uses `lg` and backdrop blur. |
@@ -366,21 +515,7 @@ Use `{motion.state-change}` for local feedback and `{motion.surface-enter}` for 
 
 Ambient artwork reads `--motion-decor` and functional motion reads `--motion-scale`. Reduced motion sets both to zero.
 
-| Token                 | Value                          |
-| --------------------- | ------------------------------ |
-| `--transition-fast`   | 150ms                          |
-| `--transition-base`   | 200ms                          |
-| `--transition-medium` | 300ms                          |
-| `--transition-smooth` | 400ms                          |
-| `--transition-slow`   | 500ms                          |
-| `--ease-in-out`       | `cubic-bezier(0.4, 0, 0.2, 1)` |
-
-| Attribute | Values | Sets |
-| --- | --- | --- |
-| `data-transition` | none, base, smooth, bouncy | `--transition-duration`, `--transition-ease`, `--motion-scale` |
-| `data-animation` | none, smooth, bouncy (after [normalization](../../public-packages/ui/src/theme/variables/preferences.ts)) | `--anim-speed`, `--anim-ease`, `--motion-decor` |
-| `data-ease` | standard, emphasized | `--ease-in-out` |
-| `data-perspective` | flat (300px), normal (800px), dramatic (1200px) | `--perspective` |
+See the [timing scale](#timing-scale), [appearance settings](#appearance-settings) and [preference normalization](../../public-packages/ui/src/theme/variables/preferences.ts).
 
 ### Effects and motion variables
 
@@ -418,31 +553,197 @@ function useQuickGlow() {
 | Between sections | Place [Marquee](http://localhost:6006/?path=/story/ui-effects-marquee--default) from `@mystudio/ui/marquee` between two section frames. Use `plain` for inherited styling, `tinted` for a subtle break or `ribbon` for a brand band. Choose `direction`, `duration` in seconds and `fadeEdges`. Keep the pause control and use children without IDs because the loop repeats them. |
 | A saved preference | [Lists](../../public-packages/ui/src/theme/variables/options.ts), editor in `@mystudio/ui/appearance` |
 
+For `data-effect-border="shimmer"`, use a positioned surface. Set `--motion-border-outset` to the border width to align the shimmer with the outside edge.
+
+<!-- mystudio:theme-reference.md:begin id=animations -->
+
+These values appear in CSS selectors. Check the component API before passing a value as a prop.
+
 | Recipe attribute | Values |
 | --- | --- |
-| `data-material` | glass, frosted, translucent, metallic, iridescent, floating |
-| `data-border-effect` | gradient, beam, shine, luminous |
-| `data-effect-border` | shimmer, on a positioned surface. Set `--motion-border-outset` to its border width to align the shimmer with the outside edge. |
-| `data-elevation` | ambient, directional, inset, glow |
-| `data-lighting` | ambient, directional, accent, edge |
-| `data-fill` | gradient |
-| `data-mask` | fade-right, fade-bottom, feathered, clip, diagonal, radial-reveal |
-| `data-background-effect` | aurora, mesh, orbs, grid, spotlight, waves, grain, milky-way, platform, login-orbit, eclipse, folded-light, portfolio-halo |
-| `data-background-image` | topo, constellation, triangles, circuit, rings, blobs |
-| `data-text-effect` | gradient, word-in |
-| `data-hover` | lift |
-| `data-pointer` | magnetic, tilt |
+| `data-material` | `floating`, `frosted`, `glass`, `iridescent`, `metallic`, `translucent` |
+| `data-border-effect` | `beam`, `gradient`, `luminous`, `shine` |
+| `data-effect-border` | `shimmer` |
+| `data-elevation` | `ambient`, `directional`, `glow`, `inset` |
+| `data-lighting` | `accent`, `ambient`, `directional`, `edge` |
+| `data-fill` | `gradient` |
+| `data-mask` | `clip`, `diagonal`, `fade-bottom`, `fade-right`, `feathered`, `radial-reveal` |
+| `data-background-effect` | `aurora`, `eclipse`, `folded-light`, `grain`, `grid`, `home-orbit`, `login-orbit`, `mesh`, `milky-way`, `orbit`, `orbs`, `platform`, `portfolio-halo`, `spotlight`, `waves` |
+| `data-background-image` | `blobs`, `circuit`, `constellation`, `rings`, `topo`, `triangles` |
+| `data-background-animation` | `spin` |
+| `data-text-effect` | `glint`, `gradient`, `word-in` |
+| `data-hover` | `lift` |
+| `data-hover-effect` | `glow`, `glow-and-tilt`, `tilt` |
+| `data-interaction` | `lift` |
+| `data-pointer` | `magnetic`, `tilt` |
+| `data-reveal` | `rise`, `sweep` |
+| `data-transition-effect` | `crossfade`, `morph` |
+| `data-sheen` | `foil`, `glare` |
 
-The tables below list each preset. Swap the leading `data-` for `--` to get the CSS variable. Durations take `ms` or `s`; unitless numbers stay unitless.
+#### Shared animations
+
+| Keyframes | Animation steps |
+| --- | --- |
+| `background-bounce` | `16.667%, 50%, 83.333% { translate: 0 calc(-24px * var(--effect-distance-multiplier)) }` `33.333%, 66.667% { translate: 0 0 }` |
+| `background-effect-wash-in` | `from { opacity: 0.3; scale: 1.09; translate: 2% -4% }` `to { opacity: 1; scale: 1; translate: 0 0 }` |
+| `background-glow` | `0%, 100% { opacity: var(--artwork-pulse-opacity) }` `50% { opacity: 1; scale: 1.04 }` |
+| `background-image-breathe` | `from { opacity: 0.6; transform: scale(0.92) }` `to { opacity: 1; transform: scale(1.06) }` |
+| `background-image-circuit` | `to { -webkit-mask-position: 240px 240px; mask-position: 240px 240px }` |
+| `background-image-morph` | `from { -webkit-mask-size: 80% 80%; mask-size: 80% 80% }` `to { -webkit-mask-size: 115% 115%; mask-size: 115% 115% }` |
+| `background-image-spin` | `to { transform: rotate(360deg) }` |
+| `background-image-topo` | `to { -webkit-mask-position: 400px 0; mask-position: 400px 0 }` |
+| `background-image-twinkle` | `from { opacity: 0.35 }` `to { opacity: 1 }` |
+| `background-ping` | `0%, 50%, 100% { opacity: 1; scale: 1 }` `48.333%, 98.333% { opacity: 0; scale: 1.2; animation-timing-function: step-end }` |
+| `background-wiggle` | `4.667%, 14% { rotate: 1.5deg }` `9.333%, 18.667% { rotate: -1.5deg }` `23.333%, 100% { rotate: 0deg }` |
+| `effect-border-beam` | `to { --effect-beam-angle: 360deg }` |
+| `effect-border-shine-again` | `to { background-position: 0 0 }` |
+| `effect-border-shine` | `to { background-position: 0 0 }` |
+| `effect-marquee` | `to { translate: -50% 0 }` |
+| `effect-sweep` | `from { opacity: 0; filter: blur(calc(var(--recipe-distance) / 3)); mask-image: linear-gradient(90deg, black 40%, transparent 60%); mask-repeat: no-repeat; mask-position: 100% 0; mask-size: 250% 100% }` `to { filter: blur(0); mask-image: linear-gradient(90deg, black 40%, transparent 60%); mask-repeat: no-repeat; mask-position: 0 0; mask-size: 250% 100% }` |
+| `effect-text-glint` | `from { background-position: 100% 0 }` `45%, to { background-position: 0 0 }` |
+| `effect-text-gradient` | `to { background-position: 200% 0 }` |
+| `effect-word-in` | `from { opacity: 0; translate: 0 calc(var(--effect-motion-translate) * 2 * var(--effect-distance-multiplier)) }` |
+| `hero-orbit-spin` | `to { rotate: 360deg }` |
+| `motion-anchored-in` | `from { opacity: 0; scale: 0.95; translate: var(--motion-anchor-x) var(--motion-anchor-y) }` |
+| `motion-anchored-out` | `to { opacity: 0; scale: 0.95; translate: var(--motion-anchor-x) var(--motion-anchor-y) }` |
+| `motion-border-shimmer` | `to { --motion-border-angle: 360deg }` |
+| `motion-bounce` | `50% { translate: 0 -25% }` |
+| `motion-button-progress` | `from { translate: -75% 0 }` `to { translate: 75% 0 }` |
+| `motion-card-float` | `75% { translate: 0 calc(var(--artwork-float-distance) * var(--effect-distance-multiplier)) }` |
+| `motion-card-pulse` | `75% { opacity: var(--artwork-pulse-opacity) }` |
+| `motion-chart-reveal` | `from { transform: scaleY(0) }` `to { transform: scaleY(1) }` |
+| `motion-expand` | `from { grid-template-rows: 0fr }` `to { grid-template-rows: 1fr }` |
+| `motion-fade` | `from { opacity: 0 }` |
+| `motion-float` | `50% { translate: 0 var(--motion-float-distance, -5px) }` |
+| `motion-glow` | `50% { box-shadow: 0 0 22px color-mix(in srgb, var(--primary) 25%, transparent) }` |
+| `motion-modal-panel-in` | `from { opacity: 0; scale: 0.95 }` |
+| `motion-modal-panel-out` | `to { opacity: 0; scale: 0.95 }` |
+| `motion-modal-scrim-in` | `from { opacity: 0 }` |
+| `motion-modal-scrim-out` | `to { opacity: 0 }` |
+| `motion-ping` | `75%, to { opacity: 0; scale: 2 }` |
+| `motion-progress-stripes` | `to { background-position: -15px 0 }` |
+| `motion-pulse` | `50% { opacity: var(--motion-pulse-opacity, 0.5) }` |
+| `motion-reveal` | `from { opacity: 0; translate: 0 0.5rem }` |
+| `motion-shimmer` | `to { translate: 100% 0 }` |
+| `motion-shine` | `from { background-position: 100% 0; opacity: 1 }` `to { background-position: 0 0; opacity: 1 }` |
+| `motion-slide` | `from { opacity: 0; translate: var(--motion-x, 0) var(--motion-y, 1rem) }` |
+| `motion-spin` | `to { rotate: 360deg }` |
+| `motion-tool-wave` | `50% { transform: translateY(-4px) scale(1.1) }` |
+| `motion-wash-in` | `from { opacity: 0.3; scale: 1.09; translate: 2% -4% }` |
+| `motion-wiggle` | `25% { rotate: -6deg }` `75% { rotate: 6deg }` |
+
+#### Playback and interaction states
+
+Read nested selectors from left to right. Each `&` refers to its parent selector or utility.
+
+| Scope and trigger | CSS declarations |
+| --- | --- |
+| `@media (prefers-reduced-motion: no-preference) :is( [data-background-effect="aurora"], [data-background-effect="home-orbit"], [data-background-effect="mesh"], [data-background-effect="orbs"], [data-background-effect="spotlight"] )::before` | `animation: background-effect-wash-in calc( var(--background-effect-wash-duration) * var(--effect-duration-multiplier) * var(--motion-decor, 1) ) var(--ease-out-expo) both` |
+| `@media (prefers-reduced-motion: no-preference) [data-background-image="topo"]::before` | `animation: background-image-topo var(--recipe-image-duration) linear infinite` |
+| `@media (prefers-reduced-motion: no-preference) [data-background-image="constellation"]::before` | `animation: background-image-twinkle var(--recipe-image-duration) ease-in-out infinite alternate` |
+| `@media (prefers-reduced-motion: no-preference) [data-background-image="triangles"]::before` | `animation: background-image-spin var(--recipe-image-duration) linear infinite` |
+| `@media (prefers-reduced-motion: no-preference) [data-background-image="circuit"]::before` | `animation: background-image-circuit var(--recipe-image-duration) linear infinite` |
+| `@media (prefers-reduced-motion: no-preference) [data-background-image="rings"]::before` | `animation: background-image-breathe var(--recipe-image-duration) ease-in-out infinite alternate` |
+| `@media (prefers-reduced-motion: no-preference) [data-background-image="blobs"]::before` | `animation: background-image-morph var(--recipe-image-duration) ease-in-out infinite alternate` |
+| `[data-effect-allow-continuous="0"] [data-background-image]::before, [data-effect-allow-continuous="0"][data-background-image]::before` | `animation: none` |
+| `@media (prefers-reduced-motion: no-preference) [data-border-effect="beam"]::before` | `animation: effect-border-beam calc(var(--effect-beam-duration) * var(--recipe-loop)) linear infinite` |
+| `@media (prefers-reduced-motion: no-preference) [data-border-effect="luminous"]::before` | `animation: effect-border-beam calc(3.2s * var(--recipe-loop)) linear infinite` |
+| `@media (prefers-reduced-motion: no-preference) [data-border-effect="shine"]::before` | `animation: effect-border-shine calc(var(--effect-shine-duration) * var(--effect-duration-multiplier)) var(--effect-shine-easing) both` |
+| `@media (prefers-reduced-motion: no-preference) [data-border-effect="shine"]:is(:hover, :focus-within)::before, :is(:hover, :focus-within) > [data-border-effect="shine"]:not([data-slot="button"], .navigation-menu-item)::before` | `animation-name: effect-border-shine-again` |
+| `:is([data-transition="none"], [data-animation="none"]) [data-border-effect]::before` | `animation: none` |
+| `[data-hover="lift"]:is(:hover, :focus-visible)` | `scale: calc(1 + var(--recipe-scale)); translate: 0 calc(var(--recipe-translate) * -1 * var(--effect-allow-motion))` |
+| `[data-hover="lift"]:active` | `scale: calc(1 - var(--recipe-scale))` |
+| `[data-pointer="magnetic"]` | `translate: calc(var(--pointer-x, 0) * var(--effect-motion-translate) * var(--recipe-pointer)) calc(var(--pointer-y, 0) * var(--effect-motion-translate) * var(--recipe-pointer))` |
+| `[data-reveal="sweep"]` | `animation: effect-sweep var(--recipe-duration) var(--effect-motion-easing) var(--recipe-delay) backwards` |
+| `[data-reveal="sweep"][data-seen="false"]` | `animation: none` |
+| `[data-text-effect="word-in"]` | `animation: effect-word-in var(--recipe-duration) var(--effect-motion-easing) both; animation-delay: var(--recipe-delay)` |
+| `[data-text-effect="gradient"]` | `animation: effect-text-gradient calc(var(--text-gradient-duration) * var(--recipe-loop)) linear infinite` |
+| `[data-text-effect="glint"]` | `animation: effect-text-glint calc(var(--text-gradient-duration) * var(--recipe-loop)) ease-in-out infinite` |
+| `[data-marquee]` | `animation: effect-marquee calc(var(--marquee-duration) * var(--recipe-loop)) linear infinite` |
+| `[data-marquee][data-paused="true"]` | `animation-play-state: paused` |
+| `@media (prefers-reduced-motion: reduce) :is([data-text-effect="gradient"], [data-text-effect="glint"], [data-marquee])` | `animation: none` |
+| `:is([data-transition="none"], [data-animation="none"]) :is([data-text-effect="gradient"], [data-text-effect="glint"]), [data-animation="none"] :is([data-marquee], [data-reveal="sweep"])` | `animation: none` |
+| `:root, [data-transition]:not([data-transition="none"])` | `--motion-scale: 1` |
+| `[data-transition="none"]` | `--motion-scale: 0` |
+| `:root, [data-animation]:not([data-animation="none"])` | `--motion-decor: 1; --motion-loading: 1` |
+| `[data-animation="none"]` | `--motion-loading: 0` |
+| `[data-animation="none"], :disabled, [aria-disabled="true"]` | `--motion-decor: 0` |
+| `@media (prefers-reduced-motion: reduce) *, ::before, ::after` | `--motion-scale: 0 !important; --motion-decor: 0 !important` |
+| `:root` | `--motion-loop: 1` |
+| `[data-effect-allow-continuous="0"]` | `--motion-loop: 0` |
+| `@utility motion-fade` | `animation: motion-fade calc(var(--motion-fade-duration, var(--transition-fast)) * var(--motion-scale, 1)) var(--ease-in-out) both` |
+| `@utility motion-reveal` | `animation: motion-reveal calc(var(--motion-reveal-duration, var(--transition-smooth)) * var(--motion-scale, 1)) var(--ease-in-out) both` |
+| `@utility motion-wash-in` | `animation: motion-wash-in calc(1.35s * var(--motion-scale, 1)) var(--ease-out-expo) both` |
+| `@utility motion-modal-panel` | `animation: calc(var(--transition-base) * var(--motion-scale, 1)) var(--ease-in-out) both; animation-name: motion-modal-panel-in` |
+| `@utility motion-modal-panel &[data-state="closed"]` | `animation-name: motion-modal-panel-out` |
+| `@utility motion-modal-panel @media (prefers-reduced-motion: reduce)` | `animation: none` |
+| `@utility motion-modal-panel @media (prefers-reduced-motion: reduce) &[data-state="closed"]` | `animation: none` |
+| `@utility motion-modal-scrim` | `animation: calc(var(--transition-base) * var(--motion-scale, 1)) var(--ease-in-out) both; animation-name: motion-modal-scrim-in` |
+| `@utility motion-modal-scrim &[data-state="closed"]` | `animation-name: motion-modal-scrim-out` |
+| `@utility motion-modal-scrim @media (prefers-reduced-motion: reduce)` | `animation: none` |
+| `@utility motion-modal-scrim @media (prefers-reduced-motion: reduce) &[data-state="closed"]` | `animation: none` |
+| `@utility motion-anchored` | `animation: calc(var(--transition-fast) * var(--motion-scale, 1)) var(--ease-in-out) both; animation-name: motion-anchored-in` |
+| `@utility motion-anchored &[data-state="closed"]` | `animation-name: motion-anchored-out` |
+| `@utility motion-anchored @media (prefers-reduced-motion: reduce)` | `animation: none` |
+| `@utility motion-anchored @media (prefers-reduced-motion: reduce) &[data-state="closed"]` | `animation: none` |
+| `@utility motion-lightbox-exit` | `animation: motion-fade calc(var(--transition-fast) * var(--motion-scale, 1)) var(--ease-in-out) reverse both` |
+| `@utility motion-drawer` | `animation-duration: calc(var(--transition-slow) * var(--motion-scale, 1)) !important` |
+| `@utility motion-slide` | `animation: motion-slide calc(var(--transition-medium) * var(--motion-scale, 1)) var(--ease-in-out) both` |
+| `@utility motion-expand` | `animation: motion-expand calc(var(--transition-medium) * var(--motion-scale, 1)) var(--ease-in-out) both` |
+| `@utility motion-border-shimmer &::before` | `animation: motion-border-shimmer calc( 12s * var(--motion-decor, 1) * var(--motion-loop, 1) * var(--effect-duration-multiplier, 1) ) linear infinite` |
+| `@utility motion-stagger & > *` | `animation: motion-reveal calc(var(--motion-stagger-duration, var(--transition-slow)) * var(--motion-scale, 1)) var(--ease-in-out) both; animation-delay: calc( var(--motion-index, 0) * var(--motion-stagger-step, 40ms) * var(--motion-scale, 1) )` |
+| `@utility motion-chart-reveal & > *` | `animation: motion-chart-reveal calc(var(--transition-smooth) * var(--motion-scale, 1)) var(--ease-in-out) both; animation-delay: calc(var(--motion-index, 0) * 40ms * var(--motion-scale, 1))` |
+| `@utility motion-press &:active:not(:disabled, [aria-disabled="true"])` | `scale: calc(1 - 0.03 * var(--motion-scale, 1))` |
+| `@utility motion-lift &:focus-visible:not(:active)` | `translate: 0 calc(-2px * var(--motion-scale, 1))` |
+| `@utility motion-lift @media (hover: hover) &:hover:not(:active, :disabled, [aria-disabled="true"])` | `translate: 0 calc(-2px * var(--motion-scale, 1))` |
+| `@utility motion-shimmer &::after` | `animation: motion-shimmer calc(1.1s * var(--motion-decor, 1)) var(--ease-in-out)` |
+| `@utility motion-shine &:has(:focus-visible)::after` | `animation: motion-shine calc(800ms * var(--motion-decor, 1)) linear` |
+| `@utility motion-shine @media (hover: hover) &:hover::after` | `animation: motion-shine calc(800ms * var(--motion-decor, 1)) linear` |
+| `@utility motion-float` | `animation: motion-float calc(3s * var(--motion-decor, 1) * var(--motion-loop, 1) * var(--effect-duration-multiplier, 1)) ease-in-out infinite` |
+| `@utility motion-pulse` | `animation: motion-pulse calc( var(--motion-pulse-duration, 2s) * var(--motion-decor, 1) * var(--motion-loop, 1) * var(--effect-duration-multiplier, 1) ) ease-in-out infinite` |
+| `@utility motion-card-float` | `animation: motion-card-float calc( var(--surface-loop-duration) * var(--motion-decor, 1) * var(--motion-loop, 1) * var(--effect-duration-multiplier, 1) ) var(--ease-in-out) infinite` |
+| `@utility motion-tool-wave` | `animation: motion-tool-wave calc( 800ms * var(--motion-decor, 1) * var(--motion-loop, 1) * var(--effect-duration-multiplier, 1) ) ease-in-out infinite` |
+| `@utility motion-tool-wave @media (prefers-reduced-motion: reduce)` | `animation: none` |
+| `@utility motion-card-pulse` | `animation: motion-card-pulse calc( var(--surface-loop-duration) * var(--motion-decor, 1) * var(--motion-loop, 1) * var(--effect-duration-multiplier, 1) ) var(--ease-in-out) infinite` |
+| `@utility motion-button-progress` | `animation: motion-button-progress calc(850ms * var(--motion-loading, 1)) ease-in-out infinite alternate` |
+| `@utility motion-button-progress @media (prefers-reduced-motion: reduce)` | `animation: none` |
+| `@utility motion-progress-stripes` | `animation: motion-progress-stripes calc( 1.2s * var(--motion-decor, 1) * var(--motion-loop, 1) * var(--effect-duration-multiplier, 1) ) linear infinite` |
+| `@utility motion-glow` | `animation: motion-glow calc(3s * var(--motion-decor, 1) * var(--motion-loop, 1) * var(--effect-duration-multiplier, 1)) ease-in-out infinite` |
+| `@utility motion-spin` | `animation: motion-spin calc( var(--motion-spin-duration, 1s) * var(--motion-decor, 1) * var(--motion-loop, 1) * var(--effect-duration-multiplier, 1) ) linear infinite` |
+| `@utility motion-bounce` | `animation: motion-bounce calc(1s * var(--motion-decor, 1) * var(--motion-loop, 1) * var(--effect-duration-multiplier, 1)) ease-in-out infinite` |
+| `@utility motion-ping` | `animation: motion-ping calc(1s * var(--motion-decor, 1) * var(--motion-loop, 1) * var(--effect-duration-multiplier, 1)) cubic-bezier(0, 0, 0.2, 1) infinite` |
+| `@utility motion-wiggle` | `animation: motion-wiggle calc(1s * var(--motion-decor, 1) * var(--motion-loop, 1) * var(--effect-duration-multiplier, 1)) ease-in-out infinite` |
+| `.background-artwork` | `animation-duration: calc( var(--artwork-duration) * var(--motion-decor, 1) * var(--effect-duration-multiplier) * var(--artwork-enabled) )` |
+| `[data-effect-allow-continuous="0"] .background-artwork` | `animation: none` |
+| `.background-bounce, .background-glow, .background-ping, .background-wiggle` | `animation-timing-function: ease-in-out; animation-iteration-count: infinite` |
+| `.background-bounce` | `animation-name: background-bounce` |
+| `.background-glow` | `animation-name: background-glow` |
+| `.background-ping` | `animation-name: background-ping` |
+| `.background-wiggle` | `animation-name: background-wiggle` |
+| `.hero-orbit-ring` | `animation: hero-orbit-spin calc( var(--orbit-duration) * var(--motion-decor, 1) * var(--effect-duration-multiplier, 1) * var(--artwork-enabled) ) linear infinite` |
+| `.hero-orbit-ring-inner` | `animation-direction: reverse` |
+| `[data-effect-allow-continuous="0"] .hero-orbit-ring` | `animation: none` |
+| `@media (prefers-reduced-motion: reduce) .hero-orbit-ring` | `animation: none` |
+| `@media (prefers-reduced-motion: no-preference) [data-slot="marquee"]:not( [data-animation="none"], [data-transition="none"], [data-effect-allow-motion="0"], [data-effect-allow-continuous="0"], [data-effect-duration-multiplier="0"], :is( [data-animation="none"], [data-transition="none"], [data-effect-allow-motion="0"], [data-effect-allow-continuous="0"], [data-effect-duration-multiplier="0"] ) * ) &[data-direction="right"] [data-marquee]` | `animation-direction: reverse` |
+| `[data-slot="marquee-viewport"]:has(:focus-visible) [data-marquee]` | `animation: none` |
+| `@media (hover: hover) [data-slot="marquee-viewport"]:is(:hover, :focus-within) [data-marquee]` | `animation-play-state: paused` |
+
+<!-- mystudio:theme-reference.md:end id=animations -->
+
+#### Effect intensity presets
+
+Swap the leading `data-` for `--` to get the CSS variable. Durations take `ms` or `s`. Unitless numbers stay unitless.
+
+<!-- mystudio:theme-reference.md:begin id=presets -->
 
 #### Glow
 
 | Attribute | None | Subtle | Balanced | Expressive |
 | --- | --- | --- | --- | --- |
-| `data-effect-glow-color` | `var(--primary)` | `var(--primary)` | `var(--primary)` | `var(--primary)` |
 | `data-effect-glow-opacity` | `0%` | `15%` | `40%` | `75%` |
 | `data-effect-glow-blur` | `0px` | `8px` | `20px` | `38px` |
 | `data-effect-glow-spread` | `0px` | `0px` | `0px` | `2px` |
+| `data-effect-glow-color` | `var(--primary)` | `var(--primary)` | `var(--primary)` | `var(--primary)` |
 
 #### Ambient shadow
 
@@ -470,7 +771,6 @@ The color is `--foreground` mixed with transparent at the shadow opacity.
 
 | Attribute                      | None     | Subtle   | Balanced | Expressive |
 | ------------------------------ | -------- | -------- | -------- | ---------- |
-| `data-effect-gradient-angle`   | `135deg` | `135deg` | `135deg` | `135deg`   |
 | `data-effect-gradient-opacity` | `0%`     | `55%`    | `100%`   | `100%`     |
 | `data-effect-border-width`     | `0px`    | `1px`    | `2px`    | `3px`      |
 | `data-effect-beam-width`       | `0px`    | `2px`    | `3px`    | `3px`      |
@@ -479,6 +779,7 @@ The color is `--foreground` mixed with transparent at the shadow opacity.
 | `data-effect-pattern-size`     | `24px`   | `16px`   | `24px`   | `32px`     |
 | `data-effect-pattern-gap`      | `22px`   | `32px`   | `22px`   | `16px`     |
 | `data-effect-pattern-opacity`  | `0%`     | `15%`    | `32%`    | `50%`      |
+| `data-effect-gradient-angle`   | `135deg` | `135deg` | `135deg` | `135deg`   |
 | `data-effect-mask-size`        | `100%`   | `85%`    | `65%`    | `55%`      |
 | `data-effect-mask-position`    | `50%`    | `50%`    | `50%`    | `50%`      |
 | `data-effect-mask-feather`     | `0%`     | `20%`    | `35%`    | `55%`      |
@@ -487,15 +788,15 @@ The color is `--foreground` mixed with transparent at the shadow opacity.
 
 | Attribute | None | Subtle | Balanced | Expressive |
 | --- | --- | --- | --- | --- |
-| `data-effect-motion-duration` | `0ms` | `150ms` | `300ms` | `500ms` |
-| `data-effect-motion-easing` | `linear` | `cubic-bezier(0.4, 0, 0.2, 1)` | `cubic-bezier(0.4, 0, 0.2, 1)` | `cubic-bezier(0.34, 1.56, 0.64, 1)` |
+| `data-effect-motion-duration` | `0ms` | `var(--transition-fast)` | `var(--transition-medium)` | `var(--transition-slow)` |
+| `data-effect-motion-easing` | `linear` | `var(--ease-in-out)` | `var(--ease-in-out)` | `var(--easing-bouncy)` |
 | `data-effect-motion-delay` | `0ms` | `0ms` | `60ms` | `100ms` |
 | `data-effect-motion-stagger` | `0ms` | `40ms` | `80ms` | `120ms` |
 | `data-effect-motion-translate` | `0px` | `2px` | `6px` | `12px` |
 | `data-effect-motion-scale` | `1` | `1.01` | `1.03` | `1.06` |
 | `data-effect-motion-rotate` | `0deg` | `1deg` | `3deg` | `6deg` |
 | `data-effect-motion-tilt` | `0deg` | `3deg` | `8deg` | `12deg` |
-| `data-effect-motion-perspective` | `800px` | `800px` | `800px` | `800px` |
+| `data-effect-motion-perspective` | `var(--perspective, 800px)` | `var(--perspective, 800px)` | `var(--perspective, 800px)` | `var(--perspective, 800px)` |
 | `data-effect-parallax-speed` | `0` | `0.12` | `0.25` | `0.4` |
 | `data-effect-reveal-distance` | `0px` | `12px` | `24px` | `40px` |
 | `data-effect-spring-stiffness` | `180` | `220` | `180` | `140` |
@@ -517,20 +818,20 @@ Reduced motion, `data-transition="none"` or `data-animation="none"` stops motion
 
 #### Shared recipe values
 
-These come from the preset and have no saved setting.
+| CSS variable or attribute | None | Subtle | Balanced | Expressive |
+| --- | --- | --- | --- | --- |
+| `--effect-beam-duration` | `4s` | `6s` | `4s` | `3s` |
+| `--effect-beam-track-opacity` | `0%` | `10%` | `18%` | `24%` |
+| `--effect-beam-rest-angle` | `220deg` | `220deg` | `220deg` | `220deg` |
+| `--effect-shine-angle` | `105deg` | `105deg` | `105deg` | `105deg` |
+| `--effect-shine-strength` | `0%` | `36%` | `36%` | `36%` |
+| `--effect-shine-duration` | `1.1s` | `1.1s` | `1.1s` | `1.1s` |
+| `--effect-shine-easing` | `var(--ease-out-expo)` | `var(--ease-out-expo)` | `var(--ease-out-expo)` | `var(--ease-out-expo)` |
+| `--effect-iridescent-angle` | `120deg` | `120deg` | `120deg` | `120deg` |
+| `--effect-glass-color` | `var(--card)` | `var(--card)` | `var(--card)` | `var(--card)` |
+| `--effect-gradient-start` | `var(--primary)` | `var(--primary)` | `var(--primary)` | `var(--primary)` |
+| `--effect-gradient-end` | `var(--accent)` | `var(--accent)` | `var(--accent)` | `var(--accent)` |
+| `--effect-shine-color` | `var(--primary-foreground)` | `var(--primary-foreground)` | `var(--primary-foreground)` | `var(--primary-foreground)` |
+| `--effect-glass-border-color` | `var(--border)` | `var(--border)` | `var(--border)` | `var(--border)` |
 
-| CSS variable                  | None                        | Subtle | Balanced | Expressive |
-| ----------------------------- | --------------------------- | ------ | -------- | ---------- |
-| `--effect-glass-color`        | `var(--card)`               | same   | same     | same       |
-| `--effect-glass-border-color` | `var(--border)`             | same   | same     | same       |
-| `--effect-gradient-start`     | `var(--primary)`            | same   | same     | same       |
-| `--effect-gradient-end`       | `var(--accent)`             | same   | same     | same       |
-| `--effect-beam-duration`      | 4s                          | 6s     | 4s       | 3s         |
-| `--effect-beam-track-opacity` | 0%                          | 10%    | 18%      | 24%        |
-| `--effect-beam-rest-angle`    | 220deg                      | 220deg | 220deg   | 220deg     |
-| `--effect-shine-color`        | `var(--primary-foreground)` | same   | same     | same       |
-| `--effect-shine-angle`        | 105deg                      | 105deg | 105deg   | 105deg     |
-| `--effect-shine-strength`     | 0%                          | 36%    | 36%      | 36%        |
-| `--effect-shine-duration`     | 1.1s                        | 1.1s   | 1.1s     | 1.1s       |
-| `--effect-shine-easing`       | `var(--ease-out-expo)`      | same   | same     | same       |
-| `--effect-iridescent-angle`   | 120deg                      | 120deg | 120deg   | 120deg     |
+<!-- mystudio:theme-reference.md:end id=presets -->

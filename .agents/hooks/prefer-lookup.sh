@@ -15,7 +15,7 @@ if [ -n "$command" ]; then
   touch "$marker"
   jq -n '{hookSpecificOutput: {
     hookEventName: "PreToolUse",
-    additionalContext: "Wide search. To find a component, export, owner, guide or rule, use pnpm --silent lookup \"<2-3 keywords>\" --limit 2 --max-tokens 1000. For text that lookup does not index, search one package and cap the output with -l or head. Then read only the matching lines."
+    additionalContext: "Wide search. To find a component, export, owner, guide or rule, use pnpm --silent lookup --ai \"<2-3 keywords>\" --limit 2 --max-tokens 1000. For text that lookup does not index, search one package and cap the output with -l or head. Then read only the matching lines."
   }}'
   exit 0
 fi
@@ -35,5 +35,5 @@ esac
 jq -n '{hookSpecificOutput: {
   hookEventName: "PreToolUse",
   permissionDecision: "deny",
-  permissionDecisionReason: "This file is large. Search it with pnpm --silent lookup \"<2-3 keywords>\" --limit 2 --max-tokens 1000. If lookup fails or is not enough, Read it with offset and limit."
+  permissionDecisionReason: "This file is large. Search it with pnpm --silent lookup --ai \"<2-3 keywords>\" --limit 2 --max-tokens 1000. If lookup fails or is not enough, Read it with offset and limit."
 }}'

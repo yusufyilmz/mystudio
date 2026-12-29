@@ -6,8 +6,8 @@ import { describe, expect, it } from "vitest";
 
 import { project } from "../../agents/skills/fixture.ts";
 
-const lint = ["check-lint.ts", "--affected"];
-const docs = ["check-docs.ts", "lint", "--affected"];
+const lint = ["lint/cli.ts", "--affected"];
+const docs = ["docs/cli.ts", "lint", "--affected"];
 
 function fixture() {
   const f = project();
@@ -125,7 +125,7 @@ describe("checks for changed files", () => {
   }) => {
     const f = fixture();
     onTestFinished(f.cleanup);
-    const links = ["check-links.ts", "--no-external", "--affected"];
+    const links = ["links/cli.ts", "--no-external", "--affected"];
     expect(f.run(links)).toMatchObject({
       output: expect.stringContaining("No guides"),
       status: 0,

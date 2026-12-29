@@ -22,7 +22,7 @@ Use `Button` from `@mystudio/ui/button`. The [button styles](http://localhost:60
 
 Square [icon buttons](#icon-button) default to `ghost`. Use `<Button unstyled>` for a custom layout. Primary buttons have Signature shading. Outline buttons use a tinted border and a frosted background. On hover, primary changes shade and gains a soft shadow, secondary picks up the primary color, and outline gains a tinted fill and stronger border. Buttons and links share `effect`, `hoverEffect` and `borderEffect`, which default to `none`. Use `effect="aurora"` for a multicolored fill. Combine it with `borderEffect="luminous"` for a glowing edge.
 
-Use [`Button variant="glass"`](http://localhost:6006/?path=/story/ui-actions-button--glass) and [`Card type="glass"`](http://localhost:6006/?path=/story/ui-cards-card--glass) over artwork. Both blur and saturate the backdrop and catch light along the rim. Chromium fits the lens to the element’s size and corner radius. The balanced theme uses 0.5 refraction, 1px blur and 1.6 saturation. Other browsers use the theme’s regular glass blur with the same saturation. Check text contrast over the actual image in both modes. Buttons and interactive cards strengthen their tint on hover and keyboard focus. Reduced transparency uses a solid surface.
+Use [`Card type="glass"`](http://localhost:6006/?path=/story/ui-cards-card--glass) for a flat tint and blur. Use [`Button variant="glass"`](http://localhost:6006/?path=/story/ui-actions-button--glass) and [`Card type="liquid-glass"`](http://localhost:6006/?path=/story/ui-cards-card--liquid-glass) over artwork. Both blur and saturate the backdrop and catch light along the rim. Chromium fits the lens to the element’s size and corner radius. The balanced theme uses 0.5 refraction, 1px blur and 1.6 saturation. Other browsers use the theme’s regular glass blur with the same saturation. Check text contrast over the actual image in both modes. Buttons and interactive cards strengthen their tint on hover and keyboard focus. Reduced transparency uses a solid surface.
 
 [Button borders](http://localhost:6006/?path=/story/ui-actions-button--border-effect) and [Background borders](http://localhost:6006/?path=/story/ui-layout-background--border-effect) share the same styles. Gradient is static. Beam travels around the edge. Shine sweeps once and replays on hover or focus. Luminous rotates two highlights around a glowing rim. Reduced motion keeps the edges still.
 
@@ -98,15 +98,16 @@ Use [`<Card loading />`](http://localhost:6006/?path=/story/ui-cards-card--loadi
 
 [Card](http://localhost:6006/?path=/story/ui-cards-card--all-props) and [Background](http://localhost:6006/?path=/story/ui-layout-background--all-props) share `BackgroundOptions`. Omit `pattern` for a plain surface. Set `fill` for the base colour and `surface` for a finish such as glass. Card draws only the layers you choose on the card or through its composition. Use `animation` for the artwork and `motion` for the whole card.
 
-| `type`     | Surface                             | Shadow      |
-| ---------- | ----------------------------------- | ----------- |
-| `default`  | Card fill and 75% border            | `shadow-md` |
-| `elevated` | Solid lead panel                    | `shadow-lg` |
-| `glass`    | Blur, saturation and a lit rim      | `shadow-lg` |
-| `gradient` | Primary through card to accent      | `shadow-md` |
-| `subtle`   | Muted fill with a softer border     | `shadow-md` |
-| `ghost`    | Transparent fill and border         | None        |
-| `outline`  | Transparent fill and visible border | `shadow-md` |
+| `type`         | Surface                              | Shadow      |
+| -------------- | ------------------------------------ | ----------- |
+| `default`      | Card fill and 75% border             | `shadow-md` |
+| `elevated`     | Solid lead panel                     | `shadow-lg` |
+| `glass`        | Flat tint and background blur        | `shadow-lg` |
+| `liquid-glass` | Refraction, saturation and a lit rim | `shadow-lg` |
+| `gradient`     | Primary through card to accent       | `shadow-md` |
+| `subtle`       | Muted fill with a softer border      | `shadow-md` |
+| `ghost`        | Transparent fill and border          | None        |
+| `outline`      | Transparent fill and visible border  | `shadow-md` |
 
 `interaction` defaults to `static`, which adds no movement. Opt in to `lift` for actionable cards. It applies the theme's lift recipe on hover or keyboard focus, strengthens the border on fine-pointer hover and uses `shadow-lg` on hover or keyboard focus. `appearance` can override the fill and border. The `none` appearance removes the shadow. Compare the default and elevated cards in [Type](http://localhost:6006/?path=/story/ui-cards-card--type) in both themes.
 

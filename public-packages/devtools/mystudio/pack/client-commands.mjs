@@ -15,6 +15,7 @@ export async function checkClientCommands(t, dir) {
     // Exclude the checkout but retain package managers installed by the CI runner.
     const checkout = resolve(import.meta.dirname, "../../../..") + sep;
     const env = {
+      FIGMA_ACCESS_TOKEN: "",
       HOME: dir,
       npm_config_userconfig: join(root, ".npmrc"),
       PATH: [
@@ -53,10 +54,11 @@ export async function checkClientCommands(t, dir) {
     }
     const checkHelp = cli("check", "--help");
     client.assert.match(checkHelp, /^Usage: devtools check \[command\] \[options\]/);
-    const checks = checkHelp
+    const [, checkList] = checkHelp.split("\nCommands:\n");
+    client.assert.ok(checkList, "Missing check commands");
+    const checks = checkList
       .trimEnd()
       .split("\n")
-      .slice(3)
       .map((row) => {
         const match = /^ {2}([a-z0-9-]+) +\S/.exec(row);
         client.assert.ok(match, `Missing check name or description: ${row}`);
@@ -170,6 +172,94 @@ export async function checkClientCommands(t, dir) {
     }
     const diff = cli("figma", "diff", "--from", "1.json", "--to", "2.json", "--json");
     client.assert.equal(JSON.parse(diff).changes[0].code.export, "SampleWidget");
+
+    mkdirSync(join(root, "node_modules/.bin"), { recursive: true });
+    const figmaBin = join(root, "node_modules/.bin/figma");
+    writeFileSync(figmaBin, '#!/bin/sh\nprintf "%s\\n" "$@"\n', { mode: 0o755 });
+    const passed = JSON.parse(cli("--json", "figma", "parse", "--", "--format", "other"));
+    client.assert.deepEqual(passed.output.slice(-2), ["--format", "other"]);
+
+    const coverage = Object.fromEntries(
+      ["nodes", "usage", "variables", "styles", "text"].map((key) => [key, { status: "complete" }]),
+    );
+    const fixture = {
+      coverage,
+      fileKey: "SampleFigma",
+      nodes: [
+        { id: "1:1", name: "Library", parentId: null, type: "CANVAS" },
+        {
+          bounds: { height: 900, width: 900, x: 0, y: 0 },
+          id: "1:2",
+          name: "Example",
+          parentId: "1:1",
+          type: "FRAME",
+        },
+        {
+          bounds: { height: 40, width: 100, x: 100, y: 200 },
+          id: "1:3",
+          name: "Greeting",
+          parentId: "1:2",
+          text: "Hello",
+          type: "TEXT",
+        },
+        {
+          bounds: { height: 100, width: 200, x: 950, y: 0 },
+          id: "1:4",
+          name: "Old card",
+          parentId: "1:1",
+          published: false,
+          type: "COMPONENT",
+        },
+      ],
+      resources: { styles: {}, variables: {} },
+      revision: "100",
+      roots: ["1:1"],
+      schemaVersion: 1,
+      scope: "file",
+      source: "fixture",
+    };
+    write("src/design.json", JSON.stringify(fixture));
+    const figmaReport = (command, ...args) => JSON.parse(cli("--json", "figma", command, ...args));
+    const offline = (command, ...args) =>
+      figmaReport(command, "--snapshot", "design.json", ...args);
+    const figmaHelp = cli("figma", "--help");
+    for (const verb of [
+      "doctor",
+      "snapshot",
+      "inspect",
+      "tsx",
+      "audit",
+      "tokens",
+      "clean",
+      "layout",
+      "compact",
+      "squash",
+      "organize",
+      "validate",
+    ]) {
+      client.assert.match(figmaHelp, new RegExp(`^  ${verb}\\s`, "m"));
+      client.assert.match(cli("figma", verb, "--help"), /^Usage:/, verb);
+    }
+    client.assert.equal(figmaReport("doctor").summary.catalog, "available");
+    client.assert.equal(offline("inspect", "--node", "1:2").command, "inspect");
+    offline(
+      "tsx",
+      "--node",
+      "1:2",
+      "--name",
+      "SampleView",
+      "--explain",
+      "--output",
+      "SampleView.tsx",
+    );
+    client.assert.match(read("src/SampleView.tsx"), /SampleView/);
+    client.assert.equal(offline("audit", "--scope", "file").command, "audit");
+    client.assert.equal(offline("clean", "--scope", "file", "--unused").command, "clean");
+    for (const command of ["compact", "squash"]) {
+      offline(command, "--node", "1:2", "--output", `${command}.json`);
+    }
+    client.assert.equal(read("src/compact.json"), read("src/squash.json"));
+    client.assert.equal(offline("validate", "--plan", "compact.json").summary.valid, true);
 
     mkdirSync(join(root, ".config/ui-effects"), { recursive: true });
     write(".config/ui-effects/component-baseline.json", "{}");

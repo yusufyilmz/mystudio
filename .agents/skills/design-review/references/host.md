@@ -22,8 +22,8 @@ For DTCG comparisons use **Report** mode, even during a review. Follow the [shar
 
 ## Tools and sources
 
-- Bounded extractor: [run a category check](../../../../public-packages/devtools/mystudio/design-library/design-library.md#run-a-category-check). Variable lookup: [look up one variable or frame](../../../../public-packages/devtools/mystudio/design-library/design-library.md#look-up-one-variable-or-frame).
-- Duplicate check: `node public-packages/devtools/mystudio/design-library/audit-duplicate-components.cjs` prints a read-only Figma script.
+- For missing CLI coverage, use the bounded extractor to [run a category check](../../../../public-packages/devtools/mystudio/design-library/design-library.md#run-a-category-check). Variable lookup: [look up one variable or frame](../../../../public-packages/devtools/mystudio/design-library/design-library.md#look-up-one-variable-or-frame).
+- If `figma audit` is unavailable, `node public-packages/devtools/mystudio/design-library/audit-duplicate-components.cjs` prints a read-only Figma script.
 - Trace the runtime cascade from [tokens/index.css](../../../../public-packages/ui/src/styles/tokens/index.css).
 - Sections: the [section plan](../../../../docs/plans/2026-12-12-ui-sections.md), [section contract](../../../../packages/pageforge/docs/section-contract.md) and [repo-sections](../../repo-sections/SKILL.md). Test long Turkish text on the narrow specimen.
 - Shared interface themes are Winter and Royal Indigo. Royal Indigo uses its own focus ring and primary color.

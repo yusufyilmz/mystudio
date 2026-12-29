@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn } from "storybook/test";
 
-import { StoryGallery } from "../../__mocks__/StoryGallery";
+import { SectionStoryGallery } from "../../__mocks__/SectionStoryGallery";
 import { MealSection } from "./MealSection";
 
 const meta = {
@@ -50,7 +50,7 @@ const meta = {
 } satisfies Meta<typeof MealSection>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const Checklist: Story = {
+const Checklist: Story = {
   play: async ({ canvas, userEvent, args }) => {
     const milk = canvas.getByRole("checkbox", { name: "Oat milk" });
     milk.focus();
@@ -62,7 +62,7 @@ export const Checklist: Story = {
     await expect(canvas.getByText("Breakfast logged for today.")).toBeVisible();
   },
 };
-export const Logged: Story = {
+const Logged: Story = {
   args: { logged: true },
   decorators: [
     (Story) => (
@@ -82,13 +82,17 @@ export const Logged: Story = {
     await expect(canvas.getByRole("checkbox", { name: "Rolled oats" })).toBeChecked();
   },
 };
-export const Empty: Story = { args: { items: [] } };
-export const Pending: Story = { args: { pending: true } };
-export const ReadOnly: Story = { args: { access: "read" } };
+const Empty: Story = { args: { items: [] } };
+const Pending: Story = { args: { pending: true } };
+const ReadOnly: Story = { args: { access: "read" } };
 
 export const AllVariants: Story = {
+  ...SectionStoryGallery(meta, [
+    ["Checklist", Checklist],
+    ["Logged", Logged],
+    ["Empty", Empty],
+    ["Pending", Pending],
+    ["Read Only", ReadOnly],
+  ]),
   parameters: { layout: "padded" },
-  render: () => (
-    <StoryGallery stories={{ Checklist, default: meta, Empty, Pending, ReadOnly }} wide />
-  ),
 };

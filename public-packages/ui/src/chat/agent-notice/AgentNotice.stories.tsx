@@ -39,6 +39,7 @@ export const Variants: Story = {
     const notices = canvasElement.querySelectorAll('[data-slot="agent-notice"]');
     await expect(notices).toHaveLength(2);
     for (const notice of notices) {
+      await expect(notice).toHaveClass("liquid-glass");
       await expect(getComputedStyle(notice).boxShadow).toContain("0px 2px 4px");
     }
     await userEvent.click(canvas.getByRole("button", { name: "Review draft" }));

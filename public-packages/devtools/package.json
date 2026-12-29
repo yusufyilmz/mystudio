@@ -10,6 +10,7 @@
   "license": "MIT",
   "type": "module",
   "exports": {
+    "./ci": "./ci/affected.ts",
     "./generators": "./generators/config.ts",
     "./lookup": "./lookup/index.ts",
     "./tokens/resolve": "./design/tokens/resolve.ts",
@@ -43,7 +44,7 @@
   ],
   "scripts": {
     "build": "node mystudio/pack/pack-templates.ts && tsdown",
-    "depcheck": "devtools check depcheck --workspace \"$PWD\"",
+    "depcheck": "devtools check depcheck --workspace \"$PWD\" --pretty",
     "prepack": "pnpm run build",
     "test": "vitest run",
     "test:lookup": "vitest run --config lookup/vitest.config.ts",
@@ -106,6 +107,7 @@
       "devtools": "./dist/cli/index.js"
     },
     "exports": {
+      "./ci": "./dist/ci/affected.js",
       "./generators": "./dist/generators/config.js",
       "./lookup": "./dist/lookup/index.js",
       "./tokens/resolve": "./dist/design/tokens/resolve.js",

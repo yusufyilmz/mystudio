@@ -545,6 +545,7 @@ const ownerTemplates = {
 };
 const seededOwners = new Map();
 const templateLibraries = new Map();
+const cvLibraries = new Map();
 const publications = new Map();
 const passwords = new Map();
 const passwordAttempts = new Map();
@@ -653,7 +654,9 @@ createServer(async (request, response) => {
   if (url.pathname === "/rest/v1/rpc/transfer_managed_portfolio")
     return transferRequest(request, response, owner);
   if (url.pathname === "/rest/v1/portfolio_section_templates")
-    return templateLibraryRequest(request, response, url, owner);
+    return libraryRequest(request, response, url, owner, templateLibraries);
+  if (url.pathname === "/rest/v1/portfolio_cv_variants")
+    return libraryRequest(request, response, url, owner, cvLibraries);
   if (url.pathname === "/rest/v1/portfolio_profiles")
     return profileRequest(request, response, url, owner);
   if (["/rest/v1/reviews", "/rest/v1/referrals"].includes(url.pathname))
@@ -823,13 +826,13 @@ async function createManagedRequest(request, response, owner) {
   return;
 }
 
-async function templateLibraryRequest(request, response, url, owner) {
+async function libraryRequest(request, response, url, owner, libraries) {
   if (!owner) {
     response.writeHead(403).end("{}");
     return;
   }
   const id = owner.owner_id;
-  const existing = templateLibraries.get(id);
+  const existing = libraries.get(id);
   if (request.method === "GET") {
     response.end(
       JSON.stringify(url.searchParams.get("owner_id") === `eq.${id}` ? (existing ?? null) : null),
@@ -848,7 +851,7 @@ async function templateLibraryRequest(request, response, url, owner) {
       response.writeHead(409).end(JSON.stringify({ code: "23505" }));
       return;
     }
-    templateLibraries.set(id, input);
+    libraries.set(id, input);
     response.end(JSON.stringify(input));
     return;
   }
@@ -1093,6 +1096,7 @@ function seedFixtureOwner({ template, email, username, document }) {
 function removeSeededOwner(ownerId) {
   if (!seededOwners.delete(ownerId)) return;
   templateLibraries.delete(ownerId);
+  cvLibraries.delete(ownerId);
   for (let index = rows.length - 1; index >= 0; index--) {
     const entry = rows[index];
     if (entry.owner_id !== ownerId && entry.managed_by !== ownerId) continue;

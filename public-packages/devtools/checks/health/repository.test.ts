@@ -12,7 +12,9 @@ describe("repository health", () => {
     const audit = healthTasks(repoRoot, "//#quality:pr:tasks");
     const fullAudit = healthTasks(repoRoot, "//#check:quality:tasks");
     expect([...audit, "check:packages"].sort()).toEqual(fullAudit.sort());
-    const all = [...health, ...audit, "check:docs:format", "check:i18n"];
+    const ci = healthTasks(repoRoot, "//#check:ci:tasks");
+    expect(ci).toContain("lint:docs");
+    const all = [...health, ...audit, "check:docs:format", "lint:docs", "check:i18n"];
     expect(all.sort()).toEqual(healthTasks().sort());
     expect(new Set(all).size).toBe(all.length);
     expect(health).toContain("check:accessibility");
@@ -22,7 +24,7 @@ describe("repository health", () => {
 
   it("runs each live check once, sharing the source scan across three checks", () => {
     const { scripts } = JSON.parse(readFileSync(resolve(repoRoot, "package.json"), "utf8"));
-    expect(scripts["check:health"]).toBe("devtools check health");
+    expect(scripts["check:health"]).toBe("devtools check health --pretty");
     const { tasks } = JSON.parse(readFileSync(resolve(repoRoot, "turbo.json"), "utf8"));
     const jobs = healthTasks(repoRoot);
     expect(jobs.length).toBeGreaterThan(0);
@@ -37,6 +39,6 @@ describe("repository health", () => {
       expect(tasks[`//#check:${name}`].dependsOn).toEqual(["//#check:source:scan"]);
     }
     expect(tasks["//#check:source:scan"].cache).toBe(false);
-    expect(scripts["check:source:scan"]).toBe("devtools check health --scan-sources");
+    expect(scripts["check:source:scan"]).toBe("devtools check health --scan-sources --pretty");
   });
 });

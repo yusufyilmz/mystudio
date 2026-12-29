@@ -48,7 +48,16 @@ const meta = {
     type: {
       control: "select",
       description: "Card type, passed to every card.",
-      options: ["default", "elevated", "ghost", "glass", "gradient", "outline", "subtle"],
+      options: [
+        "default",
+        "elevated",
+        "ghost",
+        "glass",
+        "liquid-glass",
+        "gradient",
+        "outline",
+        "subtle",
+      ],
     },
   },
   component: Masonry,
@@ -134,7 +143,7 @@ export const HoverEffects: Story = {
   ),
 };
 
-const cardTypes = ["default", "gradient", "elevated", "glass", "outline", "subtle"] as const;
+const cardTypes = ["default", "gradient", "elevated", "glass", "liquid-glass", "outline"] as const;
 
 /** Nothing ties the items to one card style: each takes its own Card props. */
 export const MixedCardTypes: Story = {

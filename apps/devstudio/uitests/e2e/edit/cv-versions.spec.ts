@@ -1,30 +1,12 @@
-import { expect, test } from "@playwright/test";
-
-import { urls } from "@internal/config/urls";
-
 import { openEditor, selectEditorOption, selectEditorSection } from "../support/editor";
+import { expect, test } from "../support/fixture-owners";
+import { actionNames, respondToAction, trackProfileSaves } from "../support/server-actions";
 
 test("private CV versions save and tailor evidence without publishing", async ({
   page,
-  context,
-}, info) => {
-  const mobile = info.project.name.startsWith("mobile");
-  const id = `67676767-6767-4767-8767-67676767676${mobile ? 1 : 0}`;
-  const exp = Math.floor(Date.now() / 1000) + 3600;
-  const token = [
-    "fixture",
-    Buffer.from(JSON.stringify({ exp, sub: id })).toString("base64url"),
-    "signature",
-  ].join(".");
-  await context.addCookies([
-    {
-      name: "sb-127-auth-token",
-      sameSite: "Lax",
-      url: "http://localhost:3100",
-      value: `base64-${Buffer.from(JSON.stringify({ access_token: token, expires_at: exp, expires_in: 3600, refresh_token: "fixture-refresh", token_type: "bearer", user: { email: "owner@example.test", id } })).toString("base64url")}`,
-    },
-  ]);
-
+  seedOwner,
+}) => {
+  const owner = await seedOwner("assistant-tools");
   async function expectSavedVersions() {
     await page.getByRole("combobox", { exact: true, name: "Selected CV version" }).click();
     const versions = page.getByRole("listbox").getByRole("option");
@@ -33,24 +15,26 @@ test("private CV versions save and tailor evidence without publishing", async ({
     await page.keyboard.press("Escape");
   }
 
-  let profileWrites = 0;
-  page.on("request", (request) => {
-    if (request.method() === "PUT" && request.url().endsWith(urls.studio.profile()))
-      profileWrites++;
-  });
-  await page.route(`**${urls.studio.interviewPrep()}`, (route) => {
-    const input = route.request().postDataJSON();
+  const profileWrites = await trackProfileSaves(page);
+  const actions = await actionNames();
+  await page.route(/\/edit(\?.*)?$/, (route) => {
+    if (
+      actions[route.request().headers()["next-action"] ?? ""]?.exportedName !==
+      "interviewPrepAction"
+    )
+      return route.continue();
+    const [input] = route.request().postDataJSON();
     expect(input.evidence).toHaveLength(1);
     expect(input.job).toContain("TypeScript frontend");
-    return route.fulfill({
-      json: {
+    return respondToAction(route, {
+      prep: {
         gaps: ["Confirm production scale."],
         questions: ["How did you test the frontend?"],
         summary: "Discuss the selected TypeScript evidence.",
       },
     });
   });
-  await page.goto(`/${mobile ? "mobile" : "desktop"}-assistant-tools/edit`);
+  await page.goto(`/${owner.username}/edit`);
   await openEditor(page);
   await selectEditorSection(page, "CV versions");
   await page.getByRole("button", { name: "Create fresh version from profile" }).click();
@@ -79,7 +63,7 @@ test("private CV versions save and tailor evidence without publishing", async ({
   await page.getByRole("button", { name: "Create reviewed job version" }).click();
   await page.getByRole("button", { exact: true, name: "Save CV versions" }).click();
   await expectSavedVersions();
-  expect(profileWrites).toBe(0);
+  expect(profileWrites()).toBe(0);
   await page.reload();
   await openEditor(page);
   await selectEditorSection(page, "CV versions");

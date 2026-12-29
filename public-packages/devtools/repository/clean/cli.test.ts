@@ -77,8 +77,8 @@ describe("workspace cleanup", () => {
   it("keeps check sources, and skips tracked output when cleaning one group", () => {
     seed(root, [
       "public-packages/devtools/package.json",
-      "public-packages/devtools/checks/check-build.ts",
-      "public-packages/devtools/checks/check-coverage.ts",
+      "public-packages/devtools/checks/build/cli.ts",
+      "public-packages/devtools/checks/coverage/cli.ts",
       "public-packages/devtools/coverage/report",
       "reports/tracked.md",
     ]);
@@ -95,8 +95,8 @@ describe("workspace cleanup", () => {
     expect(result.status, result.stderr).toBe(0);
     expect(result.stderr).toContain("Skipped tracked content: reports");
     expect(existsSync(join(nested, "coverage/report"))).toBe(false);
-    expect(existsSync(join(nested, "checks/check-build.ts"))).toBe(true);
-    expect(existsSync(join(nested, "checks/check-coverage.ts"))).toBe(true);
+    expect(existsSync(join(nested, "checks/build/cli.ts"))).toBe(true);
+    expect(existsSync(join(nested, "checks/coverage/cli.ts"))).toBe(true);
     expect(existsSync(join(root, "reports/tracked.md"))).toBe(true);
   });
 

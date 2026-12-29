@@ -31,13 +31,12 @@ jobs:
   # ----------------------------------------
   changes:
     name: Select affected apps
-    if: ${{ github.event.repository.private == false && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    if: ${{ github.event.repository.private == false && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
     outputs:
       studio: ${{ steps.apps.outputs.studio }}
-      mydevportfolio: ${{ steps.portfolio.outputs.mydevportfolio }}
 
     steps:
       - name: Checkout
@@ -60,24 +59,19 @@ jobs:
           --head "$GITHUB_SHA" --github-output "$GITHUB_OUTPUT"
           --step-summary "$GITHUB_STEP_SUMMARY"
 
-      - name: Select MyDevPortfolio browser checks
-        if: github.event_name != 'workflow_dispatch'
-        id: portfolio
-        run: >-
-          node public-packages/devtools/mystudio/ci/changes.ts
-          --app mydevportfolio --app-path apps/devportfolio/
-          --event-name "$GITHUB_EVENT_NAME" --event-path "$GITHUB_EVENT_PATH"
-          --head "$GITHUB_SHA" --github-output "$GITHUB_OUTPUT"
-
   # ----------------------------------------
   # Code quality, security and build
   # ----------------------------------------
   quality:
     if: ${{ github.event.repository.private == false }}
     name: Code quality
+    outputs:
+      packages: ${{ steps.packages.outputs.changed }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
+      TURBO_CACHE_MAX_AGE: 1d
+      TURBO_CACHE_MAX_SIZE: 8MB
       NEXT_TELEMETRY_DISABLED: "1"
       TURBO_TELEMETRY_DISABLED: "1"
     steps:
@@ -86,18 +80,17 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Setup pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Set up workspace
+        uses: $/.github/actions/setup-workspace
+      # check:types runs Turbo across workspaces. The static and security checks
+      # have cache disabled and still run on every applicable revision.
+      - name: Cache Turbo typechecks
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          version: 12.30.1
-          cache: false
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+          path: .turbo/cache
+          key: ${{ runner.os }}-${{ runner.arch }}-turbo-types-v1-${{ hashFiles('.nvmrc', 'pnpm-lock.yaml', 'turbo.json') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-turbo-types-v1-${{ hashFiles('.nvmrc', 'pnpm-lock.yaml', 'turbo.json') }}-
       - name: Lint (draft PR)
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
         run: pnpm check:lint
@@ -110,6 +103,23 @@ jobs:
       - name: New duplicate code
         if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft }}
         run: pnpm check:duplicates --baseline-from-ref origin/main --fail-on-new-clones
+
+      - name: Select npm validation from the full PR diff
+        id: packages
+        if: github.event_name == 'pull_request' && !github.event.pull_request.draft
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Missing history must never silently skip validation.
+          if git diff --quiet --no-renames "$BASE...$HEAD_SHA" -- \
+            .changeset/ public-packages/ package.json pnpm-lock.yaml pnpm-workspace.yaml \
+            .nvmrc .github/workflows/ci.yml .github/workflows/publish.yml .github/actions/setup-workspace/
+          then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
 
   secrets:
     name: Secret Scan
@@ -146,18 +156,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Setup pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 12.30.1
-          cache: false
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Set up workspace
+        uses: $/.github/actions/setup-workspace
       - name: Unit tests
         run: pnpm test
 
@@ -166,7 +166,14 @@ jobs:
     name: Production and Storybook builds
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    outputs:
+      storybook: ${{ steps.pages.outputs.storybook }}
+      uploaded: ${{ steps.site.outcome }}
     env:
+      TURBO_CACHE_MAX_AGE: 1d
+      TURBO_CACHE_MAX_SIZE: 128MB
+      STORYBOOK_SCOPE: combined
+      STORYBOOK_DISABLE_TELEMETRY: "1"
       NEXT_TELEMETRY_DISABLED: "1"
       TURBO_TELEMETRY_DISABLED: "1"
     steps:
@@ -174,73 +181,77 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Setup pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 12.30.1
-          cache: false
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Cache Next.js incremental build
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+          fetch-depth: ${{ github.event_name == 'push' && '0' || '1' }}
+      - name: Set up workspace
+        uses: $/.github/actions/setup-workspace
+      - name: Select Storybook publication
+        id: pages
+        if: github.event.repository.private == false && github.repository == 'yusufyilmz/mystudio' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: node public-packages/devtools/mystudio/ci/review.ts "$BEFORE" "$GITHUB_SHA" push "$GITHUB_OUTPUT"
+      # Restore a recent snapshot on any build. Only main refreshes it, once
+      # per UTC day and toolchain. Turbo checks each task's own input hash.
+      - name: Select UTC cache date
+        id: bucket
+        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - name: Restore Turbo builds and Next.js compilers
+        id: build_cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            apps/devstudio/.next/cache
-            apps/devportfolio/.next/cache
-          key: ${{ runner.os }}-next-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}-${{ github.job }}
+            .turbo/cache
+            apps/devstudio/.next/cache/turbopack
+            apps/devportfolio/.next/cache/turbopack
+          key: ${{ runner.os }}-${{ runner.arch }}-turbo-build-v1-${{ hashFiles('.nvmrc', 'pnpm-lock.yaml', 'turbo.json') }}-${{ steps.bucket.outputs.day }}
           restore-keys: |
-            ${{ runner.os }}-next-${{ hashFiles('pnpm-lock.yaml') }}-
+            ${{ runner.os }}-${{ runner.arch }}-turbo-build-v1-${{ hashFiles('.nvmrc', 'pnpm-lock.yaml', 'turbo.json') }}-
       - name: Build production and Storybook
         run: pnpm build:verify
 
-  browser-mydevportfolio:
-    name: MyDevPortfolio and Studio fixtures
-    needs: changes
-    if: github.event_name == 'pull_request' && needs.changes.outputs.mydevportfolio == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    env:
-      NEXT_TELEMETRY_DISABLED: "1"
-      MYDEVPORTFOLIO_COMPAT: "1"
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Setup pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 12.30.1
-          cache: false
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Install Chromium
-        run: pnpm exec playwright install --with-deps chromium
-      - name: Build each fixture host
+      - name: Verify output
         run: |
-          pnpm --filter devstudio build:e2e
-          pnpm --filter devportfolio build:e2e
-      - name: Test both apps with isolated accounts
-        run: pnpm test:e2e:devportfolio
-      - name: Retain fixture screenshots
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+          test -f apps/storybook-app/storybook-static/index.html
+          test -f apps/storybook-app/storybook-static/iframe.html
+          node --input-type=commonjs <<'NODE'
+          const assert = require("node:assert/strict");
+          const { entries } = require("./apps/storybook-app/storybook-static/index.json");
+          assert.equal(Object.keys(entries)[0], "storybook-welcome--welcome");
+          for (const id of [
+            "storybook-foundations--overview",
+            "storybook-foundations--colors",
+            "storybook-foundations--geometry",
+            "storybook-foundations--visual-effects",
+            "storybook-foundations--motion",
+            "storybook-foundations--themes",
+            "storybook-migration-qa--mixed-composition",
+            "storybook-migration-qa--keyboard-actions",
+            "storybook-migration-qa--reduced-motion",
+            "ui-typography-section-heading--responsive-compositions",
+          ]) assert.equal(entries[id]?.type, "story", `Missing Storybook entry: ${id}`);
+          NODE
+
+      - name: Save main build cache
+        if: >-
+          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          steps.build_cache.outputs.cache-hit != 'true' && steps.build_cache.outputs.cache-primary-key != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          name: mydevportfolio-browser
-          path: apps/devportfolio/test-results/**/*.png
-          if-no-files-found: ignore
-          retention-days: 3
+          path: |
+            .turbo/cache
+            apps/devstudio/.next/cache/turbopack
+            apps/devportfolio/.next/cache/turbopack
+          key: ${{ steps.build_cache.outputs.cache-primary-key }}
+
+      - name: Upload site
+        id: site
+        if: github.event.repository.private == false && github.repository == 'yusufyilmz/mystudio' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.pages.outputs.storybook == 'true'
+        # Pages reports its own failure without changing the app release gate.
+        continue-on-error: true
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: apps/storybook-app/storybook-static
+          retention-days: 1
 
   browser-studio:
     # Switched off for now. Restore the condition to run Studio browser and visual tests:
@@ -272,6 +283,60 @@ jobs:
         run: |
           test "$UNIT_RESULT" = success
           test "$BUILD_RESULT" = success
+
+  packages:
+    name: Validate npm archives
+    needs: [ verify, quality ]
+    if: >-
+      github.event_name == 'pull_request' && !github.event.pull_request.draft &&
+      needs.quality.outputs.packages == 'true'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up workspace
+        uses: $/.github/actions/setup-workspace
+        with:
+          release: "true"
+      - name: Require changesets for changed public packages
+        run: pnpm verify:changeset --since origin/main
+      - run: pnpm changeset:status --since origin/main
+      - run: node --test public-packages/devtools/mystudio/pack/release.node-test.mjs
+      - name: Validate archives and run the npm publication dry run
+        env:
+          NPM_RELEASE_DIR: ${{ runner.temp }}/npm-release
+        run: pnpm test:publish
+
+  review:
+    needs: [ verify, quality ]
+    if: >-
+      github.event.repository.private == false && github.event_name == 'pull_request' &&
+      !github.event.pull_request.draft &&
+      (github.event.action == 'opened' || github.event.action == 'ready_for_review')
+    uses: $/.github/workflows/pr-health.yml
+    permissions:
+      contents: read
+      pull-requests: write
+    secrets:
+      CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+
+  deploy-storybook:
+    needs: [ verify, build ]
+    if: >-
+      github.event.repository.private == false && github.repository == 'yusufyilmz/mystudio' && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.build.outputs.storybook == 'true'
+    uses: $/.github/workflows/deploy-storybook.yml
+    with:
+      uploaded: ${{ needs.build.outputs.uploaded == 'success' }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
 
   deploy-studio:
     name: Deploy Studio

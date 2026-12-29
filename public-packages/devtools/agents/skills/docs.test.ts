@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { repoRoot } from "../../shared/repository/repository.ts";
 import { project } from "./fixture.ts";
 
-const check = "../../checks/check-skills.ts";
+const check = "../../checks/skills/cli.ts";
 
 function fixture() {
   const f = project();

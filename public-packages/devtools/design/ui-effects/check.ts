@@ -158,7 +158,9 @@ function componentText(dir: string, root: string, includeChildren: boolean) {
 
 const kebab = (name: string) => name.replace(/(?<!^)(?=[A-Z])/g, "-").toLowerCase();
 
-type BatchGroup = { components: { component: string; source: string; url: string }[] };
+type BatchGroup = {
+  components: { component: string; name?: string; source: string; url: string }[];
+};
 
 function mappings(file: string, repo: string, root: string) {
   const text = fs.readFileSync(file, "utf8");
@@ -167,12 +169,13 @@ function mappings(file: string, repo: string, root: string) {
   }
   const batch: BatchGroup | BatchGroup[] = JSON.parse(text);
   return [batch].flat().flatMap(({ components }) =>
-    components.map(({ component, source, url }) => {
+    components.map(({ component, name, source, url }) => {
       const dir = path.dirname(path.resolve(repo, source));
       if (dir !== root && !dir.startsWith(root + path.sep)) {
         throw new Error(`Code Connect source outside the UI directory: ${source}`);
       }
-      return { dir, name: component, url };
+      // Separate Figma nodes can share a React export but have distinct effect baselines.
+      return { dir, name: name ?? component, url };
     }),
   );
 }

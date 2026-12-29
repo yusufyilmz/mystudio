@@ -22,7 +22,7 @@ awk -v topic='onboarding' '/^## / { if (show) exit; show = ($0 == "## " topic) }
 4. **Reset old results.** When a change alters a step, set its result back to **Not run**. The old result describes the old behavior.
 5. **Link the section** under `## Contents` and in the **Feature guides** table under `## index`.
 6. **Update Notion** for a roadmap task, as the contract describes.
-7. **Check** with `pnpm check:docs` and `pnpm check:links`.
+7. **Check** with `pnpm check:docs --ai` and `pnpm check:links --ai`.
 
 Each step has one action and a result the tester can see:
 

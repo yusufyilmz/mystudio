@@ -1,11 +1,12 @@
 import {
+  aliasId,
   type FigmaBinding,
   type FigmaContext,
   type FigmaRecordId,
   type FigmaSnapshot,
   readFigmaSnapshot,
 } from "./figma-snapshot-data.ts";
-import { aliasId, figmaValueMatches, normalizeFigmaValue, unit } from "./figma-snapshot-values.ts";
+import { figmaValueMatches, normalizeFigmaValue, unit } from "./figma-snapshot-values.ts";
 import { readTokenJson } from "./token-json.ts";
 
 export type { FigmaSnapshot } from "./figma-snapshot-data.ts";

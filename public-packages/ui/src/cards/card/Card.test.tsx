@@ -12,6 +12,50 @@ import type { CardProps } from "./types";
 afterEach(cleanup);
 
 describe("Card", () => {
+  it.each(["stack", "plain", "custom"] as const)(
+    "keeps the built-in heading and body inset for %s content",
+    (layout) => {
+      render(
+        <Card description="Description" layout={layout} title="Title">
+          <span>Summary</span>
+        </Card>,
+      );
+      const card = screen.getByRole("article");
+      expect(card.classList).toContain("border-t-[length:var(--border-width,1px)]");
+      expect(card.classList).not.toContain("border");
+      expect(card.classList).toContain(layout === "plain" ? "gap-s" : "gap-md");
+      expect(card.classList).toContain(layout === "plain" ? "px-md" : "p-md");
+      if (layout === "plain") expect(card.classList).toContain("py-sm");
+      expect(screen.getByText("Summary").parentElement?.classList).toContain("text-sm");
+    },
+  );
+
+  it("keeps a plain caller composition flush and avoids an invisible ghost border", () => {
+    render(
+      <Card layout="plain" type="ghost">
+        Content
+      </Card>,
+    );
+    const card = screen.getByRole("article");
+    expect(card.classList).toContain("p-0");
+    expect(card.classList).not.toContain("border");
+    expect(card.className).not.toContain("border-t-[");
+  });
+
+  it("selects the lens by type and respects an explicit material override", () => {
+    const { rerender } = render(<Card title="Title" type="glass" />);
+    const card = screen.getByRole("article");
+    expect(card.dataset.material).toBe("glass");
+    expect(card.classList).toContain("card-glass");
+    expect(card.querySelector("filter")).toBeNull();
+    rerender(<Card title="Title" type="liquid-glass" />);
+    expect(card.querySelector("filter")).toBeTruthy();
+    rerender(<Card surface="frosted" type="liquid-glass" />);
+    expect(card.dataset.material).toBe("frosted");
+    expect(card.classList).not.toContain("liquid-glass");
+    expect(card.querySelector("filter")).toBeNull();
+  });
+
   it("only offers the pointer and celebration in the card foreground", () => {
     expectTypeOf<keyof NonNullable<CardProps["foreground"]>>().toEqualTypeOf<
       "pointerCircle" | "celebration"
@@ -66,6 +110,7 @@ describe("Card", () => {
     ["subtle", "shadow-md"],
     ["elevated", "shadow-lg"],
     ["glass", "shadow-lg"],
+    ["liquid-glass", "shadow-lg"],
     ["ghost", "shadow-none"],
   ] as const)("uses the resting shadow for %s", (type, shadow) => {
     render(<Card type={type} />);
@@ -211,29 +256,30 @@ describe("Card", () => {
   });
 
   it("exposes type and layout as data attributes", () => {
-    const { container } = render(<Card layout="plain" type="glass" />);
+    const { container } = render(<Card layout="plain" type="liquid-glass" />);
     const card = container.querySelector("[data-slot='card']");
-    expect(card?.getAttribute("data-type")).toBe("glass");
+    expect(card?.getAttribute("data-type")).toBe("liquid-glass");
     expect(card?.getAttribute("data-layout")).toBe("plain");
     expect(card?.getAttribute("data-material")).toBe("glass");
     expect(card?.classList).toContain("liquid-glass");
     expect(card?.classList.contains("shadow-lg")).toBe(true);
   });
 
-  it("attaches liquid glass to the slotted element and removes it with the finish", () => {
+  it("keeps the selected finish when forwarding to a slotted link", () => {
     const { rerender } = render(
-      <Card asChild type="glass">
+      <Card asChild type="liquid-glass">
         <a href="#city">City map</a>
       </Card>,
     );
     const link = screen.getByRole("link", { name: "City map" });
     expect(link.querySelector("filter")).toBeTruthy();
     rerender(
-      <Card asChild surface="none" type="glass">
+      <Card asChild type="glass">
         <a href="#city">City map</a>
       </Card>,
     );
     expect(screen.getByRole("link").querySelector("filter")).toBeNull();
+    expect(screen.getByRole("link").classList).toContain("card-glass");
   });
 
   it("delays the whole card without delaying its artwork", () => {

@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -18,6 +19,18 @@ const chromium = "$/.github/actions/setup-chromium";
 const restore = "$/.github/actions/restore-studio-build";
 
 describe("shared workflow actions", () => {
+  it("keeps all tracked symlinks resolvable when GitHub unpacks the action repository", () => {
+    // The runner unpacks the whole repository before it can start a single action.
+    const index = execFileSync("git", ["ls-files", "--stage", "-z"], {
+      cwd: repoRoot,
+      encoding: "utf8",
+      maxBuffer: 8 * 1024 * 1024,
+    });
+    const links = index.split("\0").filter((line) => line.startsWith("120000 "));
+    const paths = links.map((line) => line.slice(line.indexOf("\t") + 1));
+    expect(paths.filter((path) => !existsSync(join(repoRoot, path)))).toEqual([]);
+  });
+
   it.each([
     workspace,
     chromium,

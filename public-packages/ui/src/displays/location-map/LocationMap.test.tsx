@@ -31,6 +31,7 @@ describe("LocationMap", () => {
     fireEvent.click(screen.getByRole("button", { name: "Load location map" }));
 
     const frame = container.querySelector("iframe");
+    expect(frame?.getAttribute("sandbox")).toBe("allow-scripts");
     expect(frame?.getAttribute("src")).toContain("marker=41.39,2.17");
     expect(frame?.getAttribute("title")).toBe("Barcelona, Spain");
   });

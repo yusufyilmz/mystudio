@@ -10,7 +10,7 @@ export type Finding = {
   file: string;
   line?: number;
   rule: string;
-  severity: "error" | "warning";
+  severity: "error" | "warning" | "info";
   message: string;
 };
 

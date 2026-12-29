@@ -108,7 +108,7 @@ Use the [shared appearance lists and types](../../public-packages/ui/src/theme/v
 
 ### Effects and motion inputs
 
-Compare the live [Effect Variables & Motion Preferences](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mydevstudio?node-id=3168-35248), `effectGroups`, `effectOptions`, [DESIGN.md values and units](theme-reference.md#effects-and-motion-variables) and [Effects Showcase](http://localhost:6006/?path=/story/ui-effects-effects-showcase--default). Recount when these sources change.
+Compare the live [Effect Variables & Motion Preferences](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mydevstudio?node-id=3168-35248), `effectGroups`, `effectOptions`, [DESIGN.md values and units](theme-reference.md#effects-and-motion-variables) and [Effects Showcase](http://localhost:6006/?path=/story/storybook-effects--default). Recount when these sources change.
 
 The December 12 check found 46 configurable inputs in 11 groups. For each suffix below, check **both** `--effect-<suffix>` and `data-effect-<suffix>`. For example, `data-effect-glow-blur="14px"` overrides `--effect-glow-blur` locally. Test one value at a time against the recipe that consumes it.
 
@@ -214,13 +214,14 @@ Compare isolated and composed examples with matching content, assets, fonts, sta
 | Decoration | None, Subtle, Balanced, Expressive intensity. Check contrast and focus with all decoration disabled. |
 | Interaction | Keyboard, fine pointer and touch. Full and reduced motion. Check focus order, accessible names, non-colour cues and action feedback. |
 
-For code changes, reproduce a discrepancy with a focused story or failing test first. Reuse accessible primitives, preserve the public API and test the fix again in context. Replace `<folder>` with the actual owning path. Run from the repository root.
+For code changes, reproduce a discrepancy with a focused story or failing test first. Reuse accessible primitives, preserve the public API and test the fix again in context. Run from the repository root. Replace the example folder and story with the component under review.
 
 ```sh
-pnpm exec vitest run --project @shared/ui packages/ui/src/<folder>
-(cd packages/ui && pnpm exec tsc --noEmit -p .)
-pnpm exec biome check packages/ui/src/<folder>
-pnpm test:storybook packages/ui/src/<folder>
+folder=public-packages/ui/src/cards/card
+pnpm exec vitest run --project @mystudio/ui "$folder/"
+pnpm --filter @mystudio/ui typecheck
+pnpm exec biome check "$folder"
+pnpm test:storybook "$folder/Card.stories.tsx"
 pnpm check:ui-effects
 pnpm verify
 pnpm --filter storybook-app build-storybook:ui

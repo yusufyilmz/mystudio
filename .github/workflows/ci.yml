@@ -249,7 +249,7 @@ jobs:
     name: Studio Playwright (non-blocking)
     # Build once, shard the e2e journeys and run screenshots in the pinned
     # Playwright image. Failures are reported without blocking `Verify`.
-    uses: ./.github/workflows/e2e.yml
+    uses: $/.github/workflows/e2e.yml
     # The called workflow comments the results on the pull request.
     permissions:
       contents: read
@@ -283,7 +283,7 @@ jobs:
       && github.ref == 'refs/heads/main'
       && github.event_name != 'pull_request'
       && needs.changes.outputs.studio == 'true' }}
-    uses: ./.github/workflows/deploy-app.yml
+    uses: $/.github/workflows/deploy-app.yml
 
     with:
       application: studio

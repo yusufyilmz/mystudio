@@ -33,6 +33,25 @@ describe("CI reports", () => {
     expect(readFileSync(join(client.root, "job.txt"), "utf8")).toContain(result.stdout);
   });
 
+  it("prints a concise AI summary while preserving the GitHub Markdown", ({ onTestFinished }) => {
+    const client = project();
+    onTestFinished(client.cleanup);
+    client.write("browser results.json", report);
+    const result = client.run(
+      "../../cli/index.ts",
+      "ci",
+      "playwright-summary",
+      "Browser tests",
+      "browser results.json",
+      "--format=ai",
+      "--step-summary",
+      "step.md",
+    );
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toBe("Browser tests\n2 passed, 0 failed, 0 flaky, 0 skipped\n");
+    expect(readFileSync(join(client.root, "step.md"), "utf8")).toContain("### ✅ Browser tests");
+  });
+
   it("selects an app from rules given on the command line", ({ onTestFinished }) => {
     const client = project();
     onTestFinished(client.cleanup);
@@ -40,6 +59,8 @@ describe("CI reports", () => {
     const run = (...paths: string[]) =>
       client.run("../../cli/index.ts", "ci", "changes", "--paths", ...rules, ...paths);
     expect(run("apps/web/page.tsx").stdout.trim()).toBe('{"web":true}');
+    const structured = run("apps/web/page.tsx", "--format=json", "--pretty");
+    expect(structured.stdout).toBe('{\n  "web": true\n}\n');
     expect(run("libs/a.ts").stdout.trim()).toBe('{"web":true}');
     expect(run("pnpm-lock.yaml").stdout.trim()).toBe('{"web":true}');
     expect(run("apps/api/a.ts", "docs/a.md").stdout.trim()).toBe('{"web":false}');

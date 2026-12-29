@@ -2,7 +2,7 @@
 
 **Goal** — Give every `devtools` command the same output controls. Make terminals readable by default, pipelines predictable and agent output concise.
 
-**Status** — Ready for implementation. No production changes have been applied. The baseline and exploratory tests below ran in a disposable copy.
+**Status** — Implementation and CLI verification complete. Repository verification remains open at an unrelated draft formatting error.
 
 **Scope** — The public `@mystudio/devtools/logger` entry, the source and built `devtools` binary, its nested commands, host-only routes, help, tests and docs. Keep existing no-flag behavior, data schemas, command actions and exit statuses. Exclude app/server logging, unrelated scripts invoked directly with Node, new telemetry, new dependencies and changes to report files on disk.
 
@@ -83,41 +83,57 @@ Avoid adding options to dozens of independent parsers, invoking jq at runtime, p
 89695a778f16d0e9194367a4f91feff462d99475  docs/architecture.md
 27be78f27bc87bfc2a88933a3f6bf57c8aa6c98a  docs/conventions.md
 76a0a746170a3811672e14d1ca7fd675798a9a8b  docs/observability.md
-4255b599ec3605c6b8c0b5374870f06b32e9c1f6  docs/testing/manual-testing.md
+561a71b1ff41a376a4516cf8582bdc265a6f8d1f  docs/testing/manual-testing.md
 774a0c0bf5d840ba9478e1c9641a9373303b212d  .agents/skills/create-plan/scripts/mark-task.mjs
 1111286c432fb6411631f2686b9aa941d7cf1403  package.json
 b6b01a7ea01f70d6917d6b513fb5c35a59c37828  public-packages/devtools/package.json
 4e5524ec9a9050e51992dd21c85a7e1a15730e4a  public-packages/devtools/tsdown.config.ts
-6dd65afc39e00b7c847e0d405cb2f7012d914d56  public-packages/devtools/README.md
-59bdd944718921fb9fba41718ee348110347e38b  public-packages/devtools/CATALOG.md
-64b483522e961b1abe49b4de00ec22e808007af6  public-packages/devtools/docs/npm.md
-45ce217baa6322d6b0131bb60a5dd7805c2aa1e4  public-packages/devtools/cli/index.ts
-dd53bdc33efa750a79a5ed1cf9bac86871953f36  public-packages/devtools/cli/index.test.ts
-011590483be38f02c48a61c2b0015a95c6b4ea7e  public-packages/devtools/cli/client.test.ts
-40ebf4febba3c5a3bcc503ea0d39159a31bf7714  public-packages/devtools/cli/register.ts
-60194700de0f73ffc3f1a7f89ceb3cde0d010d51  public-packages/devtools/cli/mystudio-commands.ts
+248aa9bbc1596129f385daf223142e7daa0c35fb  public-packages/devtools/README.md
+c78669bc7f5ba7164909bd9ab02b1b0c8fdb3d9b  public-packages/devtools/CATALOG.md
+fe4d2c63a5252690f038653782dfe06ace3561b7  public-packages/devtools/docs/npm.md
+264634c1f464437204c834c702bdc7519499ee6e  public-packages/devtools/cli/index.ts
+75ef2076bd111986f5a0c78e3495245e317d9582  public-packages/devtools/cli/index.test.ts
+50b5b14e58a31ad05041ab7ce5e8f09c40f4cf6c  public-packages/devtools/cli/client.test.ts
+0bb53aef42ae8540a83bbadb6970d6af24d5e934  public-packages/devtools/cli/register.ts
+e8292a572d33b1a059a4c0c571ca8d304a50dcf6  public-packages/devtools/cli/mystudio-commands.ts
 d3fc11af8560cfaf6cece39753d1e9d940c0316a  public-packages/devtools/cli/catalog.ts
-f415ae6b076b79d1fbb0abf97411602e8e24b262  public-packages/devtools/shared/cli/commands.ts
-ff96b8216993bd34d64260ef71af5b70558591ab  public-packages/devtools/shared/cli/help.ts
+350ff176ea1ba21551f9d8eecce5c94d7def5e9c  public-packages/devtools/shared/cli/commands.ts
+31e39bfaec83c3dfae663ad0d5cbd27360ce2691  public-packages/devtools/shared/cli/help.ts
 cb7990390b70d6c6510f23328345e576356b8410  public-packages/devtools/shared/cli/run.ts
 c28f1046d1db763bbd026a7304cc1c5c96f5c1d4  public-packages/devtools/shared/logger/index.ts
-30b5a7254351920336a9f3d9c9a8a5f8e2019300  public-packages/devtools/shared/logger/log.ts
-e437225773715bcce65a80698a6ca1d10f0d49a0  public-packages/devtools/shared/logger/console-ui.ts
-6254ccd6a061b62fcb1466781f0fa66938f2addf  public-packages/devtools/shared/logger/presentation.ts
-7f3d1f7cf2dbd77afe5d3c0dbfd5796ca4fcb672  public-packages/devtools/shared/logger/presentation.test.ts
+1eecc7830a9a5d013cc0762a3d34ce78bdf90cfe  public-packages/devtools/shared/logger/log.ts
+d27fc76b91f2d4b1d541024b938f0d4459d6899d  public-packages/devtools/shared/logger/console-ui.ts
+5fffcbdf32e5acdbb04f3f143c95a127acf76075  public-packages/devtools/shared/logger/presentation.ts
+a593e197665456a9031a1cd656d449fd893ce737  public-packages/devtools/shared/logger/presentation.test.ts
 0da0685e54b3c3b15a6f2053e29c0d82770c5c5a  public-packages/devtools/checks/check-lint.ts
-f7b9484cdc259cb96535128562b4fa5c0fe7c54f  public-packages/devtools/checks/check-conventions.ts
+3c45e748f92c4b837e411d771874a081a76b9907  public-packages/devtools/checks/check-conventions.ts
 4402ab61bd24156c6af05f7b8762ee2948b281e7  public-packages/devtools/checks/conventions/check.ts
-a11b4dbee811bbe2b628c7ed5958012cdc7d75b3  public-packages/devtools/checks/check-skills.ts
-23f6b6f2ee75a75f83a8a73467d642b4a457f3dd  public-packages/devtools/checks/check-security-scan.ts
+4c16343cf007c95011ada345cc854d04bfcbefa3  public-packages/devtools/checks/check-skills.ts
+1ed35e3fbc67bb95f88f6af62029b199898996d0  public-packages/devtools/checks/check-security-scan.ts
 983d4364729f5ec45f62404eb9e48a9fa5fb471e  public-packages/devtools/checks/check-exports.ts
 2c74cc15499164ae1f9454270c976ab628e0483e  public-packages/devtools/checks/check-design.ts
-72a7eba6e251f136a10cb502ac0636e9e3c30e85  public-packages/devtools/lookup/commands.ts
-bec9252ab9b78aebfe342870c53878ffa33eab48  public-packages/devtools/lookup/repository.test.ts
-ffe96aafe2d4a28e2b0ffc054a3cb3b9b3f61c9a  public-packages/devtools/design/figma/cli.ts
-5d7ea2289332eec2bf66fd210994199063124af4  public-packages/devtools/agents/skills/management-cli.ts
+1f0c09be0d0c690cd6dbdff9dc8523e54209b471  public-packages/devtools/lookup/commands.ts
+2a43f0b269fd8ee2d7af9fd0ed90249143902f1a  public-packages/devtools/lookup/repository.test.ts
+6616b04e54bf07e62595739f056bcc6e59dcab0c  public-packages/devtools/design/figma/cli.ts
+72b967f023003f2e6ebc72022daa2815a36db784  public-packages/devtools/agents/skills/management-cli.ts
 78c5f33c06b0750c7f4bb6134b16105042871340  public-packages/devtools/agents/skills/report.ts
-744a7f073506ed6cb2c9946f2ee5b559747a7f11  public-packages/devtools/agents/dashboard/cli.ts
+68884725b29e82c7e947e33b60f288902dd8d5c8  public-packages/devtools/agents/dashboard/cli.ts
+2ee44a891cad41b3711069c3c254ef5c280d8eeb  .changeset/devtools-cli-output.md
+b4f7f94841f5a343a962842f4c2e902250d3be6c  public-packages/devtools/checks/check-security-scan.test.ts
+e71cb3f6bd067d2eed3f02295f9674c9c82056a7  public-packages/devtools/ci/changes.ts
+2957c315f4268c0e38bc2808caba10d4d76c27c8  public-packages/devtools/ci/cli.test.ts
+c2669dba707a6826f3045be567dec6c8f1895fa6  public-packages/devtools/ci/cli.ts
+5d050eb06add3d7b4ba75e133b5ce9a78f0e0ffe  public-packages/devtools/ci/playwright-summary.ts
+f3aa983007b5ff41bb62b03fcc86fb933f864572  public-packages/devtools/design/figma/diff.test.ts
+a94181de876186fbb742bb6c702b528bf6d16168  public-packages/devtools/shared/cli/output-options.test.ts
+b78de21570357f8e3ecf052f35e3ed46d9ee0333  public-packages/devtools/shared/cli/output-options.ts
+7e5309ac0926db66390a07ea85c9d0b722eed886  public-packages/devtools/shared/cli/output.ts
+f178b0c9d4ab3b2d3f56467b1a20d7f8ce55dd8b  public-packages/devtools/shared/logger/child-output.ts
+12c24bc449e76b9fa6be88dfde1cd9b81b52b337  public-packages/devtools/shared/logger/command-report.ts
+373d4300c2270fa36f08bd87395cdc181788a28d  public-packages/devtools/shared/logger/console-ui.test.ts
+7806e50b7d95187120e70e45fb7ce0ad5557d0f1  public-packages/devtools/shared/logger/json-color.ts
+a613bd2a61991433236eed63f66e3aaa97700791  public-packages/devtools/shared/logger/log.test.ts
+067a083155ff3fa8d0ffc7909c9923b40f1818f4  public-packages/devtools/storybook/rewrite-titles.ts
 ```
 
 ## Design
@@ -226,12 +242,12 @@ Parse display flags once before group selection. Pass typed options through the 
 
 | Check | Command or procedure from repository root | Result |
 | --- | --- | --- |
-| Package types and build | `pnpm --filter @mystudio/devtools typecheck` then `pnpm --filter @mystudio/devtools build` | Not run |
-| Source and built smoke | Run the shell block below. Both paths must emit a valid uncolored JSON report. | Not run |
-| Docs and generated files | `pnpm check:docs`, `pnpm check:links`, `pnpm check:catalogs`, `pnpm changeset:status` | Not run |
-| Static and repository checks | `pnpm lint`, `pnpm exec devtools check conventions --changed`, `pnpm verify`. Also run `pnpm check:exports` and `pnpm check:imports` if changing exports. | Not run |
-| Manual terminal check | Compare the five examples in a terminal and a pipe. Check distinct JSON key and value colors, readable spacing, `NO_COLOR=1`, AI output, stderr, statuses and old flags. Use the lint stub for its example. | Not run |
-| Full CLI suite | `pnpm test:cli`. Record suite and test counts. | Not run |
+| Package types and build | `pnpm --filter @mystudio/devtools typecheck` then `pnpm --filter @mystudio/devtools build` | Passed. Package typecheck and tsdown exited 0. |
+| Source and built smoke | Run the shell block below. Both paths must emit a valid uncolored JSON report. | Passed. Both entry points advertised the controls and produced byte-identical uncolored JSON arrays. |
+| Docs and generated files | `pnpm check:docs`, `pnpm check:links`, `pnpm check:catalogs`, `pnpm changeset:status` | Scoped Markdown checks, local links, catalogs and Changesets passed. Repository docs formatting fails on the unrelated root conventions draft. Changesets selected a minor Devtools bump. |
+| Static and repository checks | `pnpm lint`, `pnpm exec devtools check conventions --changed`, `pnpm verify`. Also run `pnpm check:exports` and `pnpm check:imports` if changing exports. | Scoped lint, complexity checks for the new renderers, changed conventions, exports and imports passed. Root lint and verify exited 1 on formatting in the unrelated draft `2026-12-29-devtools-conventions.md`. |
+| Manual terminal check | Compare the five examples in a terminal and a pipe. Check distinct JSON key and value colors, readable spacing, `NO_COLOR=1`, AI output, stderr, statuses and old flags. Use the lint stub for its example. | Passed. Pseudo-terminal and pipe checks covered all five examples, separate JSON key and value colors, color overrides, unchanged native schemas, stderr and exit 17. Dashboard server-start protection passed in fixtures. |
+| Full CLI suite | `pnpm test:cli`. Record suite and test counts. | Passed. 817 tests in 99 files. Final pnpm test:cli exited 0. |
 | Studio browser tests | No app, page or browser workflow changes. | N/A |
 
 ```sh
@@ -250,13 +266,18 @@ The highest risks are consuming child flags, changing existing schemas, hiding f
 
 ## Execution checklist
 
-- [ ] **P1.1** Verify global parsing, help, passthrough, validation and the lint exception.
-- [ ] **P2.1** Verify shared text, JSON and AI logger behavior, colors and serialization.
-- [ ] **P3.1** Verify every command route, fallback streaming, stderr and exit status.
-- [ ] **P3.2** Verify native schemas, lookup, concise findings and dashboard safety.
+- [x] **P1.1** Verify global parsing, help, passthrough, validation and the lint exception.
+- [x] **P2.1** Verify shared text, JSON and AI logger behavior, colors and serialization.
+- [x] **P3.1** Verify every command route, fallback streaming, stderr and exit status.
+- [x] **P3.2** Verify native schemas, lookup, concise findings and dashboard safety.
 - [ ] **P4.1** Update documentation and release metadata, run the verification table and review the diff.
 
 ## Completion evidence
 
 | Task | Verified evidence |
 | --- | --- |
+| P1.1 | The input plan's fingerprints matched before editing. The new parser and help cases failed first, then all 46 tests passed in 2 files on Node 26.13.1 and pnpm 12.30.1. |
+| P2.1 | Eight new assertions failed against the original logger. All 12 logger tests passed in 3 files after implementation, including distinct key and value colors, lossless JSON, safe metadata, AI output and deduplication. Package types passed. |
+| P3.1 | The fallback tests failed before routing changes. Client and executable tests then passed with fallback streaming, passthrough, stdout larger than 1 MiB, stderr separation, signal handling, and exit 17. The source and built CLI emitted identical reports. |
+| P3.2 | Nine new assertions failed before native integration. The focused run passed 124 tests across 10 files, including native schemas, jq-free lookup, compact findings, Figma passthrough and dashboard fixtures that block server startup. Six targeted CI and Storybook tests also passed, covering native CI data and concise summaries. |
+| P4.1 (partial) | Docs, minor changeset, generated catalog, typecheck, package build, smoke checks and the manual checklist are complete. Root docs, lint and verify report a formatting error in the unrelated root conventions draft. Scope and whitespace checks passed. |

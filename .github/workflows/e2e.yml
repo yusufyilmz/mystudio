@@ -120,10 +120,12 @@ jobs:
         run: tar -xf studio-build.tar -C apps/devstudio
       - name: Run Studio journeys
         working-directory: apps/devstudio
+        env:
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
         run: >-
           pnpm exec playwright test
           --project desktop-chromium --project mobile-chromium
-          --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=list,blob
+          --shard="$SHARD" --reporter=list,blob
       - name: Upload blob report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -274,12 +276,8 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
       - name: Comment on the pull request
-        uses: ./.github/actions/pr-comment
+        uses: $/.github/actions/pr-comment
         with:
           id: browser-tests
           body: |

@@ -1,5 +1,11 @@
 import type { OutputOptions } from "../logger/presentation.ts";
 
+function readFormat(flag: string, value: string | undefined, args: readonly string[]) {
+  if (value === "text" || value === "json" || value === "ai") return value;
+  if (flag === "--format" && args[0] === "check" && args[1] === "lint") return;
+  throw new Error("Specify --format text, --format json or --format ai.");
+}
+
 export function parseOutputArgs(argv: readonly string[]): {
   args: string[];
   output: OutputOptions;
@@ -15,28 +21,29 @@ export function parseOutputArgs(argv: readonly string[]): {
 
   for (let index = 0; index < argv.length; index++) {
     const arg = argv[index]!;
-    if (arg === "--") {
-      args.push(...argv.slice(index));
-      break;
+    switch (arg) {
+      case "--":
+        args.push(...argv.slice(index));
+        return { args, output };
+      case "--pretty":
+      case "--no-pretty":
+        set("pretty", arg === "--pretty", "--pretty");
+        continue;
+      case "--color":
+      case "--no-color":
+        set("colorEnabled", arg === "--color", "--color");
+        continue;
     }
-    if (arg === "--pretty" || arg === "--no-pretty") {
-      set("pretty", arg === "--pretty", "--pretty");
-    } else if (arg === "--color" || arg === "--no-color") {
-      set("colorEnabled", arg === "--color", "--color");
-    } else if (arg === "--format" || arg.startsWith("--format=")) {
-      const bare = arg === "--format";
-      const value = bare ? argv[index + 1] : arg.slice("--format=".length);
-      if (value === "text" || value === "json" || value === "ai") {
-        set("format", value, "--format");
-        if (bare) index++;
-      } else if (bare && args[0] === "check" && args[1] === "lint") {
-        args.push(arg);
-      } else {
-        throw new Error("Specify --format text, --format json or --format ai.");
+    const bare = arg === "--format";
+    if (bare || arg.startsWith("--format=")) {
+      const mode = readFormat(arg, bare ? argv[index + 1] : arg.slice("--format=".length), args);
+      if (mode) {
+        set("format", mode, "--format");
+        index += Number(bare);
+        continue;
       }
-    } else {
-      args.push(arg);
     }
+    args.push(arg);
   }
   return { args, output };
 }

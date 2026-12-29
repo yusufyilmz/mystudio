@@ -64,7 +64,7 @@ Pass display options before, between or after command names. Place arguments for
 
 AI mode always suppresses color. Next in precedence are `NO_COLOR` and `--no-color`, followed by `--color`. Otherwise Devtools checks the terminal and honors `FORCE_COLOR` and `TERM=dumb`. Pretty output alone never forces color.
 
-Native JSON includes lookup, conventions, security scans, skill checks, skill inventory, Figma diff and the local dashboards. Existing `--json` keeps its schema and formatting when used alone. It can be combined with `--format json`. Native routes reject `--json` with an explicit AI or text format. `check skills --fix` uses the streamed format and still rejects its legacy `--json` flag. Stderr stays separate and exit statuses are preserved. Help and version are text. Machine formats select the terminal path for `agents`, `ai-report` and the Skills dashboard and reject `--web` and `--no-open`.
+Native JSON includes lookup, conventions, security scans, skill checks, skill inventory, Figma diff, `ci changes` and the local dashboards. Existing `--json` keeps its schema and formatting when used alone. It can be combined with `--format json`. Native routes reject `--json` with an explicit AI or text format. `check skills --fix` uses the streamed format and still rejects its legacy `--json` flag. Stderr stays separate and exit statuses are preserved. Help and version are text. Machine formats select the terminal path for `agents`, `ai-report` and the Skills dashboard and reject `--web` and `--no-open`.
 
 ```sh
 pnpm exec devtools check conventions --format json --pretty
@@ -528,7 +528,9 @@ Use `pnpm exec devtools check security-scan --extended` in any client after inst
 | `--osv-offline` | [OSV-Scanner v2](https://google.github.io/osv-scanner/usage/offline-mode/) | Uses a preloaded local database. Takes precedence over `--osv`. |
 | `--osv` | OSV-Scanner v2 | Sends selected lockfile dependency metadata to OSV. Both modes select only `package-lock.json`, `pnpm-lock.yaml` and `yarn.lock`. Include the workspace lockfile in your scope to check shared dependencies. |
 
-The terminal shows up to ten findings per rule. JSON includes every finding and a `tools` list with input counts and status. `no-inputs` means that no matching files were selected. A requested tool that fails, returns an unreadable report or is missing for matching inputs makes the scan incomplete (exit 2). The remaining checks still run. Reports omit raw tool output and code snippets.
+For offline npm scans, download the [public npm advisory database](https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip) before the first run and refresh it regularly. Store it as `osv-scalibr/npm/all.zip` under the OSV cache directory (`~/Library/Caches` on macOS, or set `OSV_SCANNER_LOCAL_DB_CACHE_DIRECTORY`). Installing the CLI alone does not populate this cache.
+
+The terminal shows up to ten errors or warnings per rule and groups informational notices by count. Informational notices remain nonblocking with `--strict`. JSON includes every finding and a `tools` list with input counts and status. `no-inputs` means that no matching files were selected. A requested tool that fails, returns an unreadable report or is missing for matching inputs makes the scan incomplete (exit 2). The remaining checks still run. Reports omit raw tool output and code snippets.
 
 #### Repository security policy
 

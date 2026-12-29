@@ -69,7 +69,8 @@ export function biome(input: ToolInput) {
         ...reportLocation(dir, selected, issue.location.path, issue.location.start?.line),
         message: "Review this source line against the Biome security rule.",
         rule: ruleId(issue.category).replace("lint/security/", "biome/"),
-        severity: issue.severity === "error" ? "error" : "warning",
+        severity:
+          issue.severity === "info" ? "info" : issue.severity === "warning" ? "warning" : "error",
       });
     }
     if (incomplete || data.summary?.unchanged !== selected.size)

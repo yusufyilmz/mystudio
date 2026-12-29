@@ -15,6 +15,7 @@ import path from "node:path";
 import { parse } from "@babel/parser";
 import { glob } from "glob";
 
+import { childOutput } from "../shared/logger/child-output.ts";
 import { logInfo } from "../shared/logger/log.ts";
 import { settings } from "../shared/settings.ts";
 
@@ -349,10 +350,16 @@ export type RewriteMdxTitlesOptions = {
   verbose?: boolean;
 };
 
+const concise = childOutput.format === "ai";
+
+function logMarked(marker: string, message: string): void {
+  logInfo(concise ? message : `${marker} ${message}`);
+}
+
 function logUpdate(result: UpdateResult): void {
-  logInfo(`✅ ${result.relativePath}`);
+  logMarked("✅", result.relativePath);
   if (result.old) logInfo(`   Old: ${result.old}`);
-  logInfo(`   New: ${result.new}\n`);
+  logInfo(`   New: ${result.new}${concise ? "" : "\n"}`);
 }
 
 const STORY_GLOB = "**/*.stories.{js,jsx,mjs,ts,tsx}";
@@ -408,8 +415,9 @@ function logRewriteSummary(
   counts: RewriteCounts,
   dryRun: boolean,
 ): void {
-  logInfo(
-    `📊 ${label}: ${total - counts.excluded} file(s) checked (${counts.excluded} skipped); ${counts.modified} ${dryRun ? "would change" : "updated"}; ${counts.upToDate} already matched.`,
+  logMarked(
+    "📊",
+    `${label}: ${total - counts.excluded} file(s) checked (${counts.excluded} skipped); ${counts.modified} ${dryRun ? "would change" : "updated"}; ${counts.upToDate} already matched.`,
   );
 }
 
@@ -427,7 +435,8 @@ export async function runRewriteMdTitles(options: RewriteMdxTitlesOptions = {}):
     monorepoRoot ?? root,
   );
   const scope = monorepoRoot ? ` + repo stories (${path.basename(monorepoRoot)})` : "";
-  logInfo(`🏷️  Rewriting titles from path (Storybook package: ${path.basename(root)})${scope}\n`);
+  if (!concise)
+    logInfo(`🏷️  Rewriting titles from path (Storybook package: ${path.basename(root)})${scope}\n`);
 
   const mdx = rewriteFiles(mdxFiles, verbose, (file) =>
     updateMdxFile(file, root, monorepoRoot, dryRun),
@@ -438,9 +447,9 @@ export async function runRewriteMdTitles(options: RewriteMdxTitlesOptions = {}):
   logRewriteSummary("MDX", mdxFiles.length, mdx, dryRun);
   logRewriteSummary("Stories (CSF)", storyFiles.length, stories, dryRun);
   const modified = mdx.modified + stories.modified;
-  if (modified === 0) logInfo("✅ No files needed changes.");
-  else logInfo(`✅ ${dryRun ? "Would update" : "Updated"} ${modified} file(s) total.`);
-  if (modified > 0 && dryRun) logInfo("💡 Run without --dry-run to apply.");
-  logInfo(`${"=".repeat(60)}\n`);
+  if (modified === 0) logMarked("✅", "No files needed changes.");
+  else logMarked("✅", `${dryRun ? "Would update" : "Updated"} ${modified} file(s) total.`);
+  if (modified > 0 && dryRun) logMarked("💡", "Run without --dry-run to apply.");
+  if (!concise) logInfo(`${"=".repeat(60)}\n`);
   return 0;
 }

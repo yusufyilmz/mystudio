@@ -65,6 +65,7 @@ describe("Site Builder", () => {
     ] as const) {
       const link = screen.getByRole("link", { name });
       const thumbnail = screen.getByTitle(`Saved draft of ${name}`);
+      expect(thumbnail.getAttribute("sandbox")).toBe("allow-scripts");
       expect(thumbnail.getAttribute("src")).toBe(`/studio/sites/olive/pages/${id}/preview`);
       expect(thumbnail.closest("[inert]")).toBeTruthy();
       expect(thumbnail.closest("li")).toBe(link.closest("li"));
@@ -137,8 +138,24 @@ describe("Site Builder", () => {
   });
   it("previews and saves site defaults on every page", async () => {
     openSite();
+    const frame = screen.getByTitle<HTMLIFrameElement>("Saved draft of Welcome");
+    const port = { close: vi.fn(), postMessage: vi.fn() };
+    const connect = (source: Window | null) =>
+      fireEvent(
+        window,
+        new MessageEvent("message", {
+          data: "pageforge:thumbnail",
+          origin: "null",
+          ports: [port as unknown as MessagePort],
+          source,
+        }),
+      );
+    connect(window);
+    expect(port.postMessage).not.toHaveBeenCalled();
+    connect(frame.contentWindow);
     fireEvent.click(screen.getByRole("button", { name: "Font" }));
     fireEvent.click(screen.getByRole("button", { name: "Font: Editorial Serif" }));
+    expect(port.postMessage).toHaveBeenLastCalledWith(expect.objectContaining({ font: "serif" }));
     for (const preview of screen.getAllByTitle(/Saved draft of/)) {
       expect(JSON.parse(preview.getAttribute("data-site-appearance") ?? "null")).toMatchObject({
         font: "serif",

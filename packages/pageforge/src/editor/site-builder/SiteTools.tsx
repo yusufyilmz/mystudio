@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import { useMessages } from "@internal/config/i18n/react";
 import type { PageForgeSectionTheme } from "@internal/types/page";
@@ -218,13 +226,33 @@ export function SiteTools({
 
 export function SitePreview({ src, title }: { src: string; title: string }) {
   const context = useContext(SiteThemeContext);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [channel, setChannel] = useState<MessagePort>();
+  const appearance = useMemo(
+    () => ({ ...context?.theme, mode: context?.theme.mode ?? "system" }),
+    [context?.theme],
+  );
+  useEffect(() => {
+    // Sandboxed previews have an opaque origin. Accept a port only from this frame.
+    function connect(event: MessageEvent) {
+      if (!frame.current || event.source !== frame.current.contentWindow || event.origin !== "null")
+        return;
+      if (new URL(frame.current.src).origin !== window.location.origin) return;
+      if (event.data === "pageforge:thumbnail" && event.ports[0]) setChannel(event.ports[0]);
+    }
+    window.addEventListener("message", connect);
+    return () => window.removeEventListener("message", connect);
+  }, []);
+  useEffect(() => () => channel?.close(), [channel]);
+  useEffect(() => {
+    channel?.postMessage(appearance);
+  }, [appearance, channel]);
   return (
     <iframe
-      data-site-appearance={JSON.stringify({
-        ...context?.theme,
-        mode: context?.theme.mode ?? "system",
-      })}
+      data-site-appearance={JSON.stringify(appearance)}
       loading="lazy"
+      ref={frame}
+      sandbox="allow-scripts"
       src={src}
       tabIndex={-1}
       title={`Saved draft of ${title}`}

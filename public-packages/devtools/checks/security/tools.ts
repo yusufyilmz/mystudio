@@ -16,7 +16,7 @@ export type ToolOptions = {
 type Result = {
   name: string;
   inputs: number;
-  status: "passed" | "findings" | "incomplete" | "no-inputs";
+  status: "passed" | "info" | "findings" | "incomplete" | "no-inputs";
 };
 
 export function runTools(
@@ -39,7 +39,12 @@ export function runTools(
       }
       const before = findings.length;
       check({ files: selected, findings, root });
-      result.status = findings.length > before ? "findings" : "passed";
+      const added = findings.slice(before);
+      result.status = added.some((item) => item.severity !== "info")
+        ? "findings"
+        : added.length
+          ? "info"
+          : "passed";
     } catch (error) {
       if (error instanceof ToolUnavailable)
         problems.push(`${name} unavailable. Install it locally or add it to PATH.`);

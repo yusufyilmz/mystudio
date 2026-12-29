@@ -43,7 +43,7 @@ import { createFitnessNotificationHandlers } from "./index";
 
 const owner = "00000000-0000-4000-8000-000000000001";
 const second = "00000000-0000-4000-8000-000000000002";
-const secret = "fixture-cron-secret-at-least-32-characters";
+const secret = crypto.randomUUID();
 function request(method: string, body?: unknown) {
   return new Request("https://app.test/api/notifications", {
     method,

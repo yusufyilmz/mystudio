@@ -2,6 +2,8 @@ import { appendFileSync, existsSync, readFileSync } from "node:fs";
 
 import { Command } from "commander";
 
+import { childOutput } from "../shared/logger/child-output.ts";
+
 const listLimit = 20;
 
 type Suite = {
@@ -30,18 +32,20 @@ function problems(suite: Suite, parents: string[]): string[] {
   return [...own, ...(suite.suites ?? []).flatMap((child) => problems(child, path))];
 }
 
-export function summarize(title: string, report: Report | null) {
-  if (!report) return `### ❌ ${title}\n\nNo report was produced.`;
+export function summarize(title: string, report: Report | null, plain = false) {
+  const gap = plain ? [] : [""];
+  if (!report)
+    return [plain ? title : `### ❌ ${title}`, ...gap, "No report was produced."].join("\n");
   const { expected, unexpected, flaky, skipped } = report.stats;
   const errors = report.errors?.length ?? 0;
   const list = report.suites.flatMap((suite) => problems(suite, []));
   const lines = [
-    `### ${unexpected || errors ? "❌" : "✅"} ${title}`,
-    "",
+    plain ? title : `### ${unexpected || errors ? "❌" : "✅"} ${title}`,
+    ...gap,
     `${expected} passed, ${unexpected} failed, ${flaky} flaky, ${skipped} skipped`,
   ];
-  if (errors) lines.push("", `${errors} error(s) outside tests. See the run log.`);
-  if (list.length) lines.push("", ...list.slice(0, listLimit));
+  if (errors) lines.push(...gap, `${errors} error(s) outside tests. See the run log.`);
+  if (list.length) lines.push(...gap, ...list.slice(0, listLimit));
   if (list.length > listLimit) lines.push(`- …and ${list.length - listLimit} more`);
   return lines.join("\n");
 }
@@ -51,7 +55,7 @@ type SummaryOptions = { githubOutput?: string; stepSummary?: string };
 function writeSummary(title: string, file: string, { githubOutput, stepSummary }: SummaryOptions) {
   const report = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Report) : null;
   const text = summarize(title, report);
-  console.log(text);
+  console.log(childOutput.format === "ai" ? summarize(title, report, true) : text);
   if (stepSummary) appendFileSync(stepSummary, `${text}\n`);
   if (githubOutput) {
     const end = `summary-${crypto.randomUUID()}`;

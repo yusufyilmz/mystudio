@@ -140,6 +140,9 @@ describe("Media", () => {
     expect(container.querySelector("iframe")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Load YouTube video: Example video" }));
+    expect(container.querySelector("iframe")?.getAttribute("sandbox")).toBe(
+      "allow-scripts allow-same-origin allow-presentation",
+    );
 
     expect(container.querySelector("iframe")?.getAttribute("src")).toBe(
       "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",

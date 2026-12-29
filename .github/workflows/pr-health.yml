@@ -88,6 +88,7 @@ jobs:
           sparse-checkout: .github/actions/pr-comment
       - name: Update the pull request comment
         if: ${{ steps.checkout.outcome == 'success' }}
+        # Use the action checked out from the trusted base SHA, never the PR's version.
         uses: ./.github/actions/pr-comment
         with:
           id: pr-quality

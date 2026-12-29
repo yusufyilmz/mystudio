@@ -1,0 +1,7 @@
+{
+  "name": "deploy-vercel-cli",
+  "private": true,
+  "dependencies": {
+    "@vercel/vc-native-linux-x64": "65.4.0"
+  }
+}

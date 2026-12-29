@@ -3,9 +3,7 @@
 import { createContext, type ReactNode, useContext, useMemo } from "react";
 
 import type { AppearanceLabels } from "../../theme/appearance/appearance-text";
-
-/** Shared component messages grouped by component, then by message key. */
-export type UiMessages = Readonly<Record<string, Readonly<Record<string, string>>>>;
+import type { UiMessages } from "./types";
 
 export type LocaleMessages = {
   appearance?: AppearanceLabels;

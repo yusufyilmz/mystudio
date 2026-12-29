@@ -343,6 +343,18 @@ describe("standalone client", () => {
     expect(JSON.parse(literal.stdout).output.slice(-3)).toEqual(["--", "--format", "other"]);
   });
 
+  it("keeps Storybook AI output free of decorative banners and badges", ({ onTestFinished }) => {
+    const f = client();
+    onTestFinished(f.cleanup);
+    f.write("stories/widget.stories.ts", 'export default { title: "Old" };');
+    const args = ["storybook", "rewrite-titles", "--cwd", f.root, "--dry-run"];
+    const ai = f.run(...args, "--format=ai");
+    expect(ai.status, ai.stderr).toBe(0);
+    expect(ai.stdout).toContain("Would update 1 file(s) total.");
+    expect(ai.stdout).not.toMatch(/[✅📊💡🏷]|={5}|Rewriting titles/u);
+    expect(f.run(...args).stdout).toContain("📊");
+  });
+
   it("uses the npm lockfile for dependency checks without invoking pnpm", ({ onTestFinished }) => {
     const f = client();
     onTestFinished(f.cleanup);

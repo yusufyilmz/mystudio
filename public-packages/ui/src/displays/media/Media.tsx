@@ -349,6 +349,7 @@ function VideoPanel({
               loading="lazy"
               onLoad={() => setState("ready")}
               referrerPolicy="strict-origin-when-cross-origin"
+              sandbox="allow-scripts allow-same-origin allow-presentation"
               src={`https://www.youtube-nocookie.com/embed/${video}`}
               title={title}
             />

@@ -61,7 +61,12 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Install deployment CLI
         if: steps.release.outputs.current == 'true'
-        run: npm install --global vercel@65.4.0
+        working-directory: .github/tools/vercel
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          cli="$PWD/node_modules/@vercel/vc-native-linux-x64/bin"
+          "$cli/vercel" --version
+          echo "$cli" >> "$GITHUB_PATH"
       - name: Pull production configuration
         if: steps.release.outputs.current == 'true' && inputs.application == 'studio'
         run: |

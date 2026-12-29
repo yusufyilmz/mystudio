@@ -98,6 +98,7 @@ function MapPreview({
           loading="lazy"
           onLoad={() => setStatus("ready")}
           referrerPolicy="no-referrer"
+          sandbox="allow-scripts"
           src={embedUrl}
           title={title}
         />

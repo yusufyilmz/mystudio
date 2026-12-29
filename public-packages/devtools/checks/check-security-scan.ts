@@ -45,7 +45,9 @@ function scan(options: Options) {
       "Dependency audit incomplete. Check the lockfile, package manager and registry.",
     );
   const failed =
-    local.findings.some((item) => item.severity === "error" || options.strict) ||
+    local.findings.some(
+      (item) => item.severity === "error" || (options.strict && item.severity === "warning"),
+    ) ||
     (audit && audit.high + audit.critical > 0);
   return { ...local, audit, exitCode: local.problems.length ? 2 : failed ? 1 : 0, tools };
 }
@@ -53,7 +55,14 @@ function scan(options: Options) {
 function print(report: ReturnType<typeof scan>) {
   for (const { name, status, inputs } of report.tools) console.log(name, status, inputs, "inputs");
   const counts = new Map<string, number>();
+  const info = new Map<string, number>();
+  const totals = { error: 0, info: 0, warning: 0 };
   for (const { file, line, severity, rule, message } of report.findings) {
+    totals[severity]++;
+    if (severity === "info") {
+      info.set(rule, (info.get(rule) ?? 0) + 1);
+      continue;
+    }
     const count = (counts.get(rule) ?? 0) + 1;
     counts.set(rule, count);
     if (count > 10) continue;
@@ -63,6 +72,8 @@ function print(report: ReturnType<typeof scan>) {
   for (const [rule, count] of counts) {
     if (count > 10) console.log(`[${rule}] ${count - 10} more. Use --json to see all findings.`);
   }
+  for (const [rule, count] of info)
+    console.log(`info [${rule}] ${count} notices. Use --json for locations.`);
   for (const problem of report.problems)
     console.error("Incomplete:", JSON.stringify(problem).slice(1, -1));
   if (report.audit) {
@@ -81,8 +92,7 @@ function print(report: ReturnType<typeof scan>) {
     "files checked,",
     report.skipped,
     "skipped,",
-    report.findings.length,
-    "findings.",
+    `errors: ${totals.error}, warnings: ${totals.warning}, informational: ${totals.info}.`,
   );
 }
 

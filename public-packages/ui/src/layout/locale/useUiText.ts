@@ -3,7 +3,8 @@
 import { useCallback } from "react";
 
 import { defaultUiMessages } from "./default-messages";
-import { type UiMessages, useLocaleMessages } from "./LocaleProvider";
+import { useLocaleMessages } from "./LocaleProvider";
+import type { UiMessages } from "./types";
 
 type TextValues = Record<string, string | number>;
 

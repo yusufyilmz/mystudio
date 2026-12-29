@@ -1,6 +1,7 @@
 import { Command } from "commander";
 
 import { formatError, setFailure } from "../shared/helpers.ts";
+import { writeCommandReport } from "../shared/logger/command-report.ts";
 import { main as changes } from "./changes.ts";
 import { playwrightSummary } from "./playwright-summary.ts";
 import { visualReport } from "./visual-report.ts";
@@ -10,7 +11,11 @@ const changesCommand = new Command("changes")
   .argument("[args...]")
   .allowUnknownOption()
   .helpOption(false)
-  .action((args: string[]) => changes(args));
+  .action((args: string[]) =>
+    changes(args, undefined, (data) => {
+      writeCommandReport(data, { legacyJson: true, legacyPretty: false });
+    }),
+  );
 
 new Command("devtools ci")
   .description("Create reports from Playwright results and select changed apps")

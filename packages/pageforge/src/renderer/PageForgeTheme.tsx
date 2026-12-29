@@ -1,8 +1,12 @@
 "use client";
 
-import { type ComponentPropsWithoutRef, useSyncExternalStore } from "react";
+import { type ComponentPropsWithoutRef, useEffect, useState, useSyncExternalStore } from "react";
 
-import { type PageForgeSettings, pageForgeSectionThemeSchema } from "@internal/types/page";
+import {
+  type PageForgeSectionTheme,
+  type PageForgeSettings,
+  pageForgeSectionThemeSchema,
+} from "@internal/types/page";
 import { ThemeScopeProvider } from "@mystudio/ui/theme/providers";
 
 import { scopeProps } from "./theme";
@@ -24,23 +28,19 @@ export function useSystemPageForgeTheme() {
   return useSyncExternalStore(subscribe, prefersDark, light) ? "dark" : "light";
 }
 
-// A same-origin Site Builder thumbnail can preview unsaved defaults. Standalone
-// previews and visitor pages have no frame marker and use only their snapshot.
-function observeThumbnail(refresh: () => void) {
-  const frame = window.frameElement;
-  if (!frame?.hasAttribute("data-site-appearance")) return () => {};
-  const observer = new MutationObserver(refresh);
-  observer.observe(frame, { attributeFilter: ["data-site-appearance"] });
-  return () => observer.disconnect();
-}
-const readThumbnail = () => window.frameElement?.getAttribute("data-site-appearance") ?? null;
-function thumbnailTheme(raw: string | null) {
-  if (!raw) return;
-  try {
-    return pageForgeSectionThemeSchema.safeParse(JSON.parse(raw)).data;
-  } catch {
-    return undefined;
-  }
+// Only a parent on the preview URL's origin can receive the reply port.
+function useThumbnailTheme() {
+  const [theme, setTheme] = useState<PageForgeSectionTheme>();
+  useEffect(() => {
+    if (window.parent === window) return;
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = ({ data }) => {
+      setTheme(pageForgeSectionThemeSchema.safeParse(data).data);
+    };
+    window.parent.postMessage("pageforge:thumbnail", window.location.origin, [port2]);
+    return () => port1.close();
+  }, []);
+  return theme;
 }
 
 export function PageForgeTheme({
@@ -52,7 +52,7 @@ export function PageForgeTheme({
   appearance?: PageForgeSettings["appearance"];
 }) {
   const system = useSystemPageForgeTheme();
-  const live = thumbnailTheme(useSyncExternalStore(observeThumbnail, readThumbnail, () => null));
+  const live = useThumbnailTheme();
   const choice = live?.mode ?? theme;
   const mode = choice === "system" ? system : choice;
   return <ThemeScopeProvider {...props} {...scopeProps(live ?? appearance)} isolated mode={mode} />;

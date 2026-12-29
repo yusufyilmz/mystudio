@@ -113,12 +113,22 @@ export function currentDeployment(
   return !classifyChanges(changedPaths(cwd, head, latest), rules)[rules.app];
 }
 
-function output(values: Record<string, boolean | string>, file?: string) {
+type OutputValues = Record<string, boolean | string>;
+
+function printValues(values: OutputValues) {
+  process.stdout.write(`${JSON.stringify(values)}\n`);
+}
+
+function output(
+  values: OutputValues,
+  file: string | undefined,
+  print: (values: OutputValues) => void,
+) {
   if (file) {
     const lines = Object.entries(values).map(([key, value]) => `${key}=${value}\n`);
     appendFileSync(file, lines.join(""));
   }
-  process.stdout.write(`${JSON.stringify(values)}\n`);
+  print(values);
 }
 
 export const usage = `Usage: changes [options] [paths...]
@@ -145,7 +155,7 @@ Output:
 `;
 
 /** Run the command. Hosts pass their own rules as defaults. */
-export function main(argv: string[], defaults: ChangeRules = defaultRules) {
+export function main(argv: string[], defaults: ChangeRules = defaultRules, print = printValues) {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     args: argv,
@@ -173,20 +183,21 @@ export function main(argv: string[], defaults: ChangeRules = defaultRules) {
     sharedPaths: values["shared-path"] ?? defaults.sharedPaths,
   };
   if (rules.appPaths.length === 0) throw new Error("Provide at least one --app-path <prefix>.");
-  if (values.paths) return output(classifyChanges(positionals, rules));
+  if (values.paths) return print(classifyChanges(positionals, rules));
   const { current, head, "github-output": file, "step-summary": summary } = values;
   if (!head) throw new Error("Provide --head <commit>.");
   if (current)
     return output(
       { current: currentDeployment(process.cwd(), current, head, rules, values.branch) },
       file,
+      print,
     );
   const eventName = values["event-name"];
   const eventPath = values["event-path"];
   if (!eventName || !eventPath) throw new Error("Provide --event-name and --event-path.");
   const event = JSON.parse(readFileSync(eventPath, "utf8")) as WorkflowEvent;
   const selection = deploymentSelection(eventName, event, head, process.cwd(), rules);
-  output(selection, file);
+  output(selection, file, print);
   if (summary)
     appendFileSync(
       summary,

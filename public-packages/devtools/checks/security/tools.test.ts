@@ -82,6 +82,19 @@ exit 1`,
     ]);
   });
 
+  it("keeps informational Biome notices visible without failing strict scans", () => {
+    const f = fixture();
+    f.write("index.ts", "safe");
+    f.tool(
+      "biome",
+      `echo '{"summary":{"unchanged":1},"diagnostics":[{"category":"lint/security/noSecrets","severity":"info","location":{"path":"index.ts","start":{"line":1}}}]}'`,
+    );
+    const report = f.scan("--biome", "--strict");
+    expect(report.status).toBe(0);
+    expect(report.tools).toMatchObject([{ name: "biome", status: "info" }]);
+    expect(report.findings).toMatchObject([{ rule: "biome/noSecrets", severity: "info" }]);
+  });
+
   it("fails closed on broken tools and preserves findings from the other checks", () => {
     const f = fixture();
     f.write("src/app.ts", "safe");

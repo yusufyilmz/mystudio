@@ -1,4 +1,4 @@
-import type { UiMessages } from "./LocaleProvider";
+import type { UiMessages } from "./types";
 
 /** English text used when a host does not supply a message. */
 export const defaultUiMessages = {

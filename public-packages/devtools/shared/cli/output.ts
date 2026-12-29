@@ -28,6 +28,7 @@ const capabilities: Record<string, Capability> = {
     legacyJson: true,
     native: (args) => !hasFlag(args, "--fix") || hasFlag(args, "--json"),
   },
+  "ci/cli": { native: ([name]) => name === "changes" },
   "design/figma/cli": { legacyJson: true, native: ([name]) => name === "diff" },
   "lookup/cli": { native: () => true },
 };
@@ -118,6 +119,15 @@ async function streamOutput(
   process.on("SIGINT", interrupt);
   process.on("SIGTERM", terminate);
 
+  try {
+    return await writeOutput(child.stdout, status, output);
+  } finally {
+    process.off("SIGINT", interrupt);
+    process.off("SIGTERM", terminate);
+  }
+}
+
+async function writeOutput(input: Readable, status: Promise<number>, output: OutputOptions) {
   const stream = process.stdout;
   const write = async (text: string) => {
     if (!stream.write(text)) await once(stream, "drain");
@@ -127,28 +137,23 @@ async function streamOutput(
   const color = supportsColor(stream, output.colorEnabled, output.format);
   const render = (text: string) => (color ? colorizeJson(text) : text);
   let first = true;
-  try {
-    if (!ai) await write(render(pretty ? '{\n  "output": [' : '{"output":['));
-    for await (const line of outputLines(child.stdout)) {
-      const plain = stripVTControlCharacters(line);
-      if (ai) {
-        await write(`${plain}\n`);
-      } else {
-        const separator = first ? "" : ",";
-        await write(separator + (pretty ? "\n    " : "") + render(JSON.stringify(plain)));
-        first = false;
-      }
+  if (!ai) await write(render(pretty ? '{\n  "output": [' : '{"output":['));
+  for await (const line of outputLines(input)) {
+    const plain = stripVTControlCharacters(line);
+    if (ai) {
+      await write(`${plain}\n`);
+    } else {
+      const separator = first ? "" : ",";
+      await write(separator + (pretty ? "\n    " : "") + render(JSON.stringify(plain)));
+      first = false;
     }
-    const exitCode = await status;
-    if (!ai) {
-      const end = pretty
-        ? `${first ? "" : "\n  "}],\n  "exitCode": ${exitCode}\n}\n`
-        : `],"exitCode":${exitCode}}\n`;
-      await write(render(end));
-    }
-    return exitCode;
-  } finally {
-    process.off("SIGINT", interrupt);
-    process.off("SIGTERM", terminate);
   }
+  const exitCode = await status;
+  if (!ai) {
+    const end = pretty
+      ? `${first ? "" : "\n  "}],\n  "exitCode": ${exitCode}\n}\n`
+      : `],"exitCode":${exitCode}}\n`;
+    await write(render(end));
+  }
+  return exitCode;
 }

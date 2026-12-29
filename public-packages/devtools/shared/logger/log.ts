@@ -162,6 +162,41 @@ const MAX_ONCE_ENTRIES = 1000;
 export function resetCliLogOnce(): void {
   logged.clear();
 }
+interface LogRecord {
+  category?: string;
+  level: CliLogLevel;
+  message: string;
+  metadata?: Record<string, unknown>;
+}
+
+function alreadyLogged(record: LogRecord): boolean {
+  const key = createHash("sha256").update(safeStringify(record, 0)).digest("hex");
+  if (logged.has(key)) return true;
+  if (logged.size >= MAX_ONCE_ENTRIES) logged.delete(logged.values().next().value!);
+  logged.add(key);
+  return false;
+}
+
+function renderTextLog(
+  { category, level, message, metadata }: LogRecord,
+  { color, pretty }: CliLoggerConfig,
+  enabled: boolean,
+  badge: string,
+): string {
+  const messageColor =
+    color ?? (level === "warn" || level === "error" ? levelColors[level] : undefined);
+  const rendered = [
+    category && logLine(`[${category}]`, color ?? "category", enabled),
+    level !== "log" && logLine(level.toUpperCase(), color ?? levelColors[level], enabled),
+    badge && logLine(badge, "success", enabled),
+    messageColor ? logLine(message, messageColor, enabled) : message,
+    metadata && safeStringify(metadata, pretty === false ? 0 : 2),
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return enabled ? rendered : stripVTControlCharacters(rendered);
+}
+
 function writeLog(level: CliLogLevel, options: CliLoggerOptions, badge = ""): void {
   const {
     message = "",
@@ -176,45 +211,29 @@ function writeLog(level: CliLogLevel, options: CliLoggerOptions, badge = ""): vo
   } = options;
   // Preserve existing default routing. For progress, configure stream: process.stderr.
   const stream = configuredStream ?? (level === "error" ? process.stderr : process.stdout);
-  const enabled = supportsColor(stream, colorEnabled);
-  const hasMetadata = Object.keys(metadata).length > 0;
-  if (once) {
-    const key = createHash("sha256")
-      .update(safeStringify({ category, level, message, metadata }, 0))
-      .digest("hex");
-    if (logged.has(key)) return;
-    if (logged.size >= MAX_ONCE_ENTRIES) logged.delete(logged.values().next().value!);
-    logged.add(key);
-  }
+  const record = {
+    category,
+    level,
+    message,
+    ...(Object.keys(metadata).length > 0 && { metadata }),
+  };
+  if (once && alreadyLogged(record)) return;
   if (mode === "json") {
-    const record = {
-      category,
-      level,
-      message: stripVTControlCharacters(message),
-      ...(hasMetadata && { metadata }),
-    };
-    const json = safeStringify(record, (pretty ?? stream.isTTY) ? 2 : 0);
+    const json = safeStringify(
+      { ...record, message: stripVTControlCharacters(message) },
+      (pretty ?? stream.isTTY) ? 2 : 0,
+    );
     stream.write(`${displayJson(json, stream, { colorEnabled })}\n`);
     return;
   }
   if (mode === "ai") {
     const label = category ? `${category} ${level}` : level;
-    const body = hasMetadata ? `${message} ${safeStringify(metadata, 0)}` : message;
+    const body = record.metadata ? `${message} ${safeStringify(metadata, 0)}` : message;
     stream.write(`${stripVTControlCharacters(`${label}: ${body}`).replace(/\s*\r?\n\s*/g, " ")}\n`);
     return;
   }
-  const metadataText = hasMetadata ? safeStringify(metadata, pretty === false ? 0 : 2) : "";
-  const prefix = [
-    category ? logLine(`[${category}]`, color ?? "category", enabled) : "",
-    level !== "log" ? logLine(level.toUpperCase(), color ?? levelColors[level], enabled) : "",
-  ];
-  const messageColor =
-    color ?? (level === "warn" ? "warning" : level === "error" ? "error" : undefined);
-  const body = messageColor ? logLine(message, messageColor, enabled) : message;
-  const rendered = [...prefix, badge && logLine(badge, "success", enabled), body, metadataText]
-    .filter(Boolean)
-    .join(" ");
-  stream.write(`${enabled ? rendered : stripVTControlCharacters(rendered)}\n`);
+  const enabled = supportsColor(stream, colorEnabled);
+  stream.write(`${renderTextLog(record, { color, pretty }, enabled, badge)}\n`);
 }
 function makeMethod(level: CliLogLevel, base: CliLoggerConfig = {}): CliLogMethod {
   return ((input?: unknown, ...args: unknown[]) =>

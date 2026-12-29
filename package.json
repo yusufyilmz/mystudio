@@ -200,7 +200,7 @@
     "@types/node": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "chromatic": "^18.19.1",
+    "chromatic": "^19.0.3",
     "cross-env": "^10.1.0",
     "depcheck": "catalog:",
     "dependency-cruiser": "catalog:",

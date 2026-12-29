@@ -18,27 +18,27 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Visitor: Story = {
-  play: async ({ canvas, canvasElement, userEvent }) => {
+  play: async ({ canvas }) => {
     const examples = canvas.getByRole("region", { name: /Different ideas/ });
     examples.scrollIntoView();
     const carousel = examples.querySelector('[data-slot="carousel"]');
     await expect(carousel?.getBoundingClientRect().width).toBeGreaterThan(examples.clientWidth);
-
-    await userEvent.click(canvas.getByRole("radio", { name: "magenta" }));
-    canvasElement.querySelector("#section-library")?.scrollIntoView();
-    await canvas.findByRole("searchbox", {}, { timeout: 10000 });
-    if (
-      !canvasElement.querySelector(
-        '#section-library .themed-frame-flat[data-preview-accent="magenta"]',
-      )
-    ) {
-      throw new Error("The section library should follow the selected preview accent.");
-    }
-    await userEvent.click(canvas.getByRole("radio", { name: "cyan" }));
   },
 };
 export const PageForgeUnavailable: Story = { args: { createHref: undefined } };
 export const Turkish: Story = { args: { locale: "tr" } };
 export const SignedIn: Story = {
   args: { action: { href: "/studio", label: "Open your studio", signedIn: true } },
+};
+
+export const SearchedLibrary: Story = {
+  args: { libraryQuery: "timeline" },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const field = await canvas.findByRole("searchbox", {}, { timeout: 10000 });
+    await expect(field).toHaveValue("timeline");
+    await userEvent.click(canvas.getByRole("radio", { name: "magenta" }));
+    const preview = canvasElement.querySelector("#section-library .themed-frame-flat");
+    await expect(preview).toHaveAttribute("data-preview-accent", "magenta");
+    await userEvent.click(canvas.getByRole("radio", { name: "cyan" }));
+  },
 };

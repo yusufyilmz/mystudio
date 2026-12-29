@@ -2,7 +2,7 @@
 
 **Goal:** Moving around Studio no longer reloads the page, and likely next pages load ahead. Screens live in `src/features` and shared UI in `src/components`. A site has one sidebar, a Trello card has its own URL, the assistant opens beside the current screen, and each area of the app has its own layout.
 
-**Status:** D1–D7 settled. Commit `4cededea1` contains the first Studio changes. The DevPortfolio split and standalone settings, images and collection routes are local. Use More in Site Builder for settings and images. P6 is complete locally using the shared Studio Chat components. The site sidebar still awaits its Figma link. Keep the shared root per P1.2. No live Trello or hosted checks.
+**Status:** D1–D7 settled. Commit `4cededea1` contains the first Studio changes. Settings, images and collection routes are available. P6 is complete locally using the shared Studio Chat components. The approved shared UI Sidebar and prefetch choices passed local production fixtures. Keep the shared root per P1.2. Live Trello and hosted checks are open.
 
 **Scope:** `apps/devstudio` routes and layouts, and the parts of `packages/pageforge`, `packages/trello`, `packages/assistant` and `public-packages/ui` they need. Step 0 also changes the docs, checks and Storybook settings that name `src/components`. Step 0 includes the DevPortfolio folder split (D7). Left out: database changes, new permissions, visitor-facing design, and the tabs inside the CV editor, Job Hunter and the page builder.
 
@@ -114,8 +114,8 @@ Unknown:
 - P2 and P3. Full chat and preview now live under `(studio-bare)`. Managed portfolio rows open CV editors and stay native. Pagination uses hover prefetch. The private 404 checks in `managed-portfolios.spec.ts` and the foreign app page in `blank-site.spec.ts` check the rendered missing page. Public and preview response checks stay intact.
 - P5. The layout and card page share cached board reads. Card URLs use an app-supplied base path since server components cannot pass a URL builder function to a client component. Updates invalidate the board layout. No real board was contacted.
 - P8. The platform group uses a nested layout under the shared root. The page and popup share LoginScreen. Google sign-in binds only the validated PageForge creation return from `next`. Session and local sign-in keep their existing Studio destination.
-- **Unknown:** the site sidebar frame for P4.1. The owner supplied the Studio Chat reference for P6.1.
-- **Unknown:** how many database reads each site page costs. P4.7 counts them before the sidebar preloads anything.
+- **Sidebar decision:** the owner approved the shared UI Sidebar for P4.1. The owner supplied the Studio Chat reference for P6.1.
+- **Measured:** the [selected-site trace](#selected-site-production-fixture-trace) counts fresh authenticated database requests and records the preload decisions.
 
 ### Checksums
 
@@ -255,8 +255,8 @@ Plain `<a>` links never load ahead.
 
 | Link | Component | Why |
 | --- | --- | --- |
-| Site sidebar: pages, settings, languages, collections | `PreloadLink` | Few links, likely next, and cheap once P4.7 confirms it |
-| Site sidebar: images, release, domains, apps, assistant | `RouterLink` | Heavier pages. The loading screen is enough |
+| Site sidebar: pages, settings, languages, images, release, domains, apps, assistant | `RouterLink` with `prefetch={false}` | Fresh navigation avoids expensive reads and stale cross-route results. |
+| Site sidebar: collections | `HoverPrefetchLink` | Focus or hover loads the route, and collection writes invalidate the layout. |
 | Sites, portfolios, collections and entries in a list | `HoverPrefetchLink` | Many links, and a visitor opens one |
 | Trello cards | `RouterLink` with `prefetch={false}` | Each card page calls Trello, which limits requests |
 | Studio header and home | `RouterLink` | Shown on every screen |
@@ -373,14 +373,14 @@ Ship this alone, before the other steps, so they add files in the right place. I
 
 **Work:**
 
-1. Check the Figma register for this screen. Without an approved frame, stop and ask for one.
+1. Use the approved shared UI Sidebar for the site management frame, including its responsive navigation.
 2. Test `SiteSidebar`: it marks the open page, keeps `?editor=simple` and names each link. Expected: fails. Build it with `usePathname` and `useSearchParams`.
 3. Add the layout. It validates the ID, reads the title through a cached helper and draws the sidebar inside `Suspense`. Keep `requirePageForgeBuilder()` in every page, and add a test that a page rejects another owner's site without the layout.
 4. Move images to `/studio/sites/{id}/images`. Load `listAssets` there and not on the main page. Point the assets route, `changeImageApproval`, `ReleaseReviewView` and `PageBuilder` at the new URL.
 5. Keep old links: when `SiteTools` sees `#images`, it replaces the URL with the images page and keeps the query. Update `blank-site.spec.ts:66`.
 6. Split collections into paths. `collections/page.tsx` redirects `?collection=` and `?entry=` to the new URL. Saving returns to the same entry with `?result=saved`. A missing collection or entry still answers `notFound()`.
 7. Settings (D3): first give the theme panels their own save that stores `appearance` and the mode together, with the stale check from `saveSiteTheme`. Then move title, language, home page, navigation, footer and public handle to `/settings`. That form no longer sends `theme` or `appearance`, so change `saveSiteSettings` to keep both saved values when they are missing. Redirect `#settings` and `#public-handle`.
-8. Count the database reads of each sidebar page. Use `PreloadLink` for the ones named in [which links load ahead](#which-links-load-ahead), and move any that turn out heavy to `RouterLink`. Use `HoverPrefetchLink` for collections and entries. In a production build, check that opening a site does not request release, images or domains data, and that a saved change shows after moving to a preloaded page.
+8. Count the database reads of each sidebar page and use the measured choices in [which links load ahead](#which-links-load-ahead). Use `HoverPrefetchLink` for collections and entries. In a production build, check that opening a site does not request release, images or domains data, and that a saved change shows after moving to a prefetched page.
 9. Run the pageforge and devstudio tests, `pnpm verify`, and the `studio/pageforge` browser tests.
 
 **Accept when:** Every site screen shows the same sidebar, moving between them keeps it in place, old hashes and collection links still work, saving settings never changes an unsaved or newer theme, and a preloaded page never shows old data after a save.
@@ -474,6 +474,30 @@ The table below records the earlier Studio run. See completion evidence for late
 | Loading ahead | Production build with the network panel open: sidebar, lists and a Trello board | Site list sent no route request until focus. Sidebar and live Trello not run |
 | Manual check | New "Studio navigation" section in `docs/testing/manual-testing.md`: links, Back, refresh, unsaved work, phone width, keyboard, Turkish, custom host | Not run |
 
+### Selected-site production fixture trace
+
+At `091a8c03b`, 9 of 33 stored fingerprints matched and 24 had changed since the plan recorded them. The current route, shared UI and PageForge consumers governed the management layout and preload decisions.
+
+On 29 December 2026, the fixture production build served each selected-site screen over loopback with HTTP 200. The tracer counted one site lookup per request, two Auth API requests and the database HTTP calls below. The PageForge column is a subset of the database column. A release review RPC can represent substantial database work even when its HTTP count is one.
+
+| Screen      | PageForge reads | Database reads |
+| ----------- | --------------- | -------------- |
+| Pages       | 4               | 9              |
+| Settings    | 3               | 8              |
+| Languages   | 2               | 7              |
+| Collections | 3               | 8              |
+| Images      | 2               | 7              |
+| Release     | 3               | 8              |
+| Domains     | 4               | 9              |
+| Apps        | 1               | 6              |
+| Assistant   | 2               | 7              |
+
+Pages and Languages use the release review. Settings reads usage and pages, which other write paths can change. Collections uses hover and focus prefetch with layout invalidation after successful writes. The sidebar leaves automatic prefetch off for the other destinations. Opening Pages used its existing review and page-list reads and sent zero images or domains requests in the trace.
+
+In independent Chromium production runs, Collections sent zero requests before interaction, then one RSC prefetch on keyboard focus or pointer hover. After a collection save, opening Pages and returning to Collections showed the saved title.
+
+The wider local selection covered 102 desktop and mobile cases across the production fixture runs and isolated retries. The older publication, transfer, collection binding and unsaved Back cases passed with isolated fixture traffic and longer local budgets. The full suite stopped after two existing AI cases expected retired HTTP routes. Both applications built successfully. The verification graph passed 4,542 non-CLI unit cases and 13 affected typechecks. The two Cloud sandbox skill-authoring failures and hosted checks keep P9.1 open.
+
 ## Risk and rollback
 
 - **Lost edits.** The biggest risk. A client-side link out of an editor skips the browser warning. Step 2 adds a browser test for this before any editor link can change.
@@ -508,13 +532,13 @@ The table below records the earlier Studio run. See completion evidence for late
 - [x] **P3.1** List the tests that expect a 404 or redirect status in Studio.
 - [x] **P3.2** Add `StudioLoading` and `studio/loading.tsx`.
 - [x] **P3.3** Load list items ahead on hover or focus.
-- [ ] **P4.1** Confirm the sidebar's Figma frame.
-- [ ] **P4.2** Add `SiteSidebar` and the `(manage)` layout.
+- [x] **P4.1** Confirm the site sidebar design.
+- [x] **P4.2** Add `SiteSidebar` and the `(manage)` layout.
 - [x] **P4.3** Test that every site page checks access without the layout.
 - [x] **P4.4** Give images a page and keep `#images` working.
 - [x] **P4.5** Give the theme panels their own save, then move settings and keep its hashes working.
 - [x] **P4.6** Give collections and entries paths and redirect the old query links.
-- [ ] **P4.7** Count the reads of each site page, then preload the cheap ones from the sidebar.
+- [x] **P4.7** Count the reads of each site page, then preload the cheap ones from the sidebar.
 - [x] **P5.1** Move the board into a layout and test that changes refresh it.
 - [x] **P5.2** Add the card page with its ownership checks.
 - [ ] **P5.3** Dialog, comments and drag tests passed. Check Back, refresh and focus on an approved disposable board.
@@ -560,3 +584,6 @@ The table below records the earlier Studio run. See completion evidence for late
 | P6.1 | Owner selected [Studio Chat](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=676-19883). Reused the chat window, composer and proposal controls in a right-side sheet. |
 | P6.2 | StudioChatLoader checks the session and profile for both the panel and full page. Native editor links and refresh open full chat. |
 | P6.3 | In-memory text and applied edits survive Back and confirmed dismissal. Escape and Close prompt on dirty drafts. Verification passed 19 tasks with 3,683 tests passed and 4 skipped. All 22 companion browser cases and 11 focused Chromium stories passed. One fixture preferences error did not recur in the six chat reruns. The Studio production build passed. |
+| P4.1 | Owner approved using the shared UI Sidebar on 29 December 2026 after the design and roadmap check found no approved site-management frame. |
+| P4.7 | All nine production fixture routes returned HTTP 200. One site lookup per route. Pages made no image or domain requests. Chromium recorded zero idle Collections fetches, one prefetch on each independent focus or pointer-hover visit, and the saved collection title after revisiting. Eager prefetch stays off for expensive or incompletely invalidated reads. |
+| P4.2 | Desktop and 320 px production Chromium passed persistent site management navigation, active links, Back, saved title freshness, the simple-editor query and the legacy images hash. The shared Sidebar story suite passed. Editor and preview routes stay outside the management layout, and an isolated mobile editor test preserved the unsaved Back warning. |

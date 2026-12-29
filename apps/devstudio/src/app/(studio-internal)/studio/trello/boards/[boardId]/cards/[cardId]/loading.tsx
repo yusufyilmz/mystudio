@@ -1,7 +1,9 @@
+"use client";
+
+import { useMessages } from "@internal/config/i18n/react";
+
+import { TrelloLoading } from "@/features/trello/TrelloStates";
+
 export default function LoadingCard() {
-  return (
-    <p aria-busy="true" role="status">
-      Loading card…
-    </p>
-  );
+  return <TrelloLoading layout="inline" title={useMessages().studio.trelloPages.cardLoading} />;
 }

@@ -8,8 +8,9 @@ import { getMessages, type Locale } from "@internal/config/i18n";
 import { Brand } from "@mystudio/ui/brand";
 import { Button } from "@mystudio/ui/button";
 import { FloatingPanel, FloatingPanelRadioGroup } from "@mystudio/ui/floating-panel";
-import { Header } from "@mystudio/ui/header";
+import { PageHeader } from "@mystudio/ui/header";
 import { LanguageSelector } from "@mystudio/ui/language-selector";
+import { RouterLink } from "@mystudio/ui/link";
 import { MenuItem } from "@mystudio/ui/menu-item";
 
 import { themeStore } from "@/stores/theme/theme-store";
@@ -33,72 +34,91 @@ function selectTheme({ theme, mode }: (typeof themes)[number]) {
   }
 }
 
-export function Navigation({ locale }: { locale: Locale }) {
+function changeLanguage(locale: string) {
+  const url = new URL(window.location.href);
+  if (url.pathname === "/" || url.pathname === "/tr") {
+    url.pathname = locale === "tr" ? "/tr" : "/";
+  }
+  if (url.pathname === "/tr") url.searchParams.delete("lang");
+  else url.searchParams.set("lang", locale);
+  window.location.assign(url.href);
+}
+
+export function Navigation({
+  locale,
+  pathname = locale === "tr" ? "/tr" : "/",
+}: {
+  locale: Locale;
+  pathname?: string;
+}) {
   const [selected, setSelected] = useState("");
   const { homeHeader: copy } = getMessages(locale).home;
   const turkish = locale === "tr";
   const home = turkish ? "/tr" : "/";
   const themeLabel = turkish ? "Tema seç" : "Choose theme";
+  const onHome = pathname === "/" || pathname === "/tr";
+  const showSignIn = pathname !== "/login" && pathname !== "/setup";
   return (
-    <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 lg:px-10">
-      <Header
-        actions={
-          <>
-            <Button className="hidden sm:inline-flex" href="#examples" variant="ghost">
-              {copy.navExamples}
+    <PageHeader
+      brand={<Brand className="max-[440px]:[&_span]:hidden" href={home} label="mydevportfolio." />}
+      language={
+        <LanguageSelector
+          label={copy.switchLanguage}
+          onValueChange={changeLanguage}
+          options={languages}
+          presentation="compact"
+          value={locale}
+        />
+      }
+      navigation={{
+        items: [
+          {
+            href: onHome ? "#examples" : `${home}#examples`,
+            label: copy.navExamples,
+            linkAs: RouterLink,
+          },
+        ],
+        label: copy.navigation,
+        mobile: { label: copy.menu },
+      }}
+      settings={
+        <FloatingPanel
+          align="end"
+          aria-label={themeLabel}
+          mode="menu"
+          onOpenChange={(open) => {
+            if (open) {
+              const { theme, mode } = document.documentElement.dataset;
+              setSelected(`${theme}-${mode}`);
+            }
+          }}
+          trigger={
+            <Button size="icon-lg" tooltip={themeLabel} variant="ghost">
+              <Palette aria-hidden="true" />
             </Button>
-            <Button href={turkish ? "/login?lang=tr" : "/login"} size="sm" variant="outline">
-              {copy.signIn}
-            </Button>
-          </>
-        }
-        className="gap-xs max-sm:px-xs"
-        leading={
-          <Brand className="max-[440px]:[&_span]:hidden" href={home} label="mydevportfolio." />
-        }
-        settings={
-          <>
-            <LanguageSelector
-              label={copy.switchLanguage}
-              onValueChange={(lang) => window.location.assign(lang === "tr" ? "/tr" : "/?lang=en")}
-              options={languages}
-              presentation="compact"
-              value={locale}
-            />
-            <FloatingPanel
-              align="end"
-              aria-label={themeLabel}
-              mode="menu"
-              onOpenChange={(open) => {
-                if (open) {
-                  const { theme, mode } = document.documentElement.dataset;
-                  setSelected(`${theme}-${mode}`);
-                }
-              }}
-              trigger={
-                <Button size="icon-lg" tooltip={themeLabel} variant="ghost">
-                  <Palette aria-hidden="true" />
-                </Button>
-              }
-            >
-              <FloatingPanelRadioGroup value={selected}>
-                {themes.map((option) => (
-                  <MenuItem
-                    icon={<option.icon aria-hidden="true" />}
-                    indicator="trailing-check"
-                    key={option.en}
-                    kind="radio"
-                    onSelect={() => selectTheme(option)}
-                    value={`${option.theme}-${option.mode}`}
-                  >
-                    {option[locale]}
-                  </MenuItem>
-                ))}
-              </FloatingPanelRadioGroup>
-            </FloatingPanel>
-          </>
-        }
-      />
-    </div>
+          }
+        >
+          <FloatingPanelRadioGroup value={selected}>
+            {themes.map((option) => (
+              <MenuItem
+                icon={<option.icon aria-hidden="true" />}
+                indicator="trailing-check"
+                key={option.en}
+                kind="radio"
+                onSelect={() => selectTheme(option)}
+                value={`${option.theme}-${option.mode}`}
+              >
+                {option[locale]}
+              </MenuItem>
+            ))}
+          </FloatingPanelRadioGroup>
+        </FloatingPanel>
+      }
+      signIn={
+        showSignIn
+          ? { href: turkish ? "/login?lang=tr" : "/login", label: copy.signIn, linkAs: RouterLink }
+          : undefined
+      }
+    />
   );
 }

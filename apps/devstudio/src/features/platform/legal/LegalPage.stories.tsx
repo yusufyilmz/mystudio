@@ -13,8 +13,9 @@ const meta = {
     await expect(heading).toHaveAttribute("id", "legal-heading");
     const section = canvas.getByRole("region", { name: heading.textContent ?? "" });
     await expect(section).toHaveAttribute("data-split-layout", "aside-left");
+    await expect(section).toHaveAttribute("data-layout", "landing");
     await expect(heading.closest("[data-heading-layout]")).toHaveStyle({
-      position: window.matchMedia("(min-width: 48rem)").matches ? "sticky" : "static",
+      position: window.matchMedia("(min-width: 48rem)").matches ? "sticky" : "relative",
     });
     await expect(canvas.getByRole("link", { name: "yilmazyu@gmail.com" })).toBeVisible();
   },
@@ -26,4 +27,7 @@ type Story = StoryObj<typeof meta>;
 export const Privacy: Story = {};
 export const Terms: Story = { args: { policy: "terms" } };
 export const TurkishPrivacy: Story = { args: { locale: "tr" } };
-export const TurkishTerms: Story = { args: { locale: "tr", policy: "terms" } };
+export const TurkishTerms: Story = {
+  args: { locale: "tr", policy: "terms" },
+  globals: { viewport: { value: "phone" } },
+};

@@ -137,27 +137,6 @@ export function CollectionsView(props: Props) {
       width="xl"
     >
       {message && <p role={message === "saved" ? "status" : "alert"}>{labels[message]}</p>}
-      <nav aria-label={labels.title} className="flex flex-wrap gap-sm">
-        <Button
-          aria-current={!collection ? "page" : undefined}
-          href={collectionsPath(siteId)}
-          linkAs={HoverPrefetchLink}
-          variant="outline"
-        >
-          {labels.new}
-        </Button>
-        {collections.map(({ slug, title }) => (
-          <Button
-            aria-current={slug === collection?.slug ? "page" : undefined}
-            href={collectionsPath(siteId, slug)}
-            key={slug}
-            linkAs={HoverPrefetchLink}
-            variant="outline"
-          >
-            {title}
-          </Button>
-        ))}
-      </nav>
       {!collections.length && (
         <section>
           <h2 className="text-xl font-semibold">{labels.empty}</h2>

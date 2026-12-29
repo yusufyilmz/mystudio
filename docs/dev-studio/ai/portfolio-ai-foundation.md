@@ -10,7 +10,7 @@ Public knowledge requires a published snapshot. It contains identity/contact inf
 
 Owner knowledge contains a detached copy of the full saved profile, including private projects and layout/settings, for the private editor. It is not a public prompt. Builders are pure adapters, not authorization mechanisms: callers must first read through the existing public or owner/manager repository boundary. The provider serializer whitelists the public contract again, stripping unrelated internal properties and rejecting owner-audience context.
 
-The [editor actions](../../../apps/devstudio/src/app/(studio)/[username]/edit/actions.ts) read saved knowledge through the [profile service](../../../apps/devstudio/src/lib/pageforge/portfolios/profile-save.ts). Inspecting saved knowledge does not enable public chat or invoke the model. A private profile has no published projection.
+The [editor actions](../../../apps/devstudio/src/actions/portfolio/edit.ts) read saved knowledge through the [profile service](../../../apps/devstudio/src/lib/pageforge/portfolios/profile-save.ts). Inspecting saved knowledge does not enable public chat or invoke the model. A private profile has no published projection.
 
 ## Reusable chat service
 

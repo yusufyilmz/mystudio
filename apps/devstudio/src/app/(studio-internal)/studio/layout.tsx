@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   title: "Studio",
 };
 
-/** What Studio screens add inside the page: form styles and the assistant. */
+/** Studio's frame, form scope and companion are shared across workspace screens. */
 export default async function StudioRoute({
   children,
   chat,
@@ -32,22 +32,20 @@ export default async function StudioRoute({
   const locale = await getInterfaceLocale(path);
   return (
     <StudioChatDraftProvider>
-      <RouteFrame
-        footer={!path.endsWith("/edit") && <StudioRouteFooter path={path} />}
-        header={<StudioRouteHeader path={path} />}
-        locale={locale}
-        studio="workspace"
+      <div
+        className={`contents ${studioFieldClass} [--studio-masthead-height:calc(4.5rem+1px)]`}
+        data-page="studio"
       >
-        {/* EditorSidebar sticks just below the header. */}
-        <div
-          className={`${studioFieldClass} [--studio-masthead-height:calc(4.5rem+1px)]`}
-          data-keep-skip-link
-          data-page="studio"
+        <RouteFrame
+          footer={!path.endsWith("/edit") && <StudioRouteFooter path={path} />}
+          header={<StudioRouteHeader path={path} />}
+          locale={locale}
+          studio="workspace"
         >
           {children}
-          {action.signedIn && !path.endsWith("/edit") && <StudioRouteCompanion locale={locale} />}
-        </div>
-      </RouteFrame>
+        </RouteFrame>
+      </div>
+      {action.signedIn && !path.endsWith("/edit") && <StudioRouteCompanion locale={locale} />}
       <RouteOverlay path="/studio/chat">{chat}</RouteOverlay>
     </StudioChatDraftProvider>
   );

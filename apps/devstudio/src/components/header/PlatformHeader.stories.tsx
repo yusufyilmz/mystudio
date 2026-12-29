@@ -8,7 +8,7 @@ import { ProfileMenu } from "@mystudio/ui/profile-menu";
 import { PlatformHeader } from "./PlatformHeader";
 
 const meta = {
-  args: { locale: "en" },
+  args: { locale: "en", signInHref: "/login" },
   component: PlatformHeader,
   decorators: [
     (Story, { args }) => (
@@ -40,8 +40,9 @@ export const SignedInHome: Story = {
         name="Alex Rivera"
       />
     ),
-    homeAction: { href: "/studio", signedIn: true },
+    homePage: true,
     onSearch: fn(),
+    signedIn: true,
   },
   play: async ({ canvas, canvasElement, userEvent }) => {
     await expect(canvas.queryByRole("link", { name: "Sign in" })).toBeNull();
@@ -55,7 +56,7 @@ export const SignedInHome: Story = {
 
 export const Turkish: Story = {
   args: {
-    homeAction: { href: "/login", signedIn: false },
+    homePage: true,
     locale: "tr",
     onSearch: fn(),
   },
@@ -73,7 +74,7 @@ export const Turkish: Story = {
 };
 
 export const OnSignInScreen: Story = {
-  args: { hideAction: true },
+  args: { signInHref: undefined },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("link", { name: "Sign in" })).toBeNull();
   },

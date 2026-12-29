@@ -4,6 +4,7 @@ import { getMessages, type Locale } from "@internal/config/i18n";
 import { SiteLoginScreen } from "@mystudio/ui/site-login";
 
 import type { LoginOptions } from "@/lib/auth/get-login-options";
+import { platformHomeHref } from "@/lib/i18n/labels";
 
 import { loginCopy } from "./login-copy";
 
@@ -18,6 +19,7 @@ export function LoginScreen({
       {...loginCopy(getMessages(locale))}
       contentId={layout === "dialog" ? "login-panel" : "admin-content"}
       layout={layout}
+      routes={{ ...options.routes, backHref: platformHomeHref(locale) }}
       showBrandRow={false}
       visual={
         // The file has transparent margins, so it grows past the column to line up with the copy.

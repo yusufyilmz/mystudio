@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { readPortfolioAccessStatus } from "@internal/lib/services/published-profile";
 import { PortfolioPasswordGate } from "@mystudio/ui/portfolio-password-gate";
 
-import { unlockPortfolioAction } from "./actions";
+import { unlockPortfolioAction } from "@/actions/portfolio/access";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {

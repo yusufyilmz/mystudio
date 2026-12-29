@@ -1,5 +1,4 @@
 import { getMessages } from "@internal/config/i18n";
-import { getPageForgeDrafts } from "@internal/lib/services/pageforge-drafts";
 import { pageForgeIdSchema } from "@internal/types";
 import { Brand } from "@mystudio/ui/brand";
 
@@ -10,6 +9,7 @@ import { studioFieldClass } from "@/components/styles/studio-field";
 import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
 import { studioLayoutLabels } from "@/lib/i18n/labels";
 import { isPageForgeEnabled } from "@/lib/pageforge/access/builder-access";
+import { readSiteForNavigation } from "@/lib/pageforge/read-site-navigation";
 import { sitePath, sitesPath } from "@/lib/pageforge/routes";
 import { getHomeAction } from "@/lib/platform/home/get-home-links";
 
@@ -23,14 +23,11 @@ export async function StudioRouteHeader({ path }: { path: string }) {
   const id = pageForgeIdSchema.safeParse(path.split("/")[3]);
   const activeSite =
     canBuild && id.success && path.startsWith(`${sitesPath}/`)
-      ? await getPageForgeDrafts()
-          .then((drafts) => drafts.readSite(id.data))
-          .catch(() => null)
+      ? await readSiteForNavigation(id.data).catch(() => null)
       : null;
   const links = canBuild
     ? [{ href: sitesPath, label: getMessages(locale).studio.shell.sites }]
     : [];
-  if (activeSite) links.push({ href: sitePath(activeSite.id), label: activeSite.settings.title });
   const copy = studioLayoutLabels(locale, links);
   return (
     <div className={`contents ${studioFieldClass}`}>
@@ -51,6 +48,11 @@ export async function StudioRouteHeader({ path }: { path: string }) {
         path={path}
         profileMenu={<ProfileMenu action={action} protectDraft={path.endsWith("/edit")} />}
         signedIn={action.signedIn}
+        siteLink={
+          activeSite
+            ? { href: sitePath(activeSite.id), label: activeSite.settings.title }
+            : undefined
+        }
         theme
       />
     </div>

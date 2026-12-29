@@ -1,6 +1,20 @@
 import { getPageForgeReleases } from "@internal/lib/services/pageforge-releases";
 import { ForgetStart } from "@internal/pageforge/templates/ui";
 
+import {
+  loadPageDraftAction,
+  saveDesignAction,
+  savePageDraftAction,
+} from "@/actions/pageforge/page";
+import { archivePreset, listPresets, loadPreset, savePreset } from "@/actions/pageforge/presets";
+import {
+  acceptPageAction,
+  acceptSectionAction,
+  describePhotoAction,
+  proposePageAction,
+  proposeSectionAction,
+} from "@/actions/pageforge/sections";
+import { setEditorImageApproval } from "@/actions/pageforge/sites";
 import { DesignBuilder } from "@/features/pageforge/page-builder/DesignBuilder";
 import { DraftUnavailable } from "@/features/pageforge/page-builder/DraftUnavailable";
 import { PageBuilder } from "@/features/pageforge/page-builder/PageBuilder";
@@ -9,17 +23,6 @@ import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
 import { photoDescriptionsEnabled } from "@/lib/pageforge/assistant/photo-description";
 import { readPageForgeBuilderPage } from "@/lib/pageforge/page-builder/read-builder-page";
 import { pagePath } from "@/lib/pageforge/routes";
-
-import { setEditorImageApproval } from "../../../actions";
-import { loadPageDraftAction, saveDesignAction, savePageDraftAction } from "./actions";
-import { archivePreset, listPresets, loadPreset, savePreset } from "./preset-actions";
-import {
-  acceptPageAction,
-  acceptSectionAction,
-  describePhotoAction,
-  proposePageAction,
-  proposeSectionAction,
-} from "./section-actions";
 
 export const maxDuration = 60;
 

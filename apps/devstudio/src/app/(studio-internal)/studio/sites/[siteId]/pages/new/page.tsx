@@ -5,11 +5,10 @@ import { addablePageLayouts } from "@internal/pageforge/templates";
 import { AddPageLayouts, AddPageScreen } from "@internal/pageforge/templates/ui";
 import { pageForgeIdSchema } from "@internal/types";
 
+import { addSimplePage, createPageFromTitle } from "@/actions/pageforge/sites";
 import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
 import { requirePageForgeBuilder } from "@/lib/pageforge/access/builder-access";
 import { newPagePath, sitePath } from "@/lib/pageforge/routes";
-
-import { addSimplePage, createPageFromTitle } from "../../../actions";
 
 export default async function Page({
   params,

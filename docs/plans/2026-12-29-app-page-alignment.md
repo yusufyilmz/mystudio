@@ -2,7 +2,7 @@
 
 **Goal** — Use the same header and footer on every platform page and keep only Next.js entries and metadata in both apps’ `src/app` trees.
 
-**Status** — Proposed on 2026-12-29. Source review complete. Implementation and browser checks are pending.
+**Status** — Implemented on 2026-12-29. Final verification and remaining acceptance checks are tracked below.
 
 **Recommendation** — Start three subagents together while the lead implements the fourth assignment. Each owner moves the files in their area before changing behavior. Give each app one persistent platform layout. Only user pages may use a different frame. **Run one combined verification pass after all implementation work.**
 
@@ -11,6 +11,8 @@
 **Related work** — The [Studio page structure plan](2026-12-26-page-structure.md) owns navigation, site sidebar (task P4.2), prefetch and overlay work. Keep its shared-root decision and private loading boundaries. This plan updates the rendering behind P3.2 and leaves its history intact. The shared platform layout supersedes page-specific header and footer choices. Keep the existing public-site recovery and preserve the behavior covered by earlier route tests when moving them.
 
 **Starting point** — Original survey at `64dc74aa492f53ece7a3dbd5edd4ca01a74d4e4b`. The parallel assignments below use `main` at `dbe7abb3aa695b977eb8552be81511f71e8816ca`. All 230 recorded source checksums still matched there. Preserve any newer work. If the sidebar work moves a site route under `(manage)`, follow its new location without introducing another layout.
+
+**Execution baseline** — Fetched and fast-forwarded the clean workspace to `091a8c03b`. Of 230 stored fingerprints, 229 matched. The `@mystudio/ui` package manifest had advanced to `6.2.0`. The new site management routes were integrated under `(manage)`.
 
 ## Parallel execution
 
@@ -477,12 +479,12 @@ The lead runs this table **once at the end**, in order, with no edits during lon
 
 | Check | Command or procedure | Result |
 | --- | --- | --- |
-| Repository | `pnpm verify` once. The graph includes lint, docs, links, security, affected types and the non-CLI unit suite. Confirm both apps, the route-file guard, one-main and moved tests ran. Account for all 76 original test files, including merged suites. Require zero unexpected files in either `src/app` and no unresolved old imports or links. | Not run |
-| Stories | `pnpm test:storybook` with the changed story paths and `public-packages/ui/src/layout/{page-shell/PageLayout,page-variants/PageState,page-variants/ViewState}.stories.tsx`. Include the app stories changed above and confirm nonzero test counts. | Not run |
-| Production builds | `pnpm build:devstudio` followed by `pnpm build:devportfolio`. Both route trees compile with no new route conflicts. | Not run |
-| Studio fixtures | `pnpm --filter devstudio build:e2e` then `pnpm test:e2e:devstudio page-chrome.spec.ts page-layouts.spec.ts job-hunter.spec.ts`. Include any new fixture specs. | Not run |
-| DevPortfolio fixtures | `pnpm --filter devportfolio build:e2e` then `pnpm test:e2e:devportfolio home.spec.ts owner.spec.ts`. Include any new recovery specs. | Not run |
-| Rendered review | Use the [rendered review](../../.agents/skills/repo-ui/references/rendered-review.md) and the matrix below. Record local screenshots, any read-only live comparison and untested environments separately. | Not run |
+| Repository | `pnpm verify` once. The graph includes lint, docs, links, security, affected types and the non-CLI unit suite. Confirm both apps, the route-file guard, one-main and moved tests ran. Account for all 76 original test files, including merged suites. Require zero unexpected files in either `src/app` and no unresolved old imports or links. | The full graph completed with continuation enabled after `pnpm verify` stopped. All 13 affected typechecks passed. The non-CLI suite passed 4,542 cases in 740 files with 4 skipped. Lint passed after import sorting. Two skill-authoring fixtures selected the Cloud sandbox’s `/tmp` root, leaving the gate open. |
+| Stories | `pnpm test:storybook` with the changed story paths and `public-packages/ui/src/layout/{page-shell/PageLayout,page-variants/PageState,page-variants/ViewState}.stories.tsx`. Include the app stories changed above and confirm nonzero test counts. | The alignment selection ran 140 Chromium cases. The legal and Home corrections passed their focused reruns. The shared Sidebar and collections selection passed 10 cases. The final example, footer, editor and Sidebar selection passed 19 cases, and ProfileMenu passed 13. |
+| Production builds | `pnpm build:devstudio` followed by `pnpm build:devportfolio`. Both route trees compile with no new route conflicts. | Both passed after the final shared UI changes. Studio passed all 11 build tasks and DevPortfolio passed all 10. |
+| Studio fixtures | `pnpm --filter devstudio build:e2e` then `pnpm --filter devstudio exec playwright test page-chrome.spec.ts page-layouts.spec.ts job-hunter.spec.ts --project=desktop-chromium --project=mobile-chromium`. Include any new fixture specs. | All 102 selected desktop and mobile cases passed across the production fixture runs and isolated retries. The managed portfolio cases also passed on both viewports. The full Studio suite stopped on two existing AI tests expecting retired HTTP routes. The live Trello board is pending. |
+| DevPortfolio fixtures | `pnpm --filter devportfolio build:e2e` then `pnpm test:e2e:devportfolio home.spec.ts owner.spec.ts`. Include any new recovery specs. | The fixture build and all 12 desktop and phone Chromium 156 cases passed after the final shared UI changes. |
+| Rendered review | Use the [rendered review](../../.agents/skills/repo-ui/references/rendered-review.md) and the matrix below. Record local screenshots, any read-only live comparison and untested environments separately. | Visually checked local screenshots of the Studio Turkish home and sample CV at 320 px, the captured pending draft frame, and the DevPortfolio Turkish Paper home and editor. The Cloud proxy denied the hosted comparison. |
 
 ### Browser acceptance matrix
 
@@ -502,20 +504,31 @@ The main risks are stale navigation after client transitions, duplicate frames, 
 
 ## Execution checklist
 
-- [ ] **P0.1** Mirror route tests under each app’s `tests/app` and add a route-file guard covering both apps.
-- [ ] **P0.2** Relocate Server Actions, chat and collection helpers and their tests. Update callers, mocks and references.
-- [ ] **P1.1** Place workspace and selected-site states directly in the active frame.
-- [ ] **P1.2** Migrate all nine private loading entries to the localized shared state.
-- [ ] **P2.1** Migrate route failures for jobs, templates, drafts and boards.
-- [ ] **P2.2** Keep local loading, empty and failed states inside their screens.
-- [ ] **P3.2** Give all DevStudio platform routes the same persistent header and footer. Retire per-page variants.
-- [ ] **P3.1** Align legal pages and managed-editor supporting content.
-- [ ] **P4.1** Apply the platform header and footer to DevPortfolio home, login, setup, examples and recovery.
-- [ ] **P4.2** Separate DevPortfolio example and login presentation and add localized route recovery.
-- [ ] **P5.1** Complete the stories, fixture scenarios and manual guides.
+- [x] **P0.1** Mirror route tests under each app’s `tests/app` and add a route-file guard covering both apps.
+- [x] **P0.2** Relocate Server Actions, chat and collection helpers and their tests. Update callers, mocks and references.
+- [x] **P1.1** Place workspace and selected-site states directly in the active frame.
+- [x] **P1.2** Migrate all nine private loading entries to the localized shared state.
+- [x] **P2.1** Migrate route failures for jobs, templates, drafts and boards.
+- [x] **P2.2** Keep local loading, empty and failed states inside their screens.
+- [x] **P3.2** Give all DevStudio platform routes the same persistent header and footer. Retire per-page variants.
+- [x] **P3.1** Align legal pages and managed-editor supporting content.
+- [x] **P4.1** Apply the platform header and footer to DevPortfolio home, login, setup, examples and recovery.
+- [x] **P4.2** Separate DevPortfolio example and login presentation and add localized route recovery.
+- [x] **P5.1** Complete the stories, fixture scenarios and manual guides.
 - [ ] **P6.1** Run the single final verification pass and record evidence for all tasks.
 
 ## Completion evidence
 
 | Task | Verified evidence |
-| ---- | ----------------- |
+| --- | --- |
+| P4.1 | 12 desktop and phone fixtures passed. Verified persistent platform navigation, scoped sample preview and skip link, both interface languages, the paper theme across reload, and the private editor frame. |
+| P4.2 | The fixture passed PDF and selected-layout navigation, scoped sample navigation, a direct localized 404, a failed private setup read and retry, draft recovery, sign-out and wrong-owner 404. |
+| P0.1 | Accounted for all 59 original route test files: 58 mirrored suites and the DevPortfolio header slot coverage merged into the root layout suite. Both Next.js trees passed the new route-file guard and the one-main guard. The relocated and related unit selection passed 386 cases across 84 files. |
+| P0.2 | Relocated 24 Server Action modules with their 16 original test suites and moved the StudioChatLoader suite. CollectionsPage moved to the site-builder feature and the obsolete fallback was removed. The relocated and related unit selection passed 386 cases and both app typechecks passed. |
+| P1.1 | Desktop and 320 px Chromium fixtures held a selected draft read, verified one active header and main with a direct status, then exercised failure, keyboard skip, retry and Back. Workspace and private editor cases retained their header, companion and sticky controls. |
+| P1.2 | The nine previous private loaders and the selected-site fallback use the shared localized PageState. The desktop and 320 px pending-read cases verified one loading status and no editor controls while pending. Workspace and loader unit coverage passed. |
+| P2.1 | Unit coverage passed for job errors, unknown templates, unreadable drafts and board failures. Desktop and mobile Chromium verified unavailable draft and mocked board recovery. Six Job Hunter workflows passed on each viewport. |
+| P2.2 | Unit coverage passed for site and managed lists and Trello directory/card states. Desktop and mobile Chromium verified the managed empty list and the mocked board remaining mounted during card open, Escape, return and focus restoration. |
+| P3.1 | Privacy and terms had a sticky side title on desktop and a stacked title on mobile. Legal unit and translated stories passed. Desktop and mobile production fixtures edited, published, withdrew and transferred the managed draft with its shared inset, while a signed-out request could not read private PDFs. |
+| P3.2 | Both production viewport projects verified persistent platform landmarks, login overlay and Back, localized search and skip, public chat, direct login, legal recovery and missing examples. The gallery and all five fictional portfolio types opened in the shared frame with a sample PDF link. |
+| P5.1 | Updated affected stories and both fixture suites, including delayed private reads, retry, localization, focus and narrow viewports. Production Chromium verified the 36 focused Studio cases across reruns and both DevPortfolio viewports. Reviewed local screenshots and documented observed walkthroughs with hosted and live Trello checks pending. |

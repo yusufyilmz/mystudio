@@ -18,10 +18,9 @@ type PageLanguageProps = {
   compact?: boolean;
   locale: Locale;
   saveLocaleAction?: (locale: Locale) => Promise<LocaleSaveState>;
-  homePage?: boolean;
 };
 
-export function PageLanguage({ compact, locale, saveLocaleAction, homePage }: PageLanguageProps) {
+export function PageLanguage({ compact, locale, saveLocaleAction }: PageLanguageProps) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<LocaleSaveState["error"]>();
   const { home, studio } = getMessages(locale);
@@ -44,8 +43,13 @@ export function PageLanguage({ compact, locale, saveLocaleAction, homePage }: Pa
         // biome-ignore lint/suspicious/noDocumentCookie: guests need a server-readable interface preference
         document.cookie = `${localeCookieName}=${next}; Path=/; Max-Age=31536000; SameSite=Lax`;
       }
-      if (homePage) window.location.assign(next === "tr" ? "/tr" : "/");
-      else if (!saveLocaleAction) window.location.reload();
+      const current = new URL(window.location.href);
+      if (current.pathname === "/" || current.pathname === "/tr") {
+        current.pathname = next === "tr" ? "/tr" : "/";
+        window.location.assign(current);
+      } else if (!saveLocaleAction) {
+        window.location.reload();
+      }
     });
   };
   return (

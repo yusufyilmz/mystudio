@@ -20,6 +20,7 @@ type HomeLibrarySectionProps = {
   action: PageAction;
   children?: ReactNode;
   count?: number;
+  initialQuery?: string;
   locale?: Locale;
 };
 
@@ -27,6 +28,7 @@ export function HomeLibrarySection({
   action,
   children,
   count = authorableSectionTypes.length,
+  initialQuery,
   locale = "en",
 }: HomeLibrarySectionProps) {
   const {
@@ -64,7 +66,11 @@ export function HomeLibrarySection({
           </span>
         </div>
       </div>
-      {children === undefined ? <LibraryPreviewSlot locale={locale} /> : children}
+      {children === undefined ? (
+        <LibraryPreviewSlot initialQuery={initialQuery} key={initialQuery} locale={locale} />
+      ) : (
+        children
+      )}
       <div className="mt-10 grid grid-cols-2 gap-6 max-[701px]:grid-cols-1">
         <Card className={cardClass} composition="premium-beam" layout="custom">
           <span className={eyebrowClass}>{cvImport.eyebrow}</span>

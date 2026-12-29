@@ -1,4 +1,3 @@
-import { getMessages } from "@internal/config/i18n";
 import {
   type PageForgeStarter,
   pageForgeStarter,
@@ -13,14 +12,12 @@ import {
   TemplateLivePreview,
 } from "@internal/pageforge/templates/ui";
 import { pageForgePageContentSchema } from "@internal/types";
-import { Button } from "@mystudio/ui/button";
-import { StudioPage } from "@mystudio/ui/studio";
 
+import { applyStarter } from "@/actions/pageforge/sites";
+import { TemplateUnavailable } from "@/features/pageforge/site-builder/TemplateUnavailable";
 import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
 import { requirePageForgeBuilder } from "@/lib/pageforge/access/builder-access";
 import { sitesPath, starterSetupPath } from "@/lib/pageforge/routes";
-
-import { applyStarter } from "../actions";
 
 export default async function PageForgeTemplates({
   searchParams,
@@ -36,17 +33,7 @@ export default async function PageForgeTemplates({
   const locale = await getInterfaceLocale(sitesPath);
   const starter: PageForgeStarter | undefined =
     selected === undefined ? pageForgeStarter : pageForgeStarters.find(({ id }) => id === selected);
-  if (!starter) {
-    const labels = getMessages(locale).studio.sites;
-    return (
-      <StudioPage width="sm">
-        <p role="alert">{labels.missingTemplate}</p>
-        <Button className="w-fit" href={`${sitesPath}/templates`}>
-          {labels.browse}
-        </Button>
-      </StudioPage>
-    );
-  }
+  if (!starter) return <TemplateUnavailable locale={locale} />;
   const { pages, label } = starter;
   const detailHref = `${sitesPath}/templates?starter=${starter.id}${simple ? "&editor=simple" : ""}`;
   // Only the simple editor creates a site with the finished design, so only it previews one.

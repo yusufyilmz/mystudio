@@ -11,22 +11,36 @@ test("homepage website examples arrive server-rendered and open their samples", 
   await page
     .getByRole("heading", { name: "Where would you like to start?" })
     .scrollIntoViewIfNeeded();
-  await page.locator("#examples").getByRole("link", { name: "Portfolio: yn." }).click();
+  await page
+    .locator("#examples")
+    .getByRole("button", { name: /^Preview: Portfolio/ })
+    .click();
+  await page.getByRole("dialog").getByRole("link", { name: "View example" }).click();
   await expect(page).toHaveURL("/portfolios/examples/maya-chen");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Maya");
 });
 
-test("section browser reveals more rows only after explicit activation", async ({ page }, info) => {
+test("section gallery opens on demand and returns focus to its trigger", async ({ page }) => {
   await page.goto("/");
-  const list = page.getByRole("list", { name: "Available section types" });
-  const reveal = page.getByRole("button", { exact: true, name: "Show all section types" });
-  await reveal.scrollIntoViewIfNeeded();
-  const expected = info.project.name.startsWith("mobile") ? 3 : 9;
-  await expect(list.locator("li:visible")).toHaveCount(expected);
-  await reveal.click();
-  await expect(list.locator("li:visible")).toHaveCount(47);
-  await page.getByRole("button", { exact: true, name: "Show fewer sections" }).click();
-  await expect(list.locator("li:visible")).toHaveCount(expected);
+  const header = page.getByRole("banner");
+  await header.getByRole("button", { name: "Filter live section examples" }).click();
+  const search = header.getByRole("searchbox");
+  await search.fill("timeline");
+  await search.press("Enter");
+  const trigger = page.getByRole("button", { name: "Open section gallery" });
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toHaveCount(0);
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  const preview = dialog.getByRole("region", { name: /section example$/ });
+  await expect(preview).toHaveCount(1);
+  await expect(preview).toHaveAttribute("aria-label", "About Hero section example");
+  await page.keyboard.press("ArrowRight");
+  await expect(preview).toHaveCount(1);
+  await expect(preview).toHaveAttribute("aria-label", "About section example");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(trigger).toBeFocused();
 });
 
 const demos = [
@@ -52,8 +66,10 @@ for (const [slug, name, type, theme, language] of demoPerType) {
     const response = await page.goto(`/portfolios/examples/${slug}`);
     expect(response?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(name.split(" ")[0] ?? name);
-    await expect(page.locator("html")).toHaveAttribute("lang", language);
-    await expect(page.locator("html")).toHaveAttribute("data-portfolio-theme", theme);
+    const preview = page.locator("main [data-keep-skip-link]");
+    await expect(preview).toHaveAttribute("lang", language);
+    await expect(preview).toHaveAttribute("data-portfolio-theme", theme);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "platform");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
       "content",
       "noindex, nofollow",
@@ -63,10 +79,13 @@ for (const [slug, name, type, theme, language] of demoPerType) {
     expect(schema).not.toContain('"@type":"Person"');
     expect(schema).not.toContain("Yusuf");
     await expect(page.getByText("Fictional portfolio · Sample work and CV")).toBeVisible();
-    await expect(page.locator('a[href="/studio"]')).toHaveText("Create your portfolio ↗");
     await expect(
-      page.locator(`a[href="/portfolios/examples/${slug}/cv.pdf"]`).first(),
-    ).toBeVisible();
+      page.getByRole("complementary", { name: "Example portfolio" }).locator('a[href="/studio"]'),
+    ).toHaveText("Create your portfolio ↗");
+    await expect(page.getByRole("link", { name: "Download sample CV" })).toHaveAttribute(
+      "href",
+      `/portfolios/examples/${slug}/cv.pdf`,
+    );
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(
       false,
     );

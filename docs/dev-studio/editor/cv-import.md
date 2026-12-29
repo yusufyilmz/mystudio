@@ -4,7 +4,7 @@ Confirmed users can open Import CV from their own editor or choose Start from a 
 
 ## Processing
 
-The [editor actions](../../../apps/devstudio/src/app/(studio)/[username]/edit/actions.ts) expose `cvImportStatusAction` and `cvImportExtractAction`. The [import service](../../../apps/devstudio/src/lib/cv/cv-import.ts) verifies the signed-in user and checks configuration. It requires exactly one `cv` file in the form, validates it and checks the verified account’s allowance before calling the model. Failures leave the draft unchanged.
+The [editor actions](../../../apps/devstudio/src/actions/portfolio/edit.ts) expose `cvImportStatusAction` and `cvImportExtractAction`. The [import service](../../../apps/devstudio/src/lib/cv/cv-import.ts) verifies the signed-in user and checks configuration. It requires exactly one `cv` file in the form, validates it and checks the verified account’s allowance before calling the model. Failures leave the draft unchanged.
 
 [CvImportModel](../../../packages/assistant/src/cv/import/cv-import-model.ts) uses the existing OpenAI SDK integration, independently of chatbot history. It calls the Responses API with an inline file, strict JSON schema output, store:false, no tools, no automatic retries, a 45 second request timeout and a 12,000 output token ceiling. The default OPENAI_CV_MODEL is gpt-6-luna; configure a compatible file/vision and structured-output model supporting reasoning.effort=none if changing it. The default explicitly disables reasoning for this focused extraction task. This is an extraction service, not a separately trained model. Documents are untrusted data and cannot supply app settings or instructions. Output is validated again with Zod on both server and client.
 

@@ -1,11 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
-import { StudioProfileEditor } from "@/features/pageforge/portfolios/editor/StudioProfileEditor";
-import { ReviewSection } from "@/features/pageforge/portfolios/review-section";
-import { readWorkspaceSnapshot, requireWorkspace } from "@/lib/auth/get-auth";
-import { loadPendingPortfolioReviews } from "@/lib/reviews/get-service";
-
 import {
   assistantProposeAction,
   assistantStatusAction,
@@ -27,7 +22,11 @@ import {
   saveProfileAction,
   saveSectionLibraryAction,
   submitPortfolioReviewAction,
-} from "./actions";
+} from "@/actions/portfolio/edit";
+import { StudioProfileEditor } from "@/features/pageforge/portfolios/editor/StudioProfileEditor";
+import { ReviewSection } from "@/features/pageforge/portfolios/review-section";
+import { readWorkspaceSnapshot, requireWorkspace } from "@/lib/auth/get-auth";
+import { loadPendingPortfolioReviews } from "@/lib/reviews/get-service";
 
 export const metadata: Metadata = {
   robots: { follow: false, index: false },

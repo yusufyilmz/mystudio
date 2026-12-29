@@ -40,6 +40,59 @@ const migrations = [
   "20261220220000_pageforge_motion",
 ];
 let database;
+const builderReads = new Map();
+const unsupportedBuilderRecord = {
+  basePageRevision: 1,
+  record: { kind: "page", schemaVersion: 3, source: "future-only-field" },
+  revision: 1,
+};
+
+function builderReadKey(owner, siteId, pageId) {
+  return `${owner}/${siteId}/${pageId}`;
+}
+
+function controlBuilderRead(request, response, url, owner) {
+  const siteId = url.searchParams.get("siteId");
+  const pageId = url.searchParams.get("pageId");
+  if (!owner || !siteId || !pageId) {
+    response.writeHead(400).end(JSON.stringify({ message: "Owner, site and page are required" }));
+    return true;
+  }
+  const key = builderReadKey(owner, siteId, pageId);
+  if (request.method === "GET") {
+    const gate = builderReads.get(key);
+    response.end(JSON.stringify({ mode: gate?.mode ?? "clear", pending: gate?.pending ?? 0 }));
+    return true;
+  }
+  const mode = url.searchParams.get("mode");
+  if (request.method !== "POST" || !["hold", "fail", "clear"].includes(mode)) {
+    response.writeHead(400).end(JSON.stringify({ message: "Expected hold, fail or clear" }));
+    return true;
+  }
+  const previous = builderReads.get(key);
+  if (mode === "clear") builderReads.delete(key);
+  if (mode === "fail") builderReads.set(key, { mode });
+  if (mode === "hold") {
+    const { promise, resolve } = Promise.withResolvers();
+    const timeout = setTimeout(() => {
+      builderReads.delete(key);
+      resolve();
+    }, 30_000);
+    timeout.unref();
+    builderReads.set(key, {
+      mode,
+      pending: 0,
+      promise,
+      release: () => {
+        clearTimeout(timeout);
+        resolve();
+      },
+    });
+  }
+  previous?.release?.();
+  response.writeHead(204).end();
+  return true;
+}
 
 async function initialize() {
   const db = new PGlite();
@@ -251,6 +304,8 @@ async function queryTable(tx, relation, request, url, input) {
 }
 
 export async function pageForgeFixture(request, response, url, owner) {
+  if (url.pathname === "/__test/builder-read")
+    return controlBuilderRead(request, response, url, owner);
   const relation = url.pathname.split("/").at(-1);
   const rpc = url.pathname.startsWith("/rest/v1/rpc/") && Object.hasOwn(rpcArgs, relation);
   const table = /^\/rest\/v1\/(sites|site_pages|site_page_revisions)$/.test(url.pathname);
@@ -278,17 +333,18 @@ export async function pageForgeFixture(request, response, url, owner) {
       const rows = await queryTable(tx, relation, request, url, input);
       return request.headers.accept?.includes("vnd.pgrst.object") ? (rows[0] ?? null) : rows;
     });
-    // The last desktop and mobile owners simulate a newer builder deployment.
-    // Keep the installed database schema intact, including its write guards.
-    if (relation === "pageforge_read_builder_record" && owner?.startsWith("f9000000-")) {
-      response.end(
-        JSON.stringify({
-          basePageRevision: 1,
-          record: { kind: "page", schemaVersion: 3, source: "future-only-field" },
-          revision: 1,
-        }),
-      );
-      return true;
+    if (relation === "pageforge_read_builder_record" && input.record_kind === "page") {
+      const key = builderReadKey(owner, input.target_site, input.target_id);
+      const gate = builderReads.get(key);
+      if (gate?.mode === "hold") {
+        gate.pending += 1;
+        await gate.promise;
+      }
+      // Simulate a newer builder deployment without changing the fixture database or its guards.
+      if (owner?.startsWith("f9000000-") || builderReads.get(key)?.mode === "fail") {
+        response.end(JSON.stringify(unsupportedBuilderRecord));
+        return true;
+      }
     }
     response.end(JSON.stringify(data));
   } catch (error) {

@@ -9,6 +9,8 @@ import { ArrowRight } from "@mystudio/ui/icons";
 import { Input } from "@mystudio/ui/input";
 import { Label } from "@mystudio/ui/label";
 import { HoverPrefetchLink } from "@mystudio/ui/link";
+import { PageState } from "@mystudio/ui/page-state";
+import { ViewState } from "@mystudio/ui/view-state";
 
 import {
   audiencePath,
@@ -26,6 +28,7 @@ import {
 } from "@/lib/pageforge/routes";
 
 import { LegacySiteHash } from "./LegacySiteHash";
+import { RetrySitesList } from "./RetrySitesList";
 
 type Site = { published?: boolean; id: string; handle: string | null; settings: PageForgeSettings };
 const panel = "grid gap-md rounded-xl border border-border bg-card p-lg";
@@ -39,16 +42,16 @@ export function SitesView({
   error,
   createSite,
 }: {
-  sites: Site[];
+  sites: Site[] | null;
   locale?: Locale;
   usage: PageForgeUsage | null;
   error?: string;
   createSite: (form: FormData) => Promise<void>;
 }) {
-  const labels = getMessages(locale).studio.sites;
+  const { sites: labels, retry } = getMessages(locale).studio;
   return (
-    <StartSite hasSites={sites.length > 0} sitesPath={sitesPath}>
-      <FormError error={error} />
+    <StartSite hasSites={!!sites?.length} sitesPath={sitesPath}>
+      <FormError error={error} locale={locale} />
       <section data-blank="">
         <h2 className="text-xl font-semibold">{labels.blank}</h2>
         <form action={createSite}>
@@ -86,8 +89,16 @@ export function SitesView({
             </p>
           )}
         </div>
-        {sites.length > 0 ? (
-          <ul aria-label="Your sites" className="grid gap-sm">
+        {sites === null ? (
+          <PageState
+            actions={<RetrySitesList label={retry} />}
+            description={labels.listRetry}
+            layout="panel"
+            title={labels.listError}
+            variant="load-error"
+          />
+        ) : sites.length > 0 ? (
+          <ul aria-label={labels.yourSites} className="grid gap-sm">
             {sites.map(({ id, handle, published, settings }) => (
               <li className={panel} key={id}>
                 <div className="flex flex-wrap items-center justify-between gap-sm">
@@ -121,7 +132,7 @@ export function SitesView({
             ))}
           </ul>
         ) : (
-          <p>{labels.empty}</p>
+          <ViewState layout="stack" title={labels.empty} type="ghost" />
         )}
       </section>
     </StartSite>

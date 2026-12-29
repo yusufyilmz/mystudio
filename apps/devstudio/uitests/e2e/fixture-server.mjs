@@ -551,6 +551,7 @@ const passwordAttempts = new Map();
 const schedules = new Map();
 const usernameAliases = new Map();
 const publicCvs = new Map();
+const failedProfileReads = new Set();
 function publishSnapshot(entry) {
   const previous = publications.get(entry.id);
   if (previous && previous.username !== entry.username)
@@ -623,6 +624,10 @@ createServer(async (request, response) => {
         user_metadata: {},
       }),
     );
+    return;
+  }
+  if (request.method === "POST" && url.pathname === "/auth/v1/logout" && owner) {
+    response.writeHead(204).end();
     return;
   }
   if (url.pathname === "/rest/v1/rpc/resolve_published_username")
@@ -737,6 +742,16 @@ async function testimonialRequest(request, response, url, owner) {
 async function profileRequest(request, response, url, owner) {
   const found = fixtureRow(url, owner);
   if (request.method === "GET") {
+    if (
+      found &&
+      found.owner_id === owner?.owner_id &&
+      url.searchParams.get("id") === `eq.${found.id}` &&
+      url.searchParams.get("select") === "id,username,is_public,document,revision,updated_at" &&
+      failedProfileReads.delete(found.id)
+    ) {
+      response.writeHead(500).end(JSON.stringify({ message: "Fixture profile read failed" }));
+      return;
+    }
     if (url.searchParams.get("select") === "username,updated_at") {
       response.end(JSON.stringify(discoveryRows(url, owner)));
       return;
@@ -1005,6 +1020,18 @@ async function fixtureMaintenance(request, response, url) {
     response.end("{}");
     return true;
   }
+  const failRead = /^\/__test\/profile-reads\/([^/]+)\/fail-once$/.exec(url.pathname);
+  if (request.method === "POST" && failRead) {
+    const profileId = failRead[1];
+    const profile = rows.find((entry) => entry.id === profileId);
+    if (!profile || !seededOwners.has(profile.owner_id)) {
+      response.writeHead(404).end(JSON.stringify({ message: "Missing seeded fixture profile" }));
+      return true;
+    }
+    failedProfileReads.add(profileId);
+    response.writeHead(204).end();
+    return true;
+  }
   // Legacy: restores the shared desktop/mobile starter. Seed a `starter` instead.
   const resetIndex = ["desktop", "mobile"].indexOf(url.pathname.replace("/__test/reset/", ""));
   if (request.method === "POST" && resetIndex >= 0) {
@@ -1070,6 +1097,7 @@ function removeSeededOwner(ownerId) {
     const entry = rows[index];
     if (entry.owner_id !== ownerId && entry.managed_by !== ownerId) continue;
     rows.splice(index, 1);
+    failedProfileReads.delete(entry.id);
     publications.delete(entry.id);
     publicCvs.delete(entry.id);
     passwords.delete(entry.id);

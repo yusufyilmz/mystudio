@@ -4,7 +4,7 @@
 
 Studio offers recipe proposals on [Create site](../../../apps/devstudio/src/app/(studio-internal)/studio/sites/new/page.tsx) at `/studio/sites/new?editor=simple` when `premiumAiConfigured()` is true. Without that configuration the trial still offers manual creation. The default screen uses the existing creation flow.
 
-The [Server Actions](../../../apps/devstudio/src/app/(studio-internal)/studio/sites/new/recipe-action.ts) separate proposing a draft from creating a site. [The site recipe service](../../../apps/devstudio/src/lib/pageforge/assistant/site-recipe.ts) calls `generatePageForgeRecipe`. A proposal is not a published release.
+The recipe actions propose a draft and create a site in separate steps. The recipe service calls `generatePageForgeRecipe`. [Server Actions](../../../apps/devstudio/src/actions/pageforge/recipe.ts) · [Recipe service](../../../apps/devstudio/src/lib/pageforge/assistant/site-recipe.ts)
 
 ## Where the code lives
 

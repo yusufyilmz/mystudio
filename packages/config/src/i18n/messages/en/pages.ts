@@ -43,6 +43,7 @@ export const pagesEn = {
   recoveryActions: {
     goBack: "Go Back",
     goHome: "Go Home",
+    retry: "Try again",
   },
 };
 

@@ -14,6 +14,7 @@ import { useMessages } from "@internal/config/i18n/react";
 import type { PageForgeSectionTheme } from "@internal/types/page";
 import { Button } from "@mystudio/ui/button";
 import { Check, FileText, SlidersHorizontal } from "@mystudio/ui/icons";
+import { RouterLink, type RouterLinkProps } from "@mystudio/ui/link";
 
 import { BuilderDock } from "../shared/BuilderDock";
 import {
@@ -58,6 +59,10 @@ export function PageOptionsButton({ id, title }: { id: string; title: string }) 
       <SlidersHorizontal />
     </Button>
   );
+}
+
+export function PublicationReviewLink(props: RouterLinkProps) {
+  return <RouterLink {...props} prefetch={false} />;
 }
 
 export function SiteTools({

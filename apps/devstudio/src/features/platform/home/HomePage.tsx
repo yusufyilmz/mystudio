@@ -34,12 +34,14 @@ export function HomePage({
   action,
   chatLauncher,
   createHref,
+  libraryQuery,
   locale = "en",
 }: {
   action: PageAction;
   chatLauncher?: ReactNode;
   /** PageForge creation route; omitted when PageForge is unavailable. */
   createHref?: string;
+  libraryQuery?: string;
   locale?: Locale;
 }) {
   return (
@@ -78,7 +80,7 @@ export function HomePage({
           <HomeThemeSection locale={locale} />
         </div>
         <div className={deferredSection}>
-          <HomeLibrarySection action={action} locale={locale} />
+          <HomeLibrarySection action={action} initialQuery={libraryQuery} locale={locale} />
         </div>
       </ThemePreviewProvider>
       <div className={deferredSection}>

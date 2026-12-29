@@ -77,7 +77,7 @@ Use existing fixtures and test helpers. Add regression coverage for behavior cha
 Run one unit file or use `pnpm test:watch` during development:
 
 ```sh
-pnpm exec vitest run --project mystudio "apps/devstudio/src/app/(platform)/page.test.tsx"
+pnpm exec vitest run --project devstudio "apps/devstudio/tests/app/(platform)/page.test.tsx"
 ```
 
 For Studio browser tests, build the fixture app after application changes and install Chromium once:

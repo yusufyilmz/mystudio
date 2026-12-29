@@ -24,3 +24,12 @@ export const Turkish: Story = {
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
   },
 };
+export const Sample: Story = {
+  args: { locale: "en", pathname: "/examples/maya-chen" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "Examples" })).toHaveAttribute(
+      "href",
+      "/#examples",
+    );
+  },
+};

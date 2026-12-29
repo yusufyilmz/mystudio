@@ -250,7 +250,7 @@ The [portfolio editor](src/editor/portfolio/editor.ts) combines profile fields, 
 ### Follow a design save
 
 1. [Page Builder](src/editor/page-builder/PageBuilder.tsx) calls the save callback supplied by Studio. The [Studio view](../../apps/devstudio/src/features/pageforge/page-builder/DesignBuilder.tsx) supplies the links for this site and page.
-2. The [Server Action](../../apps/devstudio/src/app/(studio-internal)/studio/sites/[siteId]/pages/[pageId]/actions.ts) delegates to [save-design.ts](../../apps/devstudio/src/lib/pageforge/page-builder/save-design.ts), which calls [`requirePageForgeBuilder`](../../apps/devstudio/src/lib/pageforge/access/builder-access.ts) and checks the submitted design against available pages and images.
+2. The [Server Action](../../apps/devstudio/src/actions/pageforge/page.ts) delegates to [save-design.ts](../../apps/devstudio/src/lib/pageforge/page-builder/save-design.ts), which calls [`requirePageForgeBuilder`](../../apps/devstudio/src/lib/pageforge/access/builder-access.ts) and checks the submitted design against available pages and images.
 3. The [draft service](../lib/src/services/pageforge/drafts.ts) opens the confirmed owner's draft workspace. Its [repository](../lib/src/repositories/pageforge/drafts.ts) passes the base page revision and expected design revision to `pageforge_save_builder_record`.
 4. Saving updates a private draft. [Visitor pages](../../apps/devstudio/src/features/pageforge/public-site) keep reading the [published release](../../apps/devstudio/src/lib/pageforge/public-site/public-release.ts) until the owner publishes again.
 

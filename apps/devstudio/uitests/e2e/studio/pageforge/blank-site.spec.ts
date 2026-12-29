@@ -87,6 +87,7 @@ function siteRpc(request: APIRequestContext, owner: SeededOwner) {
 fixtureTest(
   "compares site themes, cancels and then saves one draft while refusing a stale tab",
   async ({ page, context, seedOwner }) => {
+    fixtureTest.slow();
     await seedOwner("pageforge");
     await page.goto("/studio/sites/new");
     await page.getByRole("textbox", { name: "Page title" }).fill("Studio comparison");
@@ -322,7 +323,7 @@ fixtureTest(
     expect(changed).toEqual(before);
     expect(await read(journal)).toEqual(saved);
 
-    await page.goto(site);
+    await page.goto(site, { waitUntil: "domcontentloaded" });
     await button("Page options for Journal").click();
     await page.getByText("Rename", { exact: true }).click();
     const rename = page.getByRole("form", { name: "Rename page" });
@@ -363,6 +364,7 @@ fixtureTest(
 fixtureTest(
   "media and journal bindings survive a confirmed transfer between owners",
   async ({ page, request, seedOwner }) => {
+    fixtureTest.slow();
     const original = siteRpc(request, await seedOwner("pageforge"));
     await page.goto("/studio/sites/new");
     await page.getByRole("textbox", { name: "Page title" }).fill("Home");

@@ -28,6 +28,7 @@ export function RouteFrame({ children, header, footer, locale, studio }: RouteFr
       navigator={{ getFallbackId: portfolioAnchor }}
       skipLabel={getMessages(locale ?? language).home.homePage.skipToContent}
     >
+      {studio && <span data-keep-skip-link hidden />}
       {children}
     </PageFrame>
   );

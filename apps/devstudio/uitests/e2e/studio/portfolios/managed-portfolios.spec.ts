@@ -176,7 +176,7 @@ test("admin appearance controls stay separate and compact", async ({ page, seedO
   );
   await page.keyboard.press("Escape");
   await launcher.click();
-  await expect(settings).toHaveCSS("width", "32px");
+  await expect(settings).toHaveCSS("width", "40px");
   const header = await page.getByRole("banner").boundingBox();
   expect(header).not.toBeNull();
   if (header) expect(header.height).toBeLessThan(220);

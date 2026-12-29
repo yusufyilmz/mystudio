@@ -45,5 +45,6 @@ export const pagesTr: PagesMessages = {
   recoveryActions: {
     goBack: "Geri dön",
     goHome: "Ana sayfaya git",
+    retry: "Tekrar dene",
   },
 };

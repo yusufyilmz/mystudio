@@ -13,6 +13,6 @@ When moving routes, preserve public URLs and check callers, metadata, `src/app/s
 
 ## Files and tests
 
-- Outside `src/app`, use PascalCase for JSX files, such as `StudioHome.tsx`, and kebab-case for plain TypeScript, such as `get-home-links.ts`. Colocated JSX tests and stories use the component name. Files in `src/app` follow Next.js naming, with `route.test.ts` beside `route.ts`.
-- Run one test file from the repository root with `pnpm exec vitest run --project mystudio <file>`. Browser tests live in `uitests/e2e` and screenshot tests in `uitests/visual`. Use fixtures, never production Supabase, Stripe, OpenAI or Redis.
+- Outside `src/app`, use PascalCase for JSX files, such as `StudioHome.tsx`, and kebab-case for plain TypeScript, such as `get-home-links.ts`. Colocated JSX tests and stories use the component name. Mirror `src/app` in `tests/app` for route tests. For example, test `src/app/api/jobs/route.ts` in `tests/app/api/jobs/route.test.ts`.
+- Run one test file from the repository root with `pnpm exec vitest run --project devstudio <file>`. Browser tests live in `uitests/e2e` and screenshot tests in `uitests/visual`. Use fixtures, never production Supabase, Stripe, OpenAI or Redis.
 - The local Supabase config and migrations live in `supabase`. Run `pnpm supabase:start` from the repository root.

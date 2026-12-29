@@ -33,7 +33,12 @@ export const PausedHeadline: Story = {
 };
 export const Turkish: Story = {
   args: { locale: "tr" },
+  globals: { viewport: { value: "phone" } },
   play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("region", { name: "Düzenleri keşfet" })).toHaveAttribute(
+      "id",
+      "examples",
+    );
     await userEvent.click(canvas.getByRole("button", { name: "Başlığı duraklat" }));
     await userEvent.click(canvas.getByRole("button", { name: "Başlığı oynat" }));
     await expect(canvas.getByRole("button", { name: "Başlığı duraklat" })).toBeVisible();

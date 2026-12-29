@@ -1,0 +1,30 @@
+.platform-portfolio-example {
+  --primary-foreground: var(--background);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --input: var(--border);
+  --ring: var(--primary);
+  contain: paint;
+}
+
+.platform-portfolio-example[data-example-mode="light"] {
+  color-scheme: light;
+}
+
+.platform-portfolio-example[data-example-mode="dark"] {
+  color-scheme: dark;
+}
+
+.platform-portfolio-example[data-example-mode="system"] {
+  color-scheme: light dark;
+}
+
+.platform-portfolio-example[data-portfolio-theme]:not([data-portfolio-theme="studio"])
+  :is(.folio h1, .folio h2, .portfolio-hero h1, .section-heading h2) {
+  font-family: var(--portfolio-display);
+  font-weight: var(--portfolio-heading-weight);
+  letter-spacing: -0.035em;
+}

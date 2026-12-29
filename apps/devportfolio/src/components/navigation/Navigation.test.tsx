@@ -14,6 +14,25 @@ describe("Navigation", () => {
     themeStore.setState({ activeMode: null, themePreferences: {} });
   });
 
+  it.each([
+    ["en", "/", "Examples", "#examples", "Sign in", "/login"],
+    ["tr", "/tr", "Örnekler", "#examples", "Giriş yap", "/login?lang=tr"],
+    ["tr", "/examples/maya-chen", "Örnekler", "/tr#examples", "Giriş yap", "/login?lang=tr"],
+  ] as const)("routes %s navigation from %s", (locale, pathname, examples, href, signIn, login) => {
+    render(<Navigation locale={locale} pathname={pathname} />);
+    expect(screen.getByRole("link", { name: examples }).getAttribute("href")).toBe(href);
+    expect(screen.getByRole("link", { name: signIn }).getAttribute("href")).toBe(login);
+  });
+
+  it("keeps the same header on the login screen without a second sign-in link", () => {
+    const { rerender } = render(<Navigation locale="en" pathname="/" />);
+    const header = screen.getByRole("banner");
+    rerender(<Navigation locale="en" pathname="/login" />);
+    expect(screen.getByRole("banner")).toBe(header);
+    expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Examples" }).getAttribute("href")).toBe("/#examples");
+  });
+
   it("applies the alternate theme via keyboard and keeps it for the next page", async () => {
     render(
       <ThemeProvider accent="cyan" defaultMode="dark" defaultTheme="platform" store={themeStore}>

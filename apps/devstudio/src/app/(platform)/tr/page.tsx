@@ -1,4 +1,4 @@
-import { renderHome } from "@/features/platform/home/home-route";
+import { type HomeSearchParams, renderHome } from "@/features/platform/home/home-route";
 import { createHomeMetadata } from "@/lib/site/get-site";
 
 export const metadata = createHomeMetadata("tr");
@@ -6,7 +6,7 @@ export const metadata = createHomeMetadata("tr");
 export default async function Page({
   searchParams,
 }: {
-  searchParams?: Promise<{ chat?: string }>;
+  searchParams?: Promise<HomeSearchParams>;
 } = {}) {
-  return renderHome("tr", (await searchParams)?.chat === "preview");
+  return renderHome("tr", await searchParams);
 }

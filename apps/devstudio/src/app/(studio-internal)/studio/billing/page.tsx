@@ -4,11 +4,13 @@ import { requireConfirmedUser } from "@mystudio/services/auth";
 import { createClient as createServerClient } from "@mystudio/services/auth/server";
 import { PageBanner } from "@mystudio/ui/page-banner";
 
+import {
+  assignBillingProfileAction,
+  readBillingSummaryAction,
+} from "@/actions/billing/account-actions";
+import { readBillingProfileAction } from "@/actions/billing/actions";
 import { env } from "@/env";
 import { BillingSettings } from "@/features/billing/BillingSettings";
-
-import { assignBillingProfileAction, readBillingSummaryAction } from "./account-actions";
-import { readBillingProfileAction } from "./actions";
 
 export default async function BillingPage({
   searchParams,

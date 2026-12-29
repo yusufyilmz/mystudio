@@ -114,6 +114,15 @@ export const SiteStates: Story = {
 export const NoSites: Story = {
   render: () => <SitesView createSite={action} sites={[]} usage={null} />,
 };
+export const SitesFailed: Story = {
+  globals: { viewport: { isRotated: false, value: "mobile1" } },
+  play: async ({ canvas }) => {
+    await canvas.findByRole("alert");
+    await canvas.findByRole("button", { name: "Tekrar dene" });
+    await canvas.findByRole("textbox", { name: "Site adı" });
+  },
+  render: () => <SitesView createSite={action} locale="tr" sites={null} usage={null} />,
+};
 export const EmptySite: Story = { name: "Site Builder · Empty site" };
 function draft(index: number) {
   const page = drafts[index];

@@ -1,4 +1,4 @@
-import { StudioChatLoader } from "./StudioChatLoader";
+import { StudioChatLoader } from "@/features/assistant/StudioChatLoader";
 export const metadata = {
   robots: { follow: false, index: false },
   title: "Studio assistant",

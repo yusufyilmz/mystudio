@@ -20,6 +20,7 @@ type Story = StoryObj<typeof meta>;
 
 export const UnsupportedVersion: Story = {
   play: async ({ canvas, args }) => {
+    await expect(canvas.getByRole("alert")).toHaveTextContent("Your saved draft is unchanged.");
     await expect(canvas.getByRole("link", { name: "Try again" })).toHaveAttribute(
       "href",
       args.retry,
@@ -33,6 +34,7 @@ export const UnsupportedVersion: Story = {
 };
 export const Turkish: Story = {
   args: { locale: "tr" },
+  globals: { viewport: { isRotated: false, value: "mobile1" } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "Studio bu taslağı açamıyor" })).toBeVisible();
   },

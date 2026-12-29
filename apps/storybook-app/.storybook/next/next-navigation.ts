@@ -15,6 +15,10 @@ export function usePathname() {
   return "/";
 }
 
+export function useSelectedLayoutSegment() {
+  return null;
+}
+
 export function useSearchParams() {
   return new URLSearchParams();
 }

@@ -6,9 +6,10 @@ import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 
 import { getMessages } from "@internal/config/i18n";
-import { PageLayout } from "@mystudio/ui/page-shell";
 
+import { AppLayout } from "@/components/layout/AppLayout";
 import { appConfig } from "@/config";
+import { env } from "@/env";
 import { PageProviders } from "@/providers/PageProviders";
 import { getLocale } from "@/utils/locale";
 
@@ -28,13 +29,7 @@ export const metadata: Metadata = {
   title: { default: appConfig.brand.name, template: appConfig.brand.titleTemplate },
 };
 
-export default async function RootLayout({
-  children,
-  header,
-}: {
-  children: ReactNode;
-  header?: ReactNode;
-}) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
   const [locale, jar] = await Promise.all([getLocale(), cookies()]);
   const mode =
     jar.get(appConfig.cookies.mode.name)?.value === appConfig.theme.lightMode
@@ -47,20 +42,20 @@ export default async function RootLayout({
 
   return (
     <PageProviders locale={locale} mode={mode} theme={theme}>
-      <PageLayout
+      <AppLayout
         attributes={{
           "data-accent": "cyan",
           "data-platform": "mydevstudio",
           "data-theme": theme,
         }}
         bodyClassName={`${sans.variable} ${mono.variable} antialiased`}
-        header={header}
-        lang={locale}
-        mode={mode === "dark" ? "dark" : "light"}
+        locale={locale}
+        mode={mode}
         skipLabel={getMessages(locale).home.homePage.skipToContent}
+        studioOrigin={env.MYDEVSTUDIO_ORIGIN}
       >
         {children}
-      </PageLayout>
+      </AppLayout>
     </PageProviders>
   );
 }

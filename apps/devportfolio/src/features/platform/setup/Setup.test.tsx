@@ -17,6 +17,7 @@ describe("setup review", () => {
   afterEach(() => {
     cleanup();
     sessionStorage.clear();
+    vi.restoreAllMocks();
   });
   it("applies only the reviewed groups and submits once with the layout selected at sign-in", async () => {
     const saveAction = vi
@@ -114,6 +115,38 @@ describe("setup review", () => {
     choose("{}");
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(name).toHaveProperty("value", "Alex");
+    expect(saveAction).not.toHaveBeenCalled();
+  });
+
+  it("keeps sign-out in a separate POST form and retains inputs when sign-out is cancelled", () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    const saveAction = vi.fn();
+    render(
+      <Setup
+        initial={initial}
+        lang="tr"
+        layout="designer"
+        ownerId="owner"
+        saveAction={saveAction}
+      />,
+    );
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    const name = screen.getByLabelText("Ad soyad");
+    fireEvent.change(name, { target: { value: "Alex Example" } });
+
+    const signOut = screen.getByRole("button", { name: "Çıkış yap" }).closest("form");
+    const draft = screen.getByRole("button", { name: "Gizli taslağı kaydet" }).closest("form");
+    expect(signOut).not.toBe(draft);
+    expect(signOut?.getAttribute("action")).toBe("/logout");
+    expect(signOut?.method).toBe("post");
+    expect(signOut?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))).toBe(
+      false,
+    );
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(name).toHaveProperty("value", "Alex Example");
+    expect(screen.getByRole("button", { name: "Tasarımcı" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
     expect(saveAction).not.toHaveBeenCalled();
   });
 });

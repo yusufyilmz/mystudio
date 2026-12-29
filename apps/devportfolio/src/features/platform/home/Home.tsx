@@ -4,9 +4,11 @@ import { getMessages, type Locale } from "@internal/config/i18n";
 import { getNameInitials } from "@internal/types";
 import { Background } from "@mystudio/ui/background";
 import { Button } from "@mystudio/ui/button";
+import { RouterLink } from "@mystudio/ui/link";
 import { Media } from "@mystudio/ui/media";
 import { PageHeading } from "@mystudio/ui/page-heading";
-import { PageMain } from "@mystudio/ui/page-shell";
+import { Section } from "@mystudio/ui/section";
+import { SectionHeading } from "@mystudio/ui/section-heading";
 import { ThemeScopeProvider } from "@mystudio/ui/theme/providers";
 
 import { homeCopy } from "@/config/home/copy";
@@ -32,7 +34,7 @@ function FeaturedPortfolio({ locale }: { locale: Locale }) {
         mode="light"
         theme="paper"
       >
-        <a
+        <RouterLink
           aria-label={copy.open}
           className="group block outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-primary"
           href={href}
@@ -69,7 +71,7 @@ function FeaturedPortfolio({ locale }: { locale: Locale }) {
               <ArrowUpRight aria-hidden="true" className="size-4" />
             </span>
           </div>
-        </a>
+        </RouterLink>
       </ThemeScopeProvider>
       <div className="relative -mt-2 flex justify-end sm:-mt-11">
         <Button
@@ -94,18 +96,23 @@ function FeaturedPortfolio({ locale }: { locale: Locale }) {
 function Gallery({ locale }: { locale: Locale }) {
   const copy = homeCopy[locale];
   return (
-    <section
+    <Section
       aria-labelledby="gallery-title"
-      className="mx-auto max-w-7xl scroll-mt-8 px-4 py-14 sm:px-6 lg:px-10 lg:py-20"
+      className="scroll-mt-24 pt-14 lg:pt-20"
+      header={
+        <SectionHeading
+          description={copy.examples}
+          id="gallery-title"
+          level={2}
+          title={copy.gallery}
+        />
+      }
       id="examples"
+      layout="landing"
     >
-      <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl" id="gallery-title">
-        {copy.gallery}
-      </h2>
-      <p className="mt-3 max-w-prose leading-relaxed text-muted-foreground">{copy.examples}</p>
       <div className="mt-8 grid gap-6 md:grid-cols-3">
         {examples.map(({ href, profile, theme }) => (
-          <a
+          <RouterLink
             aria-label={profile.name}
             className="group grid min-w-0 content-start gap-4 rounded-2xl outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             href={href}
@@ -136,10 +143,10 @@ function Gallery({ locale }: { locale: Locale }) {
               </div>
               <ArrowUpRight aria-hidden="true" className="size-5 shrink-0 text-primary" />
             </div>
-          </a>
+          </RouterLink>
         ))}
       </div>
-    </section>
+    </Section>
   );
 }
 
@@ -148,19 +155,23 @@ export function Home({ locale }: { locale: Locale }) {
   const { homeHeroSection: shared } = getMessages(locale).home;
   const startHref = locale === "tr" ? "/start?lang=tr" : "/start";
   return (
-    <PageMain className="block p-0" width="full">
+    <>
       <Background
         className="-mt-24 border-b border-border pt-24"
         effect="aurora"
         gradient="platform"
         radius="none"
       >
-        <div className="mx-auto grid max-w-7xl items-center gap-16 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1.15fr_1fr] lg:gap-10 lg:px-10 lg:py-32">
+        <Section
+          aria-labelledby="portfolio-home-title"
+          className="grid items-center gap-16 py-16 sm:py-24 lg:grid-cols-[1.15fr_1fr] lg:gap-10 lg:py-32"
+          layout="landing"
+        >
           <div className="min-w-0">
             <PageHeading
               actions={
                 <>
-                  <Button href={startHref} size="lg">
+                  <Button href={startHref} linkAs={RouterLink} size="lg">
                     {shared.createPortfolio} <ArrowUpRight aria-hidden="true" />
                   </Button>
                   <Button className="px-0" href="#examples" variant="link">
@@ -176,6 +187,7 @@ export function Home({ locale }: { locale: Locale }) {
               }}
               phraseLabels={{ pause: copy.pause, play: copy.play }}
               phrases={copy.phrases}
+              titleId="portfolio-home-title"
             />
             <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground sm:text-sm">
               {[shared.privateUntilPublish, copy.review].map((note) => (
@@ -187,11 +199,11 @@ export function Home({ locale }: { locale: Locale }) {
             </div>
           </div>
           <FeaturedPortfolio locale={locale} />
-        </div>
+        </Section>
       </Background>
       <Gallery locale={locale} />
       <ThemePreview locale={locale} />
       <Closing locale={locale} startHref={startHref} />
-    </PageMain>
+    </>
   );
 }

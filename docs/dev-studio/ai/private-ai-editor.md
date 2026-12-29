@@ -30,7 +30,7 @@ The provider uses OPENAI_EDITOR_MODEL, default gpt-6-luna, with Responses struct
 
 ## Server boundaries and accounting
 
-The [editor actions](../../../apps/devstudio/src/app/(studio)/[username]/edit/actions.ts) expose `assistantStatusAction` and `assistantProposeAction`. The [Studio assistant service](../../../apps/devstudio/src/lib/assistant/studio-assistant.ts) loads the signed-in workspace, validates the requested profile and revision, and checks configuration, assignment and remaining attempts. The server builds owner knowledge from the validated draft. The [operation wrapper](../../../apps/devstudio/src/lib/assistant/studio-operation.ts) handles usage accounting.
+The [editor actions](../../../apps/devstudio/src/actions/portfolio/edit.ts) expose `assistantStatusAction` and `assistantProposeAction`. The [Studio assistant service](../../../apps/devstudio/src/lib/assistant/studio-assistant.ts) loads the signed-in workspace, validates the requested profile and revision, and checks configuration, assignment and remaining attempts. The server builds owner knowledge from the validated draft. The [operation wrapper](../../../apps/devstudio/src/lib/assistant/studio-operation.ts) handles usage accounting.
 
 After generation the server rechecks ownership and reads the revision again. Reject a stale proposal even if it is valid JSON. Keep private context out of [visitor chat](premium-portfolio-chat.md). The assistant cannot grant access, publish a profile or save a draft.
 

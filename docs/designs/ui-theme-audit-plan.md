@@ -385,6 +385,35 @@ The original run is preserved locally in `reports/mystudio-ui-audit-2026-12-28.z
 
 ## Completion evidence
 
+### Continuation on `091a8c03b`
+
+This record and the [companion audit plan](../plans/ui-theme-audit-plan.md) track the same work. The baseline has 47 source fingerprints. At the start of this pass, 22 matched the working tree, 24 had changed in the fetched revision and the DevPortfolio root layout had an in-flight page-alignment change. Older counts below describe their respective snapshots.
+
+| Task | Current verification and remaining work |
+| --- | --- |
+| P1.2 | The ownership audit classified all 733 token properties. The package scan found 867 CSS property names and zero missing required literal references. The 405 Studio paths matched 9,720 compiled comparisons across 24 contexts. All 2,112 public semantic values matched in Chromium 156. The historical WEB fallback comparison and the direct design differences still require their own source exports and consumer review. |
+| P1.3 | The [binding guide](ui-review.md#compare-figma-bindings-with-the-active-theme) now identifies the available evidence needed for the latest-version comparison and a measured open Footer contrast issue. Source or browser agreement alone leaves variable IDs, alias identity and bindings open when the design record is missing. |
+| P2.2 | Passed 775 provider, bootstrap, scope, style, motion and related tests in 22 files. Chromium covered public semantic paints and isolated and nested scopes. Six DevPortfolio production fixture cases covered cookie and browser-storage conflicts, invalid values, damaged JSON, an incompatible record version and denied storage. The Studio production fixture verified guest and account precedence before and after hydration, account reset persistence, and guest restoration after ending the fixture session. Hosted account and storage checks remain open. |
+| P4.2 | Chromium verified 38 computed cases and seven motion cases, including detached portals and typed-attribute and inline glow fallbacks. Royal Indigo Light themed Footer originally measured 2.30:1 for headings, 1.08:1 for body text and a primary link, and 2.95:1 for muted text on `#100c1c`. The latest editable Footer master binds the fill to `Mode/card` (variable `116:798`). The light scope now uses `var(--card)`. Standalone and nested inside Winter Dark, ratios rose to 8.24:1, 17.49:1, and 6.42:1 respectively. The other 89 paints were identical. Both regressions failed before the fix and all 17 Footer stories passed afterward. |
+| P5.2 | The fresh inventory contains 1,863 source paths, 794 JSX implementation candidates, 96 CSS files and 208 barrels. The package-effects register found 213 entries, four existing manual checks and zero unlisted gaps. The browser pass covered 478 stories in 47 files across shared dependencies, navigation and forms, editors and overlays, and further family samples. Scoped Pattern passed after its assertion accounted for both computed background layers. Family unit checks passed 141 tests in 11 files, bringing the focused total to 916 in 33 files. The register has 37 candidates with direct targeted story evidence and 757 pending implementation reviews. |
+| P5.3 | Start and end UI inventories both had 1,863 paths. The changed paths cover Scoped Pattern story assertions, the Footer light role and stories, and compact ProfileMenu sizing. The token audit classified all 733 properties across 2,738 declarations and the generated token check passed. Completion still depends on the remaining component families and affected-host verification. |
+
+DESIGN.md continues to describe the verified token and surface contracts. The binding guide records the confirmed Footer role and its rendered contrast check. Design freshness passed after the Footer correction.
+
+DevPortfolio rendered Paper Light from cookies before hydration and applied the valid Graphite Dark browser choice at hydration. Invalid browser values preserved the cookie choice, and clearing the browser record from another tab restored the cookie appearance and removed browser-only overrides. The header's Dark choice persisted across reload. Studio's fictional account won over guest settings before and after hydration, including removal of the guest brand override. Reset persisted System and cleared the account overrides. Ending the fixture session restored the original guest values. All host results are from local Chromium 156 production fixtures.
+
+Studio's managed appearance fixture measured a 60 px profile trigger at the largest font size with Spacious spacing. The compact trigger and avatar now retain their 40 px and 32 px dimensions. Desktop and mobile Chromium verified the controls stay separate, the appearance survives reload, the profile menu remains reachable and reset works. Thirteen ProfileMenu stories and 10 focused unit tests passed.
+
+The refreshed review register assigns each JSX candidate to one source folder. The first two groups cover primitives and shared dependencies before editors and composed screens. The story counts establish evidence for the targeted variants. The pending column counts candidates that still need their own review.
+
+| Source folders under `public-packages/ui/src` | Candidates | Targeted story evidence | Pending individual review |
+| --- | --- | --- | --- |
+| `theme`, `effects`, `motion`, `layout`, `icons`, `typography` | 132 | 11 | 121 |
+| `actions`, `cards`, `forms`, `overlays`, `navigation`, `feedback` | 194 | 16 | 178 |
+| `editors`, `collections`, `displays`, `chat`, `planning` | 183 | 7 | 176 |
+| `blocks`, `portfolio`, `section`, `sections`, `seo`, `socials` | 285 | 3 | 282 |
+| **Total** | **794** | **37** | **757** |
+
 | Task | Verified evidence |
 | --- | --- |
 | P1.1 | 28 December 2026, editable Figma file. Eight intensity values and two motion permission values agree with source. Three duration alias targets resolved. Browser output remains open. |

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("signed-out visitors can read both policies from login and the homepage", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByText(/Google sign-in shares your name/)).toBeVisible();
-  await page.getByRole("link", { exact: true, name: "Privacy Policy" }).click();
+  await page.getByRole("main").getByRole("link", { exact: true, name: "Privacy Policy" }).click();
   await expect(page).toHaveURL("/auth/privacy");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Privacy Policy");
   await expect(

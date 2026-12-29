@@ -364,9 +364,17 @@ export const ScopedPattern: Story = {
   play: async ({ canvasElement }) => {
     const [scoped, sibling] = canvasElement.querySelectorAll('[data-layer="pattern"]');
     if (!scoped || !sibling) throw new Error("Missing grid layers");
-    await expect(getComputedStyle(scoped).backgroundSize).toBe("32px 32px");
+    // Computed styles may serialize one size or repeat it for both grid layers.
+    for (const [grid, size] of [
+      [scoped, "32px"],
+      [sibling, "20px"],
+    ] as const) {
+      const sizes = getComputedStyle(grid)
+        .backgroundSize.split(",")
+        .map((value) => value.trim());
+      await expect([...new Set(sizes)]).toEqual([`${size} ${size}`]);
+    }
     await expect(getComputedStyle(scoped).opacity).toBe("0.15");
-    await expect(getComputedStyle(sibling).backgroundSize).toBe("20px 20px");
   },
   render: () => (
     <div className="grid gap-md sm:grid-cols-2">

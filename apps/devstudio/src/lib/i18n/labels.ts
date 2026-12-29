@@ -1,35 +1,46 @@
 import { format, getMessages, type Locale } from "@internal/config/i18n";
 import { getPortfolioCopy } from "@internal/types";
 
-type LayoutAction = { href: string; signedIn: boolean };
+export type PlatformAction = { href: string; signedIn: boolean };
 
-function sharedLayout(locale: Locale, action: LayoutAction) {
+export const platformHomeHref = (locale: Locale) => (locale === "tr" ? "/tr" : "/");
+
+export function platformFooterLabels(
+  locale: Locale,
+  action: PlatformAction | undefined,
+  homePage = false,
+) {
   const { home, legal } = getMessages(locale);
-  const href = locale === "tr" ? "/tr" : "/";
+  const homeHref = platformHomeHref(locale);
+  const prefix = homePage ? "" : homeHref;
   const homeFooter = home.homeFooter;
   return {
     footerGroups: [
       {
         links: [
-          {
-            href: action.href,
-            label: action.signedIn ? homeFooter.openStudio : homeFooter.signIn,
-          },
+          ...(action
+            ? [
+                {
+                  href: action.href,
+                  label: action.signedIn ? homeFooter.openStudio : homeFooter.signIn,
+                },
+              ]
+            : []),
           { href: "/studio/billing", label: homeFooter.plans },
         ],
         title: homeFooter.studio,
       },
       {
         links: [
-          { href: `${href}#examples`, label: homeFooter.websiteExamples },
-          { href: `${href}#features`, label: homeFooter.exploreStudioFeatures },
-          { href: `${href}#section-library`, label: homeFooter.exploreHowItWorks },
+          { href: `${prefix}#examples`, label: homeFooter.websiteExamples },
+          { href: `${prefix}#features`, label: homeFooter.exploreStudioFeatures },
+          { href: `${prefix}#section-library`, label: homeFooter.exploreHowItWorks },
         ],
         title: homeFooter.explore,
       },
       {
         links: [
-          { href: `${href}#questions`, label: homeFooter.commonQuestions },
+          { href: `${prefix}#questions`, label: homeFooter.commonQuestions },
           { href: "/auth/privacy", label: legal.privacy.title },
           { href: "/auth/terms", label: legal.terms.title },
           {
@@ -47,20 +58,17 @@ function sharedLayout(locale: Locale, action: LayoutAction) {
       description: homeFooter.description,
       navigation: getPortfolioCopy(locale).footerNavigation,
     },
-    homeHref: href,
+    homeHref,
   };
 }
 
-export function platformLayoutLabels(locale: Locale, homeAction?: LayoutAction) {
+export function platformNavigation(locale: Locale, homePage: boolean) {
   const { home } = getMessages(locale);
-  const action = homeAction ?? { href: "/login", signedIn: false };
-  const layout = sharedLayout(locale, action);
-  // Homepage links stay on the current document.
-  const prefix = homeAction ? "" : layout.homeHref;
+  const homeHref = platformHomeHref(locale);
+  const prefix = homePage ? "" : homeHref;
   const copy = { ...home.homeHeader, ...home.homeLanding.nav, skip: home.homePage.skipToContent };
   return {
-    ...layout,
-    action,
+    homeHref,
     labels: copy,
     links: [
       { href: `${prefix}#examples`, label: copy.examples },
@@ -76,7 +84,7 @@ export function platformLayoutLabels(locale: Locale, homeAction?: LayoutAction) 
 export function studioLayoutLabels(locale: Locale, links: { href: string; label: string }[]) {
   const { studio } = getMessages(locale);
   const workspace = { href: "/studio", signedIn: true };
-  const layout = sharedLayout(locale, workspace);
+  const layout = platformFooterLabels(locale, workspace);
   const copy = studio.shell;
   return {
     ...layout,

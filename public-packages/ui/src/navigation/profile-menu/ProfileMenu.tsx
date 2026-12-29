@@ -55,7 +55,7 @@ export function ProfileMenu({
       trigger={
         <UserMenuTrigger
           aria-label={props.initials ? `${ariaLabel}, ${props.initials}` : ariaLabel}
-          className="size-10 shrink-0 justify-center p-0 **:data-[slot=avatar]:size-8"
+          className="size-[40px] shrink-0 justify-center p-0 **:data-[slot=avatar]:size-[32px]"
           imageSrc={props.imageSrc}
           initials={props.initials}
           layout="compact"

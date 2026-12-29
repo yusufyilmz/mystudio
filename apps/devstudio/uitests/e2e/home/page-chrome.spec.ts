@@ -8,14 +8,18 @@ type NextWindow = { next: { router: { push: (href: string) => void } } };
 const push = (page: Page, url: string) =>
   page.evaluate((href) => (window as unknown as NextWindow).next.router.push(href), url);
 
-/** Every URL has one `main`. The app's header exists only where the app draws one. */
+const outerHeader = "header[data-context]:not(main header)";
+const outerFooter = 'footer:not(main footer, [role="dialog"] footer)';
+
+/** A visitor preview may supply its own navigation inside the host main. */
 async function expectFrame(page: Page, context: "public" | "studio" | null) {
   await expect(page.locator("main")).toHaveCount(1);
   await expect(page.locator("main")).toHaveId("page-content");
   // By attribute, not role: an open dialog hides the header from the accessibility tree.
-  const header = page.locator("header[data-context]:not(main header)");
+  const header = page.locator(outerHeader);
   if (context) await expect(header).toHaveAttribute("data-context", context);
   else await expect(header, page.url()).toHaveCount(0);
+  if (context === "public") await expect(page.locator(outerFooter)).toHaveCount(1);
 }
 
 test("header search filters the lazy section library and closes in Turkish", async ({ page }) => {
@@ -33,41 +37,107 @@ test("header search filters the lazy section library and closes in Turkish", asy
   await expect(search).toHaveAttribute("aria-expanded", "false");
 });
 
-test("the header follows the URL across client navigation", async ({ page }) => {
+test("the platform chrome stays mounted across navigation, the overlay and Back", async ({
+  page,
+}) => {
   await page.goto("/");
   await expectFrame(page, "public");
-  // A full reload would drop this marker, so it proves the navigation stayed on the client.
-  await page.evaluate(() => Object.assign(window, { sameDocument: true }));
+  const header = page.locator(outerHeader);
+  const footer = page.locator(outerFooter);
+  const headerNode = await header.elementHandle();
+  const footerNode = await footer.elementHandle();
+  const originalChrome = async () => {
+    await expectFrame(page, "public");
+    expect(await header.evaluate((node, previous) => node === previous, headerNode)).toBe(true);
+    expect(await footer.evaluate((node, previous) => node === previous, footerNode)).toBe(true);
+  };
 
-  for (const [url, context] of [
-    ["/login", "public"],
-    ["/auth/privacy", "public"],
-    ["/portfolios/examples/maya-chen", null],
-    ["/tr", "public"],
-  ] as const) {
-    // A push made before the router is ready is dropped, so repeat it until it lands.
-    await expect(async () => {
-      await push(page, url);
-      await expect(page).toHaveURL(url, { timeout: 2_000 });
-    }).toPass();
-    await expectFrame(page, context);
-  }
-
+  const opener = header.getByRole("link", { exact: true, name: "Sign in" });
+  await opener.click();
+  await expect(page).toHaveURL("/login");
+  await expect(page.getByRole("dialog", { name: "Sign in" })).toBeVisible();
+  await originalChrome();
   await page.goBack();
-  await expectFrame(page, null);
-  expect(await page.evaluate(() => "sameDocument" in window)).toBe(true);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(opener).toBeFocused();
+  await originalChrome();
+
+  await footer.getByRole("link", { name: "Privacy Policy" }).click();
+  await expect(page).toHaveURL("/auth/privacy");
+  await expect(page.getByRole("heading", { level: 1, name: "Privacy Policy" })).toBeVisible();
+  await originalChrome();
+  await footer.getByRole("link", { name: "Terms of Service" }).click();
+  await expect(page).toHaveURL("/auth/terms");
+  await originalChrome();
+
+  for (const url of ["/portfolios/examples/maya-chen", "/?chat=preview", "/tr"]) {
+    await push(page, url);
+    await expect(page).toHaveURL(url);
+    await originalChrome();
+  }
+  await expect(page.locator("html")).toHaveAttribute("lang", "tr");
+  await page.goBack();
+  await expect(page).toHaveURL("/?chat=preview");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await originalChrome();
 });
 
-test("each URL gets its own frame on a full load", async ({ page }) => {
-  for (const url of ["/tr", "/login", "/auth/privacy", "/auth/terms"]) {
+test("platform chrome surrounds direct login, legal, examples, chat and missing examples", async ({
+  page,
+}) => {
+  for (const url of [
+    "/tr",
+    "/login",
+    "/auth/privacy",
+    "/auth/terms",
+    "/portfolios/examples/maya-chen",
+    "/?chat=preview",
+    "/tr?chat=preview",
+  ]) {
     await page.goto(url);
     await expectFrame(page, "public");
-    await expect(page.getByRole("contentinfo")).toHaveCount(1);
   }
-  for (const url of ["/portfolios/examples/maya-chen", "/?chat=preview", "/tr?chat=preview"]) {
-    await page.goto(url);
-    await expectFrame(page, null);
-  }
+  const missing = await page.goto("/portfolios/examples/unknown-sample");
+  expect(missing?.status()).toBe(404);
+  await expectFrame(page, "public");
+  await expect(page.locator('main > [data-variant="not-found"]')).toBeVisible();
+});
+
+test("the platform search carries its query from legal pages to the localized library", async ({
+  page,
+}) => {
+  await page.goto("/auth/privacy");
+  const footer = page.locator(outerFooter);
+  await footer.getByRole("button", { name: /Switch language/ }).click();
+  await page.getByRole("menuitemradio", { name: /Türkçe/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "tr");
+  await expect(page.locator(outerHeader).locator('a[href="/tr#examples"]')).toBeAttached();
+
+  const header = page.locator(outerHeader);
+  await header.getByRole("button", { name: "Bölüm örneklerini filtrele" }).click();
+  const search = header.getByRole("searchbox");
+  await search.fill("timeline");
+  await search.press("Enter");
+  await expect(page).toHaveURL("/tr?q=timeline#section-library");
+  await expect(page.locator("#section-library").getByRole("searchbox")).toHaveValue("timeline");
+  await page.goBack();
+  await expect(page).toHaveURL("/auth/privacy");
+  await expect(page.locator("html")).toHaveAttribute("lang", "tr");
+});
+
+test("changing the language on the direct login preserves a creation return path", async ({
+  page,
+}) => {
+  const href = "/login?next=%2Fstudio%2Fsites%2Fnew";
+  await page.goto(href);
+  const footer = page.locator(outerFooter);
+  await footer.getByRole("button", { name: /Switch language/ }).click();
+  await page.getByRole("menuitemradio", { name: /Türkçe/ }).click();
+  await expect(page).toHaveURL(href);
+  await expect(page.locator("html")).toHaveAttribute("lang", "tr");
+  await expect(page.getByRole("main").getByLabel("E-posta", { exact: true })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expectFrame(page, "public");
 });
 
 test("the skip link speaks the page language and moves focus to the content", async ({ page }) => {
@@ -79,12 +149,16 @@ test("the skip link speaks the page language and moves focus to the content", as
   await page.keyboard.press("Enter");
   await expect(page.locator("main")).toBeFocused();
 
-  // A published portfolio brings its own skip link, so the app's link steps aside.
+  // The host and the preview provide skip targets for different regions.
   await page.goto("/portfolios/examples/maya-chen");
-  await expect(page.locator('a[href="#page-content"]')).toBeHidden();
-  await expect(page.locator('[data-slot="skip-link"]:not([href="#page-content"])')).toHaveCount(1);
+  const hostSkip = page.locator('a[href="#page-content"]');
+  await expect(
+    page.locator('main [data-slot="skip-link"]:not([href="#page-content"])'),
+  ).toHaveCount(1);
   await page.keyboard.press("Tab");
-  await expect(page.locator("a:focus")).not.toHaveAttribute("href", "#page-content");
+  await expect(hostSkip).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
 });
 
 test("Studio URLs get the Studio header and route handlers still answer", async ({

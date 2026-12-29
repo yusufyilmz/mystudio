@@ -1,1 +1,1 @@
-export { default } from "../StudioFallback";
+export { default } from "@/components/states/StudioLoading";

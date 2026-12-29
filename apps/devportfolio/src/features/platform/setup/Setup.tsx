@@ -252,16 +252,18 @@ export function Setup(props: DraftProps & { layout?: string }) {
     title: tr ? "Portfolyonuzu oluşturun" : "Create your portfolio",
   } as const;
   return (
-    <PageMain className="min-h-svh content-center">
-      <header className="flex flex-wrap items-center justify-between gap-sm">
-        <strong>MyDevPortfolio</strong>
-        <form action="/logout" method="post" onSubmit={signOut}>
-          <Button type="submit" variant="outline">
-            {tr ? "Çıkış yap" : "Sign out"}
-          </Button>
-        </form>
-      </header>
-      <SectionHeading {...intro} />
+    <PageMain className="content-center" width="lg">
+      <SectionHeading
+        {...intro}
+        actionLayout="inline"
+        actions={
+          <form action="/logout" method="post" onSubmit={signOut}>
+            <Button type="submit" variant="outline">
+              {tr ? "Çıkış yap" : "Sign out"}
+            </Button>
+          </form>
+        }
+      />
       {(recovery.candidate || recovery.stale || recovery.status === "failed") && (
         <DraftRecovery disabled={busy} recovery={recovery} />
       )}

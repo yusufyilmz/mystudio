@@ -1,4 +1,4 @@
-import { StudioChatLoader } from "@/app/(studio-bare)/studio/chat/StudioChatLoader";
+import { StudioChatLoader } from "@/features/assistant/StudioChatLoader";
 export default function ChatOverlay({
   searchParams,
 }: {

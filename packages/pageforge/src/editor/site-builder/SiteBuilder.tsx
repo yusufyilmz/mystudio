@@ -6,7 +6,7 @@ import { Button } from "@mystudio/ui/button";
 import { ArrowLeft, ArrowRight, Eye, FileText, Globe, House, Plus } from "@mystudio/ui/icons";
 import { RouterLink } from "@mystudio/ui/link";
 
-import { PageOptionsButton, SitePreview, SiteTools } from "./SiteTools";
+import { PageOptionsButton, PublicationReviewLink, SitePreview, SiteTools } from "./SiteTools";
 import { sitePanel } from "./styles";
 
 type Page = {
@@ -55,7 +55,7 @@ export function SiteBuilder({
                 <Plus />
                 Create page
               </Button>
-              <Button href={links.release} linkAs={RouterLink} variant="outline">
+              <Button href={links.release} linkAs={PublicationReviewLink} variant="outline">
                 Review publication
               </Button>
             </div>

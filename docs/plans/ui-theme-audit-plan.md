@@ -370,6 +370,10 @@ The original run is preserved locally in `reports/mystudio-ui-audit-2026-12-28.z
 
 ## Completion evidence
 
+### Continuation on `091a8c03b`
+
+Use the [current audit evidence](../designs/ui-theme-audit-plan.md#continuation-on-091a8c03b) for both copies of this checklist. It records the fresh fingerprints, 916 focused unit tests, 478 Chromium stories, the 1,863-path inventory, production fixture appearance checks and the Royal Indigo Light Footer contrast measurements. The editable audit's 620 WEB fallback differences and 159 direct differences remain separate scopes. Pending design, hosted account and family evidence is tracked there.
+
 | Task | Verified evidence |
 | --- | --- |
 | P1.1 | 28 December 2026, editable Figma file. Eight intensity values and two motion permission values agree with source. Three duration alias targets resolved. Browser output remains open. |

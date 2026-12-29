@@ -12,7 +12,7 @@ The shared billing repository accepts a session client for summaries/assignment.
 
 ## Account actions
 
-Use [readBillingSummaryAction and assignBillingProfileAction](../../../apps/devstudio/src/app/(studio-internal)/studio/billing/account-actions.ts). The assignment input contains `profileId` (or `null` to clear it) and `chatEnabled`. The [billing service](../../../apps/devstudio/src/lib/billing/server.ts) resolves identity on the server. The displayed summary cannot authorize a provider request.
+Use [readBillingSummaryAction and assignBillingProfileAction](../../../apps/devstudio/src/actions/billing/account-actions.ts). The assignment input contains `profileId` (or `null` to clear it) and `chatEnabled`. The [billing service](../../../apps/devstudio/src/lib/billing/server.ts) resolves identity on the server. The displayed summary cannot authorize a provider request.
 
 ## Premium account status
 

@@ -51,13 +51,14 @@ export function LegalPage({
 
   return (
     <SectionSplitLayout
-      className="mx-auto w-full max-w-300 gap-xl px-md py-xl sm:px-xl sm:py-2xl md:gap-2xl md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+      className="gap-xl py-xl [--section-sticky-top:calc(3.5rem+var(--spacing-sm)+var(--spacing-md))] sm:py-2xl md:gap-2xl md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
       heading={{ description: document.description, eyebrow: legal.lastUpdated, level: 1 }}
       itemLayout="custom"
       items={[...sections, contact]}
       label={document.title}
       listClassName="gap-xl text-sm leading-relaxed sm:text-base"
       sectionId="legal"
+      sectionLayout="landing"
       stickyHeader
     />
   );

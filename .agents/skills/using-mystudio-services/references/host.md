@@ -36,7 +36,7 @@ Bad signatures and live events return 400. Unsupported test events return 200 wi
 Pair the body and webhook suites for signature changes.
 
 ```sh
-pnpm test public-packages/services/src/http/read-body.test.ts apps/devstudio/src/app/api/billing/webhook/route.test.ts
+pnpm test public-packages/services/src/http/read-body.test.ts apps/devstudio/tests/app/api/billing/webhook/route.test.ts
 pnpm test packages/lib/src/services/rate-limiter/request-limits.test.ts
 pnpm test public-packages/services/src/storage public-packages/services/src/notifications
 ```

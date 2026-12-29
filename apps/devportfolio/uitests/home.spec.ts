@@ -7,6 +7,15 @@ test.describe("Public portfolio examples", () => {
     page,
   }) => {
     await page.goto("/?lang=en");
+    const frame = page.locator("main#page-content").locator("..");
+    const header = frame.locator(":scope > div > header");
+    const footer = frame.locator(":scope > footer");
+    await header.evaluate((element) => {
+      element.dataset.navigationProbe = "header";
+    });
+    await footer.evaluate((element) => {
+      element.dataset.navigationProbe = "footer";
+    });
     const start = page.getByRole("link", { name: "Create your portfolio" });
     for (let i = 0; i < 10 && !(await start.evaluate((el) => el === document.activeElement)); i++) {
       await page.keyboard.press("Tab");
@@ -20,14 +29,39 @@ test.describe("Public portfolio examples", () => {
     expect(download.suggestedFilename()).toBe("Maya_Chen_CV.pdf");
     await page.getByRole("link", { name: "Open portfolio" }).click();
     await expect(page).toHaveURL(/\/examples\/maya-chen$/);
+    await expect(header).toHaveAttribute("data-navigation-probe", "header");
+    await expect(footer).toHaveAttribute("data-navigation-probe", "footer");
+    await expect(page.locator("main")).toHaveCount(1);
+    const preview = page.getByRole("region", { name: "Fictional portfolio and sample CV" });
+    await expect(
+      preview.locator("header").filter({ has: page.getByRole("link", { name: "Maya Chen" }) }),
+    ).toHaveCount(1);
     await expect(page.getByRole("link", { name: "Use this layout" })).toHaveAttribute(
       "href",
       "/start?layout=designer&lang=en",
     );
+    await page.goBack();
+    await expect(page).toHaveURL(/\/\?lang=en$/);
+    await expect(header).toHaveAttribute("data-navigation-probe", "header");
+    await expect(footer).toHaveAttribute("data-navigation-probe", "footer");
+    await page.getByRole("link", { name: "Open portfolio" }).click();
+    await expect(page).toHaveURL(/\/examples\/maya-chen$/);
+    const skip = page.locator('[data-slot="skip-link"][href="#page-content"]');
+    await skip.focus();
+    await expect(skip).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("main#page-content")).toBeFocused();
     await page.getByRole("link", { name: "All examples" }).click();
     await page.getByRole("link", { exact: true, name: "Avery Morgan" }).click();
     await page.getByRole("link", { name: "Use this layout" }).click();
     await expect(page).toHaveURL(/\/login\?layout=engineer$/);
+    await expect(header).toHaveAttribute("data-navigation-probe", "header");
+    await expect(footer).toHaveAttribute("data-navigation-probe", "footer");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await page.getByRole("button", { name: /Switch language/ }).click();
+    await page.getByRole("menuitemradio", { name: "Türkçe" }).click();
+    await expect(page).toHaveURL(/\/login\?layout=engineer&lang=tr$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "tr");
   });
 
   test("shows the same fictional work in both interface languages and all three themes", async ({
@@ -68,5 +102,33 @@ test.describe("Public portfolio examples", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "paper");
     await page.getByRole("link", { name: "Create your portfolio" }).click();
     await expect(page).toHaveURL(/\/login$/);
+  });
+
+  test("keeps a direct missing example at 404 and offers localized recovery", async ({ page }) => {
+    await page.setViewportSize({ height: 760, width: 320 });
+    const response = await page.goto("/examples/not-an-example?lang=tr");
+    expect(response?.status()).toBe(404);
+    const main = page.locator("main#page-content");
+    const frame = main.locator("..");
+    const header = frame.locator(":scope > div > header");
+    const footer = frame.locator(":scope > footer");
+    await expect(main.getByRole("heading", { level: 1, name: "Sayfa Bulunamadı" })).toBeVisible();
+    await expect(header).toBeVisible();
+    await expect(footer).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+
+    await header.evaluate((element) => {
+      element.dataset.navigationProbe = "header";
+    });
+    await footer.evaluate((element) => {
+      element.dataset.navigationProbe = "footer";
+    });
+    await main.getByRole("link", { name: "Ana sayfaya git" }).click();
+    await expect(page).toHaveURL(/\/tr$/);
+    await expect(header).toHaveAttribute("data-navigation-probe", "header");
+    await expect(footer).toHaveAttribute("data-navigation-probe", "footer");
+    await expect(main.getByRole("region", { name: "Düzenleri keşfet" })).toBeVisible();
   });
 });

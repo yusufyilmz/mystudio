@@ -253,6 +253,10 @@ Inspect existing modes on a frame in [Foundations](https://www.figma.com/design/
 
 Use a [scoped Figma lookup](../../public-packages/devtools/mystudio/design-library/design-library.md#look-up-one-variable-or-frame) for each relevant layer's collection, variable ID, alias chain, mode and WEB binding. Compare the resolved value with the [theme sources](../../public-packages/ui/src/styles/tokens/index.css) and actual computed style. Verify the default, an inherited value, a local override and its removal.
 
+Record the latest saved Figma version ID when comparing exported mode values. If the read only exposes the editable file, record its file and node IDs and read date as editable evidence. Keep unpaired code and design entries visible alongside equal-value aliases and normalized units. [DTCG comparison evidence](../plans/2026-12-29-ui-dtcg.md#completion-evidence)
+
+For themed Footer variants, measure the painted surface with heading, body, link and muted text colors. The latest editable Footer master binds its fill to `Mode/card` (`116:798`). Royal Indigo Light uses `var(--card)` for the Footer surface, including when nested within a dark scope. Chromium measured 8.24:1 for headings, 17.49:1 for body text and a primary link, and 6.42:1 for muted text. [Theme audit evidence](ui-theme-audit-plan.md#continuation-on-091a8c03b)
+
 The document RGB fallback has lower specificity than named light-theme selectors. For example, `data-mode="light" data-theme="minimal"` on the document uses the Minimal background channels, just as a scoped Minimal preview does. Resolve Brand replacement and Theme overrides in separate probes. A component recipe such as floating glass needs its recipe attribute before its local variables have values. Figma's opacity wrappers carry a color alias and an opacity percentage. Preserve that alpha when comparing the resolved color.
 
 | Area | Figma checks | Theme and browser checks |

@@ -29,3 +29,37 @@ body:has([data-page="studio"]) {
     ),
     var(--background);
 }
+
+/* The frame's header and footer keep their own scopes. Apply the workspace scope inside main. */
+:is(
+  .studio-fields:not([data-page="studio"]),
+  .studio-fields[data-page="studio"] [data-page-frame] > main
+) {
+  & :is(input:not([type="checkbox"]), textarea, select) {
+    @apply w-full min-w-0 rounded-lg border border-border px-[13px] text-foreground outline-offset-1;
+    font:
+      13px / 1.7 var(--font-geist-sans),
+      sans-serif;
+    background: color-mix(in srgb, var(--background) 70%, transparent);
+  }
+
+  & :is(input:not([type="checkbox"]), textarea) {
+    @apply py-[11px];
+  }
+
+  & textarea {
+    @apply min-h-[118px] resize-y;
+  }
+
+  & select {
+    @apply h-auto min-h-10 py-2;
+  }
+
+  & select:has(+ svg) {
+    @apply pe-8;
+  }
+
+  & :is(input, textarea, select):focus {
+    @apply border-primary;
+  }
+}

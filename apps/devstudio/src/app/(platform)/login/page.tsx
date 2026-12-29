@@ -1,8 +1,7 @@
+import { signInWithGoogle } from "@/actions/auth/login";
 import { LoginScreen } from "@/features/platform/login/LoginScreen";
 import { getLoginOptions, type LoginSearchParams } from "@/lib/auth/get-login-options";
 import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
-
-import { signInWithGoogle } from "./actions";
 
 export const metadata = { robots: { follow: false, index: false } };
 

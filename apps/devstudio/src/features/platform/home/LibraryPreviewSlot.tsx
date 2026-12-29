@@ -16,12 +16,18 @@ import { LibrarySearchContext } from "@/components/layout/library-search-context
 
 const LibraryPreviews = lazy(() => import("./LibraryPreviews"));
 
-export function LibraryPreviewSlot({ locale }: { locale: Locale }) {
+export function LibraryPreviewSlot({
+  initialQuery = "",
+  locale,
+}: {
+  initialQuery?: string;
+  locale: Locale;
+}) {
   const search = useContext(LibrarySearchContext);
   const results = useRef<HTMLDivElement>(null);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const placeholder = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(Boolean(initialQuery));
   useImperativeHandle(
     search,
     () => (value) => {

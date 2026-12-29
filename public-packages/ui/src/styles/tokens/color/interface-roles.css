@@ -99,6 +99,7 @@
   --feature-first: #f1ebfc;
   --media-on-image: #191333;
   --callout-border: #e5dfe8;
+  --footer-surface: var(--card);
   --footer-text: #191333;
   --footer-subtle: #625a71;
   --footer-border: #e5dfe8;

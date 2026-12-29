@@ -1,9 +1,8 @@
-import { getMessages } from "@internal/config/i18n";
 import { supabaseConfigured } from "@mystudio/services/auth/config";
-import { SiteLoginScreen } from "@mystudio/ui/site-login";
 
 import { appConfig } from "@/config";
 import { env } from "@/env";
+import { LoginView } from "@/features/platform/login/LoginView";
 import { getLocale } from "@/utils/locale";
 import { withLayout } from "@/utils/origins";
 
@@ -19,40 +18,19 @@ export default async function LoginPage({
 }) {
   const { error, layout } = await searchParams;
   const locale = await getLocale();
-  const { login, legal } = getMessages(locale);
-  const tr = locale === "tr";
   const configured = supabaseConfigured(env);
   return (
-    <SiteLoginScreen
-      contentId="main"
+    <LoginView
+      configured={configured}
       errorCode={typeof error === "string" ? error : undefined}
       googleAction={configured ? withLayout(appConfig.routes.authGoogle, layout) : undefined}
-      initialError={
-        configured
-          ? undefined
-          : tr
-            ? "Giriş henüz yapılandırılmadı."
-            : "Sign-in is not configured yet."
-      }
-      labels={login.form}
-      legal={{
-        and: legal.and,
-        googleNotice: legal.googleNotice,
-        notice: legal.notice,
-        privacy: { title: legal.privacy.title },
-        terms: { title: legal.terms.title },
-      }}
+      locale={locale}
       routes={{
-        backHref: tr ? "/tr" : "/",
+        backHref: locale === "tr" ? "/tr" : "/",
         privacyHref: `${env.MYDEVSTUDIO_ORIGIN}/auth/privacy`,
         sessionEndpoint: appConfig.routes.authSession,
         successPath: withLayout(appConfig.routes.start, layout),
         termsHref: `${env.MYDEVSTUDIO_ORIGIN}/auth/terms`,
-      }}
-      siteText={{
-        ...login.siteLoginScreen.mystudio,
-        brand: appConfig.brand.mark,
-        submitLabel: tr ? "Portfolyomu aç →" : "Open my portfolio →",
       }}
     />
   );

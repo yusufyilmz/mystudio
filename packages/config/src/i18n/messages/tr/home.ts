@@ -16,6 +16,13 @@ export const homeTr: HomeMessages = {
     title1: "Sıradaki web siten",
     title2: "burada başlıyor",
   },
+  homeExamplePage: {
+    allExamples: "Tüm örnekler",
+    createPortfolio: "Portföyünü oluştur",
+    downloadCv: "Örnek CV'yi indir",
+    notice: "Kurgusal portföy · Örnek çalışmalar ve CV",
+    title: "Örnek portföy",
+  },
   homeFAQSection: {
     eyebrow: "BİLMEN GEREKENLER",
     items: [

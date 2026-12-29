@@ -1,13 +1,12 @@
 import { CreatePageForm } from "@internal/pageforge/site-builder";
 import { CreateSiteScreen } from "@internal/pageforge/templates/ui";
 
+import { createSiteDraftAction, proposeSiteDraftAction } from "@/actions/pageforge/recipe";
+import { createPageFromTitle } from "@/actions/pageforge/sites";
 import { premiumAiConfigured } from "@/lib/billing/server";
 import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
 import { requirePageForgeBuilder } from "@/lib/pageforge/access/builder-access";
 import { newSitePath, sitesPath } from "@/lib/pageforge/routes";
-
-import { createPageFromTitle } from "../actions";
-import { createSiteDraftAction, proposeSiteDraftAction } from "./recipe-action";
 
 export default async function Page({
   searchParams,

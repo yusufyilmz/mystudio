@@ -25,6 +25,7 @@ describe("Platform appearance", () => {
     "/studio",
     "/studio/sites/new",
     "/portfolios/examples",
+    "/portfolios/examples/maya-chen",
     "/ada/access",
   ])("defaults platform-owned %s to the dark Platform palette", (path) => {
     expect(getPagePresentation(path, true, null)).toMatchObject({
@@ -39,7 +40,6 @@ describe("Platform appearance", () => {
     "/ada/fitness",
     "/ada/calendar",
     "/studio-engineer",
-    "/portfolios/examples/maya-chen",
     "/studio/sites/site/pages/home/preview",
   ])("preserves the prior viewer fallback on %s", (path) => {
     expect(getPagePresentation(path, false, null)).toMatchObject({ defaultMode: "light" });
@@ -92,11 +92,13 @@ describe("Examples", () => {
     ])
       expect(getExampleForPath(path)).toBeUndefined();
   });
-  it("uses demo language and appearance without a saved profile and isolates theme storage", () => {
+  it("leaves demo language and appearance for the example preview to apply", () => {
     const demo = getPagePresentation("/portfolios/examples/samir-kaya", true, null);
-    expect(demo.documentLanguage).toBe("tr");
-    expect(demo.portfolioTheme).toBe("graphite");
-    expect(demo.storageKey).toBe("mystudio:theme:example-theme:samir-kaya");
+    expect(demo.documentLanguage).toBe("en");
+    expect(demo.portfolioTheme).toBeUndefined();
+    expect(demo.storageKey).toBe("mystudio:theme");
+    expect(demo.example?.profile.portfolioLanguage).toBe("tr");
+    expect(demo.example?.profile.appearance?.theme).toBe("graphite");
     const home = getPagePresentation("/", true, null);
     expect(home.profile).toBeUndefined();
     expect(home.portfolioTheme).toBeUndefined();

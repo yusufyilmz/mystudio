@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { PortfolioLayout } from "@internal/pageforge/portfolio/ui";
 
 import { EngineerPortfolio } from "@/features/pageforge/portfolios/public/engineer/EngineerPortfolio";
+import { ExampleView } from "@/features/platform/home/ExampleView";
+import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
 import {
   examplePath,
   exampleViewProfile,
@@ -39,20 +41,12 @@ export default async function ExamplePage({ params }: Props) {
   if (!item) notFound();
   const profile = exampleViewProfile(item);
   return (
-    <>
-      <aside
-        aria-label="Example portfolio"
-        className="flex flex-wrap gap-3 justify-between p-[1rem_5%] text-[0.8rem] [color:var(--foreground)] [background:var(--card)] [border-bottom:1px_solid_var(--border)] [&_a]:text-inherit [text-decoration:underline] underline-offset-4"
-      >
-        <a href="/#examples">← All examples</a>
-        <span>Fictional portfolio · Sample work and CV</span>
-        <a href="/studio">Create your portfolio ↗</a>
-      </aside>
+    <ExampleView locale={await getInterfaceLocale()} profile={profile}>
       {profile.portfolioType === "engineer" ? (
         <EngineerPortfolio profile={profile} />
       ) : (
         <PortfolioLayout profile={profile} username={examplePath(item.slug).slice(1)} />
       )}
-    </>
+    </ExampleView>
   );
 }

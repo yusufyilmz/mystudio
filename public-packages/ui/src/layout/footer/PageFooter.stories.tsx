@@ -6,6 +6,7 @@ import { StoryGallery } from "../../__mocks__/StoryGallery";
 import { Button } from "../../actions/button";
 import { LanguageSelector } from "../../navigation/language-selector";
 import { Link } from "../../navigation/link";
+import { ThemeScopeProvider } from "../../theme/providers";
 import { PageFooter } from "./index";
 
 const meta = {
@@ -94,6 +95,34 @@ export const WithPreferences: Story = {
 export const ThemedSurface: Story = {
   ...WithPreferences,
   args: { ...WithPreferences.args, surface: "themed" },
+};
+
+export const RoyalIndigoLight: Story = {
+  args: { surface: "themed" },
+  play: async ({ canvas }) => {
+    const footer = canvas.getByRole("contentinfo");
+    const card = canvas.getByTestId("card-surface");
+    await expect(getComputedStyle(footer).backgroundColor).toBe(
+      getComputedStyle(card).backgroundColor,
+    );
+  },
+  render: (args) => (
+    <ThemeScopeProvider mode="light" theme="royal-indigo">
+      <span aria-hidden="true" className="sr-only bg-card" data-testid="card-surface" />
+      <PageFooter {...args} />
+    </ThemeScopeProvider>
+  ),
+};
+
+export const NestedRoyalIndigoLight: Story = {
+  ...RoyalIndigoLight,
+  decorators: [
+    (Story) => (
+      <ThemeScopeProvider mode="dark" theme="winter">
+        <Story />
+      </ThemeScopeProvider>
+    ),
+  ],
 };
 
 export const AllVariants: Story = {

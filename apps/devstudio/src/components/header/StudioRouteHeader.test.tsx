@@ -84,12 +84,17 @@ describe("StudioRouteHeader", () => {
     expect(sites.getAttribute("aria-current")).toBeNull();
   });
 
-  it("links the member's open site beside the site list", async () => {
-    const html = await render();
-    expect(html).toContain('href="/studio/sites"');
-    expect(html).toContain(`href="/studio/sites/${site}"`);
-    expect(html).toContain("My site");
-    expect(html).toContain("Switch language");
+  it("keeps the active-site shortcut only on screens outside the sidebar layout", async () => {
+    const root = `/studio/sites/${site}`;
+    window.history.replaceState(null, "", `${root}/pages/new`);
+    mount(await StudioRouteHeader({ path: root }));
+    expect(screen.getByRole("link", { name: "My site" }).getAttribute("href")).toBe(root);
+    act(() => {
+      window.history.pushState(null, "", `${root}/pages/${site}/audience`);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    expect(screen.queryByRole("link", { name: "My site" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Sites" })).toBeTruthy();
   });
 
   it("links only the site list outside a site", async () => {

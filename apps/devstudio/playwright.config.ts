@@ -9,7 +9,6 @@ import { fixtureServerEnv } from "./uitests/fixture-env.mjs";
 // - `uitests/visual/`: screenshot tests (`pnpm test:ui`).
 // Both suites share the fixture-backed Studio server on port 3100.
 const baseURL = "http://localhost:3100";
-
 export default defineConfig({
   expect: {
     toHaveScreenshot: {
@@ -66,10 +65,15 @@ export default defineConfig({
       url: "http://127.0.0.1:3101/health",
     },
     {
-      command: "pnpm --filter devstudio start --hostname 127.0.0.1 --port 3100",
+      command:
+        "node --import ./uitests/e2e/support/trello-network-fixture.mjs node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3100",
       // `NEXT_PUBLIC_*` values only take effect when they were also set at
       // build time: build with `pnpm --filter devstudio build:e2e`.
-      env: fixtureServerEnv,
+      env: {
+        ...fixtureServerEnv,
+        TRELLO_API_KEY: "fixture-trello-key",
+        TRELLO_API_TOKEN: "fixture-trello-token",
+      },
       reuseExistingServer: false,
       timeout: 120_000,
       url: baseURL,

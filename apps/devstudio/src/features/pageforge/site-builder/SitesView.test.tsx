@@ -15,6 +15,12 @@ const settings = {
   title: "Olive Kitchen",
 };
 const action = async () => {};
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock(import("next/navigation"), async (original) => ({
+  ...(await original()),
+  useRouter: vi.fn().mockReturnValue({ refresh }),
+}));
+
 const saveTheme = vi.fn().mockResolvedValue("saved");
 function openSite() {
   render(
@@ -35,6 +41,36 @@ function openSite() {
 }
 describe("Site Builder", () => {
   afterEach(cleanup);
+  it("keeps creation usable and preserves the form when retrying the list", () => {
+    render(<SitesView createSite={action} sites={null} usage={null} />);
+
+    expect(screen.getByRole("heading", { level: 1, name: "Site Builder" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "Your sites" })).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain("We couldn’t load your sites");
+    expect(screen.queryByText("Your sites will appear here after you create one.")).toBeNull();
+    fireEvent.change(screen.getByRole("textbox", { name: "Site name" }), {
+      target: { value: "Olive Kitchen" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(screen.getByDisplayValue("Olive Kitchen")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Create site" })).toBeTruthy();
+  });
+
+  it("shows a quiet, unfiltered empty state below the list heading", () => {
+    render(<SitesView createSite={action} sites={[]} usage={null} />);
+
+    expect(screen.getByRole("heading", { level: 2, name: "Your sites" })).toBeTruthy();
+    expect(
+      screen.getByRole("heading", {
+        level: 3,
+        name: "Your sites will appear here after you create one.",
+      }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("supports private creation and differentiates two similarly named sites by release and ID", () => {
     render(
       <SitesView

@@ -18,7 +18,6 @@ export function getRouteAppearance(path: string) {
   const pathname = path.replace(/\/$/, "") || "/";
   const hasPlatformAppearance =
     isPlatformPath(pathname) &&
-    !pathname.startsWith("/portfolios/examples/") &&
     (isStudioPath(pathname) || !/^\/[^/]+\/chat$/.test(pathname)) &&
     !/^\/studio\/sites\/[^/]+\/pages\/[^/]+\/preview$/.test(pathname);
 

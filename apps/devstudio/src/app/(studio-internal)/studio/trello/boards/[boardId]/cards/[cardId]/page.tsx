@@ -1,12 +1,13 @@
 import { notFound } from "next/navigation";
 
+import { getMessages } from "@internal/config/i18n";
 import { TrelloCardDialog } from "@internal/trello/pages";
-import { Button } from "@mystudio/ui/button";
-import { Toast } from "@mystudio/ui/toast";
 
+import { readComments, updateBoard } from "@/actions/trello/board";
+import { TrelloLoadError } from "@/features/trello/TrelloStates";
 import { boardLists, openCard } from "@/lib/boards/get-board-access";
+import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
 
-import { readComments, updateBoard } from "../../actions";
 export default async function CardPage({
   params,
 }: {
@@ -15,17 +16,17 @@ export default async function CardPage({
   const { boardId, cardId } = await params;
   const access = await openCard(boardId, cardId);
   if (!access) notFound();
+  const boardHref = `/studio/trello/boards/${boardId}`;
   const [lists, comments] = await Promise.all([boardLists(boardId), readComments(boardId, cardId)]);
   if (!lists) {
+    const retryHref = `${boardHref}/cards/${cardId}`;
+    const locale = await getInterfaceLocale(retryHref);
     return (
-      <Toast
-        description={
-          <Button href={`/studio/trello/boards/${boardId}/cards/${cardId}`} variant="outline">
-            Try again
-          </Button>
-        }
-        title="Could not load this card"
-        type="danger"
+      <TrelloLoadError
+        layout="inline"
+        locale={locale}
+        retryHref={retryHref}
+        title={getMessages(locale).studio.trelloPages.cardLoadError}
       />
     );
   }
@@ -33,7 +34,7 @@ export default async function CardPage({
     <TrelloCardDialog
       action={updateBoard.bind(null, boardId)}
       card={access.card}
-      closeHref={`/studio/trello/boards/${boardId}`}
+      closeHref={boardHref}
       comments={comments}
       key={cardId}
       lists={lists}

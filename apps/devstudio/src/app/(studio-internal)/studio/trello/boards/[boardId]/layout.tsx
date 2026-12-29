@@ -1,13 +1,13 @@
 import { notFound } from "next/navigation";
 
+import { getMessages } from "@internal/config/i18n";
 import { TrelloBoardWorkspace } from "@internal/trello/pages";
-import { Button } from "@mystudio/ui/button";
 import { StudioPage } from "@mystudio/ui/studio";
-import { Toast } from "@mystudio/ui/toast";
 
+import { updateBoard } from "@/actions/trello/board";
+import { TrelloLoadError } from "@/features/trello/TrelloStates";
 import { boardLists, openBoard } from "@/lib/boards/get-board-access";
-
-import { updateBoard } from "./actions";
+import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
 
 export const metadata = { title: "Trello board" };
 
@@ -21,38 +21,38 @@ export default async function TrelloWorkspacePage({
   const { boardId } = await params;
   const access = await openBoard(boardId);
   if (!access) notFound();
-  const [lists, cards] = access.ok
-    ? await Promise.all([boardLists(boardId), access.service.getCardsOnBoard(boardId)])
-    : [];
+  const path = `/studio/trello/boards/${boardId}`;
+  const [[lists, cards], locale] = await Promise.all([
+    access.ok
+      ? Promise.all([boardLists(boardId), access.service.getCardsOnBoard(boardId)])
+      : ([] as const),
+    getInterfaceLocale(path),
+  ]);
+  const { trelloPages } = getMessages(locale).studio;
+
+  if (!access.ok || !lists || !cards?.success || !Array.isArray(cards.data)) {
+    return (
+      <TrelloLoadError
+        description={trelloPages.boardLoadHelp}
+        layout="page"
+        locale={locale}
+        retryHref={path}
+        title={trelloPages.boardLoadError}
+      />
+    );
+  }
 
   return (
-    <StudioPage back={{ href: "/studio/trello", label: "← All boards" }} width="2xl">
-      {access.ok && lists && cards?.success && Array.isArray(cards.data) ? (
-        <TrelloBoardWorkspace
-          action={updateBoard.bind(null, boardId)}
-          board={access.board}
-          cards={cards.data.filter(({ closed }) => !closed)}
-          cardsHref={`/studio/trello/boards/${boardId}/cards`}
-          lists={lists}
-        >
-          {children}
-        </TrelloBoardWorkspace>
-      ) : (
-        <Toast
-          description={
-            <>
-              Check the connection and reload the board.
-              <span className="mt-xs block">
-                <Button href={`/studio/trello/boards/${boardId}`} variant="outline">
-                  Try again
-                </Button>
-              </span>
-            </>
-          }
-          title="Could not load this board"
-          type="danger"
-        />
-      )}
+    <StudioPage back={{ href: "/studio/trello", label: trelloPages.allBoards }} width="2xl">
+      <TrelloBoardWorkspace
+        action={updateBoard.bind(null, boardId)}
+        board={access.board}
+        cards={cards.data.filter(({ closed }) => !closed)}
+        cardsHref={`${path}/cards`}
+        lists={lists}
+      >
+        {children}
+      </TrelloBoardWorkspace>
     </StudioPage>
   );
 }

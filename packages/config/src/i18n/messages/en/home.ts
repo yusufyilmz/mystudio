@@ -14,6 +14,13 @@ export const homeEn = {
     title1: "Your next website",
     title2: "starts here",
   },
+  homeExamplePage: {
+    allExamples: "All examples",
+    createPortfolio: "Create your portfolio",
+    downloadCv: "Download sample CV",
+    notice: "Fictional portfolio · Sample work and CV",
+    title: "Example portfolio",
+  },
   homeFAQSection: {
     eyebrow: "A FEW THINGS TO KNOW",
     items: [

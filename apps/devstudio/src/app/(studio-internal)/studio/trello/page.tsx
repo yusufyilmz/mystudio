@@ -1,16 +1,12 @@
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
-import { format, formatDate, getMessages } from "@internal/config/i18n";
+import { format, formatDate, getMessages, type Locale } from "@internal/config/i18n";
 import { requirePortfolioAdmin } from "@internal/lib/services/managed-portfolios";
 import { TrelloBoardDirectory } from "@internal/trello/pages";
 import { TrelloService } from "@internal/trello/service";
-import { Button } from "@mystudio/ui/button";
-import { RouterLink } from "@mystudio/ui/link";
-import { Skeleton } from "@mystudio/ui/skeleton";
-import { StudioPage } from "@mystudio/ui/studio";
-import { Toast } from "@mystudio/ui/toast";
 
+import { TrelloDirectoryView } from "@/features/trello/TrelloDirectoryView";
+import { TrelloLoadError } from "@/features/trello/TrelloStates";
 import { trelloConfig } from "@/lib/boards/get-config";
 import { getInterfaceLocale } from "@/lib/i18n/get-interface-locale";
 
@@ -18,53 +14,36 @@ export const metadata = { title: "Trello boards" };
 
 async function ConnectedBoards({
   config,
+  locale,
 }: {
   config: NonNullable<ReturnType<typeof trelloConfig>>;
+  locale: Locale;
 }) {
   const boards = await new TrelloService(config).boardService.getBoards();
-  if (boards.success && boards.data) {
-    const locale = await getInterfaceLocale("/studio/trello");
-    const label = getMessages(locale).studio.lastBoardActivity;
+  const { studio } = getMessages(locale);
+  if (!boards.success || !boards.data) {
     return (
-      <TrelloBoardDirectory
-        boardHref={(boardId) => `/studio/trello/boards/${encodeURIComponent(boardId)}`}
-        boards={boards.data}
-        createHref="/studio/trello/new"
-        formatActivity={(date) =>
-          format(label, {
-            date: formatDate(locale, date, { dateStyle: "medium", timeZone: "UTC" }),
-          })
-        }
+      <TrelloLoadError
+        description={studio.trelloPages.directoryLoadHelp}
+        layout="panel"
+        locale={locale}
+        retryHref="/studio/trello"
+        title={studio.trelloPages.directoryLoadError}
       />
     );
   }
 
   return (
-    <Toast
-      description={
-        <>
-          Check the connection and the Trello token’s permissions.
-          <span className="mt-xs block">
-            <Button href="/studio/trello" variant="outline">
-              Try again
-            </Button>
-          </span>
-        </>
+    <TrelloBoardDirectory
+      boardHref={(boardId) => `/studio/trello/boards/${encodeURIComponent(boardId)}`}
+      boards={boards.data}
+      createHref="/studio/trello/new"
+      formatActivity={(date) =>
+        format(studio.lastBoardActivity, {
+          date: formatDate(locale, date, { dateStyle: "medium", timeZone: "UTC" }),
+        })
       }
-      title="Could not load Trello boards"
-      type="danger"
     />
-  );
-}
-
-function LoadingBoards() {
-  return (
-    <div aria-busy="true" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status">
-      <span className="sr-only">Loading Trello boards…</span>
-      <Skeleton className="h-36 w-full" />
-      <Skeleton className="h-36 w-full" />
-      <Skeleton className="h-36 w-full" />
-    </div>
   );
 }
 
@@ -73,31 +52,12 @@ export default async function TrelloBoardsPage() {
   if (!admin) notFound();
 
   const config = trelloConfig();
+  const locale = await getInterfaceLocale("/studio/trello");
 
   return (
-    <StudioPage
-      actions={
-        config && (
-          <Button href="/studio/trello/new" linkAs={RouterLink} variant="primary">
-            Create board
-          </Button>
-        )
-      }
-      description="Manage boards from your connected Trello account."
-      title="Trello boards"
-      width="xl"
-    >
-      {config ? (
-        <Suspense fallback={<LoadingBoards />}>
-          <ConnectedBoards config={config} />
-        </Suspense>
-      ) : (
-        <Toast
-          description="Configure server-side Trello credentials to connect this workspace."
-          title="Trello is not connected"
-          type="info"
-        />
-      )}
-    </StudioPage>
+    <TrelloDirectoryView
+      boards={config && <ConnectedBoards config={config} locale={locale} />}
+      locale={locale}
+    />
   );
 }

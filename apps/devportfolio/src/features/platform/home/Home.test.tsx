@@ -8,7 +8,6 @@ import { getExample } from "@/config/home/examples";
 
 import { Home } from "./Home";
 
-/** The home page as its URL shows it: the header slot above the page. */
 const homePage = (locale: "en" | "tr") => (
   <>
     <Navigation locale={locale} />
@@ -55,6 +54,18 @@ describe("MyDevPortfolio homepage", () => {
     expect(heading.textContent).toContain("Your CV., Your projects., Your story.");
     fireEvent.click(screen.getByRole("button", { name: "Pause headline" }));
     expect(screen.getByRole("button", { name: "Play headline" })).toBeTruthy();
+  });
+
+  it.each([
+    ["en", "Explore examples", "Explore the layouts"],
+    ["tr", "Örnekleri keşfet", "Düzenleri keşfet"],
+  ] as const)("targets the named examples section on the %s homepage", (locale, action, title) => {
+    render(<Home locale={locale} />);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    const gallery = screen.getByRole("region", { name: title });
+    expect(gallery.id).toBe("examples");
+    expect(screen.getByRole("heading", { level: 2, name: title }).closest("section")).toBe(gallery);
+    expect(screen.getByRole("link", { name: action }).getAttribute("href")).toBe("#examples");
   });
 
   it("shows the theme preview, the steps, the questions and a closing start link", () => {

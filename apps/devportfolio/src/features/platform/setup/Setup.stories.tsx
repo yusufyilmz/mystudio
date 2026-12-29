@@ -32,6 +32,17 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 export const Turkish: Story = {
   args: { lang: "tr", layout: "designer", ownerId: "turkish-owner" },
+  globals: { viewport: { value: "phone" } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "Portfolyonuzu oluşturun",
+    );
+    await expect(canvas.getByRole("button", { name: "Çıkış yap" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Tasarımcı" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  },
 };
 export const UsernameTaken: Story = {
   args: { ownerId: "retry-owner" },

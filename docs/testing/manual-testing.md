@@ -83,7 +83,8 @@
 - [Fitness task plans — manual testing](#fitness-task-plans)
 - [My Fitness Studio workspaces and shared UI](#fitness-workspaces)
 - [Google profile import and field review](#google-import)
-- [Platform and Studio page layouts, clean page frame, backgrounds and pointer circle](#page-layouts)
+- [Platform and Studio page layouts, navigation landmarks and loading states](#page-layouts)
+- [DevPortfolio homepage, setup, examples and recovery](#devportfolio-page-layouts)
 - [Homepage (V12) with PageForge entry, full-width examples, theme preview, deferred section library, gallery and FAQ](#home)
 - [English and Turkish interface (homepage, login and custom routes)](#i18n)
 - [Reviewed job-specific CV drafts — task 26](#job-cv)
@@ -229,6 +230,8 @@ Deployment tooling covers app routing, non-blocking Code Quality, and free Actio
 | Feature | Scope/status | Manual steps |
 | --- | --- | --- |
 | Studio navigation | Local navigation, loading screens, login and private card URLs | [Open guide](#studio-navigation) |
+| App page layouts | Studio platform and workspace transitions, scoped previews and recovery | [Open guide](#page-layouts) |
+| DevPortfolio layouts | Local bilingual home, examples, setup, editor and recovery | [Open guide](#devportfolio-page-layouts) |
 | Authentication, billing and assistant limits | Local fixtures and optional sandbox providers | [Open guide](#request-limits) |
 | Public policies and Google consent branding | Public English/Turkish policies and login/footer links; Google Cloud configuration pending | [Open guide](#auth-policies) |
 | Shared UI token workflow | Offline CSS inventory, export, parity and drift checks | [Open guide](#design-values) |
@@ -413,9 +416,9 @@ Local review for navigation, loading screens and card links. Follow [Before you 
 
 | Step | URL | Route | Action | Expected result | Actual result |
 | --- | --- | --- | --- | --- | --- |
-| 1 | [Studio](http://localhost:3001/studio) | `/studio` | Open Account, return through Workspace and open Billing. | The document stays open. Slow screens show a loading outline with a translated announcement. | Not run |
+| 1 | [Studio](http://localhost:3001/studio) | `/studio` | Open Account, return through Workspace and open Billing. | The active frame keeps its navigation and shows one localized loading announcement. | Not run |
 | 2 | [Sites](http://localhost:3001/studio/sites) | `/studio/sites` | Check the network log in a production build. Focus a site title, then open it. | Only the focused site loads ahead. An empty list sends no site requests. Long titles wrap. | Not run |
-| 3 | [Sites](http://localhost:3001/studio/sites) | `/studio/sites/{siteId}/pages/{pageId}` | Open a saved page, edit a section heading, choose Done, press Back and cancel. | The browser warns about unsaved work. The draft stays intact. | Not run |
+| 3 | [Sites](http://localhost:3001/studio/sites) | `/studio/sites/{siteId}/pages/{pageId}` | Open a saved page, edit a section heading, choose Done, press Back and cancel. | The browser warns about unsaved work. The draft stays intact. | Desktop and isolated mobile Chromium fixtures passed the unsaved Back check. |
 | 4 | [Boards](http://localhost:3001/studio/trello) | `/studio/trello/boards/{boardId}/cards/{cardId}` | Choose Open board, open a card and press Back. | Cards do not load ahead. The dialog closes and focus returns to its link. | Not run |
 | 5 | [Boards](http://localhost:3001/studio/trello) | `/studio/trello/boards/{boardId}/cards/{cardId}` | Refresh a card URL, close the dialog and drag the card to another list. | Refresh opens the card. Closing returns to the board. The new list persists on reload. | Not run |
 | 6 | [Boards](http://localhost:3001/studio/trello) | `/studio/trello/boards/{boardId}/cards/{cardId}` | Open a copied link signed out, then as an administrator with a different board ID. | Neither case shows the private card or comments. | Not run |
@@ -423,6 +426,13 @@ Local review for navigation, loading screens and card links. Follow [Before you 
 | 8 | [Sites](http://localhost:3001/studio/sites) | `/studio/sites` | Open a published site on its configured test domain and request an unknown page. | The correct language and theme load. The missing public page returns 404. | Not run |
 | 9 | [Studio](http://localhost:3001/studio) | `/studio/chat` | Open the companion, apply a suggestion, type a message, press Back and reopen. Cancel and then confirm Close. Save, clear the composer and refresh. | The panel restores the draft and message. Only Save writes the profile. Refresh opens standalone chat. | Not run |
 | 10 | [Studio](http://localhost:3001/studio) | `/studio`, `/studio/sites` | With PageForge enabled, select Sites in the header and use Back and Forward. | Only the current destination is selected, including in the mobile menu. | Not run manually. |
+| 11 | [Fixture sites](http://localhost:3100/studio/sites) | `/studio/sites/{siteId}/pages/{pageId}` | In the [page layout fixture](../../apps/devstudio/uitests/e2e/home/page-layouts.spec.ts), pause the builder read after choosing a site and page. Inspect the active frame before releasing the read. | One Studio header and main remain visible on the selected draft URL. The localized loading status is announced once. | Desktop and 320 px Chromium fixtures passed. |
+| 12 | [Fixture sites](http://localhost:3100/studio/sites) | `/studio/sites/{siteId}/pages/{pageId}` | Have the same fixture return an unsupported draft. Clear the failure, then choose **Try again**. | The warning explains that the saved draft is intact. Retry opens the same page. **All sites** returns to the list. | Desktop and 320 px fixtures passed for keyboard skip, retry, Back and the recovery links. |
+| 13 | [Sites](http://localhost:3001/studio/sites) | `/studio/sites` | Open with an empty fixture. Simulate a list-read failure, enter a blank site's name and choose **Try again**. | The empty list has a quiet message. A failed list has a local error and retains the entered name and creation controls. | Not run |
+| 14 | [Boards](http://localhost:3001/studio/trello) | `/studio/trello`, `/studio/trello/boards/{boardId}`, `/studio/trello/boards/{boardId}/cards/{cardId}` | Use a mocked connection, board read and card read failure in turn. Retry the affected operation. | The directory retains its heading and creation link. A failed board has one recovery heading and **All boards**. Card recovery keeps the board open. | The two Chromium fixtures verified Back, focus restoration and board recovery. Directory and card failure have component coverage. The approved-board check is pending. |
+| 15 | [Managed portfolios](http://localhost:3001/studio/portfolios) | `/studio/portfolios`, `/studio/portfolios/{id}` | Start with an empty test list, then simulate a paging failure as a fixture manager. Open a managed draft. | The list retains creation and earlier-page controls. The notice and transfer area share gutters while the canvas keeps its width. | Not run |
+| 16 | [Fixture sites](http://localhost:3100/studio/sites) | `/studio/sites/{siteId}?editor=simple`, `/studio/sites/{siteId}/settings`, `/studio/sites/{siteId}/collections` | Open a fixture site. Compare the desktop sidebar with **Open site navigation** at 320 px. Open Settings, navigate to Collections and press Back. Save a new site title. | The active link follows the route. The simple-editor query follows sidebar links. The desktop sidebar stays mounted and the phone drawer closes after selection. The new name appears after saving. | The production Chromium sidebar case passed on desktop and at 320 px. |
+| 17 | [Fixture sites](http://localhost:3100/studio/sites) | `/studio/sites/{siteId}`, `/studio/sites/{siteId}/collections/{collection}` | Watch the browser network as Pages opens. Focus Collections, then enter it and save a title on a fictional collection. Return from another management screen. | Expensive tabs send no idle requests. Collections prefetches on interaction and shows the latest saved title when reopened. Legacy image and collection URLs still resolve. | Chromium observed no heavy idle requests, Collections prefetch on focus and hover, the saved collection title on revisit, and the legacy images redirect with its query. |
 
 ## Shared header and footer
 
@@ -1405,7 +1415,7 @@ Return to the [manual testing index](#index).
 
 CV imports and PDF rendering live in `packages/assistant/src/cv`. The portfolio settings adapter in `packages/pageforge/src/editor/portfolio/cv-settings-editor` supplies the controls in `public-packages/ui/src/cv`. DevHub owns the CV generator and its integration tests.
 
-Run `pnpm --filter @internal/assistant typecheck`, `pnpm check:exports` and `pnpm exec vitest run --project @internal/assistant --project mystudio --project @mystudio/devtools packages/assistant/src/cv apps/devstudio/src/app/cv.pdf/route.test.ts public-packages/devtools/mystudio/generators/cv.test.ts`. Check the rendered PDF and editor interactions separately in the matching preview.
+Run `pnpm --filter @internal/assistant typecheck`, `pnpm check:exports` and `pnpm exec vitest run --project @internal/assistant --project mystudio --project @mystudio/devtools packages/assistant/src/cv apps/devstudio/tests/app/cv.pdf/route.test.ts public-packages/devtools/mystudio/generators/cv.test.ts`. Check the rendered PDF and editor interactions separately in the matching preview.
 
 ---
 
@@ -1908,20 +1918,43 @@ Return to the [manual testing index](#index).
 
 **Platform and Studio page layouts**
 
-Use the local Mystudio fixture build in desktop and mobile Chromium. Start signed out, then use a fictional workspace owner. Hosted checks are **Not run**.
+Use the [local Studio fixture build](../testing.md#focused-runs) with a fictional workspace owner. Check desktop and mobile down to 320 px in English and Turkish. Use light, dark and an alternate theme and repeat keyboard actions with reduced motion. Hosted checks are **Not run**.
 
 | Step | Clickable URL | Route path | Action | Expected result | Actual result / evidence |
 | --- | --- | --- | --- | --- | --- |
-| 1 | [Home](http://localhost:3100/) | `/` | Open navigation on a phone. Choose Questions, then Light and Türkçe in the footer. | Six links are available. Questions scrolls to the FAQ. Turkish opens at `/tr` in light mode. | Passed locally in desktop and mobile Chromium. |
-| 2 | [Turkish home](http://localhost:3100/tr) | `/tr` | Open the footer privacy link. | The legal page keeps Turkish and the brand links back to `/tr`. | Passed locally in desktop and mobile Chromium. |
+| 1 | [Home](http://localhost:3100/) | `/` | Open navigation on a phone. Choose Questions, then Light and Türkçe in the footer. | Six links are available. Questions scrolls to the FAQ. Turkish opens at `/tr#questions` in light mode. | Desktop and mobile production Chromium passed, including returning to English with the anchor preserved. The Turkish home was visually checked at 320 px. |
+| 2 | [Turkish home](http://localhost:3100/tr) | `/tr`, `/auth/privacy`, `/auth/terms` | Open the footer privacy and terms links. Scroll each policy and use Back. | The legal pages keep Turkish, one sticky title on desktop and a stacked title on a phone. The brand links to `/tr`. | Chromium measured the title positions on both viewports. Turkish legal rendering passed in Storybook. The entire Turkish walkthrough is pending. |
 | 3 | [Account](http://localhost:3100/studio/account) | `/studio/account` | Sign in as the fixture owner. Check the profile menu and footer, then visit the owner’s portfolio editor at `/[username]/edit`. | The workspace shows account controls and a footer. The editor keeps account and appearance controls without footer navigation. | Passed locally in desktop and mobile Chromium. |
 | 4 | [Platform header](http://localhost:6006/?path=/story/app-header-platform-header--visitor) and [Studio header](http://localhost:6006/?path=/story/app-header-studio-route-header--with-sites) | `/` and `/studio/account` | Run `pnpm storybook`. Compare light and dark modes, select Pink, then set shadows to None. | The bottom edge and soft glow follow the brand and fade toward the corners. With shadows off, only the line remains. | Not run since the headers moved out of the old layouts. |
-| 5 | [Home](http://localhost:3100/) | `/`, `/login`, `/auth/privacy`, `/portfolios/examples/maya-chen`, `/tr` | Move between these pages without reloading, then go back. | Each page has one `main`. The home, sign-in and legal pages show the public header and footer; the example portfolio shows none of MyStudio's. | Passed locally in desktop and mobile Chromium (`page-chrome.spec.ts`). |
-| 6 | [Turkish home](http://localhost:3100/tr) | `/tr` | Press Tab, then Enter. Open `/portfolios/examples/maya-chen` and press Tab. | **İçeriğe geç** moves focus past the header. On the example portfolio the app's skip link is hidden and the portfolio's own link stays. | Passed locally in desktop and mobile Chromium (`page-chrome.spec.ts`). |
-| 7 | [MyDevPortfolio home](http://localhost:3002/) | `/`, `/setup` | Run `pnpm dev:devportfolio`. Press Tab, then Enter on the home page. Open setup. | **Skip to content** passes the navigation. Setup shows no home navigation. | Not run by hand. Unit tests cover the one `main`, its order and the header slots. |
+| 5 | [Home](http://localhost:3100/) | `/`, `/login`, `/auth/privacy`, `/portfolios/examples/maya-chen`, `/?chat=preview` | Start signed out. Open sign-in, close it with Escape, then open the legal page, sample and public chat demo. Use Back. Repeat the navigation signed in. | Same-language client transitions keep the same outer header, footer and main. The dialog returns focus to its trigger. The example has scoped navigation and artwork. | Desktop and mobile Chromium verified the platform landmarks, login overlay and Back. The complete signed-in walkthrough is pending. |
+| 6 | [Turkish home](http://localhost:3100/tr) | `/tr`, `/portfolios/examples/maya-chen`, `/portfolios/examples/missing-layout` | Press Tab and Enter to skip the header. Check the same control on the localized example, then hard-load the missing example. | **İçeriğe geç** focuses the platform main. A sample can also supply its own skip link. The missing example shows localized recovery and returns 404. | Chromium verified the localized skip target and missing example response. The example link checks are in `examples.spec.ts`. |
+| 7 | [Direct login](http://localhost:3100/login?next=%2Fstudio%2Fsites%2Fnew) | `/login`, `/#section-library`, `/tr#section-library` | Switch language from the direct login page, then search the library from the platform header. Go Back. | The chosen return path and locale survive. Search opens the localized library with the query applied. Sign-in remains one screen. | Desktop and mobile Chromium verified the return path and the cross-page localized search. |
 | 8 | [Studio account](http://localhost:3100/studio/account) | `/studio/account`, `/studio/chat`, `/studio`, `/[username]/edit` | Sign in as the fixture owner and move between these pages. | Account and Studio home show the Studio header and footer. Chat shows neither. The editor shows only the header. | Passed locally in desktop and mobile Chromium (`page-chrome.spec.ts`). |
 | 9 | [Page Layout with effects](http://localhost:6006/?path=/story/ui-layout-page-shell-page-layout--with-effects) | `/?path=/story/ui-layout-page-shell-page-layout--with-effects` | Open local Storybook with motion and pointer effects enabled. Move the mouse, then set `foreground.pointerCircle` to false in Controls. | The ring follows the mouse until disabled. Orbit rings and ambient light remain on one fixed background. | Storybook checked the artwork, lighting and circle. Manual toggle **Not run**. |
 | 10 | [Page Layout](http://localhost:6006/?path=/story/ui-layout-page-shell-page-layout--default) | `/?path=/story/ui-layout-page-shell-page-layout--default` | Scroll below the footer in the default story. | No stray characters or extra text line appear after the frame. | Not run manually. |
+
+Prior desktop and mobile Chromium runs in `page-chrome.spec.ts` covered the earlier route-specific frames.
+
+Return to the [manual testing index](#index).
+
+---
+
+## devportfolio-page-layouts
+
+**DevPortfolio platform pages and owner editor**
+
+Use the [DevPortfolio fixture build](../testing.md#focused-runs) with the fictional sample and a disposable confirmed owner. The Playwright app listens on port 3102. Check both languages, narrow widths down to 320 px, keyboard focus and the light, dark and Paper appearances. See [shared prerequisites](#before-you-start).
+
+**Automated evidence:** Local Chromium 156 passed all 12 desktop and phone cases in `home.spec.ts` and `owner.spec.ts`, including the 320 px recovery viewport. The phone Paper screenshot shows the Turkish headline and navigation within the viewport.
+
+| Step | Clickable URL | Route path | Action | Expected result | Actual result |
+| --- | --- | --- | --- | --- | --- |
+| 1 | [Home](http://localhost:3102/) and [Turkish home](http://localhost:3102/tr) | `/`, `/tr` | Tab to the skip link, then activate **Examples** in the header. Switch to Paper with the keyboard and reload. | Focus reaches the main landmark, Examples scrolls to the gallery and the selected theme persists. The hero and gallery each have one heading. | Not run |
+| 2 | [Sample](http://localhost:3102/examples/maya-chen) | `/examples/maya-chen`, `/examples/maya-chen/cv.pdf` | Open Maya Chen from the gallery, download the CV and choose **Use this layout**. | The outer navigation stays mounted on client navigation. The sample keeps its own theme and navigation. The CV is a PDF and login keeps the selected layout and locale. | Not run |
+| 3 | [Setup](http://localhost:3102/setup) | `/setup`, `/{username}/edit` | Sign in as the disposable owner. Enter a draft value, reload and continue to the owner editor. Use Back and choose **Sign out** from the setup heading. | Setup has the platform header and footer and keeps the entered value. The editor keeps its preview skip target and suppresses platform navigation. Sign-out ends the owner session. | Not run |
+| 4 | [Missing sample](http://localhost:3102/examples/missing-layout) | `/examples/missing-layout` | Hard-load the URL in English and Turkish. Choose the recovery Home link. | The response is 404. One localized recovery heading appears inside the original platform frame and Home goes to the matching language. | Not run |
+| 5 | [Setup](http://localhost:3102/setup) | `/setup` | Trigger the fixture's private profile read failure, then choose **Try again**. | Localized recovery keeps the platform frame and reveals no private error details. Retry restores setup after the fixture recovers. | Not run |
+| 6 | [Owner-editor route](http://localhost:3102/other-owner/edit) | `/{username}/edit` | While signed in as the disposable owner, request a second owner's draft URL. | The response is 404. No other owner's data renders. | Not run |
 
 Return to the [manual testing index](#index).
 
@@ -2010,7 +2043,7 @@ Use the [shared setup and result rules](#before-you-start). Replace `mystudio.ve
 ### Related evidence and detail
 
 - [@internal/config/i18n tests](../../packages/config/src/i18n/locales.test.ts) cover precedence and invalid fallback; [format tests](../../packages/config/src/i18n/format.test.ts) cover placeholders, plurals and currency; [catalog test](../../packages/config/src/i18n/messages/index.test.ts) checks that English and Turkish keys and placeholders match.
-- [Homepage tests](../../apps/devstudio/src/app/(platform)/tr/page.test.tsx) render `/tr` in Turkish.
+- [Homepage tests](../../apps/devstudio/tests/app/(platform)/tr/page.test.tsx) render `/tr` in Turkish.
 
 Return to the [manual testing index](#index).
 
@@ -2076,8 +2109,8 @@ Use [shared setup and result rules](#before-you-start). Replace the sample hostn
 - [ChatGPT research paste, preview and review](#chatgpt-job-import)
 
 - [Provider normalization, filtering, and deduplication](../../packages/lib/src/services/jobs/discovery.test.ts)
-- [Cancellable job operations route](../../apps/devstudio/src/app/api/jobs/route.test.ts)
-- [Cron authentication and delivery route](../../apps/devstudio/src/app/api/cron/jobs/route.test.ts)
+- [Cancellable job operations route](../../apps/devstudio/tests/app/api/jobs/route.test.ts)
+- [Cron authentication and delivery route](../../apps/devstudio/tests/app/api/cron/jobs/route.test.ts)
 - [Database ownership, lease, application, and alert checks](../../supabase/tests/job-hunter.sql). Run with `psql -v ON_ERROR_STOP=1 -f supabase/tests/job-hunter.sql` against a disposable database with the migration applied.
 
 Provider APIs offer market-specific coverage and abbreviated vacancy data. Location and title queries run against provider search. Filters that require specific evidence may exclude listings with missing metadata. Jooble update timestamps are displayed as updates. A posted-date filter requires an actual posting date.
@@ -2880,7 +2913,7 @@ Use [Sites](http://localhost:3001/studio/sites) with PageForge enabled. Real pro
 5. Inspect the disposable billing ledger. Generation reserves a single Studio Assistant attempt per request ID. Repeated submission of that ID cannot reserve again. Applying or dismissing an existing proposal consumes no additional attempt. The shared allowance counts a reserved attempt after provider work begins, including a failed or canceled attempt.
 6. Collect proposal elapsed milliseconds and reported input and output token counts. In the hosted pilot, calculate median and tail latency and compute provider cost from the actual model and its recorded rates. Inspect structured logs for outcomes without prompts, documents, credentials, provider payloads or proposal tokens.
 
-**Transport check.** On the [PageForge assistant](http://localhost:3001/studio/sites/assistant) at `/studio/sites/assistant`, open the browser network panel, then use **Generate proposal** and **Apply reviewed proposal**. Expect generation to POST to `/api/studio/sites/assistant` and approval to submit a Server Action from the assistant page, then open the draft editor. The [route tests](../../apps/devstudio/src/app/api/studio/sites/assistant/route.test.ts) cover proposal responses, cancellation, invalid input, origin checks and access failures with a stubbed generator. Local HTTP checks passed with PageForge enabled. An empty JSON object returned 400 and a foreign origin returned 403. Hosted generation and approval **Not run**.
+**Transport check.** On the [PageForge assistant](http://localhost:3001/studio/sites/assistant) at `/studio/sites/assistant`, open the browser network panel, then use **Generate proposal** and **Apply reviewed proposal**. Expect generation to POST to `/api/studio/sites/assistant` and approval to submit a Server Action from the assistant page, then open the draft editor. The [route tests](../../apps/devstudio/tests/app/api/studio/sites/assistant/route.test.ts) cover proposal responses, cancellation, invalid input, origin checks and access failures with a stubbed generator. Local HTTP checks passed with PageForge enabled. An empty JSON object returned 400 and a foreign origin returned 403. Hosted generation and approval **Not run**.
 
 The mock service and DOM tests exercise validation, ownership, stale drafts, cancellation, failure and retry, metering, and explicit apply. The real provider latency, token cost and disposable hosted billing journey remain to be measured.
 
@@ -3828,7 +3861,7 @@ Ownership/management changes cancel pending jobs, even if the old identity is la
 
 ### Automated evidence
 
-- [Worker authorization and safe failure checks](../../apps/devstudio/src/app/api/cron/publications/route.test.ts)
+- [Worker authorization and safe failure checks](../../apps/devstudio/tests/app/api/cron/publications/route.test.ts)
 - [Desktop/mobile review, DST, draft preservation, execution and cancellation](../../apps/devstudio/uitests/e2e/edit/scheduled-publication.spec.ts)
 
 Return to the [manual testing index](#index).
@@ -4921,7 +4954,7 @@ Use the [shared setup, example URLs and result rules](#before-you-start).
 ### Related evidence and detail
 
 - [e2e/edit/studio-chat.spec.ts](../../apps/devstudio/uitests/e2e/edit/studio-chat.spec.ts)
-- [apps/devstudio/src/app/api/chat/stream/route.test.ts](../../apps/devstudio/src/app/api/chat/stream/route.test.ts)
+- [apps/devstudio/tests/app/api/chat/stream/route.test.ts](../../apps/devstudio/tests/app/api/chat/stream/route.test.ts)
 
 Return to the [manual testing index](#index).
 
@@ -5041,7 +5074,7 @@ Use a disposable board for these checks. Card and board deletion are permanent. 
 
 ### Related evidence and detail
 
-- [Server action tests](../../apps/devstudio/src/app/(studio-internal)/studio/trello/new/actions.test.ts)
+- [Server action tests](../../apps/devstudio/src/actions/trello/create-board.test.ts)
 - [Form interaction tests](../../packages/trello/src/components/pages/TrelloBoardCreateForm.test.tsx)
 - [Trello configuration](../features.md#trello-boards)
 
@@ -5159,7 +5192,7 @@ Use the [shared setup and result rules](#before-you-start). Replace `test-owner`
 ### Related evidence and detail
 
 - [e2e/portfolio/chat.spec.ts](../../apps/devstudio/uitests/e2e/portfolio/chat.spec.ts)
-- [apps/devstudio/src/app/api/chat/stream/route.test.ts](../../apps/devstudio/src/app/api/chat/stream/route.test.ts)
+- [apps/devstudio/tests/app/api/chat/stream/route.test.ts](../../apps/devstudio/tests/app/api/chat/stream/route.test.ts)
 
 Return to the [manual testing index](#index).
 

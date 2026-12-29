@@ -9,7 +9,7 @@ const planning = "public-packages/ui/src/planning";
 const services = "packages/lib/src/services";
 const assistant = "packages/assistant/src/studio/ui";
 const calendar = `${app}/features/calendar/components/CalendarWorkspace.tsx`;
-const calendarRoute = `${app}/app/studio/calendar/page.tsx`;
+const calendarRoute = `${app}/app/(studio-internal)/studio/calendar/page.tsx`;
 const calendarFlow = "apps/devstudio/uitests/e2e/calendar/my-calendar.spec.ts";
 const calendarView = `${planning}/event-calendar/EventCalendar`;
 const taskForm = `${app}/features/calendar/components/TaskForm.tsx`;
@@ -80,7 +80,7 @@ const connection = {
   coverage: "Studio UI",
   relatedTests: [
     `${app}/features/calendar/services/get-google-session.test.ts`,
-    `${app}/app/studio/calendar/google/callback/route.test.ts`,
+    "apps/devstudio/tests/app/(studio-internal)/studio/calendar/google/callback/route.test.ts",
   ],
   source: calendar,
 };

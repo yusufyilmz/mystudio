@@ -1,5 +1,21 @@
 # @mystudio/ui
 
+## 6.1.0
+
+### Minor Changes
+
+- 6dcc0b7: Add responsive inline groups and native GET search to PageHeader. Add a themed footer surface that uses the current palette's footer colors. Document how host apps can use these options and keep routes, copy and persistence in the app.
+- 6dcc0b7: Centralize built-in English UI messages and expose the catalog through the locale export. Shared controls use the host's LocaleProvider messages with English defaults. Explicit props and custom fallback strings continue to work.
+
+### Patch Changes
+
+- 5b16a9b: Allow TypeScript projects without JSX enabled to use the theme appearance utilities.
+- 6dcc0b7: Respect theme scopes across nested previews and detached controls, restore document theme defaults on reset, and honor motion and pointer preferences in shared recipes and components.
+  
+  Align chat and folder elevation with the shared recipes and release the closed tooltip layer so activity panels respond to Escape.
+- 5b16a9b: Sandbox map and video embeds. Keep informational Biome security diagnostics separate from warnings, including in strict scans.
+- 6dcc0b7: Respect scoped pattern, glow, tilt and motion settings across backgrounds, cards and decorative loops. Allow inherited marquee speed and keep items reachable when motion is disabled. Restore semantic colors for warning banners, primary links and portfolio details, and provide font fallbacks when Geist is absent.
+
 ## 6.0.3
 
 ### Patch Changes

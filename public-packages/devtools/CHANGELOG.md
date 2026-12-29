@@ -1,5 +1,26 @@
 # @mystudio/devtools
 
+## 2.8.0
+
+### Minor Changes
+
+- 6dcc0b7: Generate typography and motion roles from project settings and CSS. Check nested references, component contrast, section order and local anchors before writing DESIGN.md. Report document budgets on stderr.
+- 6dcc0b7: Add shared text, JSON and AI output controls to every Devtools CLI command. Keep existing native report schemas and exit statuses, stream stdout for tools without a report, and highlight terminal JSON without jq.
+- 6dcc0b7: Add scope-aware skills inventory export, batch toggles, confirmed removal, and cleanup plans. Add registry discovery and external installation with exact previews. Extend the local dashboard with scope colors, source and agent badges, multi-selection, and shared and external installs. Update the reusable manage-skills skill and command guides.
+- 6dcc0b7: Add the portable `manage-skills` skill and `devtools skills install --update`. Refresh enabled shared skills and their catalogs in one command, with `--dry-run` for preview. Keep project notes in `references/host.md` because updates replace edits to bundled files.
+  
+  Show installed project skills in the local inventory even outside a Git checkout.
+- 6dcc0b7: Add `devtools check security-scan` for local checks of credentials, npm publishing settings and GitHub workflow permissions. Limit checks by path or Git changes, emit a redacted JSON report, or opt into a repository dependency audit.
+  
+  Use `--extended` for Gitleaks, Biome, zizmor and npm pack checks. Add OSV-Scanner with `--osv-offline` or `--osv`. Each repository can define file, dependency and publishing rules in `repo-cli.json`.
+
+### Patch Changes
+
+- 6dcc0b7: Teach the shared create-plan skill to verify archived plans, preserve open tasks and update links before removing local copies.
+- 6dcc0b7: Clarify when to use PageLayout or PageShell with PageFrame, prevent nested page landmarks and update PageHeader examples for guests and members.
+- 5b16a9b: Sandbox map and video embeds. Keep informational Biome security diagnostics separate from warnings, including in strict scans.
+- 6dcc0b7: Add responsive inline groups and native GET search to PageHeader. Add a themed footer surface that uses the current palette's footer colors. Document how host apps can use these options and keep routes, copy and persistence in the app.
+
 ## 2.7.1
 
 ### Patch Changes

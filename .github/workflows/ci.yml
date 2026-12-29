@@ -65,6 +65,8 @@ jobs:
   quality:
     if: ${{ github.event.repository.private == false }}
     name: Code quality
+    outputs:
+      packages: ${{ steps.packages.outputs.changed }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -101,6 +103,23 @@ jobs:
       - name: New duplicate code
         if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft }}
         run: pnpm check:duplicates --baseline-from-ref origin/main --fail-on-new-clones
+
+      - name: Select npm validation from the full PR diff
+        id: packages
+        if: github.event_name == 'pull_request' && !github.event.pull_request.draft
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Missing history must never silently skip validation.
+          if git diff --quiet --no-renames "$BASE...$HEAD_SHA" -- \
+            .changeset/ public-packages/ package.json pnpm-lock.yaml pnpm-workspace.yaml \
+            .nvmrc .github/workflows/ci.yml .github/workflows/publish.yml .github/actions/setup-workspace/
+          then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
 
   secrets:
     name: Secret Scan
@@ -264,6 +283,34 @@ jobs:
         run: |
           test "$UNIT_RESULT" = success
           test "$BUILD_RESULT" = success
+
+  packages:
+    name: Validate npm archives
+    needs: [ verify, quality ]
+    if: >-
+      github.event_name == 'pull_request' && !github.event.pull_request.draft &&
+      needs.quality.outputs.packages == 'true'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up workspace
+        uses: $/.github/actions/setup-workspace
+        with:
+          release: "true"
+      - name: Require changesets for changed public packages
+        run: pnpm verify:changeset --since origin/main
+      - run: pnpm changeset:status --since origin/main
+      - run: node --test public-packages/devtools/mystudio/pack/release.node-test.mjs
+      - name: Validate archives and run the npm publication dry run
+        env:
+          NPM_RELEASE_DIR: ${{ runner.temp }}/npm-release
+        run: pnpm test:publish
 
   review:
     needs: [ verify, quality ]

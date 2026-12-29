@@ -1,18 +1,6 @@
 name: Publish npm packages
 
 on:
-  pull_request:
-    types: [ opened, synchronize, reopened, ready_for_review, converted_to_draft ]
-    branches: [ main ]
-    paths:
-      - ".changeset/**"
-      - "public-packages/**"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - ".nvmrc"
-      - ".github/workflows/publish.yml"
-      - ".github/actions/setup-workspace/**"
   push:
     branches: [ main ]
     paths: [ ".changeset/**", "public-packages/*/package.json" ]
@@ -22,11 +10,10 @@ permissions:
 
 concurrency:
   group: npm-packages-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: false
 
 jobs:
   packages:
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     name: Validate npm archives
     permissions:
       contents: read
@@ -64,10 +51,8 @@ jobs:
         run: |
           before=$(git rev-parse HEAD^1)
           node "$GITHUB_WORKSPACE/public-packages/devtools/mystudio/pack/release.mjs" --check-version "$before" >> "$GITHUB_OUTPUT"
-      - name: Require changesets for changed public packages
-        if: github.event_name == 'pull_request'
-        run: pnpm verify:changeset --since origin/main
-      - run: pnpm changeset:status ${{ github.event_name == 'pull_request' && '--since origin/main' || '' }}
+      # Main releases validate their own commit independently of PR checks.
+      - run: pnpm changeset:status
       - run: pnpm check:security
       - run: pnpm check:boundaries
       - run: pnpm --filter '@mystudio/*' typecheck

@@ -79,8 +79,8 @@ describe("shared workflow actions", () => {
       run: "pnpm install --frozen-lockfile --ignore-scripts",
     });
     const workflow = yaml(".github/workflows/publish.yml");
-    expect(workflow.on.pull_request.paths).toContain(".github/actions/setup-workspace/**");
-    for (const job of [workflow.jobs.packages, workflow.jobs.version]) {
+    const ci = yaml(".github/workflows/ci.yml");
+    for (const job of [ci.jobs.packages, workflow.jobs.packages, workflow.jobs.version]) {
       expect(job.steps).toContainEqual(
         expect.objectContaining({ uses: workspace, with: { release: "true" } }),
       );

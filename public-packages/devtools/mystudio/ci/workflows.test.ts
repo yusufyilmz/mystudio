@@ -36,16 +36,10 @@ describe("GitHub workflows", () => {
   it("isolates Changesets PRs, read-only validation and publishing on main", () => {
     const workflow = yaml(".github/workflows/publish.yml");
     expect(workflow.permissions).toEqual({ contents: "read" });
-    expect(Object.keys(workflow.on).sort()).toEqual(["pull_request", "push"]);
-    expect(workflow.on.pull_request.branches).toEqual(["main"]);
-    expect(workflow.on.pull_request.paths).toContain(".changeset/**");
+    expect(Object.keys(workflow.on)).toEqual(["push"]);
     expect(workflow.on.push.branches).toEqual(["main"]);
     expect(workflow.on.push.paths).toContain(".changeset/**");
-    expect(workflow.concurrency["cancel-in-progress"]).toContain(
-      "github.event_name == 'pull_request'",
-    );
-    expect(workflow.on.pull_request.types).toContain("ready_for_review");
-    expect(workflow.jobs.packages.if).toContain("!github.event.pull_request.draft");
+    expect(workflow.concurrency["cancel-in-progress"]).toBe(false);
 
     const { packages, publish, version } = workflow.jobs;
     const merge = packages.steps.find((step: { id?: string }) => step.id === "merge");
@@ -73,12 +67,7 @@ describe("GitHub workflows", () => {
     });
     expect(JSON.stringify(version)).not.toMatch(/NPM_TOKEN|id-token|publish-script/);
     expect(JSON.stringify(packages)).not.toMatch(/secrets\.|id-token|NPM_TOKEN/);
-    expect(packages.steps).toContainEqual(
-      expect.objectContaining({
-        if: "github.event_name == 'pull_request'",
-        run: "pnpm verify:changeset --since origin/main",
-      }),
-    );
+    expect(JSON.stringify(packages.steps)).toContain("pnpm exec vitest run");
     expect(packages.steps).toContainEqual(
       expect.objectContaining({
         env: { NPM_RELEASE_DIR: expect.any(String) },
@@ -110,6 +99,71 @@ describe("GitHub workflows", () => {
     expect(last.env.NODE_AUTH_TOKEN).toContain("secrets.NPM_TOKEN");
     expect(last.env.NPM_RELEASE_MERGE).toContain("needs.packages.outputs.merge");
     expect(last.env.NPM_RELEASE_PACKAGES).toContain("needs.packages.outputs.releases");
+  });
+
+  it("runs only release-specific checks after the full PR gates", () => {
+    const { packages, quality, unit, verify } = yaml(".github/workflows/ci.yml").jobs;
+    expect(verify.needs).toContain("unit");
+    expect(unit.steps).toContainEqual(expect.objectContaining({ run: "pnpm test" }));
+    expect(quality.steps).toContainEqual(expect.objectContaining({ run: "pnpm check:ci" }));
+    expect(quality.outputs.packages).toContain("steps.packages.outputs.changed");
+    expect(packages.needs).toEqual(["verify", "quality"]);
+    expect(packages.if).toContain("github.event_name == 'pull_request'");
+    expect(packages.if).toContain("!github.event.pull_request.draft");
+    expect(packages.if).toContain("needs.quality.outputs.packages == 'true'");
+    expect(packages.permissions).toEqual({ contents: "read" });
+    expect(packages.steps[0].with["fetch-depth"]).toBe(0);
+    expect(packages.steps.flatMap((step: { run?: string }) => step.run ?? [])).toEqual([
+      "pnpm verify:changeset --since origin/main",
+      "pnpm changeset:status --since origin/main",
+      "node --test public-packages/devtools/mystudio/pack/release.node-test.mjs",
+      "pnpm test:publish",
+    ]);
+  });
+
+  it("includes earlier package changes, renames and unavailable history", ({ onTestFinished }) => {
+    const { quality } = yaml(".github/workflows/ci.yml").jobs;
+    const select = quality.steps.find((step: { id?: string }) => step.id === "packages");
+    const f = project();
+    onTestFinished(f.cleanup);
+    const git = (...args: string[]) =>
+      execFileSync(
+        "git",
+        ["-c", "user.name=Fixture", "-c", "user.email=ci@example.test", ...args],
+        { cwd: f.root, encoding: "utf8" },
+      ).trim();
+    git("init", "--quiet");
+    const commit = (path: string) => {
+      f.write(path, "example");
+      git("add", path);
+      git("commit", "-qm", "fixture", "--no-gpg-sign");
+      return git("rev-parse", "HEAD");
+    };
+    const changed = (base: string, head: string) => {
+      const output = f.write("output", "");
+      const result = spawnSync("bash", ["-eo", "pipefail", "-c", select.run], {
+        cwd: f.root,
+        env: { BASE: base, GITHUB_OUTPUT: output, HEAD_SHA: head, PATH: process.env.PATH },
+      });
+      expect(result.status).toBe(0);
+      return readFileSync(output, "utf8").trim();
+    };
+    const base = commit("README.md");
+    const docs = commit("docs/change.md");
+    expect(changed(base, docs)).toBe("changed=false");
+    const pkg = commit("public-packages/ui/example.ts");
+    expect(changed(base, commit("docs/more.md"))).toBe("changed=true");
+    git("mv", "public-packages/ui/example.ts", "docs/example.ts");
+    expect(changed(pkg, commit("docs/other.md"))).toBe("changed=true");
+    expect(changed("missing", docs)).toBe("changed=true");
+    for (const file of [
+      ".github/actions/setup-workspace/action.yml",
+      ".changeset/bug.md",
+      "pnpm-lock.yaml",
+    ]) {
+      const previous = git("rev-parse", "HEAD");
+      expect(changed(previous, commit(file))).toBe("changed=true");
+    }
   });
 
   it("only selects stable increases for packages in changesets consumed by the merge", ({

@@ -26,9 +26,9 @@ For jobs selecting tests before installation, `yusufyilmz/mystudio/public-packag
 
 ## npm package checks
 
-[Publish npm packages](../.github/workflows/publish.yml) checks ready PRs that touch public packages or release inputs. New revisions cancel older PR validations. Main releases remain serialized. `pnpm verify:changeset` compares the working tree with the merge base of `origin/main` or `--since <ref>`. It includes committed, staged, unstaged and untracked changes. Each changed public package needs a new or updated `.changeset/*.md` file naming it with a patch, minor or major bump and a summary. One file can cover several packages. Existing unchanged notes, empty changesets and `none` bumps do not count.
+[CI](../.github/workflows/ci.yml) checks the full diff of ready PRs for changes to public packages, Changesets and release inputs. After Verify and Code quality pass, Validate npm archives checks the Changesets, runs release tests and rehearses installation and publication. New revisions cancel older validations. `pnpm verify:changeset` compares the working tree with the merge base of `origin/main` or `--since <ref>`. It includes committed, staged, unstaged and untracked changes. Each changed public package needs a new or updated `.changeset/*.md` file naming it with a patch, minor or major bump and a summary. One file can cover several packages. Existing unchanged notes, empty changesets and `none` bumps do not count.
 
-The command skips private workspaces, tests, stories, internal tooling and documentation outside the published guides. The read-only CI job separately checks boundaries, audits dependencies, typechecks and tests all three packages, and rehearses npm installation. Run `pnpm test:publish` for the archive rehearsal alone.
+The command skips private workspaces, tests, stories, internal tooling and documentation outside the published guides. On PRs, Unit tests covers all three packages and Code quality handles boundaries, security and types. [Publish npm packages](../.github/workflows/publish.yml) runs only on qualifying pushes to main. It validates the release commit independently and serializes releases. Run `pnpm test:publish` for the archive rehearsal alone.
 
 ### Release a package
 

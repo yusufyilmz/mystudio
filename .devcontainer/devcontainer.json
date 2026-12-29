@@ -1,0 +1,14 @@
+{
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "forwardPorts": [3001, 3002, 6006],
+  "name": "MyStudio",
+  "portsAttributes": {
+    "3001": { "label": "DevStudio" },
+    "3002": { "label": "DevPortfolio" },
+    "6006": { "label": "Storybook" }
+  },
+  "postCreateCommand": "pnpm install --frozen-lockfile",
+  "remoteUser": "node"
+}

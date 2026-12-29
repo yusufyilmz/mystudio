@@ -1,5 +1,11 @@
 # @mystudio/ui
 
+## 7.0.0
+
+### Major Changes
+
+- 399c9f0: Remove `PageHeader.searchForm` and the `PageHeaderSearchForm` type. Pass `onSearch` to show the shared search control and handle the submitted query in the app.
+
 ## 6.2.1
 
 ### Patch Changes

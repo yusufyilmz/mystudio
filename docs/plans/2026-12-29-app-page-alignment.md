@@ -4,17 +4,54 @@
 
 **Status** — Proposed on 2026-12-29. Source review complete. Implementation and browser checks are pending.
 
-**Recommendation** — Move non-route files first. Give each app one persistent platform layout with the same shared header and footer components. Only user pages may use a different frame. Keep one heading and a useful next action in every page state. **Run one combined verification pass after all implementation work.**
+**Recommendation** — Start three subagents together while the lead implements the fourth assignment. Each owner moves the files in their area before changing behavior. Give each app one persistent platform layout. Only user pages may use a different frame. **Run one combined verification pass after all implementation work.**
 
 **Scope** — `apps/devstudio` includes the public platform, signed-in Studio and the sites it serves. The second application is `apps/devportfolio`. There is no `devplatform` workspace. Use the existing UI exports and the English and Turkish catalogs. Preserve public URLs, access decisions, data access, package APIs and stored data. Keep user-owned layouts and full-screen editing tools intact. Mezatonline is a reference only.
 
 **Related work** — The [Studio page structure plan](2026-12-26-page-structure.md) owns navigation, site sidebar (task P4.2), prefetch and overlay work. Keep its shared-root decision and private loading boundaries. This plan updates the rendering behind P3.2 and leaves its history intact. The shared platform layout supersedes page-specific header and footer choices. Keep the existing public-site recovery and preserve the behavior covered by earlier route tests when moving them.
 
-**Starting point** — `main` at `64dc74aa492f53ece7a3dbd5edd4ca01a74d4e4b`. The workspace already has unrelated staged and unstaged changes, including plans moving into `docs/plans`, UI tokens, documentation and tooling. Preserve them. If a site route moves under `(manage)` during the sidebar work, follow its new owner without introducing another layout.
+**Starting point** — Original survey at `64dc74aa492f53ece7a3dbd5edd4ca01a74d4e4b`. The parallel assignments below use `main` at `dbe7abb3aa695b977eb8552be81511f71e8816ca`. All 230 recorded source checksums still matched there. Preserve any newer work. If the sidebar work moves a site route under `(manage)`, follow its new location without introducing another layout.
+
+## Parallel execution
+
+### Launch prompt
+
+> Implement `docs/plans/2026-12-29-app-page-alignment.md` in the current checkout. Start subagents A, B and C concurrently with the assignments below. Do the lead assignment while they work. Give each agent its own paths, relevant step numbers, shared rules and handoff format. Keep the existing checklist IDs. Write tests and stories alongside the changes. Only the lead runs the single final verification pass and records evidence. Do not stage, commit, publish or create worktrees.
+
+### File ownership
+
+`S` means `apps/devstudio/src`, `W` means `S/app/(studio-internal)/studio` and `P` means `apps/devportfolio/src`. Each owner handles both ends of a move, its mirrored route tests, colocated tests, mocks and stories. Step 0 and step 5 are split by ownership. **No one waits for another agent to finish step 0.**
+
+| Owner | Exclusive files and responsibilities | Order within the assignment |
+| --- | --- | --- |
+| **A · DevPortfolio** | `apps/devportfolio/` application code and tests, including `uitests/{home,owner}.spec.ts`. Preserve the editor exception, session boundary and theme cookies. | Move this app’s tests → replace the home-only header slot with the persistent pair → finish setup, examples, login and recovery. Own P4.1 and P4.2. |
+| **B · DevStudio platform** | `S/app/(platform)/`, `S/app/(studio)/` including `[username]`, `S/actions/{auth,portfolio}/`, `S/features/platform/`, PlatformFrame, platform header and footer files, PageLanguage, `S/lib/i18n/labels.ts` and `uitests/e2e/home/page-chrome.spec.ts`. | Move these tests and actions → consolidate the platform frame and legal page → cover login interception, examples, the public chat demo and user-site exceptions. Own P3.2 and the legal part of P3.1. |
+| **C · Studio workspace** | `S/app/(studio-bare)/`, `W/` except the sites subtree, plus `W/sites/loading.tsx` and `W/sites/[siteId]/layout.tsx`. Own RouteFrame, studio-field, StudioLoading, StudioChatLoader, ManagedWorkspace, `S/actions/{billing,chat,jobs,portfolios,trello}/` and `uitests/e2e/home/page-layouts.spec.ts`. | Move these tests, actions and chat helper → restore the frame and nine private loaders → handle jobs, Trello and managed portfolios. Own P1.1, P1.2, the non-site branches of P2 and the managed editor part of P3.1. |
+| **Lead · Sites and integration** | All other DevStudio route files and their tests, including API, root and `W/sites/` except C’s two files. Own `S/actions/pageforge/`, CollectionsPage, SitesView, DraftUnavailable, the route-file guard, shared fixtures, message catalogs, guidance, documentation and this plan. | Dispatch A–C → move remaining files and implement the guard → handle templates, unreadable drafts and site lists in P2 → integrate shared edits and documentation. Collect P0.1, P0.2 and P5.1 from all owners. Own P6.1. |
+
+### Starting inventory by owner
+
+These are source files to account for, including tests later merged into another suite. The final file count can change. Keep the original cases covered.
+
+| Owner     | Route tests | Action and helper tests | Server Actions | Helpers |   Total |
+| --------- | ----------: | ----------------------: | -------------: | ------: | ------: |
+| A         |          10 |                       0 |              0 |       0 |      10 |
+| B         |          10 |                       2 |              3 |       0 |      15 |
+| C         |          13 |                       5 |              7 |       2 |      27 |
+| Lead      |          26 |                      10 |             14 |       1 |      51 |
+| **Total** |      **59** |                  **17** |         **24** |   **3** | **103** |
+
+### Shared rules and handoff
+
+1. The lead checks the starting tree and recorded checksums once. Send only changed assumptions to the affected owner. Each worker reads the design, its own steps and the source it will edit. Use the existing [action destinations](#server-action-destinations) and preserve named exports so callers can be updated independently.
+2. Keep the RouteFrame interface stable. B supplies the platform header and footer through existing props. C owns frame internals and the workspace-to-site handoff. The lead supplies site content and states inside that frame. Preserve the same header and footer on every platform route in both apps.
+3. Send cross-owner import changes to the caller’s owner immediately. Send the lead any new translation keys with EN/TR text, shared fixture needs and documentation links as soon as known. Continue independent work. Only the lead edits shared files, the plan, generated indexes or files outside the assignments. Limit formatting to owned paths.
+4. Each worker returns one short handoff with **task IDs, old → new paths, preserved or merged test cases, changed story and fixture paths, shared requests and remaining risks**. Report authored tests as unrun. Do not run checks, builds or servers, mark tasks complete or revert another owner’s edits.
+5. The lead reviews handoffs as they arrive, resolves cross-owner references and collects changed story paths. Once all edits are complete, stop writers and run [Verification](#verification) once. Record results against the existing task IDs, including both owners’ contributions for split tasks. Leave blocked work open.
 
 ## Codebase findings
 
-Paths below use `S` for `apps/devstudio/src`, `W` for `S/app/(studio-internal)/studio`, `P` for `apps/devportfolio/src` and `U` for `public-packages/ui/src`. Braces in paths list alternatives.
+Use the [file ownership](#file-ownership) path abbreviations above. `U` means `public-packages/ui/src`. Braces in paths list alternatives.
 
 ### Files read
 
@@ -344,7 +381,7 @@ abdd4c73075703ee0271a4714e1ff3d3085a2eb3  public-packages/ui/src/section/section
 
 ## Steps
 
-Write regression cases alongside the changes below. Defer all test runs, builds, browser review and completion evidence to the single final pass.
+Use the [parallel assignments](#file-ownership) to select your steps. The numbers group related changes and do not impose a sequence across agents. Write regression cases alongside the changes below. Defer all test runs, builds, browser review and completion evidence to the single final pass.
 
 ### 0. Keep only Next.js entries and metadata in both route trees
 
@@ -436,7 +473,7 @@ All destinations are relative to `S/actions`. Each source is relative to the ind
 
 ## Verification
 
-Run this table **once at the end**, in order, with no edits during long checks. Record only observed results. Use the existing fixture builds serially because the browser suites share a port. Include `pnpm check:skills` through the repository graph for the updated workflow.
+The lead runs this table **once at the end**, in order, with no edits during long checks. Record only observed results. Use the existing fixture builds serially because the browser suites share a port. Include `pnpm check:skills` through the repository graph for the updated workflow.
 
 | Check | Command or procedure | Result |
 | --- | --- | --- |

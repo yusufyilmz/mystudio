@@ -1,58 +1,30 @@
-import { basename, dirname, join } from "node:path";
+import { basename } from "node:path";
 
-export const ruleNames = [
-  "companion-basename",
-  "companion-colocation",
-  "companion-naming",
-  "deep-relative-import",
-  "directory-naming",
-  "file-naming",
-  "fixture-imports",
-  "fixture-naming",
-  "hook-naming",
-  "parse-error",
-  "relative-import",
-  "source-folders",
-  "support-organization",
-  "wildcard-export",
-] as const;
-
-export type Rule = (typeof ruleNames)[number];
+import {
+  type CompanionIndex,
+  companionParts,
+  indexCompanions,
+  sourceExtension,
+} from "./companions.ts";
+import { type Rule, rules, type Severity } from "./rules.ts";
 
 export type Violation = {
   file: string;
   rule: Rule;
   message: string;
-  severity: "error" | "warning" | "info";
-  /** Filename that resolves the issue, when it cannot be derived from the current name. */
+  severity: Severity;
   suggestion?: string;
+  replacement?: string;
+  line?: number;
+  column?: number;
 };
+
 const kebab = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const hookName = /^use[A-Z][A-Za-z0-9]*$/;
 const pascal = /^[A-Z][A-Za-z0-9]*$/;
 const support = /(?:^|\/)(?:__mocks__|__fixtures__|__test-utils__|__storybook__)(?:\/|$)/;
-const companion =
-  /\.(test|spec|stories|figma|fixtures|fixture|types|examples)(?:\.(?:helpers|batch))?$/;
-const extension = /\.(?:tsx?|jsx?|mts|cts)$/;
 const framework =
   /^(?:page|layout|template|loading|error|global-error|not-found|default|route|actions|middleware|proxy|instrumentation|instrumentation-client|sitemap|robots|manifest|icon|apple-icon|opengraph-image|twitter-image)$/;
-
-/** Finds a source beside the file whose name differs only in case or hyphens. */
-function similarSource(
-  folder: string,
-  owner: string,
-  files: ReadonlySet<string>,
-): string | undefined {
-  const normalize = (value: string) => value.replaceAll("-", "").toLowerCase();
-  const target = normalize(owner);
-  for (const file of files) {
-    if (!file.startsWith(`${folder}/`) || dirname(file) !== folder || !extension.test(file))
-      continue;
-    const stem = basename(file).replace(extension, "");
-    if (normalize(stem) === target) return stem;
-  }
-  return undefined;
-}
 
 export function isSupport(file: string): boolean {
   return (
@@ -78,13 +50,14 @@ export function checkFile(
   component: boolean,
   hook = false,
   sourceRoots: readonly string[] = [],
+  companionIndex: CompanionIndex = indexCompanions(files),
 ): Violation[] {
   const issues: Violation[] = [];
-  const add = (rule: Rule, message: string, severity: Violation["severity"] = "error") =>
+  const add = (rule: Rule, message: string, severity: Severity = rules[rule].severity) =>
     issues.push({ file, message, rule, severity });
   const parts = file.split("/");
   const depth = sourceDepth(file, sourceRoots);
-  if (depth < 0 || !extension.test(file)) return issues;
+  if (depth < 0 || !sourceExtension.test(file)) return issues;
   // A Next.js app lives in apps/<name>/src/app or, in a single-app repository, in src/app.
   const app = parts[depth] === "app" && (parts[0] === "apps" || depth === 1);
   for (const folder of parts.slice(depth, -1)) {
@@ -98,20 +71,20 @@ export function checkFile(
       add("directory-naming", `Use kebab-case for folder: ${folder}`);
     }
   }
-  const name = basename(file).replace(extension, "");
+  const name = basename(file).replace(sourceExtension, "");
   // Outside src/, a .config module is a tool preset. Its name can be a public export path.
   const preset = name.endsWith(".config") && !parts.includes("src");
   if (name.endsWith(".generated") || name === "index" || preset || (app && framework.test(name)))
     return issues;
   if (parts.slice(depth, -1).includes("story-helpers")) {
-    add("support-organization", "Consider __storybook__ for shared story-only helpers", "info");
+    add("support-organization", "Consider __storybook__ for shared story-only helpers");
   }
-  const role = name.match(companion)?.[1];
-  const base = name.replace(companion, "");
+  const companion = companionParts(file);
+  const role = companion?.role;
   if (role === "examples" || role === "fixture")
     add("fixture-naming", "Use .fixtures for fixture modules");
-  if (role) {
-    const [owner, ...qualifiers] = base.split(".");
+  if (companion) {
+    const { owner, qualifiers, stem } = companion;
     if (
       !owner ||
       (!kebab.test(owner) && !pascal.test(owner) && !hookName.test(owner)) ||
@@ -119,28 +92,25 @@ export function checkFile(
     ) {
       add("companion-naming", "Use a valid source basename and optional kebab-case qualifiers");
     }
-    const siblings = ["ts", "tsx", "js", "jsx", "mts", "cts"].map((ext) =>
-      join(dirname(file), `${owner}.${ext}`),
-    );
-    const hasSource = siblings.some((candidate) => files.has(candidate));
-    const similar = owner && !hasSource ? similarSource(dirname(file), owner, files) : undefined;
+    const owners = companionIndex.owners(file);
+    const match =
+      owners.length === 1 ? basename(owners[0] ?? "").replace(sourceExtension, "") : undefined;
     // Shared fixtures, domain tests, stories and Code Connect mappings can stand alone.
-    if (similar) {
+    if (match && match !== owner && match !== stem) {
       issues.push({
         file,
-        message: `Match the source basename: ${similar}`,
+        message: `Match the source basename: ${match}`,
         rule: "companion-basename",
-        severity: "error",
-        suggestion: similar + basename(file).slice(owner?.length),
+        severity: rules["companion-basename"].severity,
+        suggestion: match + basename(file).slice(owner.length),
       });
-    } else if (role === "types" && !hasSource) {
+    } else if (role === "types" && owners.length === 0) {
       add(
         "companion-colocation",
         `No source matches ${basename(file)}. Use types.ts for domain types`,
-        "warning",
       );
     }
-  } else if (hook || hookName.test(name)) {
+  } else if (hook) {
     if (!hookName.test(name))
       add("hook-naming", "Use camelCase with the use prefix for React hooks");
   } else if (
@@ -153,7 +123,7 @@ export function checkFile(
       file,
       message: `Use a hyphen for module roles: ${suggestion}`,
       rule: "file-naming",
-      severity: "error",
+      severity: rules["file-naming"].severity,
       suggestion,
     });
   } else if (component ? !pascal.test(name) : !kebab.test(name)) {
@@ -179,21 +149,25 @@ export function checkFolder(
         file,
         message: `Folder ${folder} is not allowed. Put this in one of these folders: ${allowed.join(", ")}. See docs/conventions.md`,
         rule: "source-folders",
-        severity: "error",
+        severity: rules["source-folders"].severity,
       },
     ];
   }
   return [];
 }
 
-export function checkImport(file: string, specifier: string): Violation[] {
-  if (isSupport(file) || !isSupport(specifier)) return [];
+export function checkImport(file: string, specifier: string, target?: string): Violation[] {
+  if (
+    isSupport(file) ||
+    !(isSupport(specifier.split(/[?#]/)[0] ?? "") || (target && isSupport(target)))
+  )
+    return [];
   return [
     {
       file,
       message: `Production module imports test support: ${specifier}`,
       rule: "fixture-imports",
-      severity: "error",
+      severity: rules["fixture-imports"].severity,
     },
   ];
 }

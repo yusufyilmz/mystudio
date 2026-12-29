@@ -110,6 +110,9 @@ describe("verify:changeset", () => {
       f.write(path, "export {};");
     }
     expect(f.check().status).toBe(0);
+    f.write("public-packages/ui/tokens/manifest.json", "{}");
+    f.write("public-packages/ui/tokens/verification/proof.mjs", "export {};");
+    expect(f.check().status).toBe(0);
     expect(f.check("missing").status).not.toBe(0);
   });
 });

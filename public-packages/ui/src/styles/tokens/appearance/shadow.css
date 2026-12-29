@@ -86,5 +86,7 @@
 }
 /* Fixed drop shadow, independent of data-shadow. Tailwind supplies the other sizes. */
 :root {
+  /* dtcg:begin shadow-fixed */
   --drop-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.15);
+  /* dtcg:end shadow-fixed */
 }

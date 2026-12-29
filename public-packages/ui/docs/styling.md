@@ -64,10 +64,10 @@ The provider writes `data-effect`, `data-fill` and `data-bg-gradient` in this ex
 
 | Decision | Owner | Example |
 | --- | --- | --- |
-| Palette or measurement | Foundation scale | Color channels, density and timing steps |
+| Palette or measurement | [Foundation token sources](../tokens/README.md#edit-authored-values) and CSS recipes | Named palette colors, density and timing steps |
 | Purpose and contrast | Semantic pair or Tailwind mapping | Use `bg-primary text-primary-foreground` together. Give optional palette roles a fallback in the mapping. |
 | User preference | Typed appearance options | Use `effect-pattern-opacity` or `effect-motion-tilt`. Clear the key to inherit. Keep motion permissions out of inline styles. |
-| Component default | [Artwork tokens](../src/styles/tokens/effects/artwork.css) and [presets](../src/styles/tokens/effects/presets.css) | A card grid starts at 35% and a background grid at 9%. Both use a 20px tile. |
+| Component default | [Artwork tokens](../tokens/source/artwork.tokens.json) and [CSS presets](../src/styles/tokens/effects/presets.css) | A card grid starts at 35% and a background grid at 9%. Both use a 20px tile. |
 | Instance state | Component | Keep measured coordinates, artwork geometry, keyframes and pause state local. |
 
 Use the narrowest owner that can express the decision. Set a recipe default on a containing element to customize one subtree. Explicit appearance choices map to recipes at their scope. Inline instance options such as a positive Marquee `duration` in seconds win over inherited defaults. A zero duration multiplier, blocked motion or reduced motion still takes priority.

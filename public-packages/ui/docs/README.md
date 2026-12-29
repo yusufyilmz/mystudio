@@ -19,14 +19,14 @@ Start with the [design rules](../../../docs/designs/theme-reference.md#theme-and
 | Intended change | Edit here |
 | --- | --- |
 | A semantic color pair or utility mapping | [Color tokens](../src/styles/tokens/color) and [Tailwind mappings](../src/styles/tokens/color/tailwind.css) |
-| A shared visual default | [Artwork](../src/styles/tokens/effects/artwork.css), [presets](../src/styles/tokens/effects/presets.css) or the relevant [effect recipe](../src/styles/tokens/effects) |
-| A duration, intensity or reduced-motion rule | [Timing](../src/styles/tokens/appearance/timing.css), [intensity](../src/styles/tokens/effects/intensity.css) and [motion](../src/styles/tokens/motion.css) |
+| A shared visual default | [Authored artwork and intensity](../tokens/README.md#edit-authored-values), or the relevant [CSS recipe](../src/styles/tokens/effects) for scoped and computed values |
+| A duration, intensity or reduced-motion rule | [Authored timing and intensity](../tokens/README.md#edit-authored-values) for defaults, and [motion CSS](../src/styles/tokens/motion.css) for permissions |
 | A choice that users can save or apply to a preview | [Typed settings](#typed-settings), then the [document and scope providers](#theme-implementation) |
 | Pointer coordinates, drawing geometry, keyframes or local pause state | The renderer, for example [Background](../src/effects/background) or [Marquee](../src/effects/marquee) |
 
 ### Example — change the card grid
 
-To soften the default grid on cards, change `--card-pattern-opacity` in [artwork.css](../src/styles/tokens/effects/artwork.css). Leave `--artwork-pattern-opacity` alone so page backgrounds keep their own contrast. Both use `--artwork-pattern-size` for the tile size.
+To soften the default grid on cards, change `artwork.card-pattern-opacity` in [artwork.tokens.json](../tokens/source/artwork.tokens.json) and run `pnpm generate:tokens`. Page backgrounds use `artwork.artwork-pattern-opacity` independently. Both use `--artwork-pattern-size` for the tile size.
 
 Verify a Card and Background side by side. Set `effect-pattern-opacity` on a surrounding `ThemeScopeProvider` and confirm that both follow the explicit choice. Clear it and confirm each returns to its own default. Check a sibling outside the scope as a control.
 
@@ -67,7 +67,7 @@ Run commands from the repository root. Choose the checks that cover the change.
 
 | Change | Check |
 | --- | --- |
-| Tokens or effects | Run `node public-packages/ui/scripts/audit-tokens.mjs` for a fresh inventory. Run `pnpm check:design` for design values and `pnpm check:ui-effects` against the saved component baseline. |
+| Tokens or effects | Run `pnpm check:tokens` for generated outputs, `pnpm check:design` for guide values and `pnpm check:ui-effects` against the saved component baseline. |
 | Motion or scoped overrides | Follow the [Effects walkthrough](storybook.md#check-effects-and-motion) and run `pnpm test:storybook apps/storybook-app/src/stories/effects.stories.tsx`. |
 | API or package contents | Run `pnpm build:public` and `pnpm test:publish` to check compiled exports in fresh projects. |
 | Figma mapping | Follow the [Code Connect checks](storybook.md#code-connect-migration). Record local and published results separately. |

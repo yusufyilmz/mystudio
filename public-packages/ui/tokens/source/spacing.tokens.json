@@ -1,0 +1,203 @@
+{
+  "comfortable": {
+    "spacing": {
+      "spacing-2xl": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 3
+        }
+      },
+      "spacing-3xl": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 4
+        }
+      },
+      "spacing-lg": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1.5
+        }
+      },
+      "spacing-md": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1
+        }
+      },
+      "spacing-s": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 0.5
+        }
+      },
+      "spacing-section-gutter-compact": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1.25
+        }
+      },
+      "spacing-sm": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 0.75
+        }
+      },
+      "spacing-xl": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 2
+        }
+      },
+      "spacing-xs": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 0.25
+        }
+      }
+    }
+  },
+  "compact": {
+    "spacing": {
+      "spacing-2xl": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 2
+        }
+      },
+      "spacing-3xl": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 3
+        }
+      },
+      "spacing-lg": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1
+        }
+      },
+      "spacing-md": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 0.75
+        }
+      },
+      "spacing-s": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 0.25
+        }
+      },
+      "spacing-section-gutter-compact": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1
+        }
+      },
+      "spacing-sm": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 0.5
+        }
+      },
+      "spacing-xl": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1.5
+        }
+      },
+      "spacing-xs": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 0.125
+        }
+      }
+    }
+  },
+  "spacious": {
+    "spacing": {
+      "spacing-2xl": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 3.5
+        }
+      },
+      "spacing-3xl": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 4.5
+        }
+      },
+      "spacing-lg": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1.75
+        }
+      },
+      "spacing-md": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1.25
+        }
+      },
+      "spacing-s": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 0.625
+        }
+      },
+      "spacing-section-gutter-compact": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1.5
+        }
+      },
+      "spacing-sm": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 1
+        }
+      },
+      "spacing-xl": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 2.5
+        }
+      },
+      "spacing-xs": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "rem",
+          "value": 0.375
+        }
+      }
+    }
+  }
+}

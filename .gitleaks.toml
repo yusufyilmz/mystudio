@@ -9,7 +9,7 @@ description = "Figma file keys and content hashes in .agents"
 targetRules = ["generic-api-key"]
 paths = [
   '''^\.agents/bundle-manifest\.json$''',
-  '''^\.agents/plans/.*\.json$''',
+  '''^\docs/plans/.*\.json$''',
 ]
 
 # Figma file keys in the UI effects snapshot are identifiers, not secrets.

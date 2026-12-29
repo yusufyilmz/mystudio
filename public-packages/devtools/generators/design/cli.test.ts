@@ -126,7 +126,10 @@ describe("DESIGN.md values", () => {
     write("styles/app.css", `${css}:root { --body: 1rem; --enter: 0.3s; --curve: ease-out; }`);
     expect((await run("--check")).status).toBe(1);
     expect(read()).toContain("duration: 200ms");
-    expect((await run("--dry-run")).stdout).toContain("duration: 300ms");
+    expect((await run()).status).toBe(0);
+    expect(read()).toContain("duration: 300ms");
+    expect(read()).toContain("custom: {fontSize: 13px}");
+    expect(read().endsWith("Own words stay.\n")).toBe(true);
   });
 
   it.each([

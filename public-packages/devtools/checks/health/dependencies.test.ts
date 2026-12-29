@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { licenses } from "../check-licenses.ts";
 import { knipFindings } from "./dependencies.ts";
 
 describe("health dependencies", () => {
@@ -19,11 +18,5 @@ describe("health dependencies", () => {
         },
       ]),
     ).toEqual(["a.ts:2 exports A", "a.ts:3 duplicates B", "a.ts:5 duplicates C"]);
-  });
-
-  it("flags unknown or unreviewed licenses", () => {
-    expect(licenses({ MIT: [{ name: "a" }], Unknown: [{ name: "b" }] }).findings).toEqual([
-      "b (Unknown)",
-    ]);
   });
 });

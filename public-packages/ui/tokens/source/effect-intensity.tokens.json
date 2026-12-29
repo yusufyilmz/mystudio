@@ -1,0 +1,814 @@
+{
+  "balanced": {
+    "effects": {
+      "effect-ambient-shadow-blur": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 45
+        }
+      },
+      "effect-ambient-shadow-opacity": {
+        "$type": "number",
+        "$value": 0.13
+      },
+      "effect-ambient-shadow-spread": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": -8
+        }
+      },
+      "effect-ambient-shadow-y": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 20
+        }
+      },
+      "effect-beam-duration": {
+        "$type": "duration",
+        "$value": {
+          "unit": "s",
+          "value": 4
+        }
+      },
+      "effect-beam-intensity": {
+        "$type": "number",
+        "$value": 1
+      },
+      "effect-beam-track-opacity": {
+        "$type": "number",
+        "$value": 0.18
+      },
+      "effect-beam-width": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 3
+        }
+      },
+      "effect-border-width": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 2
+        }
+      },
+      "effect-frosted-blur": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
+        }
+      },
+      "effect-frosted-opacity": {
+        "$type": "number",
+        "$value": 0.68
+      },
+      "effect-glass-blur": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 12
+        }
+      },
+      "effect-glass-border-opacity": {
+        "$type": "number",
+        "$value": 0.4
+      },
+      "effect-glass-opacity": {
+        "$type": "number",
+        "$value": 0.3
+      },
+      "effect-glow-blur": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 20
+        }
+      },
+      "effect-glow-opacity": {
+        "$type": "number",
+        "$value": 0.4
+      },
+      "effect-glow-spread": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 0
+        }
+      },
+      "effect-gradient-opacity": {
+        "$type": "number",
+        "$value": 1
+      },
+      "effect-mask-feather": {
+        "$type": "number",
+        "$value": 0.35
+      },
+      "effect-mask-position": {
+        "$type": "number",
+        "$value": 0.5
+      },
+      "effect-mask-size": {
+        "$type": "number",
+        "$value": 0.65
+      },
+      "effect-motion-delay": {
+        "$type": "duration",
+        "$value": {
+          "unit": "ms",
+          "value": 60
+        }
+      },
+      "effect-motion-scale": {
+        "$type": "number",
+        "$value": 1.03
+      },
+      "effect-motion-stagger": {
+        "$type": "duration",
+        "$value": {
+          "unit": "ms",
+          "value": 80
+        }
+      },
+      "effect-motion-translate": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 6
+        }
+      },
+      "effect-parallax-speed": {
+        "$type": "number",
+        "$value": 0.25
+      },
+      "effect-pattern-gap": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 22
+        }
+      },
+      "effect-pattern-opacity": {
+        "$type": "number",
+        "$value": 0.32
+      },
+      "effect-pattern-size": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 24
+        }
+      },
+      "effect-reveal-distance": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 24
+        }
+      },
+      "effect-shine-duration": {
+        "$type": "duration",
+        "$value": {
+          "unit": "s",
+          "value": 1.1
+        }
+      },
+      "effect-shine-opacity": {
+        "$type": "number",
+        "$value": 1
+      },
+      "effect-shine-strength": {
+        "$type": "number",
+        "$value": 0.36
+      },
+      "effect-spring-damping": {
+        "$type": "number",
+        "$value": 22
+      },
+      "effect-spring-mass": {
+        "$type": "number",
+        "$value": 1
+      },
+      "effect-spring-stiffness": {
+        "$type": "number",
+        "$value": 180
+      },
+      "effect-translucent-opacity": {
+        "$type": "number",
+        "$value": 0.4
+      }
+    }
+  },
+  "expressive": {
+    "effects": {
+      "effect-ambient-shadow-blur": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 60
+        }
+      },
+      "effect-ambient-shadow-opacity": {
+        "$type": "number",
+        "$value": 0.2
+      },
+      "effect-ambient-shadow-spread": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": -12
+        }
+      },
+      "effect-ambient-shadow-y": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 28
+        }
+      },
+      "effect-beam-duration": {
+        "$type": "duration",
+        "$value": {
+          "unit": "s",
+          "value": 3
+        }
+      },
+      "effect-beam-intensity": {
+        "$type": "number",
+        "$value": 1
+      },
+      "effect-beam-track-opacity": {
+        "$type": "number",
+        "$value": 0.24
+      },
+      "effect-beam-width": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 3
+        }
+      },
+      "effect-border-width": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 3
+        }
+      },
+      "effect-frosted-blur": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 40
+        }
+      },
+      "effect-frosted-opacity": {
+        "$type": "number",
+        "$value": 0.82
+      },
+      "effect-glass-blur": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 24
+        }
+      },
+      "effect-glass-border-opacity": {
+        "$type": "number",
+        "$value": 0.6
+      },
+      "effect-glass-opacity": {
+        "$type": "number",
+        "$value": 0.45
+      },
+      "effect-glow-blur": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 38
+        }
+      },
+      "effect-glow-opacity": {
+        "$type": "number",
+        "$value": 0.75
+      },
+      "effect-glow-spread": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 2
+        }
+      },
+      "effect-gradient-opacity": {
+        "$type": "number",
+        "$value": 1
+      },
+      "effect-mask-feather": {
+        "$type": "number",
+        "$value": 0.55
+      },
+      "effect-mask-position": {
+        "$type": "number",
+        "$value": 0.5
+      },
+      "effect-mask-size": {
+        "$type": "number",
+        "$value": 0.55
+      },
+      "effect-motion-delay": {
+        "$type": "duration",
+        "$value": {
+          "unit": "ms",
+          "value": 100
+        }
+      },
+      "effect-motion-scale": {
+        "$type": "number",
+        "$value": 1.06
+      },
+      "effect-motion-stagger": {
+        "$type": "duration",
+        "$value": {
+          "unit": "ms",
+          "value": 120
+        }
+      },
+      "effect-motion-translate": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 12
+        }
+      },
+      "effect-parallax-speed": {
+        "$type": "number",
+        "$value": 0.4
+      },
+      "effect-pattern-gap": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
+        }
+      },
+      "effect-pattern-opacity": {
+        "$type": "number",
+        "$value": 0.5
+      },
+      "effect-pattern-size": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 32
+        }
+      },
+      "effect-reveal-distance": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 40
+        }
+      },
+      "effect-shine-duration": {
+        "$type": "duration",
+        "$value": {
+          "unit": "s",
+          "value": 1.1
+        }
+      },
+      "effect-shine-opacity": {
+        "$type": "number",
+        "$value": 1
+      },
+      "effect-shine-strength": {
+        "$type": "number",
+        "$value": 0.36
+      },
+      "effect-spring-damping": {
+        "$type": "number",
+        "$value": 14
+      },
+      "effect-spring-mass": {
+        "$type": "number",
+        "$value": 1
+      },
+      "effect-spring-stiffness": {
+        "$type": "number",
+        "$value": 140
+      },
+      "effect-translucent-opacity": {
+        "$type": "number",
+        "$value": 0.55
+      }
+    }
+  },
+  "none": {
+    "effects": {
+      "effect-ambient-shadow-blur": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 0
+        }
+      },
+      "effect-ambient-shadow-opacity": {
+        "$type": "number",
+        "$value": 0
+      },
+      "effect-ambient-shadow-spread": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 0
+        }
+      },
+      "effect-ambient-shadow-y": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 0
+        }
+      },
+      "effect-beam-duration": {
+        "$type": "duration",
+        "$value": {
+          "unit": "s",
+          "value": 4
+        }
+      },
+      "effect-beam-intensity": {
+        "$type": "number",
+        "$value": 0
+      },
+      "effect-beam-track-opacity": {
+        "$type": "number",
+        "$value": 0
+      },
+      "effect-beam-width": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 0
+        }
+      },
+      "effect-border-width": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 0
+        }
+      },
+      "effect-frosted-blur": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 0
+        }
+      },
+      "effect-frosted-opacity": {
+        "$type": "number",
+        "$value": 0
+      },
+      "effect-glass-blur": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 0
+        }
+      },
+      "effect-glass-border-opacity": {
+        "$type": "number",
+        "$value": 0
+      },
+      "effect-glass-opacity": {
+        "$type": "number",
+        "$value": 0
+      },
+      "effect-glow-blur": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 0
+        }
+      },
+      "effect-glow-opacity": {
+        "$type": "number",
+        "$value": 0
+      },
+      "effect-glow-spread": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 0
+        }
+      },
+      "effect-gradient-opacity": {
+        "$type": "number",
+        "$value": 0
+      },
+      "effect-mask-feather": {
+        "$type": "number",
+        "$value": 0
+      },
+      "effect-mask-position": {
+        "$type": "number",
+        "$value": 0.5
+      },
+      "effect-mask-size": {
+        "$type": "number",
+        "$value": 1
+      },
+      "effect-motion-delay": {
+        "$type": "duration",
+        "$value": {
+          "unit": "ms",
+          "value": 0
+        }
+      },
+      "effect-motion-scale": {
+        "$type": "number",
+        "$value": 1
+      },
+      "effect-motion-stagger": {
+        "$type": "duration",
+        "$value": {
+          "unit": "ms",
+          "value": 0
+        }
+      },
+      "effect-motion-translate": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 0
+        }
+      },
+      "effect-parallax-speed": {
+        "$type": "number",
+        "$value": 0
+      },
+      "effect-pattern-gap": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 22
+        }
+      },
+      "effect-pattern-opacity": {
+        "$type": "number",
+        "$value": 0
+      },
+      "effect-pattern-size": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 24
+        }
+      },
+      "effect-reveal-distance": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 0
+        }
+      },
+      "effect-shine-duration": {
+        "$type": "duration",
+        "$value": {
+          "unit": "s",
+          "value": 1.1
+        }
+      },
+      "effect-shine-opacity": {
+        "$type": "number",
+        "$value": 0
+      },
+      "effect-shine-strength": {
+        "$type": "number",
+        "$value": 0
+      },
+      "effect-spring-damping": {
+        "$type": "number",
+        "$value": 22
+      },
+      "effect-spring-mass": {
+        "$type": "number",
+        "$value": 1
+      },
+      "effect-spring-stiffness": {
+        "$type": "number",
+        "$value": 180
+      },
+      "effect-translucent-opacity": {
+        "$type": "number",
+        "$value": 0
+      }
+    }
+  },
+  "subtle": {
+    "effects": {
+      "effect-ambient-shadow-blur": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 18
+        }
+      },
+      "effect-ambient-shadow-opacity": {
+        "$type": "number",
+        "$value": 0.08
+      },
+      "effect-ambient-shadow-spread": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": -3
+        }
+      },
+      "effect-ambient-shadow-y": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 6
+        }
+      },
+      "effect-beam-duration": {
+        "$type": "duration",
+        "$value": {
+          "unit": "s",
+          "value": 6
+        }
+      },
+      "effect-beam-intensity": {
+        "$type": "number",
+        "$value": 0.55
+      },
+      "effect-beam-track-opacity": {
+        "$type": "number",
+        "$value": 0.1
+      },
+      "effect-beam-width": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 2
+        }
+      },
+      "effect-border-width": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 1
+        }
+      },
+      "effect-frosted-blur": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 12
+        }
+      },
+      "effect-frosted-opacity": {
+        "$type": "number",
+        "$value": 0.45
+      },
+      "effect-glass-blur": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 4
+        }
+      },
+      "effect-glass-border-opacity": {
+        "$type": "number",
+        "$value": 0.2
+      },
+      "effect-glass-opacity": {
+        "$type": "number",
+        "$value": 0.2
+      },
+      "effect-glow-blur": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 8
+        }
+      },
+      "effect-glow-opacity": {
+        "$type": "number",
+        "$value": 0.15
+      },
+      "effect-glow-spread": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 0
+        }
+      },
+      "effect-gradient-opacity": {
+        "$type": "number",
+        "$value": 0.55
+      },
+      "effect-mask-feather": {
+        "$type": "number",
+        "$value": 0.2
+      },
+      "effect-mask-position": {
+        "$type": "number",
+        "$value": 0.5
+      },
+      "effect-mask-size": {
+        "$type": "number",
+        "$value": 0.85
+      },
+      "effect-motion-delay": {
+        "$type": "duration",
+        "$value": {
+          "unit": "ms",
+          "value": 0
+        }
+      },
+      "effect-motion-scale": {
+        "$type": "number",
+        "$value": 1.01
+      },
+      "effect-motion-stagger": {
+        "$type": "duration",
+        "$value": {
+          "unit": "ms",
+          "value": 40
+        }
+      },
+      "effect-motion-translate": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 2
+        }
+      },
+      "effect-parallax-speed": {
+        "$type": "number",
+        "$value": 0.12
+      },
+      "effect-pattern-gap": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 32
+        }
+      },
+      "effect-pattern-opacity": {
+        "$type": "number",
+        "$value": 0.15
+      },
+      "effect-pattern-size": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 16
+        }
+      },
+      "effect-reveal-distance": {
+        "$type": "dimension",
+        "$value": {
+          "unit": "px",
+          "value": 12
+        }
+      },
+      "effect-shine-duration": {
+        "$type": "duration",
+        "$value": {
+          "unit": "s",
+          "value": 1.1
+        }
+      },
+      "effect-shine-opacity": {
+        "$type": "number",
+        "$value": 0.55
+      },
+      "effect-shine-strength": {
+        "$type": "number",
+        "$value": 0.36
+      },
+      "effect-spring-damping": {
+        "$type": "number",
+        "$value": 28
+      },
+      "effect-spring-mass": {
+        "$type": "number",
+        "$value": 1
+      },
+      "effect-spring-stiffness": {
+        "$type": "number",
+        "$value": 220
+      },
+      "effect-translucent-opacity": {
+        "$type": "number",
+        "$value": 0.25
+      }
+    }
+  }
+}

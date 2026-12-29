@@ -1,9 +1,12 @@
 :root {
   /* Static */
+  /* dtcg:begin color-primitives-1 */
   --clr-white: #ffffff;
   --clr-black: #000000;
+  /* dtcg:end color-primitives-1 */
 
   /* Sand */
+  /* dtcg:begin color-primitives-2 */
   --clr-sand-100: #0d0a00;
   --clr-sand-200: #1b1608;
   --clr-sand-300: #443f30;
@@ -15,8 +18,10 @@
   --clr-sand-1000: #f2eddf;
   --clr-sand-1100: #f8f3e5;
   --clr-sand-1200: #fdf9ee;
+  /* dtcg:end color-primitives-2 */
 
   /* Gray */
+  /* dtcg:begin color-primitives-3 */
   --clr-gray-100: #0a0a0a;
   --clr-gray-200: #151515;
   --clr-gray-300: #3f3f3f;
@@ -29,8 +34,10 @@
   --clr-gray-1000: #ededed;
   --clr-gray-1100: #f3f3f3;
   --clr-gray-1200: #f9f9f9;
+  /* dtcg:end color-primitives-3 */
 
   /* Slate */
+  /* dtcg:begin color-primitives-4 */
   --clr-slate-100: #040816;
   --clr-slate-200: #0f152b;
   --clr-slate-300: #393f55;
@@ -41,8 +48,10 @@
   --clr-slate-1000: #e9edfe;
   --clr-slate-1100: #f1f3fd;
   --clr-slate-1200: #f8f9fd;
+  /* dtcg:end color-primitives-4 */
 
   /* Red */
+  /* dtcg:begin color-primitives-5 */
   --clr-red-100: #130507;
   --clr-red-200: #2a0a10;
   --clr-red-300: #830711;
@@ -54,8 +63,10 @@
   --clr-red-1000: #fdeae6;
   --clr-red-1100: #fcf1ef;
   --clr-red-1200: #fdf9f8;
+  /* dtcg:end color-primitives-5 */
 
   /* Orange */
+  /* dtcg:begin color-primitives-6 */
   --clr-orange-100: #120605;
   --clr-orange-200: #270d0a;
   --clr-orange-300: #7c1a06;
@@ -66,8 +77,10 @@
   --clr-orange-1000: #fdeadd;
   --clr-orange-1100: #fcf2e9;
   --clr-orange-1200: #fcf9f5;
+  /* dtcg:end color-primitives-6 */
 
   /* Yellow */
+  /* dtcg:begin color-primitives-7 */
   --clr-yellow-100: #100704;
   --clr-yellow-200: #231009;
   --clr-yellow-300: #6b2d09;
@@ -78,8 +91,10 @@
   --clr-yellow-1000: #fceea7;
   --clr-yellow-1100: #fbf5cb;
   --clr-yellow-1200: #fbfaeb;
+  /* dtcg:end color-primitives-7 */
 
   /* Moss */
+  /* dtcg:begin color-primitives-8 */
   --clr-moss-100: #080b04;
   --clr-moss-200: #111707;
   --clr-moss-300: #2f460c;
@@ -90,8 +105,10 @@
   --clr-moss-1000: #c0fdbb;
   --clr-moss-1100: #dafdd7;
   --clr-moss-1200: #f0fdef;
+  /* dtcg:end color-primitives-8 */
 
   /* Green */
+  /* dtcg:begin color-primitives-9 */
   --clr-green-100: #040b07;
   --clr-green-200: #081810;
   --clr-green-300: #0d4929;
@@ -102,13 +119,17 @@
   --clr-green-1000: #c0fdbb;
   --clr-green-1100: #dafdd7;
   --clr-green-1200: #f0fdef;
+  /* dtcg:end color-primitives-9 */
 
   /* Emerald */
+  /* dtcg:begin color-primitives-10 */
   --clr-emerald-100: #040b0a;
   --clr-emerald-200: #081816;
   --clr-emerald-300: #0d483c;
   --clr-emerald-400: #0c6551;
+  /* dtcg:end color-primitives-10 */
   /* Approved muted text for Emerald Light; no ramp step matches it. */
+  /* dtcg:begin color-primitives-11 */
   --clr-emerald-450: #0b765c;
   --clr-emerald-600: #08a97c;
   --clr-emerald-700: #01cb90;
@@ -116,8 +137,10 @@
   --clr-emerald-1000: #b4fdda;
   --clr-emerald-1100: #d7fcea;
   --clr-emerald-1200: #eefdf5;
+  /* dtcg:end color-primitives-11 */
 
   /* Aqua */
+  /* dtcg:begin color-primitives-12 */
   --clr-aqua-100: #050b0d;
   --clr-aqua-200: #081719;
   --clr-aqua-300: #0c464b;
@@ -128,8 +151,10 @@
   --clr-aqua-1000: #b0fcee;
   --clr-aqua-1100: #d3fcf3;
   --clr-aqua-1200: #ecfdf9;
+  /* dtcg:end color-primitives-12 */
 
   /* Cyan */
+  /* dtcg:begin color-primitives-13 */
   --clr-cyan-100: #050911;
   --clr-cyan-200: #0a1525;
   --clr-cyan-300: #094074;
@@ -140,8 +165,10 @@
   --clr-cyan-1000: #b3fafc;
   --clr-cyan-1100: #d4fbfc;
   --clr-cyan-1200: #effcfd;
+  /* dtcg:end color-primitives-13 */
 
   /* Blue */
+  /* dtcg:begin color-primitives-14 */
   --clr-blue-100: #0a071b;
   --clr-blue-200: #0d0b44;
   --clr-blue-300: #0019cb;
@@ -152,8 +179,10 @@
   --clr-blue-1000: #e0effc;
   --clr-blue-1100: #ebf5fc;
   --clr-blue-1200: #f6fafd;
+  /* dtcg:end color-primitives-14 */
 
   /* Indigo */
+  /* dtcg:begin color-primitives-15 */
   --clr-indigo-100: #0e0718;
   --clr-indigo-200: #1c0b35;
   --clr-indigo-300: #3d01c5;
@@ -164,8 +193,10 @@
   --clr-indigo-1000: #ededfb;
   --clr-indigo-1100: #f3f2fc;
   --clr-indigo-1200: #f9f9fd;
+  /* dtcg:end color-primitives-15 */
 
   /* Violet */
+  /* dtcg:begin color-primitives-16 */
   --clr-violet-100: #0e0512;
   --clr-violet-200: #210b2b;
   --clr-violet-300: #60099b;
@@ -176,8 +207,10 @@
   --clr-violet-1000: #f0ebfc;
   --clr-violet-1100: #f5f3fc;
   --clr-violet-1200: #faf8fd;
+  /* dtcg:end color-primitives-16 */
 
   /* Magenta */
+  /* dtcg:begin color-primitives-17 */
   --clr-magenta-100: #100511;
   --clr-magenta-200: #250a26;
   --clr-magenta-300: #70077b;
@@ -188,8 +221,10 @@
   --clr-magenta-1000: #f5e9fc;
   --clr-magenta-1100: #f8f1fc;
   --clr-magenta-1200: #fbf8fd;
+  /* dtcg:end color-primitives-17 */
 
   /* Pink */
+  /* dtcg:begin color-primitives-18 */
   --clr-pink-100: #12050b;
   --clr-pink-200: #280a1a;
   --clr-pink-300: #7d074a;
@@ -200,8 +235,10 @@
   --clr-pink-1000: #fce7f9;
   --clr-pink-1100: #fcf0fa;
   --clr-pink-1200: #fdf8fc;
+  /* dtcg:end color-primitives-18 */
 
   /* Burgundy */
+  /* dtcg:begin color-primitives-19 */
   --clr-burgundy-1: #231318;
   --clr-burgundy-3: #2f141c;
   --clr-burgundy-4: #301c24;
@@ -230,7 +267,9 @@
   --clr-burgundy-28: #fff8fa;
   --clr-burgundy-29: #fffdfb;
   --clr-burgundy-30: #ffffff;
+  /* dtcg:end color-primitives-19 */
   /* Graphite */
+  /* dtcg:begin color-primitives-20 */
   --clr-graphite-1: #15181d;
   --clr-graphite-2: #291719;
   --clr-graphite-4: #20252c;
@@ -258,7 +297,9 @@
   --clr-graphite-27: #f2f5f9;
   --clr-graphite-28: #f9fbfd;
   --clr-graphite-29: #ffffff;
+  /* dtcg:end color-primitives-20 */
   /* Copper */
+  /* dtcg:begin color-primitives-21 */
   --clr-copper-1: #241712;
   --clr-copper-3: #301911;
   --clr-copper-4: #30211a;
@@ -287,7 +328,9 @@
   --clr-copper-28: #fff9f1;
   --clr-copper-29: #fffdf8;
   --clr-copper-30: #ffffff;
+  /* dtcg:end color-primitives-21 */
   /* Aurora */
+  /* dtcg:begin color-primitives-22 */
   --clr-aurora-1: #17192d;
   --clr-aurora-2: #2b1522;
   --clr-aurora-4: #171e46;
@@ -315,7 +358,9 @@
   --clr-aurora-27: #f6f7ff;
   --clr-aurora-28: #f9faff;
   --clr-aurora-29: #ffffff;
+  /* dtcg:end color-primitives-22 */
   /* Studio */
+  /* dtcg:begin color-primitives-23 */
   --clr-studio-1: #050911;
   --clr-studio-2: #0a1525;
   --clr-studio-3: #094074;
@@ -328,6 +373,7 @@
   --clr-studio-11: #d4fbfc;
   --clr-studio-12: #effcfd;
   --clr-studio-13: #ffffff;
+  /* dtcg:end color-primitives-23 */
 
   /* Primary roles shared by the full brand and its accent-only portfolio choice. */
   --palette-burgundy-primary: light-dark(var(--clr-burgundy-14), var(--clr-burgundy-16));

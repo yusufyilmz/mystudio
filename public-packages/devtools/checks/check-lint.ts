@@ -4,6 +4,7 @@ import { catalogOutputs } from "../generators/catalog/outputs.ts";
 import { baseOption, changedPaths, regularFiles } from "../repository/pr/affected.ts";
 import { runScript, runTool } from "../shared/cli/run.ts";
 import { repoRoot } from "../shared/repository/repository.ts";
+import { fileBatches } from "./lint/file-batches.ts";
 
 type LintOptions = {
   affected?: boolean;
@@ -56,8 +57,8 @@ function lintAffected({ base, write }: LintOptions, args: string[]) {
   );
   const flags = ["--files-ignore-unknown=true", "--no-errors-on-unmatched"];
   if (write) flags.push("--write", "--linter-enabled=false");
-  for (let i = 0; i < files.length; i += 100) {
-    const chunk = files.slice(i, i + 100).map((path) => `./${path}`);
+  for (const batch of fileBatches(files)) {
+    const chunk = batch.map((path) => `./${path}`);
     const status = runTool("biome", ["check", ...flags, ...args, ...chunk]);
     if (status) return status;
   }

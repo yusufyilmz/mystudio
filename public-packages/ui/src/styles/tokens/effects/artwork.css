@@ -3,39 +3,39 @@
  * multipliers at the painted element so a nested theme never captures its parent's colors.
  */
 :root {
-  --artwork-pattern-size: 20px;
-  --artwork-pattern-opacity: 9%;
-  --card-pattern-opacity: 35%;
-  --artwork-ink-opacity: 12%;
+  /* dtcg:begin artwork-defaults */
   --artwork-duration: 3s;
-  --surface-loop-duration: 2s;
   --artwork-float-distance: -12px;
+  --artwork-ink-opacity: 12%;
+  --artwork-pattern-opacity: 9%;
+  --artwork-pattern-size: 20px;
   --artwork-pulse-opacity: 0.55;
   --artwork-tint: 18%;
   --artwork-tint-soft: 10%;
-
-  --surface-glow-opacity: 20%;
-  --surface-tilt: 3deg;
-  --surface-perspective: 900px;
-  --spotlight-radius: 220px;
-  --spotlight-opacity: 15%;
-  --spotlight-falloff: 75%;
-
-  --orbit-light-opacity: 14%;
-  --orbit-ring-duration: 38s;
-  --orbit-inner-duration: 50s;
-  --orbit-outer-duration: 65s;
-  --orbit-ring-opacity: 24%;
-  --orbit-inner-opacity: 28%;
-  --orbit-outer-opacity: 13%;
-  --orbit-glow-blur: 70px;
-  --orbit-inset-blur: 50px;
-
-  --marquee-duration: 18s;
-  --marquee-fade-size: 8%;
+  --card-pattern-opacity: 35%;
+  --marquee-control-border: 25%;
   --marquee-control-fill: 12%;
   --marquee-control-hover: 24%;
-  --marquee-control-border: 25%;
+  --marquee-duration: 18s;
+  --marquee-fade-size: 8%;
+  --orbit-glow-blur: 70px;
+  --orbit-inner-duration: 50s;
+  --orbit-inner-opacity: 28%;
+  --orbit-inset-blur: 50px;
+  --orbit-light-opacity: 14%;
+  --orbit-outer-duration: 65s;
+  --orbit-outer-opacity: 13%;
+  --orbit-ring-duration: 38s;
+  --orbit-ring-opacity: 24%;
+  --spotlight-falloff: 75%;
+  --spotlight-opacity: 15%;
+  --spotlight-radius: 220px;
+  --surface-glow-opacity: 20%;
+  --surface-loop-duration: 2s;
+  --surface-perspective: 900px;
+  /* dtcg:end artwork-defaults */
+
+  --surface-tilt: 3deg;
 }
 
 /* Explicit settings override the artwork defaults. The provider also supplies inline

@@ -17,17 +17,17 @@ const taskId = option("--id");
 const evidence = option("--evidence").trim();
 if (!fileArg || !/^P\d+\.\d+$/.test(taskId) || !evidence) {
   fail(
-    'Usage: mark-task.mjs .agents/plans/<plan>.md --id P1.1 --evidence "actual passing check or artifact"',
+    'Usage: mark-task.mjs docs/plans/<plan>.md --id P1.1 --evidence "actual passing check or artifact"',
   );
 }
 if (evidence.length > 500 || /[\r\n|]/.test(evidence)) {
   fail("Evidence must be a single line of at most 500 characters without table separators.");
 }
 
-const root = fs.realpathSync(path.resolve(".agents/plans"));
+const root = fs.realpathSync(path.resolve("docs/plans"));
 const file = fs.realpathSync(path.resolve(fileArg));
 if (!file.startsWith(root + path.sep) || !file.endsWith(".md")) {
-  fail("Only Markdown plans inside .agents/plans may be modified.");
+  fail("Only Markdown plans inside docs/plans may be modified.");
 }
 
 const original = fs.readFileSync(file, "utf8");

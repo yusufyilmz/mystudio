@@ -3,76 +3,105 @@ import type { parse } from "@babel/parser";
 import { hookName } from "./check.ts";
 
 type Program = ReturnType<typeof parse>["program"];
-type VariableDeclarator = Extract<
-  Program["body"][number],
-  { type: "VariableDeclaration" }
->["declarations"][number];
 export type ModuleKind = "component" | "hook" | "module";
 
-function declaresComponent(value: unknown): boolean {
-  if (!value || typeof value !== "object") return false;
-  if (Array.isArray(value)) return value.some(declaresComponent);
-  const node = value as Record<string, unknown>;
-  const id = node.id as { name?: string } | undefined;
-  if (id?.name && /^[A-Z]/.test(id.name)) {
-    const init = node.init as
-      | { type?: string; callee?: { name?: string; property?: { name?: string } } }
-      | undefined;
-    const callee = init?.callee?.name ?? init?.callee?.property?.name;
-    if (
-      node.type === "FunctionDeclaration" ||
-      (node.type === "VariableDeclarator" &&
-        (init?.type === "ArrowFunctionExpression" ||
-          init?.type === "FunctionExpression" ||
-          ["memo", "forwardRef", "createLucideIcon"].includes(callee ?? "")))
-    )
-      return true;
-  }
-  return Object.entries(node).some(([key, child]) => key !== "loc" && declaresComponent(child));
+type Value = {
+  type: string;
+  id?: unknown;
+  init?: unknown;
+  name?: unknown;
+  callee?: unknown;
+  object?: unknown;
+  property?: unknown;
+  computed?: unknown;
+};
+
+function asValue(node: unknown): Value | undefined {
+  if (!node || typeof node !== "object" || !("type" in node)) return undefined;
+  return node as Value;
 }
 
-/** True for each exported runtime value that is a hook function. Type exports are ignored. */
-function exportedHooks(program: Program): boolean[] {
-  const local = new Set<string>();
-  // A hook built by a factory, such as Zustand's create(), belongs to its store module.
-  const isHook = (item: VariableDeclarator) =>
-    item.id.type === "Identifier" &&
-    hookName.test(item.id.name) &&
-    (item.init?.type === "ArrowFunctionExpression" || item.init?.type === "FunctionExpression");
+function nameOf(node: unknown): string {
+  const name = asValue(node)?.name;
+  return typeof name === "string" ? name : "";
+}
+
+function functionValue(node: Value | undefined) {
+  return (
+    node?.type === "FunctionDeclaration" ||
+    node?.type === "ArrowFunctionExpression" ||
+    node?.type === "FunctionExpression"
+  );
+}
+
+function componentValue(name: string, value: Value | undefined, defaultExport = false) {
+  if (name && !/^[A-Z]/.test(name)) return false;
+  if (name && functionValue(value)) return true;
+  if (value?.type !== "CallExpression") return false;
+  const callee = asValue(value.callee);
+  const wrapper =
+    callee?.type === "MemberExpression" && !callee.computed
+      ? nameOf(callee.property)
+      : nameOf(callee);
+  return (
+    Boolean(name || defaultExport) && ["memo", "forwardRef", "createLucideIcon"].includes(wrapper)
+  );
+}
+
+function exportedValues(program: Program) {
+  const locals = new Map<string, Value | undefined>();
+  const exported: { name: string; value?: Value; isDefault?: boolean }[] = [];
+
+  function declarations(raw: unknown) {
+    const node = asValue(raw);
+    if (!node || node.type.startsWith("TS")) return [];
+    if (node.type !== "VariableDeclaration") return [{ name: nameOf(node.id), value: node }];
+    const declaration = raw as Extract<Program["body"][number], { type: "VariableDeclaration" }>;
+    return declaration.declarations.map(({ id, init }) => ({
+      name: nameOf(id),
+      value: asValue(init),
+    }));
+  }
+
   for (const statement of program.body) {
-    if (statement.type === "FunctionDeclaration" && statement.id) local.add(statement.id.name);
-    if (statement.type === "VariableDeclaration")
-      for (const item of statement.declarations)
-        if (item.id.type === "Identifier" && isHook(item)) local.add(item.id.name);
+    const raw = statement.type === "ExportNamedDeclaration" ? statement.declaration : statement;
+    for (const { name, value } of declarations(raw)) if (name) locals.set(name, value);
   }
-  const isLocalHook = (name: string) => hookName.test(name) && local.has(name);
-  return program.body.flatMap((statement) => {
-    if (statement.type === "ExportAllDeclaration")
-      return statement.exportKind === "type" ? [] : [false];
-    if (statement.type === "ExportDefaultDeclaration") {
-      const value = statement.declaration;
-      if (value.type === "Identifier") return [isLocalHook(value.name)];
-      return [value.type === "FunctionDeclaration" && hookName.test(value.id?.name ?? "")];
+  for (const statement of program.body) {
+    if (statement.type === "ExportAllDeclaration" && statement.exportKind !== "type") {
+      exported.push({ name: "" });
+    } else if (statement.type === "ExportDefaultDeclaration") {
+      const node = asValue(statement.declaration);
+      if (node?.type.startsWith("TS")) continue;
+      const name = node?.type === "Identifier" ? nameOf(node) : nameOf(node?.id);
+      exported.push({
+        isDefault: true,
+        name,
+        value: node?.type === "Identifier" ? locals.get(name) : node,
+      });
+    } else if (statement.type === "ExportNamedDeclaration" && statement.exportKind !== "type") {
+      exported.push(...declarations(statement.declaration));
+      for (const specifier of statement.specifiers) {
+        if (specifier.type === "ExportSpecifier" && specifier.exportKind === "type") continue;
+        const local = specifier.type === "ExportSpecifier" ? nameOf(specifier.local) : "";
+        const name = specifier.type === "ExportSpecifier" ? nameOf(specifier.exported) : "";
+        exported.push({ name, value: statement.source ? undefined : locals.get(local) });
+      }
     }
-    if (statement.type !== "ExportNamedDeclaration" || statement.exportKind === "type") return [];
-    const { declaration } = statement;
-    if (declaration?.type === "VariableDeclaration") return declaration.declarations.map(isHook);
-    if (declaration)
-      return [
-        declaration.type === "FunctionDeclaration" && hookName.test(declaration.id?.name ?? ""),
-      ];
-    return statement.specifiers.flatMap((item) => {
-      if (item.type !== "ExportSpecifier") return [false];
-      return item.exportKind === "type"
-        ? []
-        : [!statement.source && item.local.type === "Identifier" && isLocalHook(item.local.name)];
-    });
-  });
+  }
+  return exported;
 }
 
-/** A hook file exports only hooks. A store or context that also exports a hook is a module. */
+/** Classify public runtime values. Private helpers and type-only exports do not determine the name. */
 export function moduleKind(program: Program, file: string): ModuleKind {
-  if (/\.[jt]sx$/.test(file) && declaresComponent(program)) return "component";
-  const exported = exportedHooks(program);
-  return exported.length > 0 && exported.every(Boolean) ? "hook" : "module";
+  const exported = exportedValues(program);
+  if (
+    /\.[jt]sx$/.test(file) &&
+    exported.some(({ name, value, isDefault }) => componentValue(name, value, isDefault))
+  )
+    return "component";
+  return exported.length > 0 &&
+    exported.every(({ name, value }) => hookName.test(name) && functionValue(value))
+    ? "hook"
+    : "module";
 }

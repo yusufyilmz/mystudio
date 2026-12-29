@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { affectedLinkSources, headingAnchors, validateLocalLinks } from "./markdown-links.ts";
+import { affectedLinkSources, validateLocalLinks } from "./markdown-links.ts";
 
 let root: string;
 beforeEach(() => {
@@ -66,10 +66,5 @@ describe("offline local links", () => {
     } finally {
       fs.rmSync(outside, { force: true, recursive: true });
     }
-  });
-  it("includes explicit HTML and Setext heading anchors", () => {
-    const ids = headingAnchors('Heading\n=======\n<a id="explicit"></a>\n');
-    expect(ids.has("heading")).toBe(true);
-    expect(ids.has("explicit")).toBe(true);
   });
 });

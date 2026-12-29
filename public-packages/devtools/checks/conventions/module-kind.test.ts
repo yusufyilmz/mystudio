@@ -38,6 +38,20 @@ describe("moduleKind", () => {
       "component",
     );
   });
+  it("classifies only exported component values", () => {
+    expect(
+      kind("function Private() { return null; } export function makeData() {}", "my-data.tsx"),
+    ).toBe("module");
+    expect(kind("const view = () => null; export { view as Button };", "Button.tsx")).toBe(
+      "component",
+    );
+    expect(
+      kind(
+        "const Provider = React.forwardRef(() => null); export default Provider;",
+        "Provider.tsx",
+      ),
+    ).toBe("component");
+  });
   it("detects components, including providers declared beside a context", () => {
     expect(kind("export const Button = memo(() => null);", "Button.tsx")).toBe("component");
     expect(

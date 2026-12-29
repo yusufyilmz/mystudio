@@ -25,6 +25,12 @@ npx devtools check lint --format --format=json
 
 Native `--json` keeps its original formatting and schema on its own. It can be combined with `--format json`. An explicit AI or text format conflicts with it. Display flags can appear anywhere before the literal `--`. Bare `check lint --format` still selects Biome formatting. Use `--format -- json` to pass a path named `json` to Biome. Help and version stay readable as text. JSON and AI modes run dashboards in the terminal and reject web-only options.
 
+## Conventions policies
+
+Run `npx devtools check conventions --list-rules` to see the built-in rules. Set project and package levels under `conventions.rules` and `conventions.packages` in `repo-cli.json`. Put rule-specific path exclusions under either scope's `ignore` map. Project patterns start at the repository root and package patterns start at the owning workspace.
+
+Use `--explain <rule> --path <file>` to see the winning setting and matched ignores. Preview changes with `--fix --dry-run --report --json`. A filename fix can also move matching companions and repair imports. The preview identifies blocked groups and all dependent paths.
+
 ## Local AI dashboard
 
 Run a command from the folder you want to inspect. Each command opens the corresponding view in your browser. Use the sidebar to switch views. Use Ctrl+C in the terminal to stop the server. Keep the printed URL private because it contains the local access token.
@@ -68,9 +74,9 @@ pnpm exec devtools skills find react --owner vercel
 pnpm exec devtools skills install --source owner/repo --skill exact-skill --dry-run
 ```
 
-Use an exact name or current inventory ID, and select a scope where names repeat. Permanent removal requires confirmation or `--yes`. The [inventory and plan schemas](../README.md#inventory-batch-actions-and-cleanup-plans) explain JSON fields, supported actions and recovery after a failed preflight.
+Use an exact name or current inventory ID, and select a scope where names repeat. Permanent removal requires confirmation or `--yes`. The [inventory and plan schemas](https://github.com/yusufyilmz/mystudio/blob/main/public-packages/devtools/README.md#inventory-batch-actions-and-cleanup-plans) explain JSON fields, supported actions and recovery after a failed preflight.
 
-The dashboard uses green Project, violet User, slate System and amber Folder cards. Enabled/disabled state is shown separately. Filter by source and review each card's verified agent badges before selecting actions. **Find & Install** searches the official registry and previews the selected source, exact skill names, scope and agents. Browse [skills.sh](https://skills.sh/) if registry search is unavailable. See [external installation](../README.md#find-and-install-external-skills) for supported source formats and recovery after a partial result.
+The dashboard uses green Project, violet User, slate System and amber Folder cards. Enabled/disabled state is shown separately. Filter by source and review each card's verified agent badges before selecting actions. **Find & Install** searches the official registry and previews the selected source, exact skill names, scope and agents. Browse [skills.sh](https://skills.sh/) if registry search is unavailable. See [external installation](https://github.com/yusufyilmz/mystudio/blob/main/public-packages/devtools/README.md#find-and-install-external-skills) for supported source formats and recovery after a partial result.
 
 ## Manage shared skills
 

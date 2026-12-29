@@ -67,7 +67,7 @@
 - [Private CV versions — task 25](#cv-versions)
 - [App deployment routing and free Actions — manual testing](#deployments)
 - [Design system consistency and section heading sizes](#design-system-consistency)
-- [Design token generation and validation](#design-values)
+- [Design token generation, validation and source audit](#design-values)
 - [Design skills](#design-skills)
 - [Figma release comparison](#figma-release-comparison)
 - [Browser recovery, failed save and conflicts — task 08](#draft-recovery)
@@ -151,6 +151,7 @@
 - [Shared environment validation](#shared-environment)
 - [Shared public footer and saved portfolio links](#shared-footer)
 - [Devtools CLI output formats](#devtools-cli-output)
+- [Devtools convention checks](#devtools-convention-checks)
 - [CLI safety, Changesets verification, npm releases and workspace cleanup](#shared-tooling)
 - [Shared UI review inventory](#shared-ui-inventory)
 - [Shared UI theme scope and keyboard checks](#shared-ui-theme-scope-and-keyboard-checks)
@@ -230,6 +231,7 @@ Deployment tooling covers app routing, non-blocking Code Quality, and free Actio
 | Studio navigation | Local navigation, loading screens, login and private card URLs | [Open guide](#studio-navigation) |
 | Authentication, billing and assistant limits | Local fixtures and optional sandbox providers | [Open guide](#request-limits) |
 | Public policies and Google consent branding | Public English/Turkish policies and login/footer links; Google Cloud configuration pending | [Open guide](#auth-policies) |
+| Shared UI token workflow | Offline CSS inventory, export, parity and drift checks | [Open guide](#design-values) |
 | Design system typography and Figma reconciliation | Heading sizes checked in Chromium, historical Figma evidence | [Open guide](#design-system-consistency) |
 | LinkedIn job-alert imports | Local follow-up; live email relay verification pending | [Open guide](#linkedin-job-alerts) |
 | Toolbar variants | Icon actions, optional tabs, editor pages and preview choices in Storybook | [Open guide](#ui-layout) |
@@ -341,7 +343,7 @@ Deployment tooling covers app routing, non-blocking Code Quality, and free Actio
 
 Password protection is not yet deployed; its separate migration remains pending in [PR #87](https://github.com/yusufyilmz/mystudio/pull/87). Unlisted content is accessible by link. Publication migrations and the native minute-level scheduler are now verified live, including successful cron runs; this does not prove a deployed user-created scheduled publication or password flow.
 
-Other roadmap work without an implemented feature is not covered by a pretend test flow. Add a feature section and contents entry as each feature is implemented. See the [publication rules](../dev-studio/publication.md) for current behavior.
+Other roadmap work without an implemented feature is not covered by a pretend test flow. Add a feature section and contents entry as each feature is implemented. See the [publication rules](../dev-studio/editor/publication.md) for current behavior.
 
 ### Adding or changing a feature
 
@@ -349,7 +351,7 @@ Create or update its feature section and contents entry in this document in the 
 
 ### Fitness login compatibility
 
-The standalone Fitness checklists below preserve earlier acceptance criteria. The current workspace serves [MyDevPortfolio](../../apps/devportfolio/README.md) on port 3002. For current work, open [Studio Fitness](http://localhost:3001/studio/fitness) and follow [Studio fitness reminders](../dev-studio/fitness-reminders.md).
+The standalone Fitness checklists below preserve earlier acceptance criteria. The current workspace serves [MyDevPortfolio](../../apps/devportfolio/README.md) on port 3002. For current work, open [Studio Fitness](http://localhost:3001/studio/fitness) and follow [Studio fitness reminders](../dev-studio/integrations/fitness-reminders.md).
 
 [Fitness login and saved workspace compatibility](#fitness-login): stored exercise/workout compatibility implemented; Google provider configuration and deployed acceptance remain pending.
 
@@ -380,6 +382,17 @@ Run from the [MyStudio repository](https://github.com/yusufyilmz/mystudio) with 
 | 3 | Run `pnpm exec devtools lookup Button --pretty --no-color` and `pnpm exec devtools skills list --format=json --no-pretty` in a terminal and pipe. Compare with plain lookup and `skills list --json`. | Equivalent reports and lookup accounting. Lookup is indented and the inventory compact. Neither uses ANSI. | Passed in a pseudo-terminal and a pipe. Both parsed reports matched the legacy data, including lookup accounting. |
 | 4 | Run `pnpm exec devtools check lint --format --format=json` with a pnpm stub. Run `devtools check unit --format=json -- --format other` with a failing stub. | Lint invokes `exec biome format .` once. The second command forwards the literal flags, writes one JSON document, leaves the diagnostic on stderr and exits 17. | Passed with local stubs in a pseudo-terminal and a pipe. Verified argument order, stderr and status 17. |
 | 5 | Run `devtools agents --format=json` and `devtools agents --format=json --web` with a disposable home. | Terminal inventory without starting a server. Explicit web mode fails with a message on stderr. | Covered by the CLI fixture with a server-start guard. |
+
+## Devtools convention checks
+
+Use a disposable project with the [example rules and ignores](../../public-packages/devtools/README.md#rule-levels-and-ignores). This checklist uses terminal commands and has no browser route.
+
+| Terminal action | Expected result | Actual result |
+| --- | --- | --- |
+| Run `devtools check conventions --list-rules` and `devtools check conventions --explain hook-naming`. | The list has 14 rules. Hook naming shows its level, source, fix policy and example. | Passed on both CLI entries. The rule catalog and hook explanation matched. |
+| With project and package ignores, run `devtools check conventions --explain file-naming --path public-packages/ui/src/legacy/Old_Name.ts --json`. | Inspection shows the workspace, effective level and each matching pattern with its base. An unrelated rule can still report on the file. | Passed on both entries with workspace overrides and two matching ignore patterns. The regression fixture also reported the unrelated import rule. |
+| Run `devtools check conventions --fix --dry-run --report --json` on a fixture with a dotted module name, a matching companion and an importer. Apply with `--fix --report --json` in the same fixture. | Preview writes nothing. The applied moves and edits match the preview. A repeated fix makes no changes. | Passed in a disposable fixture. Preview and apply agreed on three moves and three edited files, and the second fix was empty. |
+| Ignore an importer for the initiating rename rule and repeat preview and apply. | Both report the blocked group and identify the conflicting rule pattern. The original filenames and imports remain. | Passed in a disposable fixture. Both reports named the project ignore and left the importer and its target unchanged. |
 
 ## Devtools skills manager
 
@@ -839,7 +852,7 @@ A local browser smoke check of the built apps also passed: the fictional Studio 
 
 **Assistant token budgeting**
 
-**Scope/status:** Implemented for the existing Studio Editor, Portfolio Chat, and CV Import provider requests. The additional assistant prompts are ready to copy from the [rollout](../dev-studio/assistant-rollout.md).
+**Scope/status:** Implemented for the existing Studio Editor, Portfolio Chat, and CV Import provider requests. Use [provider configuration](../dev-studio/ai/assistant-configuration.md) for runtime settings and [manual prompt trials](https://app.notion.com/p/44531f7bdb5681ae968fe3d8ede38157) for evaluation.
 
 **Prerequisites:** Use a matching preview with a fictional published portfolio, a disposable owner account, and either a stub provider or explicitly configured preview credentials. Use a fictional CV. A live test can consume the configured provider and app allowance. Substitute the preview hostname and disposable username in the links.
 
@@ -862,7 +875,7 @@ See the [provider tests](../../packages/assistant/src/generation/provider.test.t
 
 **Scope/status:** Public Privacy Policy and Terms of Service pages, English/Turkish copy, homepage footer links and the login notice. Google Cloud branding remains an external configuration step. PageForge site/page creation and optional Google profile import are unchanged.
 
-**Prerequisites:** Use a matching local/preview build and the [shared result rules](#before-you-start). Public policy reading requires no account. Provider checks require a disposable Google account, a configured Supabase Google provider and access to the matching Google Cloud OAuth project. Follow [Google sign-in setup](../dev-studio/google-login.md#consent-screen-branding-and-policy-links). Do not revoke a real user's access or expose credentials.
+**Prerequisites:** Use a matching local/preview build and the [shared result rules](#before-you-start). Public policy reading requires no account. Provider checks require a disposable Google account, a configured Supabase Google provider and access to the matching Google Cloud OAuth project. Follow [Google sign-in setup](../dev-studio/accounts/google-login.md#consent-screen-branding-and-policy-links). Do not revoke a real user's access or expose credentials.
 
 **Manual result:** Not run. Record environment, revision, tester, date and safe screenshots when executed. Local fixtures do not verify hosted Google branding or legal approval.
 
@@ -1000,7 +1013,7 @@ Use the [shared setup, example URLs and result rules](#before-you-start).
 ### Related evidence and detail
 
 - [e2e/studio/billing/billing.spec.ts](../../apps/devstudio/uitests/e2e/studio/billing/billing.spec.ts)
-- [docs/features/stripe-billing.md](../dev-studio/stripe-billing.md)
+- [docs/features/stripe-billing.md](../dev-studio/billing/stripe-billing.md)
 
 Return to the [manual testing index](#index).
 
@@ -1178,8 +1191,15 @@ Use a disposable copy for invalid inputs. These are local CLI checks. No account
 | 2 | [Repository](https://github.com/yusufyilmz/mystudio) | `/yusufyilmz/mystudio` | Change a timing value in a managed block. Run the check, then regenerate. | Check exits 1 without writing. Regeneration restores the CSS value. | Covered by CLI drift fixtures. |
 | 3 | [Repository](https://github.com/yusufyilmz/mystudio) | `/yusufyilmz/mystudio` | Try a missing reference, low contrast, duplicate heading and invalid anchor separately. | Each invalid input exits 2 and leaves the file untouched. | Passed in CLI fixtures. |
 | 4 | [Repository](https://github.com/yusufyilmz/mystudio) | `/yusufyilmz/mystudio` | Run `pnpm generate:design-md --dry-run` with `design.maxTokens` set to 10. | Budget warning goes to stderr, the complete preview to stdout. | Passed in CLI fixtures. |
+| 5 | [Repository](https://github.com/yusufyilmaz/mystudio) | `/yusufyilmaz/mystudio` | Run `pnpm exec devtools tokens audit --config public-packages/ui/tokens/manifest.json --format json`. | One JSON report, zero unclassified properties and no source changes. | Passed locally. 733 properties, zero unclassified, inputs unchanged. |
+| 6 | Disposable copy of the token files and manifest | Scratch directory | Add a CSS property with no mapping and rerun the audit with that manifest. | Exit 1, the property in JSON, and its source location on stderr. | Passed in a disposable copy. The altered stylesheet stayed unchanged after the check. |
+| 7 | Repository root | `/yusufyilmaz/mystudio` | Run the [Studio export and comparison](../../public-packages/ui/tokens/README.md#export-and-compare-studio) and [semantic color comparison](../../public-packages/ui/tokens/README.md#compare-semantic-colors), then `pnpm check:tokens`. | 24 Studio contexts and 88 theme, mode and brand combinations. No alias, value or managed output drift. | Passed locally. All 9,720 Studio and 2,112 semantic color comparisons matched. |
+| 8 | Disposable copy | Scratch directory | Change authored motion base duration from 200ms to 250ms. Run the managed check, generate, and preview the design guide. | The check exits 1 without writing. Generation updates CSS and TypeScript. The guide keeps hand-written text. | Covered by generator and guide fixtures. |
+| 9 | Chromium [comparison harness](../../public-packages/ui/tokens/verification/browser-parity.mjs) | Local fixture | Compare the captured baseline and current compiled foundation with `--themes` pointing to the exported theme resolver. Check theme and mode, density, intensity, nested reset, Blue overrides and removal, portals, Marquee duration and motion permissions. | The 20px test root, computed values and screenshots match. The deliberate spacing, warning color and inherited hero mutations are reported. | Chromium rerun **Not run**. Sandbox blocked startup. Offline swatches and both color and reset mutations passed. See [earlier browser evidence](../../docs/plans/2026-12-29-ui-dtcg.md#verification). |
 
-See [usage](../../public-packages/devtools/README.md#designmd-values) and the [manual testing index](#index).
+For an independent import, use Dispersa 1.5.0 in a scratch consumer with the [import harness](../../public-packages/ui/tokens/verification/independent-import.mjs). Pass the exported resolver and a standalone default-context document made from each resolved token's authored value and type. Expect the resolver to retain all 24 contexts and the standalone document to retain rem, px, ms and named aliases. The browser and import checks have separate evidence in the plan.
+
+See the [design guide generator](../../public-packages/devtools/README.md#designmd-values), the [UI audit guide](../../public-packages/ui/tokens/README.md) and the [manual testing index](#index).
 
 ---
 
@@ -1411,7 +1431,7 @@ Use the [shared setup, example URLs and result rules](#before-you-start).
 ### Related evidence and detail
 
 - [e2e/edit/cv-versions.spec.ts](../../apps/devstudio/uitests/e2e/edit/cv-versions.spec.ts)
-- [Private CV version rules](../dev-studio/private-cv-versions.md)
+- [Private CV version rules](../dev-studio/editor/private-cv-versions.md)
 
 Return to the [manual testing index](#index).
 
@@ -1735,7 +1755,7 @@ Return to the [manual testing index](#index).
 | 10 | [Fitness Assistant](https://myfitnessstudio.vercel.app/?view=Assistant) | `/?view=Assistant` | Open the Assistant directly. Check the centered prompt and starter actions. Send a fictional request with Enter, then choose **New chat**. | The reply appears in the page conversation. New chat restores the starter screen without changing saved data. | Desktop and mobile fixtures. |
 | 11 | [Fitness Tasks](https://myfitnessstudio.vercel.app/?view=Tasks) | `/?view=Tasks` | Click **Fitness assistant** in the header, then use the browser’s Back action. | The assistant opens at its own URL. Back returns to Tasks. | Desktop and mobile fixtures. |
 
-[Rollout and configuration](../dev-studio/assistant-rollout.md)
+[Provider configuration](../dev-studio/ai/assistant-configuration.md) · [Rollout history](https://app.notion.com/p/44531f7bdb5681ae968fe3d8ede38157)
 
 ---
 
@@ -2020,7 +2040,7 @@ Use the [shared setup, example URLs and result rules](#before-you-start).
 ### Related evidence and detail
 
 - [e2e/edit/cv-versions.spec.ts](../../apps/devstudio/uitests/e2e/edit/cv-versions.spec.ts)
-- [Private CV version rules](../dev-studio/private-cv-versions.md)
+- [Private CV version rules](../dev-studio/editor/private-cv-versions.md)
 
 Return to the [manual testing index](#index).
 
@@ -2256,7 +2276,7 @@ Not editable by clicking yet: tab titles, FAQ questions, header and body button 
 
 **Current builders.** Run `pnpm storybook` and open [PageForge → Start here](http://127.0.0.1:6006/?path=/story/pageforge-start-here--start-here) at `/?path=/story/pageforge-start-here--start-here`. Choose Site Builder, click Home, open Outline and edit Opening hours. Done returns to Home. Check that the Section Builder shortcut opens a Services example with editable cards. Storybook uses sample data. Save and publish in Studio only. The Home → Opening hours → Done → Site Builder → Menu flow passed locally in Chromium.
 
-**Earlier Storybook trials · 14 December 2026.** Start `pnpm storybook` on port 6006. Use the fictional Mira Sato site in Chromium. No account is needed. Page Builder and Blank Builder each save a separate draft in localStorage. Uploaded images stay in IndexedDB. Reopen the same Storybook address in the same browser profile. Use a fresh profile for the starting fixtures. Apply field edits before refreshing. Undo history starts over on refresh. No content is sent to Studio. See the [Page Builder plan](../../.agents/plans/2026-12-13-pageforge-page-builder.md) and [PFG-107](https://app.notion.com/p/43031f7bdb5681838063c04e7c39f811).
+**Earlier Storybook trials · 14 December 2026.** Start `pnpm storybook` on port 6006. Use the fictional Mira Sato site in Chromium. No account is needed. Page Builder and Blank Builder each save a separate draft in localStorage. Uploaded images stay in IndexedDB. Reopen the same Storybook address in the same browser profile. Use a fresh profile for the starting fixtures. Apply field edits before refreshing. Undo history starts over on refresh. No content is sent to Studio. See the [Page Builder plan](../../docs/plans/2026-12-13-pageforge-page-builder.md) and [PFG-107](https://app.notion.com/p/43031f7bdb5681838063c04e7c39f811).
 
 | Step | Clickable URL | Route path | Action | Expected result | Actual result / evidence |
 | --- | --- | --- | --- | --- | --- |
@@ -2380,7 +2400,7 @@ Run `pnpm storybook` for the fictional, in-memory examples. For the Studio cases
 | 40 | [Owner chat](http://localhost:3100/studio/chat) and [visitor test](../../apps/devstudio/uitests/e2e/portfolio/chat.spec.ts) | `/studio/chat` and `/[username]/chat` | In the chat fixtures interrupt a visitor response, retry and reload. As the assigned owner review a proposal and save. Check the exhausted allowance. | The visitor gets a single exchange with no owner instructions. Private changes require confirmation. A failed paid attempt refreshes availability before retry. | Desktop and phone fixtures and focused tests passed. Paid model requests **Not run**. |
 | 41 | [Quick edits](http://localhost:3100/studio/calendar) and [rename](http://localhost:6006/?path=/story/app-calendar-day-tasks--rename) | `/studio/calendar` | With a confirmed fixture owner select a day. Open Quick edits, add, rename and complete a task. Refresh and check the agenda. | Only the owner's Studio tasks on this date can change. Edits preserve notes and time. A newer revision closes a stale rename. | Desktop and phone fixtures and revision tests passed. |
 | 42 | [Fitness agenda](http://localhost:3001/studio/fitness) and [reminders](http://localhost:6006/?path=/story/app-fitness-fitness-workspace--reminder) | `/studio/fitness` | With a confirmed test owner and the task migrations, add a workout and log each set. Add a meal, tick an item, mark eaten, undo. Open Reminders, enable fitness reminders, set a water break and save. Try saving another tab's older copy. | A saved schedule survives reload. Conflicting writes preserve the draft. The bell lists due reminders and read state lasts for this visit. | [Three browser fixtures](../../apps/devstudio/uitests/e2e/studio/fitness.spec.ts), stories and server tests passed. The browser uses simulated responses. Hosted owner writes **Not run**. |
-| 43 | [Notification consent](http://localhost:6006/?path=/story/app-fitness-fitness-push--consent) | `/studio/fitness` | In the story enable the device, send a simulated test, then disable it. Review [push setup](../dev-studio/fitness-reminders.md) before a device test. | Only an explicit click starts enrollment. A different owner cannot send to or disable the device. Disable before signing out on a shared device. | Consent and failure stories passed. Real delivery and scheduler **Not run**. |
+| 43 | [Notification consent](http://localhost:6006/?path=/story/app-fitness-fitness-push--consent) | `/studio/fitness` | In the story enable the device, send a simulated test, then disable it. Review [push setup](../dev-studio/integrations/fitness-reminders.md) before a device test. | Only an explicit click starts enrollment. A different owner cannot send to or disable the device. Disable before signing out on a shared device. | Consent and failure stories passed. Real delivery and scheduler **Not run**. |
 | 44 | [Saved page rename](http://localhost:3100/studio/sites) | `/studio/sites/[siteId]` → `/studio/sites/[siteId]/pages/[pageId]` | After step 10, choose Page options for Journal → Rename. Set the name to Field notes and slug to `field-notes`. Save, open Field notes and edit the last section. Check the original visitor link. | The name changes in both builders. The editor URL, section IDs, heading, footer and Home draft are unchanged. Only the original Journal URL is public until the next release. | Reproduced the old name in both browsers. Desktop and phone passed after the fix. |
 | 45 | [Cancel an edit](http://localhost:6006/?path=/story/studio-pageforge-page-builder--cancel-section) | `/?path=/story/studio-pageforge-page-builder--cancel-section` | Start a new FAQ, add a question and try to reload. Stay on the page, then Cancel. Repeat with an existing section and choose Done and Save design. | The editor requests a browser warning while edits are unsaved. Cancel or successful save clears it. | The cancelable unload event passed in Chromium and component tests. Native browser dialog appearance was **Not run**. |
 | 46 | [Timeline copies](http://localhost:6006/?path=/story/pageforge-preview-semantic-cards--first-visible-milestone) | `/?path=/story/pageforge-preview-semantic-cards--first-visible-milestone` | View the copied current milestone at desktop width, then switch to a phone width. | Discovery is current on desktop. On phone it hides and Prototype becomes current. The item order stays unchanged. | The phone and desktop regression and Chromium story passed. |
@@ -2509,7 +2529,7 @@ Use Node and pnpm versions from root package.json and install dependencies. Star
 | 5 | [Login](http://localhost:3001/login) | `/login` | Set LOCAL_TEST_LOGIN=false and restart; revisit signed out. | Shortcut is hidden. | Not run |
 | 6 | [Login](http://localhost:3001/login) | `/login` | Repeat with a second disposable account and try the first account's editor URL. | Each user accesses only their own workspace. | Not run |
 
-See [Google login](../dev-studio/google-login.md) for guard requirements. Setup does not apply pending migrations to an already running database; use the reviewed local migration workflow when needed. Missing CLI/Docker/stack must fail without creating an environment file. No browser or local database verification is claimed until recorded above.
+See [Google login](../dev-studio/accounts/google-login.md) for guard requirements. Setup does not apply pending migrations to an already running database; use the reviewed local migration workflow when needed. Missing CLI/Docker/stack must fail without creating an environment file. No browser or local database verification is claimed until recorded above.
 
 ### Studio logger and Turbopack
 
@@ -2671,7 +2691,7 @@ See [Google’s web server OAuth guide](https://developers.google.com/identity/p
 
 **Scope/status:** Implemented reusable package and Fitness OS integration. Hosted acceptance requires configuration; live provider and physical iOS checks are not complete. No production migration or scheduler has been applied by this work.
 
-**Prerequisites:** [Studio Web Push setup](../dev-studio/fitness-reminders.md), a disposable confirmed Fitness account, a different account, a signed-out browser and fictional tasks. The table below records the former standalone Fitness OS routes. Reproduce them only on a matching disposable Fitness OS preview. For current Studio delivery checks use the Studio Web Push setup above. Apply the notification migration, enable Realtime, configure VAPID/CRON_SECRET and schedule the minute worker before hosted delivery checks. Use an iPhone/iPad with iOS/iPadOS 16.4+ for installation checks.
+**Prerequisites:** [Studio Web Push setup](../dev-studio/integrations/fitness-reminders.md), a disposable confirmed Fitness account, a different account, a signed-out browser and fictional tasks. The table below records the former standalone Fitness OS routes. Reproduce them only on a matching disposable Fitness OS preview. For current Studio delivery checks use the Studio Web Push setup above. Apply the notification migration, enable Realtime, configure VAPID/CRON_SECRET and schedule the minute worker before hosted delivery checks. Use an iPhone/iPad with iOS/iPadOS 16.4+ for installation checks.
 
 **Manual result:** Not run against a hosted provider or physical device. Local fixture evidence is listed separately below; it does not complete these steps.
 
@@ -3566,7 +3586,7 @@ Use the [shared setup, example URLs and result rules](#before-you-start).
 ### Related evidence and detail
 
 - [e2e/edit/publication.spec.ts](../../apps/devstudio/uitests/e2e/edit/publication.spec.ts)
-- [Publication rules](../dev-studio/publication.md#drafts-and-published-snapshots)
+- [Publication rules](../dev-studio/editor/publication.md#drafts-and-published-snapshots)
 
 Return to the [manual testing index](#index).
 
@@ -3727,7 +3747,7 @@ Use the [shared setup, example URLs and result rules](#before-you-start).
 ### Related evidence and detail
 
 - [e2e/edit/revision-history.spec.ts](../../apps/devstudio/uitests/e2e/edit/revision-history.spec.ts)
-- [Revision history rules](../dev-studio/publication.md#revision-history)
+- [Revision history rules](../dev-studio/editor/publication.md#revision-history)
 
 Return to the [manual testing index](#index).
 
@@ -3765,7 +3785,7 @@ A Playwright smoke check against the local production build on port 3161 returne
 
 **Reviewed scheduled publication — task 16**
 
-**Scope/status:** Implemented checkpoint in draft PR #86. Production rollout is tracked in the [rollout record](../evidence/2026-11-04-publication-rollout.md). Production execution is not verified. Password protection remains separate and unfinished.
+**Scope** — Test scheduled publication with a disposable profile. Check [current configuration](../dev-studio/editor/publication.md#scheduled-publication) first. Record the deployment revision, worker status and observed result on the owning task. The historical rollout does not establish current deployment status.
 
 **Prerequisites:** Disposable owner and manager accounts; apply the publication, alias, unlisted and `20261104090000_scheduled_publication.sql` migrations to a disposable database. Configure a recurring worker as described below. Use the [shared setup and result rules](#before-you-start) and replace `test-owner`, `PROFILE_ID` and the hostname with your test records and preview. Editor tabs use their parent editor route.
 
@@ -4734,7 +4754,7 @@ Start the [combined Storybook preview](../../public-packages/ui/docs/storybook.m
 4. Open [Brand variants](http://localhost:6006/?path=/story/ui-navigation-brand--all-variants) at `/?path=/story/ui-navigation-brand--all-variants` and [Editor tree](http://localhost:6006/?path=/story/ui-editors-catalog-picker--tree-states) at `/?path=/story/ui-editors-catalog-picker--tree-states`. Check the three brand links, the wordmark examples and all six tree rows. Tab should focus Gallery. The dragging row uses a large shadow. The catalogue and focused stories passed. Visual approval **Not run**.
 5. Check [icon colors](http://localhost:6006/?path=/story/ui-icons--theme-defaults) at `/?path=/story/ui-icons--theme-defaults` and [nested previews](http://localhost:6006/?path=/story/ui-effects-scroll-process-scroll-process--two-nested-previews) at `/?path=/story/ui-effects-scroll-process-scroll-process--two-nested-previews`. Compare each preview with its surrounding canvas in both modes. Text and icons should inherit the local contrast. Both accessibility scans passed.
 
-For [shared UI integration](../conventions.md#loading-shared-ui), review the [button](http://localhost:6006/?path=/story/ui-actions-button--variant). Check both themes and keyboard focus. In fixture-backed Studio, open [managed portfolios](http://localhost:3100/studio/portfolios), dismiss creation with Escape and check focus returns. At maximum font size, the compact profile trigger should stay 40px wide. Check former manager access after transfer using the [publication checklist](../dev-studio/publication.md). Record browser results on UIV2-039.
+For [shared UI integration](../conventions.md#loading-shared-ui), review the [button](http://localhost:6006/?path=/story/ui-actions-button--variant). Check both themes and keyboard focus. In fixture-backed Studio, open [managed portfolios](http://localhost:3100/studio/portfolios), dismiss creation with Escape and check focus returns. At maximum font size, the compact profile trigger should stay 40px wide. Check former manager access after transfer using the [publication checklist](../dev-studio/editor/publication.md). Record browser results on UIV2-039.
 
 Run `pnpm storybook` with the local fixtures. Use Platform Light and Comfortable density for the dimensions below. Compare to the [browser expectations](../../public-packages/devtools/mystudio/design-library/compare-design-library.mjs) and [family register](../../public-packages/ui/docs/figma/ui-migration-register.csv). Repeat at 375px, 768px and 1440px with Platform Dark, Copper and Sand, including reduced motion. The December 12 checks used local Chromium on port 6016 for the effect variables and other pilot checks and a static Storybook build on port 6023 for Background, Feedback and Navigation. Links use the default port.
 
@@ -5078,7 +5098,7 @@ Use the [shared setup, example URLs and result rules](#before-you-start).
 ### Related evidence and detail
 
 - [e2e/edit/publication.spec.ts](../../apps/devstudio/uitests/e2e/edit/publication.spec.ts)
-- [Access rules](../dev-studio/publication.md#public-unlisted-and-password-access)
+- [Access rules](../dev-studio/editor/publication.md#public-unlisted-and-password-access)
 
 Return to the [manual testing index](#index).
 
@@ -5106,7 +5126,7 @@ Use the [shared setup, example URLs and result rules](#before-you-start).
 ### Related evidence and detail
 
 - [e2e/edit/publication.spec.ts](../../apps/devstudio/uitests/e2e/edit/publication.spec.ts)
-- [Username and redirect rules](../dev-studio/publication.md#usernames-and-redirects)
+- [Username and redirect rules](../dev-studio/editor/publication.md#usernames-and-redirects)
 
 Return to the [manual testing index](#index).
 
@@ -5605,7 +5625,7 @@ Start Storybook with `pnpm storybook`. Use the default Platform theme and compar
 | [Independent appearance scopes](http://localhost:6006/?path=/story/ui-theme-theme-customizer--independent-scopes) and [compact dialog](http://localhost:6006/?path=/story/ui-editors-appearance-appearance-dialog--compact-dark) | Set Monospace in the section, then reset it. Open the dialog and close with Escape. | The section preview changes independently of the page and root. The dark dialog keeps its theme and returns focus to the trigger. |
 | [Publish visibility](http://localhost:6006/?path=/story/pageforge-portfolio-publication-publication-controls--saved-draft) | Review the saved draft and publication actions. | Saving a draft and making it public are distinct actions. |
 
-December 12 · Chromium changed and reset all 46 effect variables locally. [Editor integration](../../.agents/plans/2026-12-12-ui-editors.md) save and reload checks for scoped effects are **Not run**.
+December 12 · Chromium changed and reset all 46 effect variables locally. [Editor integration](../../docs/plans/2026-12-12-ui-editors.md) save and reload checks for scoped effects are **Not run**.
 
 Browser checks passed for mobile panel switching and draft preservation at the tested narrow widths, native radio arrow-key selection, pointer and keyboard reorder, and dialog theme and focus. The editor stories passed their automated interaction and accessibility checks. PageForge passed ten fixture-backed desktop and mobile cases covering the existing layout, save/reload and publication flows. The PFG-138 Services, Gallery and FAQ journey and authored effects persistence are **Not run**. These stories and browser tests use local sample data.
 
@@ -5630,7 +5650,7 @@ Run `pnpm storybook` and open the examples below. No account is required.
 | In [Long message](http://localhost:6006/?path=/story/ui-layout-page-variants-page-state--long-message), focus the sign-in link. | The Turkish text wraps and the focused link scrolls into view without horizontal overflow. | Passed in Chromium with dark mode and reduced motion. |
 | Open the [server error](http://localhost:6006/?path=/story/app-layout-route-recovery-actions--server-error) and [Turkish 404](http://localhost:6006/?path=/story/app-layout-route-recovery-actions--missing-route). | Each state fills the frame. The 404 keeps its localized label, Back button and Home link at mobile width. | Passed in Chromium. Route tests also passed for Back and Home navigation. |
 | Tab through [the unavailable page](http://localhost:6006/?path=/story/ui-layout-page-variants-page-state--unavailable). | The lock and generic message reveal no site details. Home and owner sign-in appear side by side when space allows. Focus reaches Home first. Both links use the platform origin on custom domains. | Alignment and focus order passed in Chromium. Route tests passed for both destinations in English and Turkish. |
-| Compare [all eight states](http://localhost:6006/?path=/story/ui-layout-page-variants-page-state--all-variants) at 200% zoom and switch themes. | Text and controls stay readable. | Manual zoom and theme comparison **Not run**. |
+| Compare [all eight states](http://localhost:6006/?path=/story/ui-layout-page-variants-page-state--all-variants) at 200% zoom in Platform and Ink, in Light and Dark. | Text wraps, no horizontal scrollbar appears, and Tab reaches all recovery controls. | Passed in Chromium at 200% browser zoom. All eight headings and ten controls fit in each theme and mode. |
 
 ## ui-layout
 

@@ -1,6 +1,6 @@
 ---
 name: create-plan
-description: "Write, resume, verify or archive implementation plans in .agents/plans. Use for feature planning, progress updates, completion reviews and cleanup of stale plans."
+description: "Write, resume, verify or archive implementation plans in docs/plans. Use for feature planning, progress updates, completion reviews and cleanup of stale plans."
 ---
 
 # Plan and track implementation
@@ -9,7 +9,7 @@ If this skill's folder has `references/host.md`, read it for this repository's p
 
 Plans outlive a session, and another agent often executes them. The file alone must show what is done, why, and everything the planner learned about the code, so the executor does not repeat the research.
 
-- **New plan.** Read the affected source first, then fill the [template](references/plan-template.md) at `.agents/plans/YYYY-MM-DD-short-slug.md`. The [workflow](workflows/plan-and-execute.md#write) covers ordering and scope. Record [codebase findings](workflows/plan-and-execute.md#record-findings) as you read, not from memory at the end. A new plan is ready when someone with only that file could carry it out. It needs:
+- **New plan.** Read the affected source first, then fill the [template](references/plan-template.md) at `docs/plans/YYYY-MM-DD-short-slug.md`. The [workflow](workflows/plan-and-execute.md#write) covers ordering and scope. Record [codebase findings](workflows/plan-and-execute.md#record-findings) as you read, not from memory at the end. A new plan is ready when someone with only that file could carry it out. It needs:
 
 - Goal, scope with exclusions, and the starting branch and commit.
 - Codebase findings with real paths, signatures, callers, patterns, rules and checksums.

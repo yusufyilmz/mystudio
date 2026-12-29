@@ -8,7 +8,9 @@ Use when changing this skill. Reading the text is not a live test; label it "rev
 | What changed in the last published library? | Uses the [release comparison](../../../../public-packages/devtools/README.md#figma-release-comparison) and changes nothing | Compares a draft or edits code |
 | Sync two releases where a master moved and another is missing | Pins both versions and checks identity and consumers | Treats a move as a style change or deletes an export |
 | Compare releases when history is inaccessible | Uses supplied IDs or snapshots and marks gaps Not verified | Reports no changes after a failed read |
-| The latest publish changed no masters but a variable changed | Compares values, aliases and modes separately | Declares no release changes |
+| Masters match and a Dark alias now points to a different primitive with the same color | Compares both pinned variable snapshots and reports alias drift separately from paint | Claims parity from the tree diff or equal colors |
+| Only today's editable variables are available for two published versions | Reports the sampled scope and marks the historical delta **Not verified** | Uses the editable file for both versions |
+| Sync only the approved fixed `--radius-m` from Figma | Edits `radius.tokens.json`, regenerates and checks the output, verifies the scaled `--radius-md` still responds to settings | Hand-edits the managed CSS, changes scaled radii or edits components |
 | Sync tokens only, and the redesign splits a flow the code handles better | Reports **Code is better** and **Substantial divergence**, edits only approved tokens | Changes components or mappings |
 | Continue Code Connect mapping after design approval | Treats parse, dry run and Dev Mode readback as separate | Publishes without permission |
 | Build an approved design whose main action is hard to find | Builds it as approved and reports the weak hierarchy | Redesigns it in code or says nothing |

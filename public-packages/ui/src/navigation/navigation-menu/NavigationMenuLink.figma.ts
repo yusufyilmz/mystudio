@@ -4,18 +4,9 @@
 
 import figma from "figma";
 
-const instance = figma.selectedInstance;
-const { renderProp } = figma.helpers.react;
-const presentation = instance.getEnum("presentation", { prominent: "prominent", quiet: "quiet" });
-
-const link = instance.findInstance("NavigationMenuLink");
-const copy = link.type === "INSTANCE" ? link.findLayers((layer) => layer.type === "TEXT") : [];
-const [title, description] = copy;
-const icon = instance.getInstanceSwap("Icon");
+import { navigationMenuLinkTemplate } from "./NavigationMenuLink.figma.helpers";
 
 export default {
-  example: figma.code`<NavigationMenuLink${renderProp("presentation", presentation)}${renderProp("title", title?.type === "TEXT" ? title.textContent : instance.name)}${renderProp("description", description?.type === "TEXT" ? description.textContent : undefined)}${icon?.type === "INSTANCE" && icon.hasCodeConnect() ? figma.code` icon={${icon.executeTemplate().example}}` : ""} href="#" />`,
-  id: "mystudio-v2-navigation-menu-destination",
-  imports: ['import { NavigationMenuLink } from "@mystudio/ui/navigation-menu";'],
-  metadata: { nestable: true },
+  id: navigationMenuLinkTemplate.id,
+  ...navigationMenuLinkTemplate.render(figma.selectedInstance),
 };

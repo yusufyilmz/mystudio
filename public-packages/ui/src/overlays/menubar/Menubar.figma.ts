@@ -4,31 +4,61 @@
 
 import figma from "figma";
 
+const instance = figma.selectedInstance;
+const { renderProp } = figma.helpers.react;
+const state = instance.getEnum("state", { closed: "closed", open: "open", submenu: "submenu" });
+
+function triggerLabel(fallback: string) {
+  const trigger = instance.findInstance(`shadcn / ${fallback}`);
+  const [label] =
+    trigger.type === "INSTANCE" ? trigger.findLayers((layer) => layer.type === "TEXT") : [];
+  return label?.type === "TEXT" ? label.textContent : fallback;
+}
+
+function command(fallback: string) {
+  const item = instance.findLayers(
+    (layer) =>
+      layer.type === "INSTANCE" &&
+      layer.name.startsWith("Linked menu item / ") &&
+      layer.name.endsWith(` / ${fallback}`),
+  )[0];
+  if (item?.type !== "INSTANCE") return { instance: undefined, label: fallback };
+  return { instance: item, label: item.getString("label") };
+}
+
+const newTab = command("New tab");
+const shortcut =
+  newTab.instance?.getBoolean("right text") === false
+    ? undefined
+    : (newTab.instance?.getString("right label") ?? "⌘T");
+const showToolbar = command("Show toolbar");
+
 export default {
-  example: figma.code`<Menubar>
-  <MenubarMenu>
-    <MenubarTrigger>File</MenubarTrigger>
+  example: figma.code`<Menubar${renderProp("defaultValue", state === "open" || state === "submenu" ? "file" : undefined)}>
+  <MenubarMenu value="file">
+    <MenubarTrigger>{${JSON.stringify(triggerLabel("File"))}}</MenubarTrigger>
     <MenubarContent>
-      <MenuItem shortcut="⌘T">New tab</MenuItem>
-      <MenubarSub>
-        <MenuItem kind="submenu">Share</MenuItem>
+      <MenuItem${renderProp("shortcut", shortcut)}>{${JSON.stringify(newTab.label)}}</MenuItem>
+      <MenubarSub${state === "submenu" ? " defaultOpen" : ""}>
+        <MenuItem kind="submenu">{${JSON.stringify(command("Share").label)}}</MenuItem>
         <MenubarSubContent>
-          <MenuItem>Copy link</MenuItem>
+          <MenuItem>{${JSON.stringify(command("Copy link").label)}}</MenuItem>
+          <MenuItem>{${JSON.stringify(command("Send a copy").label)}}</MenuItem>
         </MenubarSubContent>
       </MenubarSub>
       <MenubarSeparator />
-      <MenuItem kind="checkbox" checked>Show toolbar</MenuItem>
-      <MenuItem disabled>Export…</MenuItem>
+      <MenuItem kind="checkbox"${showToolbar.instance?.getBoolean("left icon") !== false ? " checked" : ""}>{${JSON.stringify(showToolbar.label)}}</MenuItem>
+      <MenuItem disabled>{${JSON.stringify(command("Export…").label)}}</MenuItem>
     </MenubarContent>
   </MenubarMenu>
   <MenubarMenu>
-    <MenubarTrigger>Edit</MenubarTrigger>
+    <MenubarTrigger>{${JSON.stringify(triggerLabel("Edit"))}}</MenubarTrigger>
   </MenubarMenu>
   <MenubarMenu>
-    <MenubarTrigger>View</MenubarTrigger>
+    <MenubarTrigger>{${JSON.stringify(triggerLabel("View"))}}</MenubarTrigger>
   </MenubarMenu>
   <MenubarMenu>
-    <MenubarTrigger>Help</MenubarTrigger>
+    <MenubarTrigger>{${JSON.stringify(triggerLabel("Help"))}}</MenubarTrigger>
   </MenubarMenu>
 </Menubar>`,
   id: "mystudio-v2-menubar",

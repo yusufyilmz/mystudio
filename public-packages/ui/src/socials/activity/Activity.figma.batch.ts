@@ -18,7 +18,9 @@ function example() {
     Read: false,
     Unread: false,
   });
-  return figma.code`<ActivityItem${renderProp("state", state)}${renderProp("isNew", isNew)}${renderProp("title", instance.getString("Title"))}${renderProp("time", instance.getString("Time"))} />`;
+  const title = JSON.stringify(instance.getString("Title"));
+  const time = JSON.stringify(instance.getString("Time"));
+  return figma.code`<ActivityItem${renderProp("state", state)}${renderProp("isNew", isNew)} title={${title}} time={${time}} />`;
 }
 
 export default {

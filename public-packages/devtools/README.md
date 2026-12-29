@@ -16,6 +16,7 @@ The entry point is [cli/index.ts](cli/index.ts). [cli/register.ts](cli/register.
 | --- | --- | --- |
 | `check` | Checks staged changes by default, or runs one named check. Each standalone check is `check <name>`. | [Checks and verification](#checks-and-verification) |
 | `generate` | Generates the package catalogs, agent guide, `DESIGN.md` values and database types. | [Agent instructions](#agent-instructions), [Generate catalogs](#generate-catalogs-for-every-workspace-package) |
+| `tokens` | Audits, exports, validates, compares and generates design tokens. | [Audit design tokens](#audit-design-tokens) |
 | `pr` | Prepares, verifies, commits and pushes changes for a pull request. | [Pull requests](#pull-requests) |
 | `figma` | Compares releases, manages Code Connect and syncs UI models. | [Figma commands](#figma-commands) |
 | `ci` | Turns Playwright results into Markdown summaries and HTML screenshot reports. | [CI reports](#ci-reports) |
@@ -31,7 +32,7 @@ The layout by folder:
 | Folder | What belongs here |
 | --- | --- |
 | [agents/](agents/) | The agent guide generator ([instructions/](agents/instructions/)) and the skill tools ([skills/](agents/skills/)). |
-| [checks/](checks/) | Standalone checks, the check dispatcher and the grouped checks: [conventions/](checks/conventions/), [health/](checks/health/), [kebab-folders/](checks/kebab-folders/) and [links/](checks/links/). |
+| [checks/](checks/) | Standalone checks, the check dispatcher and check logic in [conventions/](checks/conventions/), [health/](checks/health/), [kebab-folders/](checks/kebab-folders/), [links/](checks/links/), [lint/](checks/lint/) and [security/](checks/security/). |
 | [ci/](ci/) | Playwright summaries, screenshot reports and the portable deployment selection. |
 | [cli/](cli/) | The command router, the MyStudio registration in [mystudio-commands.ts](cli/mystudio-commands.ts) and the command catalog. |
 | [.config/](.config/) | Default check files. |
@@ -49,6 +50,29 @@ The layout by folder:
 The [catalog](CATALOG.md) lists the generated command inventory. The [package manifest](package.json) lists public entry points, scripts and dependencies.
 
 The other directories are generated locally. `dist/` contains compiled JavaScript, type declarations and copied templates. `node_modules/` contains installed dependencies, and `.turbo/` holds local task files and logs.
+
+## Audit design tokens
+
+```sh
+pnpm exec devtools tokens audit --config path/to/manifest.json --format json
+```
+
+Supply a version 1 JSON manifest with a `sourceRoot` and ordered `inputs`. Both are relative to the manifest. List package or remote imports under `externalImports` to record them without fetching. Omit `mappings` for an inventory alone, or supply an explicit ownership map to check coverage. See the [MyStudio example](../ui/tokens/README.md) for the mapping and reference fields.
+
+The audit is read-only. Text prints the counts. JSON and AI modes return the report with source locations, import and declaration order, scopes, references and ownership findings. Missing ownership, duplicate export paths, unknown required references and invalid input exit 1. Findings go to stderr.
+
+| Command | Purpose |
+| --- | --- |
+| `tokens audit --config <manifest>` | Trace CSS declarations, imports, reset scopes and ownership. |
+| `tokens export --config <manifest> --out <directory>` | Export a scoped resolver and typed token files. |
+| `tokens validate --config <manifest> --input <resolver>` | Validate local sources and each declared context. |
+| `tokens diff --config <manifest> --input <resolver>` | Compare authored aliases and resolved values. Add `--compiled-css <file>` or `--figma <snapshot>` for independent baseline evidence. |
+| `tokens generate --config <manifest> --input <resolver> --out <directory>` | Generate isolated candidates. Add `--check` to detect drift without writing. |
+| `tokens generate --config <manifest> --managed` | Regenerate configured CSS and TypeScript outputs from authored tokens. Add `--check` for CI. |
+
+The supported [DTCG resolver](https://www.designtokens.org/TR/2025.10/resolver/) subset uses ordered sets, modifiers and local JSON references. The [format](https://www.designtokens.org/TR/2025.10/format/) subset supports whole-token aliases, structured sRGB with alpha, dimensions, durations, numbers, Bézier curves, fixed font families and single fixed shadows. Remote references, property-level aliases and computed CSS formulas stay outside this subset. The commands never require Figma credentials.
+
+A profile with a `semantic` mapping also exports `themes.resolver.json`. Use `tokens validate` and `tokens diff` on this file to check theme, mode and brand contexts. The diff checks authored aliases separately from resolved colors. With `--compiled-css` it compares each public semantic role against the corresponding CSS property. The projected colors are read-only. Use the original profile resolver for generation.
 
 ## Output formats
 
@@ -466,6 +490,8 @@ Use `checks` to map command names to nested scripts. For example, `{"checks":{"s
 
 The package `@mystudio/devtools` provides the `devtools` executable. Run `pnpm exec devtools --help` to list its commands. Use `pnpm exec devtools help <command>` for the options of one command. The host can register shortcuts such as `pnpm check:boundaries` in its own manifest. Run `pnpm checks --help` to see the host's shortcuts.
 
+The flat check entry owns CLI flags, input validation and exit status. Keep short script or tool calls inline. Put reusable check logic and its unit tests in the owning folder, and test help, argument forwarding and file effects through the CLI entry.
+
 ```sh
 pnpm exec devtools check boundaries
 pnpm exec devtools check unused
@@ -550,13 +576,47 @@ File globs are repository-relative and also apply to selected binary paths and n
 
 ### Convention checks
 
-`pnpm exec devtools check conventions` reports all naming and source-organization findings. `--path public-packages/ui` or `--changed` limits the scope. `--changed` covers uncommitted files only. For a pull request, use `--changed --all` to add the commits since `pr.base` (default `origin/main`). It needs that branch and its history, so a CI checkout needs `fetch-depth: 0`. `--rule <name>` filters by rule.
+Run `pnpm exec devtools check conventions` to check naming, source layout and imports. Check a file or directory with `--path`. Use `--changed` for staged, unstaged and untracked changes, including references in unchanged files affected by removed modules. Add `--all` in a pull request to include commits since the `pr.base` merge base (default `origin/main`). CI needs the base branch and its history.
 
-- `--errors` (alias `--error`), `--warnings` (alias `--warning`) and `--info` show one severity. Omit them to show all three.
-- `--fix --dry-run` previews the supported filename fixes and `--fix` applies them. Review the diff and rerun the check. Other findings stay manual.
-- Only errors fail by default. `--strict` also fails on warnings. Informational suggestions never fail or trigger fixes.
-- `--rule import-paths` reviews unresolved and deep relative imports. An unknown rule name fails and lists the allowed names.
-- Naming and import checks cover files under `src/` and in the folders of each source root listed in `sourceFolders`.
+| Option | Behavior |
+| --- | --- |
+| `--rule <id>` | Select one rule. `import-paths` selects unresolved and deep relative imports. |
+| `--errors`, `--warnings`, `--info` | Select one severity. Selected errors exit 1. Selected warnings exit 1 with `--strict`. Informational findings never fail or initiate a fix. |
+| `--fix --dry-run` or `--dry-run` | Preview the moves, reference edits and blocks. Return the pre-fix findings and status. |
+| `--fix` | Apply valid groups and report the remaining findings. A rename may also affect a matching companion or proven importer outside the selected path. |
+| `--list-rules`, `--explain <id>` | Inspect built-in rules and effective settings. Add `--path` to inspect a file or package. |
+| `--json`, `--format json` | Print the findings array. Add `--report` for a versioned object with scope, counts, effective settings and fix details. |
+| `--format ai` | Print concise findings with source positions when available, plus fix notes and counts. |
+
+A staged run reads the snapshot's settings and files and defaults to errors only. Invalid policy, unsafe paths and failed writes exit 1. A filename collision, ambiguous reference or required change to a file ignored for the initiating rule can block a rename. Review the preview before applying it.
+
+#### Rule levels and ignores
+
+Set rules to `off`, `info`, `warning` or `error` in `repo-cli.json`. A project setting overrides the built-in level. A package setting overrides the project level and uses the exact workspace name from its manifest. Each file uses its deepest owning workspace.
+
+```json
+{
+  "conventions": {
+    "rules": { "wildcard-export": "off" },
+    "ignore": { "file-naming": ["**/generated/**"] },
+    "packages": {
+      "@mystudio/ui": {
+        "rules": { "wildcard-export": "warning" },
+        "ignore": { "file-naming": ["src/legacy/"] }
+      }
+    }
+  }
+}
+```
+
+Project ignore patterns match repository-relative paths. Package patterns match paths relative to that workspace. Both apply to the named rule. Patterns are case-sensitive and use forward slashes. Exact names are literal, including Next.js brackets and parentheses. A trailing slash includes the folder and descendants. Use `*` within a segment and `**` as a whole segment across directories, including hidden directories. Absolute paths, traversal, negation, backslashes and malformed globstars fail validation with the invalid setting's key.
+
+```sh
+pnpm exec devtools check conventions --explain file-naming --path public-packages/ui/src/legacy/Old_Name.ts
+pnpm exec devtools check conventions --path public-packages/ui --fix --dry-run --report --json
+```
+
+To add a rule, define its ID, default level, purpose, example and fix policy in [the rule registry](checks/conventions/rules.ts). Add its analysis and fixture tests for selection, inspection and applicable fixes.
 
 ### Add or remove a check
 

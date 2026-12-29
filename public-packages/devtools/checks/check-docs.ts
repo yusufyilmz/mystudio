@@ -8,6 +8,7 @@ import { affectedDocs, baseOption } from "../repository/pr/affected.ts";
 import { runTool } from "../shared/cli/run.ts";
 import { configFile } from "../shared/configs.ts";
 import { repoRoot } from "../shared/repository/repository.ts";
+import { fileBatches } from "./lint/file-batches.ts";
 
 type LintOptions = {
   affected?: boolean;
@@ -66,8 +67,8 @@ program
       );
     const args = ["format", "--no-errors-on-unmatched"];
     if (write) args.push("--write");
-    for (let i = 0; i < files.length; i += 100) {
-      const paths = files.slice(i, i + 100).map((file) => `./${file}`);
+    for (const batch of fileBatches(files)) {
+      const paths = batch.map((file) => `./${file}`);
       const code = runTool("biome", [...args, ...paths]);
       if (code) process.exitCode = code;
     }

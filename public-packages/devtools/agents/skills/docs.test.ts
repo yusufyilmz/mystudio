@@ -47,7 +47,7 @@ describe("documents agents read", () => {
     const f = fixture();
     onTestFinished(f.cleanup);
     for (const file of [
-      ".agents/plans/old.md",
+      "docs/plans/old.md",
       "node_modules/pkg/README.md",
       ".claude/worktrees/a/AGENTS.md",
       "packages/lib/notes.md",

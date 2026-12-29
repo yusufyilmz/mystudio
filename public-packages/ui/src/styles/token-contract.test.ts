@@ -6,7 +6,9 @@ import { describe, expect, it } from "vitest";
 
 import { compile } from "@tailwindcss/node";
 
-import { effectOptions } from "../theme/variables";
+import { motionDurations, motionEasings } from "@mystudio/ui/motion";
+
+import { appearanceAttributes, cleanThemePreferences, effectOptions } from "../theme/variables";
 
 const styles = import.meta.dirname;
 const read = (file: string) => readFile(resolve(styles, file), "utf8");
@@ -21,6 +23,53 @@ describe("theme token contracts", () => {
     expect(report.unresolved).toEqual([]);
     expect(report.byKind.tokens).toBeGreaterThan(0);
     expect(report.byKind.source).toBeGreaterThan(0);
+  });
+
+  it("keeps the public CSS and motion entry points and the saved appearance contract", async () => {
+    const foundation = await readFile(
+      new URL(import.meta.resolve("@mystudio/ui/foundation.css")),
+      "utf8",
+    );
+    const tokens = await readFile(new URL(import.meta.resolve("@mystudio/ui/tokens.css")), "utf8");
+    expect(foundation).toContain('@import "./tokens/index.css"');
+    expect(tokens).toContain('@import "./sizing/spacing.css"');
+    expect(tokens).toContain('@import "./appearance/timing.css"');
+    expect(motionDurations).toEqual({ base: 200, fast: 150, medium: 300, slow: 500, smooth: 400 });
+    expect(motionEasings.emphasized).toEqual([0.34, 1.56, 0.64, 1]);
+
+    const timing = await read("tokens/appearance/timing.css");
+    expect(timing).toContain("--easing-emphasized: cubic-bezier(0.4, 0, 0.6, 1)");
+    expect(timing).toContain('[data-ease="emphasized"] {\n  --ease-in-out: var(--easing-bouncy)');
+    const spacing = await read("tokens/sizing/spacing.css");
+    for (const legacy of ["cozy", "extra", "relaxed", "wide"]) {
+      expect(spacing).toContain(`[data-spacing="${legacy}"]`);
+      expect(cleanThemePreferences({ spacing: legacy })).toEqual({ spacing: "spacious" });
+    }
+    const saved = cleanThemePreferences({
+      animation: "base",
+      container: "medium",
+      ease: "emphasized",
+      "effect-duration-multiplier": "0",
+      mode: "system",
+      radius: "circle",
+      theme: "studio",
+      transition: "elastic",
+    });
+    expect(saved).toEqual({
+      animation: "smooth",
+      container: "medium",
+      ease: "emphasized",
+      "effect-duration-multiplier": "0",
+      mode: "system",
+      radius: "pill",
+      theme: "studio",
+      transition: "bouncy",
+    });
+    expect(appearanceAttributes(saved).attributes).toMatchObject({
+      "data-container-size": "medium",
+      "data-ease": "emphasized",
+      "data-effect-duration-multiplier": "0",
+    });
   });
 
   it("ships artwork defaults through the foundation and keeps marquee speed inheritable", async () => {

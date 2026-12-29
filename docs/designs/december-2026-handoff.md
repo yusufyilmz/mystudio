@@ -79,7 +79,7 @@ These were proposals at handoff. Check current imports and ownership before cons
 
 - [ ] Compare [Expanded comments](http://localhost:6006/?path=/story/ui-socials-comment-comments--expanded) with [Comments](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=714-6527). Use a thin divider between top-level threads only. Replace action text with a thumbs-up and reply arrow. Fill the thumb when liked and keep the count separate.
 - [ ] Check the 12 px comfortable gap, 44 px desktop and 20 px compact reply offsets, and 8 px unread dots with a 1 px inner border. Compare [notification preferences](http://localhost:6006/?path=/story/ui-socials-notification-preferences--default) across all ten states.
-- [ ] Check playback in Present. The [Socials plan](../../.agents/plans/2026-12-12-ui-socials.md) records the local preview results and outstanding Dev Mode review.
+- [ ] Check playback in Present. The [Socials plan](../../docs/plans/2026-12-12-ui-socials.md) records the local preview results and outstanding Dev Mode review.
 
 ### Final Figma checks
 
@@ -89,7 +89,7 @@ These were proposals at handoff. Check current imports and ownership before cons
 
 ## Foundation verification for December 2026
 
-[Design Library plan](../../.agents/plans/2026-12-12-ui-design-library.md) · [Figma foundations](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=3144-3723) · [Token reconciliation](https://app.notion.com/p/43131f7bdb568126acc6e335451aa23f) · [Shared theme extraction](https://app.notion.com/p/43131f7bdb568183884cd58966b2b6f7)
+[Design Library plan](../../docs/plans/2026-12-12-ui-design-library.md) · [Figma foundations](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=3144-3723) · [Token reconciliation](https://app.notion.com/p/43131f7bdb568126acc6e335451aa23f) · [Shared theme extraction](https://app.notion.com/p/43131f7bdb568183884cd58966b2b6f7)
 
 These results describe the December 12–13 comparison at `0f67e05d` with local changes. Use the [current theme settings](theme-reference.md#theming-pipeline) to implement a component and [the review steps](ui-review.md#compare-figma-bindings-with-the-active-theme) to reproduce a measurement.
 

@@ -1,0 +1,156 @@
+{
+  "artwork": {
+    "artwork-duration": {
+      "$type": "duration",
+      "$value": {
+        "unit": "s",
+        "value": 3
+      }
+    },
+    "artwork-float-distance": {
+      "$type": "dimension",
+      "$value": {
+        "unit": "px",
+        "value": -12
+      }
+    },
+    "artwork-ink-opacity": {
+      "$type": "number",
+      "$value": 0.12
+    },
+    "artwork-pattern-opacity": {
+      "$type": "number",
+      "$value": 0.09
+    },
+    "artwork-pattern-size": {
+      "$type": "dimension",
+      "$value": {
+        "unit": "px",
+        "value": 20
+      }
+    },
+    "artwork-pulse-opacity": {
+      "$type": "number",
+      "$value": 0.55
+    },
+    "artwork-tint": {
+      "$type": "number",
+      "$value": 0.18
+    },
+    "artwork-tint-soft": {
+      "$type": "number",
+      "$value": 0.1
+    },
+    "card-pattern-opacity": {
+      "$type": "number",
+      "$value": 0.35
+    },
+    "marquee-control-border": {
+      "$type": "number",
+      "$value": 0.25
+    },
+    "marquee-control-fill": {
+      "$type": "number",
+      "$value": 0.12
+    },
+    "marquee-control-hover": {
+      "$type": "number",
+      "$value": 0.24
+    },
+    "marquee-duration": {
+      "$type": "duration",
+      "$value": {
+        "unit": "s",
+        "value": 18
+      }
+    },
+    "marquee-fade-size": {
+      "$type": "number",
+      "$value": 0.08
+    },
+    "orbit-glow-blur": {
+      "$type": "dimension",
+      "$value": {
+        "unit": "px",
+        "value": 70
+      }
+    },
+    "orbit-inner-duration": {
+      "$type": "duration",
+      "$value": {
+        "unit": "s",
+        "value": 50
+      }
+    },
+    "orbit-inner-opacity": {
+      "$type": "number",
+      "$value": 0.28
+    },
+    "orbit-inset-blur": {
+      "$type": "dimension",
+      "$value": {
+        "unit": "px",
+        "value": 50
+      }
+    },
+    "orbit-light-opacity": {
+      "$type": "number",
+      "$value": 0.14
+    },
+    "orbit-outer-duration": {
+      "$type": "duration",
+      "$value": {
+        "unit": "s",
+        "value": 65
+      }
+    },
+    "orbit-outer-opacity": {
+      "$type": "number",
+      "$value": 0.13
+    },
+    "orbit-ring-duration": {
+      "$type": "duration",
+      "$value": {
+        "unit": "s",
+        "value": 38
+      }
+    },
+    "orbit-ring-opacity": {
+      "$type": "number",
+      "$value": 0.24
+    },
+    "spotlight-falloff": {
+      "$type": "number",
+      "$value": 0.75
+    },
+    "spotlight-opacity": {
+      "$type": "number",
+      "$value": 0.15
+    },
+    "spotlight-radius": {
+      "$type": "dimension",
+      "$value": {
+        "unit": "px",
+        "value": 220
+      }
+    },
+    "surface-glow-opacity": {
+      "$type": "number",
+      "$value": 0.2
+    },
+    "surface-loop-duration": {
+      "$type": "duration",
+      "$value": {
+        "unit": "s",
+        "value": 2
+      }
+    },
+    "surface-perspective": {
+      "$type": "dimension",
+      "$value": {
+        "unit": "px",
+        "value": 900
+      }
+    }
+  }
+}

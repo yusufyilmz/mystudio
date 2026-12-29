@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { FolderStack } from "../../collections/folder-stack";
 import { useUiText } from "../../layout/locale";
 import { getPortfolioCopy } from "../languages";
-import { createExperienceFolder } from "./ExperienceItem";
+import { createExperienceFolder } from "./experience-folder";
 import { compareExperienceDates } from "./experience-order";
 import type { ExperienceListProps } from "./experience-types";
 

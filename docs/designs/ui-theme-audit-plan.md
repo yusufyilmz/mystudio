@@ -2,16 +2,18 @@
 
 **Goal** — A developer can choose an effect or motion setting once, see it work on the page and in previews, and tell which Figma variable controls the result.
 
-**Status** — The 28 December pass ran all five phases in order. The recorded fixes cover the light theme cascade, provider resets and inheritance, shared timing, rendered effects and selected components. Open work includes token and style parity, host persistence, the full browser matrix and individual component reviews.
+**Status** — The [29 December comparison](#figma-baseline-and-migration-gates) covers all 961 editable variables. Full parity remains open. The 28 December pass ran all five phases in order. The recorded fixes cover the light theme cascade, provider resets and inheritance, shared timing, rendered effects and selected components. Open work includes token and style parity, host persistence, the full browser matrix and individual component reviews.
 
 **Scope** — Cover `@mystudio/ui` foundations, providers, typed settings, CSS and every component under `public-packages/ui/src`. Read host integrations to verify the result. Keep Figma, releases, storage formats, application features and production data unchanged during the audit. For a review-only run, report proposed fixes without editing source.
 
 **Starting point** — `main` at `dfa83dcf4`, UI 6.0.3. Preserve the existing edit to `public-packages/ui/src/blocks/cta-block/CTABlock.stories.tsx`. Work in phase order. A blocked Figma read leaves parity open while local checks continue.
 
+The [DTCG adoption evidence](../../docs/plans/2026-12-29-ui-dtcg.md#completion-evidence) covers the Studio resolver, managed token generation and compiled and rendered comparisons. The editable Figma pilot maps spacing, timing and one fixed radius. The [semantic resolver](#semantic-colors-across-public-themes) covers all 24 core roles across all public themes. Historical Figma parity remains open.
+
 ## Resume a review
 
 1. Run `git status --short` and the [freshness check](#checksums). Reopen changed inputs and their consumers.
-2. Start at the first open [checklist item](#execution-checklist). For P1.2, classify outstanding [Figma comparisons](#december-audit-findings). For P5.2, use the [component checklist](ui-token-effect-audit.md#0-define-the-scope) with the current source and [UI maintainer guide](../../public-packages/ui/docs/README.md).
+2. Start at the first open [checklist item](#execution-checklist). For P1.2, start with the [current Figma results](#figma-baseline-and-migration-gates) and verify the affected consumers. For P5.2, use the [component checklist](ui-token-effect-audit.md#0-define-the-scope) with the current source and [UI maintainer guide](../../public-packages/ui/docs/README.md).
 3. Record new results in [completion evidence](#completion-evidence) and [update DESIGN.md](#update-designmd-after-each-phase) before marking a phase complete.
 
 ## Codebase findings
@@ -154,7 +156,7 @@ For each pass keep three linked tables in the report. Persist them beside this p
 
 | Phase | Guidance to maintain | Last verified result |
 | --- | --- | --- |
-| 1. Figma tokens | [Bindings](ui-review.md#compare-figma-bindings-with-the-active-theme) and [semantic values](ui-review.md#additional-theme-values) | 28 December 2026. Inventoried 4,905 mode values and verified the light theme cascade fix. Open comparisons are listed under [P1.2](#completion-evidence). [Follow-up](#scoped-token-follow-up) Matched 114 effect and motion IDs and WEB bindings to the saved register. |
+| 1. Figma tokens | [Bindings](ui-review.md#compare-figma-bindings-with-the-active-theme) and [semantic values](ui-review.md#additional-theme-values) | 28 December 2026. Inventoried 4,905 mode values and verified the light theme cascade fix. Open comparisons are listed under [P1.2](#completion-evidence). [Follow-up](#scoped-token-follow-up) Matched 114 effect and motion IDs and WEB bindings to the saved register. [29 December](#figma-baseline-and-migration-gates) Checked 4,935 entries. DESIGN.md guidance remains unchanged pending consumer checks. |
 | 2. ThemeProvider | [Theming pipeline](theme-reference.md#theming-pipeline) | 28 December 2026. Verified bootstrap, reset, scoped inheritance and guest changes across two tabs. Host startup and account service coverage remain open under [P2.2](#completion-evidence). [Follow-up](#scoped-token-follow-up) Rechecked inherited motion limits and their removal for isolated previews and portal attributes. |
 | 3. Typed settings | [Effects and motion variables](theme-reference.md#effects-and-motion-variables) | 28 December 2026. Reused the shared motion timing values and verified grouped updates and clearing through the existing API. [P3.1–P3.2](#completion-evidence) [Follow-up](#scoped-token-follow-up) Kept the 89 settings and added scoped CSS recipe defaults. |
 | 4. Rendered attributes | [Tokens and effects in code](ui-review.md#tokens-and-effects-in-code) and [visual checks](ui-review.md#visual-verification-and-checks) | 28 December 2026. Verified nested modes, glow, keyboard lift, reduced motion and a detached portal in Chromium, Firefox and WebKit. Perspective and spotlight permission passed in Chromium. The remaining matrix is open under [P4.2](#completion-evidence). [Follow-up](#scoped-token-follow-up) Verified 24 core roles across 44 theme and mode combinations in compiled CSS with jsdom. Browser checks remain open. |
@@ -290,6 +292,72 @@ A shared change can affect every theme, portal and published view. Keep the exis
 - [ ] **P5.3** Rebuild the inventory, recheck affected consumers and record the verification results.
 - [x] **P5.4** Update and verify [component recipes](component-recipes.md) with component usage patterns, approved shared tokens, justified local exceptions and a link to coverage evidence.
 
+## Figma baseline and migration gates
+
+The [DTCG adoption plan](https://app.notion.com/p/44431f7bdb5681bc93ccdd5186256631) now compares Figma during Phase 2. This audit owns the evidence. Resume at the first adoption task without verified evidence. Check concurrent CLI work before adding files. The existing CSS owners remain authoritative while differences are reviewed.
+
+### Evidence from 29 December 2026
+
+Compared the editable [UI library](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1174-1041) with UI 6.1.0 at `64dc74aa4` including local changes. The private archive `reports/mystudio-figma-audit-2026-12-29.zip` contains the v1 snapshot, per-mode comparison, alias paths, observed node bindings and reverse CSS coverage. The SHA-256 of `variables.v1.json` is `9fbdfc34ed228f10dc7ef14fc5bd7b85f654c0cd32eb55b8aa6e20004e70600a`. This identifies the local capture. No published Figma version was checked.
+
+All 961 IDs in 34 collections and 148 collection modes reconciled with the independent local inventory. The 4,935 entries contain 2,596 literals, 1,985 direct aliases and 354 opacity wrappers. There were no missing modes, invalid value types, missing alias targets, cycles or repeated names within a collection. All 156 More routes reached their same-name counterpart across nine secondary themes. The scan found node bindings for 525 local variables and only incoming aliases for another 313. Of the remaining 123, a scan of all 18 pages found 1,398 references to 29 variables in prototype reactions. Site Editor uses 27, Website Pages uses the motion permission and Mezatonline uses the accepted submission version. Top-level bindings on local text, paint and effect styles added no matches. Of the 94 without a reference in the scanned fields, 91 carry CSS variable hints. Check runtime, nested styles and external consumers before retirement. Treat usage as a lower bound. Node counts varied across reads of the UI and Assets pages, even though top-level placement and variable IDs were stable.
+
+| Result | Entries | Interpretation |
+| --- | --- | --- |
+| Normalized match | 3,543 | 84 of these have different identifiable reference targets. Review alias identity independently. |
+| Different | 779 | 620 compare a WEB fallback with a design value. Check the component before changing its palette. |
+| Precision or transparency | 72 | 67 differ by one byte at most and five have different RGB under zero alpha. Preserve both inputs. |
+| Context needed | 288 | Optional palette roles without a resolvable fallback in this scope. Check the extended theme reset and consumer. |
+| No WEB reference | 76 | Fourteen variables after two documented helper conversions. |
+| Host font | 20 | Compare the actual Sans and Mono stacks after the host loads its fonts. |
+| Internal prototype | 157 | Five hidden collections with 88 variables retained outside public export. |
+
+The probe used compiled CSS in JSDOM, authored expressions and installed Tailwind defaults. It normalized rem at 16px, time in milliseconds and sRGB with alpha at byte precision. Theme More used its default Minimal for the stored entry. Nine secondary choices were also checked independently. The 178 contexts describe this probe. Browser rendering, publication and style parity remain open. Local Chromium failed to start. The counts from the previous day used a different probe and cannot measure improvement here.
+
+### Studio export verification
+
+The original Studio export compared 403 paths across 24 contexts against the compiled foundation. All 9,672 CSS comparisons passed with no missing, unsupported or skipped inputs.
+
+The independent `--figma` check exited 1. Its Studio mapping pairs 179 paths across those contexts. Of 4,296 comparisons, 3,822 matched exactly. The 192 durations agree after converting seconds to milliseconds. Each of the 66 numeric findings equals the CSS value rounded once to float32. Preserve the raw inputs and check deliberate drift before normalizing.
+
+Of 216 alias findings, 120 Mode routes reach the expected Studio role and WEB property under the default brand. Preserve the Brand step for Glow, gradient start and Shine. The fixed border references account for 24 findings and stay at 2px or 3px in all four border modes. Another 24 compare literal Shine easing with the same CSS curve. Review the 36 palette targets and 12 motion-easing choices before changing mappings.
+
+The 224 unmatched paths comprise 221 palette entries, two fixed radii and one easing. The other 4,586 Figma entries include modes and prototype data outside the Studio subset. All are in the full audit. This comparison uses a different denominator from the per-mode table above.
+
+The current 405-path export includes the fixed serif stack and small drop shadow. Validation passed and all 9,720 comparisons across 24 contexts matched the compiled CSS. The editable Figma comparison still exited 1 with 10,484 unmatched records including repeated contexts, unpaired records and alias, unit and precision findings. The repository records independent import and Chromium pilot checks. The adapter reports 5,424 unpaired code records (226 paths across 24 contexts), 4,586 unpaired Figma entries and the same 474 paired differences. Track historical Figma parity under P5.1.
+
+The private supplement `reports/mystudio-figma-followup-2026-12-29.zip` classifies the original 474 paired differences, the 123 usage candidates and all 779 file-wide differences. Keep the two comparison scopes separate.
+
+### Semantic colors across public themes
+
+On 29 December 2026, the [DTCG P4.2 comparison](../../public-packages/ui/tokens/README.md#compare-semantic-colors) resolved all 24 core properties for 22 themes, two modes and two brand choices. All 2,112 comparisons matched the compiled foundation with zero missing, skipped or unsupported values. The separate Studio export still covers 405 paths across 24 contexts.
+
+The offline swatches matched all 2,112 colors and returned to their original values after removing Blue. The checks caught a changed warning text color and an inherited hero surface. The provider tests covered system resolution at first paint, isolated previews and React portals. The compiled foundation matched the earlier audit copy byte for byte. The earlier Chromium checks cover 44 theme and mode pairs. This run used JSDOM because the sandbox blocked Chromium startup.
+
+### Decisions before migration
+
+| Adoption task | Required evidence |
+| --- | --- |
+| P2.1–P2.2 | Validate the resolver subset and export the CSS candidates. Preserve all IDs, mode defaults, alias edges, opacity, units and exclusions. Of the 733 properties, 403 are candidates. The probe linked 179 candidate paths to a WEB reference. Review uncovered paths by family. |
+| P2.3 | Use the existing offline snapshot adapter and extend its synthetic tests. Compare collection, variable and mode IDs to the reviewed manifest paths, then compare both resolved values and targets. Fail missing modes, cycles, changed equal-color aliases, dropped alpha, unit changes and missing snapshots. List unpaired entries in both directions. |
+| P3.1 | Resolve or explicitly document each pilot discrepancy with an owner, evidence and a recheck. Keep any unexplained family CSS-owned. Require an independent reader, real browser checks and rollback before switching. |
+| P5.1 | Automate the same comparison on a sanitized, pinned fixture. Detect stale input and new drift. Report live checks separately. Keep the private snapshot out of Git and preserve Figma IDs, links and bindings. |
+
+- **Spacing and radii.** All 33 spacing entries matched. The seven radius variables omit fixed `--radius-s` and `--radius-m`. Keep them separate from scaled aliases. Six Pill entries use 9,999px in Figma while CSS multiplies by 9,999. Verify clipping before deciding whether that difference matters.
+- **Motion and surfaces.** All eight timing entries and 49 surface entries matched. Check the literal Shine curve against `--ease-out-expo`. The Balanced and Subtle easing references bypass the CSS preference. Preserve the difference between the saved emphasized choice and the design curve.
+- **Color.** For Studio mode `4079:1`, Light primary `4079:187039` uses `clr/studio/3` versus `--clr-cyan-300`. Light primary foreground `4079:187041` uses `clr/studio/13` versus `--clr-white`. Dark primary `4079:187040` uses `clr/studio/8` versus `--palette-studio-primary`. All three values match. Check the reference owner before any change.
+- **WEB fallbacks.** Ten of the 23 role names have literal consumer references, covering 152 of 620 rows. Start with Footer, Banner and StatusIndicator. The themed Footer uses `--card` where the WEB hint uses `--background`. Test with distinct colors and with the Winter and Royal Indigo overrides. The other 468 rows need indirect-use checks.
+- **Direct differences.** Of 159 rows, 149 are color roles. Check the 36 destructive text entries against real error states in Input and CreatePageForm. Three ambient shadow values, six Pill formulas and the Serif choice make up the rest. Figma names Source Serif 4 and Studio specifies Georgia. Verify painted results before changing a shared value.
+
+### Figma organization check
+
+The file has 18 pages. The [Agenda set](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=803-15010) is inside Planning with the four expected wide and compact variants and adjacent themed examples. All 94 navigation cards checked across 12 older categories led to the expected N0–N12 review sections. Current links support the move. They do not establish that the wider visual review finished.
+
+- **UI library.** Compacted 12 legacy categories. The stack ends at 89,331px, down from 151,667px. [Actions](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=3144-118829) is 769px tall and [Chat & AI](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=4774-52061) is 1,343px tall. Verified 94 cards, 153 destinations, 10 starts and 1,588 component and set identities. Kept the labeled Header and Footer drawer previews.
+- **[Section Structure](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=3352-36044).** Trimmed five bottom gaps to 32–48px, bringing the parent height from 10,285px to 8,437px. Updated two ownership labels and verified nine links.
+- **[Site Editor](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1196-57985).** Grouped 233 frames into seven new sections. Kept six existing sections, eight composition sources and the hidden baseline in place. The saved file retained all 51,823 original nodes, 3,074 reaction destinations, 85 links and 10 flow starts. Playback and inbound links from other pages were not tested.
+- **[Mezatonline](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=4355-24128).** The 20 excess names represent 18 families and 38 used masters. Retained 13 desktop and mobile pairs and five other families. Two pairs of confirmation bodies have distinct live entry points. Keep the wrappers and links intact.
+
 ## December audit findings
 
 The 28 December 2026 review used UI 6.0.3 at `dfa83dcf4` with local edits. These numbers describe that snapshot. Recheck the affected components and design variables before treating a difference as a defect.
@@ -320,7 +388,7 @@ The original run is preserved locally in `reports/mystudio-ui-audit-2026-12-28.z
 | Task | Verified evidence |
 | --- | --- |
 | P1.1 | 28 December 2026, editable Figma file. Eight intensity values and two motion permission values agree with source. Three duration alias targets resolved. Browser output remains open. |
-| P1.2 | 28 December 2026, editable library at `KAr3jKpPrQdfRX4tJ2lR1O` and source at `dfa83dcf4` plus the cascade fix. Read 34 collections, 931 variables, 4,905 mode values, 159 text styles, 224 paint styles and 25 effect styles. See the [December findings](#december-audit-findings) for unresolved comparisons. Full parity remains open. |
+| P1.2 | 28 December 2026, editable library at `KAr3jKpPrQdfRX4tJ2lR1O` and source at `dfa83dcf4` plus the cascade fix. Read 34 collections, 931 variables, 4,905 mode values, 159 text styles, 224 paint styles and 25 effect styles. See the [December findings](#december-audit-findings) for unresolved comparisons. Full parity remains open. See the [29 December audit](#figma-baseline-and-migration-gates) for the updated baseline. |
 | P1.3 | Updated the phase row and binding guidance in [Design guidance](ui-review.md#compare-figma-bindings-with-the-active-theme). `pnpm generate:design-md` found no generated value change. The new foundation test failed before the fallback fix. All 23 foundation and motion tests passed after it. Chromium verified Minimal Light's white document background. Design, documentation and link checks passed. The phase remains open for the unresolved comparisons. |
 | P2.1 | 28 December 2026, local Node 26.13.1 and pnpm 12.30.1. Both unit commands exited 0 with 17 + 3 passing files and 167 + 65 passing tests. |
 | P2.2 | Root and bootstrap fixes cover invalid saved theme input, invalid restoration records, restoration of the server theme and accent, release of a route pointer restriction and restoration of the latest portfolio route default. Verified guest and account precedence and recovery with fictional data. A nested named scope now inherits explicit parent overrides independently of its previous preset. Removing a local radius restores the inherited choice. Passed 93 root, bootstrap and page-shell unit tests, 14 scope tests, 35 existing host tests and 16 Chromium stories. The browser pilot verified the detached portal and two guest tabs synchronizing font, radius and reset in Chromium, Firefox and WebKit. Actual host startup, navigation and persistence to the real account service remain unverified. DevPortfolio renders cookie defaults on the server and applies valid local choices at hydration, so a conflicting-record host test remains open. |

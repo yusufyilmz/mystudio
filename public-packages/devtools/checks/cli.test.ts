@@ -5,9 +5,59 @@ import { pathToFileURL } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import { Command } from "commander";
+
+import { commandGroups, registerCommands } from "../cli/register.ts";
+import { checkDescriptions } from "../shared/cli/help.ts";
 import { repoRoot } from "../shared/repository/repository.ts";
 
+const stagedTasks = ["biome", "markdown", "skills", "catalogs", "conventions", "agents"];
+
+function classifyCheckScript(script: string, command: string) {
+  const match = /^(?:pnpm\s+exec\s+)?devtools\s+check(?:\s+(.*)|$)/.exec(command);
+  if (!match) return undefined;
+  const [first, afterSeparator] = match[1]?.trim().split(/\s+/, 2) ?? [];
+  if (
+    script.startsWith("check:staged:") ||
+    first === "--" ||
+    first === "biome" ||
+    first === "markdown"
+  )
+    return { kind: "staged", name: first === "--" ? afterSeparator : first } as const;
+  if (!first || first.startsWith("-")) return { kind: "default" } as const;
+  return { kind: "named", name: first } as const;
+}
+
 describe("check entry points", () => {
+  const entries = readdirSync(import.meta.dirname, { recursive: true, withFileTypes: true }).filter(
+    (entry) => entry.isFile() && /^check-[a-z0-9-]+\.ts$/.test(entry.name),
+  );
+  const commands = entries.map((entry) => entry.name.slice(0, -3));
+  registerCommands(new Command("devtools").enablePositionalOptions());
+  const routes = commandGroups().find((group) => group.name === "check")?.subcommands ?? {};
+  const routeNames = Object.keys(routes);
+
+  function hasKnownTarget(script: string, command: string) {
+    const target = classifyCheckScript(script, command);
+    if (target?.kind === "staged") return !!target.name && stagedTasks.includes(target.name);
+    return target?.kind !== "named" || routeNames.includes(target.name);
+  }
+
+  it.each([
+    ["devtools check", { kind: "default" }],
+    ["devtools check --precommit", { kind: "default" }],
+    ["pnpm exec devtools check docs format", { kind: "named", name: "docs" }],
+    ["devtools check biome", { kind: "staged", name: "biome" }],
+    ["devtools check scripts", { kind: "named", name: "scripts" }],
+  ])("recognizes %s as a valid check script", (command, target) => {
+    expect(classifyCheckScript("sample", command)).toEqual(target);
+    expect(hasKnownTarget("sample", command)).toBe(true);
+  });
+
+  it("rejects an unknown named check in a root script", () => {
+    expect(hasKnownTarget("check:typo", "devtools check made-up")).toBe(false);
+  });
+
   it("keeps every root check script connected to its command", () => {
     const scripts: Record<string, string> = JSON.parse(
       readFileSync(resolve(repoRoot, "package.json"), "utf8"),
@@ -16,8 +66,7 @@ describe("check entry points", () => {
       expect(command, name).not.toMatch(/^node (?:--[^ ]+ )*public-packages\/devtools\//);
       const file = /\b(public-packages\/devtools\/[\w./-]+\.(?:ts|mjs))\b/.exec(command)?.[1];
       if (file) expect(existsSync(resolve(repoRoot, file)), name).toBe(true);
-      const check = /^devtools (check-[\w-]+)/.exec(command)?.[1];
-      if (check) expect(commands, name).toContain(check);
+      expect(hasKnownTarget(name, command), `${name}: ${command}`).toBe(true);
     }
     expect(scripts["generate:agents-md"]).toBe("devtools generate agents");
     expect(scripts["check:health"]).toBe("devtools check health");
@@ -42,14 +91,38 @@ describe("check entry points", () => {
     }
   });
 
-  const entries = readdirSync(import.meta.dirname, { recursive: true, withFileTypes: true }).filter(
-    (entry) => entry.isFile() && /^check-[a-z0-9-]+\.ts$/.test(entry.name),
-  );
-  const commands = entries.map((entry) => entry.name.slice(0, -3));
-
   it("keeps all command entry points discoverable at the top level", () => {
     for (const entry of entries) expect(entry.parentPath, entry.name).toBe(import.meta.dirname);
     expect(commands).toContain("check-exports");
+  });
+
+  it("lists each named check once with its registered help description", () => {
+    const grouped = {
+      health: "checks/check-health",
+      "kebab-folders": "checks/kebab-folders/cli",
+      scripts: "checks/cli",
+      verify: "checks/check-verify",
+    };
+    const standalone = commands
+      .map((command) => command.slice("check-".length))
+      .filter((name) => name !== "staged" && name !== "health" && name !== "verify");
+    expect(routeNames.toSorted()).toEqual([...standalone, ...Object.keys(grouped)].toSorted());
+    for (const [name, module] of Object.entries(grouped)) expect(routes[name]?.module).toBe(module);
+    for (const name of standalone) {
+      expect(routes[name]).toMatchObject({
+        description: checkDescriptions[`check-${name}`],
+        module: `checks/check-${name}`,
+      });
+    }
+
+    const cli = resolve(import.meta.dirname, "../cli/index.ts");
+    const result = spawnSync(process.execPath, [cli, "check", "--help"], { encoding: "utf8" });
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain("Usage: devtools check [command] [options]");
+    const rows = [...result.stdout.matchAll(/^ {2}([a-z0-9-]+) +(\S.*)$/gm)].map(
+      ([, name, description]) => [name, description],
+    );
+    expect(rows).toEqual(Object.entries(routes).map(([name, route]) => [name, route.description]));
   });
 
   it.each(commands)("offers standalone help for %s without running the check", (name) => {
@@ -216,9 +289,9 @@ describe("workspace verification scripts", () => {
   });
 
   it("only schedules uncached staged tasks without the static graph", () => {
-    for (const name of ["biome", "markdown", "skills", "catalogs", "conventions", "agents"]) {
+    for (const name of stagedTasks) {
       const task = `check:staged:${name}`;
-      expect(scripts[task]).toBe(`${scripts.check} ${name}`);
+      expect(classifyCheckScript(task, scripts[task])).toEqual({ kind: "staged", name });
       expect(turboConfig.tasks[`//#${task}`]).toEqual({ cache: false });
     }
   });

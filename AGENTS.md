@@ -239,10 +239,25 @@ Use the [workflow index](docs/README.md#current-studio-workflows) to locate a ma
 - [Engineering conventions](docs/conventions.md) — Use this guide for placement, dependencies, imports, localization or validation.
 - [App deployments and free GitHub Actions](docs/deployments.md) — Use this guide to check how CI selects a production release and to find the workflow that owns it.
 - [Design registers](docs/designs/README.md) — Plans and registers for the UI foundation and the token and effect audit.
-- [MyStudio guides](docs/dev-studio/README.md) — Read this when the change is about the portfolio studio: accounts, publication, sections, CV import, premium access, billing, or the assistant.
-- [Evidence records](docs/evidence/README.md) — Open a record to see what was done on a past date.
+- [MyStudio guides](docs/dev-studio/README.md) — Use this index for Studio features.
 - [Features](docs/features.md) — Read this to see what MyStudio currently does, which capabilities need OpenAI, Redis, or Stripe, and which flows are still local or sandbox-only.
 - [Observability](docs/observability.md) — Read this before adding logs, changing log levels, or planning hosted error monitoring.
+- [Design Library · final checks](docs/plans/2026-12-12-ui-design-library.md) — Use the master UI audit for reuse, tokens, effects, motion and evidence.
+- [Editors & Customizers](docs/plans/2026-12-12-ui-editors.md) — A page author can change a layout or appearance, see exactly what inherits the change, then cancel, undo or save without changing the Studio shell or losing content.
+- [Sections · structure and templates](docs/plans/2026-12-12-ui-sections.md) — Use the master UI audit for every category, including reused Design Library controls.
+- [Socials](docs/plans/2026-12-12-ui-socials.md) — Use the master UI audit to align Socials with the live library and active theme.
+- [PageForge Page Builder implementation plan](docs/plans/2026-12-13-pageforge-page-builder.md) — Status: The study (P1.1–P1.4) is done.
+- [PageForge Section Builder implementation plan](docs/plans/2026-12-13-pageforge-section-builder.md) — Status: Built, except the two open tasks below.
+- [Easy builder and AI plan](docs/plans/2026-12-24-easy-builder-and-ai.md) — Goal: A new customer gets a good-looking website within five minutes and can change any text, photo or section, by hand or with AI, without help.
+- [Easy builder: later steps and background](docs/plans/2026-12-24-easy-builder-later.md) — Read this only when you start Step 6 or later, or need the reason behind a choice.
+- [Studio page structure plan](docs/plans/2026-12-26-page-structure.md) — Goal: Moving around Studio no longer reloads the page, and likely next pages load ahead.
+- [MyStudio UI 6.0.1 · Figma migration report and agent plan](docs/plans/2026-12-27-ui6-figma.md) — Goal — Designers can select an existing instance, change its appearance and copy a React example that works with the released package.
+- [DevStudio and DevPortfolio page alignment plan](docs/plans/2026-12-29-app-page-alignment.md) — Goal — Use the same header and footer on every platform page and keep only Next.js entries and metadata in both apps’ src/app trees.
+- [Devtools checks refactor plan](docs/plans/2026-12-29-devtools-checks-refactor.md) — Goal — Make it possible to test and change check logic without starting the CLI, while keeping existing commands, output, exit codes and file effects stable.
+- [Devtools CLI output implementation plan](docs/plans/2026-12-29-devtools-cli-output.md) — Goal — Give every devtools command the same output controls.
+- [Devtools conventions checker implementation plan](docs/plans/2026-12-29-devtools-conventions.md) — Goal — Make devtools check conventions fast enough for daily use and safe enough to trust with renames.
+- [MyStudio UI · DTCG 2025.10 adoption plan](docs/plans/2026-12-29-ui-dtcg.md) — Goal — A maintainer can export the shared design tokens, compare them with the current UI and safely change one migrated value in one place.
+- [Shared UI theme audit plan](docs/plans/ui-theme-audit-plan.md) — Goal — A developer can choose an effect or motion setting once, see it work on the page and in previews, and tell which Figma variable controls the result.
 - [Reference records](docs/reference/README.md) — Ownership, routing and access decisions for package integration and publishing.
 - [Testing and verification](docs/testing.md) — Use this guide to choose a check, run one suite or interpret CI.
 - [Manual testing](docs/testing/manual-testing.md) — For a feature review, read the shared prerequisites and its checklist below.

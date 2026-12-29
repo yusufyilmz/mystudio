@@ -172,7 +172,7 @@ Authenticated private downloads use separate guarded routes. The main-profile fa
 
 Consult the actual route files for individual methods and response contracts. Database ownership and publication checks remain necessary even if the UI hides an action.
 
-Managed portfolios are a separate administrator flow. Transfer requires explicit action, validated access and revision checks; it must not replace an edited or published recipient profile. See [managed portfolios](dev-studio/managed-portfolios.md).
+Managed portfolios are a separate administrator flow. Transfer requires explicit action, validated access and revision checks; it must not replace an edited or published recipient profile. See [managed portfolios](dev-studio/accounts/managed-portfolios.md).
 
 ## Rendering and runtime
 
@@ -180,7 +180,7 @@ Server components and handlers load permitted data. Client components own intera
 
 PDFs are generated from normalized profile data by the shared assistant package using its CV template. Treat profile strings as data. Preserve the independent portfolio/PDF settings and visibility rules.
 
-Owner knowledge stays private. Visitor chat uses the published public projection. The main portfolio has its own configuration. Named portfolios also require an eligible owner, active entitlement, assignment and opt-in. See [AI knowledge](dev-studio/portfolio-ai-foundation.md) and [premium chat access](dev-studio/premium-portfolio-chat.md#request-boundaries).
+Owner knowledge stays private. Visitor chat uses the published public projection. The main portfolio has its own configuration. Named portfolios also require an eligible owner, active entitlement, assignment and opt-in. See [AI knowledge](dev-studio/ai/portfolio-ai-foundation.md) and [premium chat access](dev-studio/ai/premium-portfolio-chat.md#request-boundaries).
 
 AI chat uses OpenAI with Redis rate limiting. CV extraction additionally has per-user and global limits. Missing optional services should produce the supported unavailable/fallback behavior without preventing a credential-free build.
 
@@ -190,7 +190,7 @@ Supabase is the database/auth integration; Prisma is not used. RLS complements s
 
 See [features](features.md) for user-visible behavior and [shared packages](reference/shared-packages.md) for reuse in another app.
 
-See [security policy](../SECURITY.md), [personal workspaces](/docs/dev-studio/multiuser-cvs.md) and the [portfolio table RLS review](reference/portfolio-table-rls-review.md). Browser fixtures do not prove real OAuth or production RLS behavior.
+See [security policy](../SECURITY.md), [personal workspaces](/docs/dev-studio/accounts/multiuser-cvs.md) and the [portfolio table RLS review](../SECURITY.md#portfolio-access-review). Browser fixtures do not prove real OAuth or production RLS behavior.
 
 ## Change strategy
 

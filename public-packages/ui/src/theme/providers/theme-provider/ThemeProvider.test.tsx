@@ -331,6 +331,36 @@ describe("ThemeProvider", () => {
     expect(root().dataset.effectAllowPointerEffects).toBeUndefined();
   });
 
+  it.each([
+    { brand: "blue", fallbackMode: "light", mode: "dark" },
+    { brand: undefined, fallbackMode: "dark", mode: "light" },
+  ] as const)(
+    "keeps Studio in system $mode from first paint through mount and reset",
+    ({ brand, fallbackMode, mode }) => {
+      systemDark = mode === "dark";
+      root().dataset.theme = "studio";
+      root().dataset.mode = fallbackMode;
+      root().classList.toggle("dark", fallbackMode === "dark");
+      saved(brand ? { brand } : {}, "system");
+      const readColors = () => ({
+        brand: root().dataset.brand,
+        dark: root().classList.contains("dark"),
+        mode: root().dataset.mode,
+        theme: root().dataset.theme,
+      });
+
+      new Function(themeBootstrapScript({ ...hostKey, fallbackMode }))();
+      const firstPaint = readColors();
+      expect(firstPaint).toEqual({ brand, dark: systemDark, mode, theme: "studio" });
+      mount({ defaultMode: fallbackMode, defaultTheme: "studio" });
+      expect(readColors()).toEqual(firstPaint);
+      expect(store.getState().activeMode).toBe("system");
+
+      fireEvent.click(screen.getByRole("button", { name: "reset" }));
+      expect(readColors()).toEqual({ ...firstPaint, brand: undefined });
+    },
+  );
+
   it("follows the device in system mode and lets the toggle override it", () => {
     mount({ defaultMode: "system" });
     expect(root().dataset.mode).toBe("light");

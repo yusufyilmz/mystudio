@@ -1,6 +1,6 @@
 # Section Builder inventory and migration evidence
 
-[PFG-140](https://app.notion.com/p/43131f7bdb56819c9864d7c460708728) · 19 December 2026 · [Section Builder plan](../../../.agents/plans/2026-12-13-pageforge-section-builder.md)
+[PFG-140](https://app.notion.com/p/43131f7bdb56819c9864d7c460708728) · 19 December 2026 · [Section Builder plan](../../../docs/plans/2026-12-13-pageforge-section-builder.md)
 
 **All 79 families have an editable example in the 189-entry catalog.** Of those families, 48 use starters, renderer examples, archived stories or the inquiry form. The other 31 use fictional public content. All nine previously deferred choices now have editable examples. Full visual equivalence and live app integrations need separate evidence.
 
@@ -13,7 +13,7 @@ node packages/pageforge/docs/section-builder-inventory.mjs
 node packages/pageforge/docs/section-builder-inventory.mjs --json > /tmp/section-builder-inventory.json
 ```
 
-The check compares sorted path lists with SHA-256 digests from GitHub and the [Notion source inventory](https://app.notion.com/p/43131f7bdb5681f280efcb44f02ab5db). It reads each [pinned category](https://github.com/yusufyilmz/mystudio/tree/d940422f0ab7485ef046df422ce9f1a57ee58cb9/.agents/plans/figma-section-catalog), joins the master ID to its local mapping and uses the mapping's explicit source. Look up a family's `sources` or a master's `file` in `paths`. Each mapping's historical blob contains the original variant and property definitions. A path retained by Git can still have changed behavior.
+The check compares sorted path lists with SHA-256 digests from GitHub and the [Notion source inventory](https://app.notion.com/p/43131f7bdb5681f280efcb44f02ab5db). It reads each [pinned category](https://github.com/yusufyilmz/mystudio/tree/d940422f0ab7485ef046df422ce9f1a57ee58cb9/docs/plans/figma-section-catalog), joins the master ID to its local mapping and uses the mapping's explicit source. Look up a family's `sources` or a master's `file` in `paths`. Each mapping's historical blob contains the original variant and property definitions. A path retained by Git can still have changed behavior.
 
 The report follows committed renames and tracks local moves that Git recognizes relative to `HEAD`. Local entries in `lineage` have `workingTree: true` instead of a commit ID. An untracked file cannot be matched this way. Investigate any `missing in checkout` entries before treating a component as removed.
 
@@ -27,7 +27,7 @@ The [19 December observation](section-native-variants.tsv) lists 534 distinct Fi
 
 ### Current library additions
 
-The [active Sections page](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=2135-843) contains 24 sets with 186 children and 16 standalone components. Sixteen pinned parents account for 85 of these 202 rows. The [additional 24 parents](section-library-additions.tsv) account for the other 117. The two lists have disjoint component IDs. This is a separate count from the [December 12 snapshot](../../../.agents/plans/2026-12-12-ui-sections.md).
+The [active Sections page](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=2135-843) contains 24 sets with 186 children and 16 standalone components. Sixteen pinned parents account for 85 of these 202 rows. The [additional 24 parents](section-library-additions.tsv) account for the other 117. The two lists have disjoint component IDs. This is a separate count from the [December 12 snapshot](../../../docs/plans/2026-12-12-ui-sections.md).
 
 - Twelve structural or compatibility parents cover the shell, background and presets, heading, content, footer, group, grid, split, legacy header and two SectionFrame identities. Keep `_Section content` separate from `SectionFrame`.
 - Five artwork parents support team, speakers and Atlas. The remaining seven are numbered service rows, index rows, a package item and plan comparison rows. Check them against the named family preset at each width. They do not create new saved block kinds.

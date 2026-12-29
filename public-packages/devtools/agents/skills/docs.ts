@@ -19,9 +19,7 @@ const patterns = [
   "SECURITY.md",
 ];
 // Skills have their own rules, plans record past intent and worktrees are other checkouts.
-const skipped = new RegExp(
-  `^(?:${skillRoot}|\\.agents/plans|\\.claude)/|(?:^|/)(?:wip|generated)/`,
-);
+const skipped = new RegExp(`^(?:${skillRoot}|\\docs/plans|\\.claude)/|(?:^|/)(?:wip|generated)/`);
 const instruction = /^\.agents\/|(?:^|\/)(?:AGENTS|CLAUDE)\.md$/;
 
 const relativePath = (root: string, file: string) =>

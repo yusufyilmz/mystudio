@@ -34,6 +34,11 @@ function ships(name: string, path: string) {
   if (/\.(?:test|node-test|spec|stories|examples|fixtures|figma|mock|mocks)\./.test(path))
     return false;
   if (/^(?:mystudio|src\/(?:assets|story-helpers))\//.test(path)) return false;
+  if (
+    name === "@mystudio/ui" &&
+    (path === "tokens/manifest.json" || path.startsWith("tokens/verification/"))
+  )
+    return false;
   if (/\.mdx?$/.test(path))
     return (
       ["docs/npm.md", "docs/styling.md"].includes(path) ||

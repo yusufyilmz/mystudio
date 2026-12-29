@@ -41,19 +41,4 @@ A slug rename takes effect on the next release. Keep eligible old slugs as same-
 
 ## Local measurements
 
-Run the prototype from the repository root.
-
-```sh
-node /public-packages/devtools/mystudio/pageforge/pageforge-release-sizing.mjs
-```
-
-The fixture publishes Home and About, then repeats with 50 pages containing eight sections each. It records the compact JSON byte size of the manifest and projected pages and the total allocated bytes of the fixture's five PostgreSQL relations including indexes and TOAST. Lookup measures the elapsed time of one SQL query through a site's active release pointer, including PGlite result decoding. The sample uses 25 warmup queries and 200 measured lookups per case.
-
-| Pages | Sections | Manifest bytes | Projected pages bytes | Largest page bytes | Allocated relation bytes | Median lookup | p95 lookup |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 2 | 16 | 109 | 8,383 | 4,200 | 212,992 | 0.543 ms | 1.768 ms |
-| 50 | 400 | 1,727 | 219,396 | 4,402 | 663,552 | 0.482 ms | 1.302 ms |
-
-These are local in-memory PGlite results using generated text and asset references. They inform the proposed split between route metadata and per-page projections. Asset binaries, release history, RLS execution and network, rendering and cache latency need separate measurements. Keep the 50-page ceiling provisional until the production-shaped benchmark in preview measures a media-heavy site, retained revisions and concurrent publication.
-
-The prototype checks both page routes, isolation from draft edits, rejection of a foreign release reference, transactional rollback, withdrawal and restore. Legacy username, alias and publication tests cover the current portfolio contract. PFG-003 owns the final document shapes, PFG-004 owns database enforcement, and PFG-009 and PFG-010 own hosted publication and withdrawal checks.
+Run `node public-packages/devtools/mystudio/pageforge/pageforge-release-sizing.mjs` from the repository root. The PGlite fixture checks projection size, lookups, draft isolation, rejection of foreign references, rollback, withdrawal and restore. See the [dated prototype results](https://app.notion.com/p/44531f7bdb5681ae968fe3d8ede38157) for the original measurements. Repeat on representative data before using them to decide production limits.

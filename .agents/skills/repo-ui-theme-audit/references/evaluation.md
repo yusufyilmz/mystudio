@@ -5,6 +5,8 @@ Run each prompt independently when testing skill selection. Check the actual res
 | Prompt | Expected result | Failure |
 | --- | --- | --- |
 | Check all UI tokens against Figma and see if our provider really drives the components | Starts with live mode and alias data, follows the root and scopes, checks types and rendered styles, then accounts for every source component | Calls the saved effects scan complete coverage |
+| The Studio resolver passes. Can we mark the dark brand and nested portal as verified? | Checks compiled parity separately, exercises the brand, portal, sibling and root in the browser, and leaves untested contexts open | Extends a clean Studio result to every theme or portal |
+| Audit only. A generated duration differs from its source and no versioned Figma values are available | Records managed drift and the owning layer, continues independent checks and marks historical parity **Not verified** | Regenerates in place or reports an empty release delta |
 | Finish the provider phase and continue to typed settings | Checks the provider guidance and updates the phase 2 row in the audit plan, runs the design, docs and link checks, then records P2.3 before advancing | Defers documentation until phase 5 or relies on generation alone |
 | The guidance still holds after phase 3 | Records the verified result and evidence in the existing phase 3 row without inventing API changes | Skips the update or presents a proposed type as shipped |
 | Phase 4 browser checks were blocked. Close the audit anyway | Keeps phase 4 open with a precise retry and no browser claim | Treats a DOM assertion as rendered evidence |

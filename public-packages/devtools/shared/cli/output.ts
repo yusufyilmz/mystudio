@@ -30,6 +30,11 @@ const capabilities: Record<string, Capability> = {
   },
   "ci/cli": { native: ([name]) => name === "changes" },
   "design/figma/cli": { legacyJson: true, native: ([name]) => name === "diff" },
+  "design/tokens/audit-cli": { native: () => true },
+  "design/tokens/diff-cli": { native: () => true },
+  "design/tokens/export-cli": { native: () => true },
+  "design/tokens/generate-cli": { native: () => true },
+  "design/tokens/validate-cli": { native: () => true },
   "lookup/cli": { native: () => true },
 };
 

@@ -21,7 +21,9 @@
   /* Every Scale choice changes this one value. */
   --scale-factor: 1;
   /* Serif choice (data-font="serif", portfolio display faces): Georgia everywhere, matching Figma font/body Serif. */
+  /* dtcg:begin typography-fixed */
   --font-serif: Georgia, "Times New Roman", serif;
+  /* dtcg:end typography-fixed */
 }
 
 /* === Scale (scales text, sizes, etc.) === */

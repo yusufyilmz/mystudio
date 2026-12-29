@@ -297,6 +297,9 @@ export const CursorMaskPermission: Story = {
     const enabledMask = enabled.querySelector<HTMLElement>('[data-mask="cursor-spotlight"]');
     if (!disabledMask || !enabledMask) throw new Error("Missing cursor mask layer");
 
+    const followsMouse = window.matchMedia(
+      "(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)",
+    ).matches;
     const move = (target: HTMLElement, pointerType: "mouse" | "touch") => {
       const { left, top } = target.getBoundingClientRect();
       target.dispatchEvent(
@@ -304,15 +307,16 @@ export const CursorMaskPermission: Story = {
       );
     };
     const x = (mask: HTMLElement) => mask.style.getPropertyValue("--background-mask-x");
+    const pointerPermission = (mask: HTMLElement) =>
+      getComputedStyle(mask).getPropertyValue("--effect-allow-pointer-effects").trim();
 
-    await expect(
-      getComputedStyle(disabledMask).getPropertyValue("--effect-allow-pointer-effects"),
-    ).toBe("0");
+    await expect(pointerPermission(disabledMask)).toBe("0");
     move(disabled, "mouse");
     await expect(x(disabledMask)).toBe("50%");
 
+    await expect(pointerPermission(enabledMask)).toBe(followsMouse ? "1" : "0");
     move(enabled, "mouse");
-    await expect(x(enabledMask)).toBe("0%");
+    await expect(x(enabledMask)).toBe(followsMouse ? "0%" : "50%");
     move(enabled, "touch");
     await expect(x(enabledMask)).toBe("50%");
 
@@ -323,11 +327,21 @@ export const CursorMaskPermission: Story = {
   render: () => (
     <div className="grid gap-md sm:grid-cols-2">
       <div data-effect-allow-pointer-effects="0">
-        <Background aria-label="Fixed cursor mask" className={frame} mask="cursor-spotlight">
+        <Background
+          aria-label="Fixed cursor mask"
+          className={frame}
+          data-effect-allow-pointer-effects="1"
+          mask="cursor-spotlight"
+        >
           <Button>Continue</Button>
         </Background>
       </div>
-      <Background aria-label="Following cursor mask" className={frame} mask="cursor-spotlight">
+      <Background
+        aria-label="Following cursor mask"
+        className={frame}
+        data-effect-allow-pointer-effects="1"
+        mask="cursor-spotlight"
+      >
         Move the pointer
       </Background>
     </div>

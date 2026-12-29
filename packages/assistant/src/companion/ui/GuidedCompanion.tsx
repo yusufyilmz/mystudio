@@ -11,10 +11,10 @@ import { Button } from "@mystudio/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@mystudio/ui/dialog";
 import { FeatureGuide } from "@mystudio/ui/feature-guide";
 
+import { useFeatureTips } from "../feature-tips";
 import type { AgentCompanionProps, AgentFeature, AgentGuide } from "../types";
 import { useActivity } from "../useActivity";
 import { useFeatureProgress } from "../useFeatureProgress";
-import { useFeatureTips } from "../useFeatureTips";
 
 const noFeatures: readonly AgentFeature[] = [];
 

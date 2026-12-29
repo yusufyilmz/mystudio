@@ -10,9 +10,11 @@
 }
 
 :root {
-  --radius-s: 4px;
-  --radius-m: 8px;
+  /* dtcg:begin fixed-radius */
   --radius-full: 9999px;
+  --radius-m: 8px;
+  --radius-s: 4px;
+  /* dtcg:end fixed-radius */
   --radius-scale: 1;
 }
 

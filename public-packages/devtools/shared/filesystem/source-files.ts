@@ -15,15 +15,23 @@ const excluded = [
   "storybook-static",
 ];
 
+export function isSourceDirectory(name: string) {
+  return !excluded.includes(name);
+}
+
 /** Prefer Git's ignore rules. Installed clients may also be unpacked source trees. */
 export function sourceFiles(root: string, paths: string[], includeUntracked = false) {
   if (existsSync(join(root, ".git"))) {
     const flags = includeUntracked ? ["--cached", "--others", "--exclude-standard"] : [];
-    return execFileSync("git", ["ls-files", "-z", ...flags, "--", ...paths], {
-      cwd: root,
-      encoding: "utf8",
-      maxBuffer: 64 * 1024 * 1024,
-    })
+    return execFileSync(
+      "git",
+      ["--literal-pathspecs", "ls-files", "-z", ...flags, "--", ...paths],
+      {
+        cwd: root,
+        encoding: "utf8",
+        maxBuffer: 64 * 1024 * 1024,
+      },
+    )
       .split("\0")
       .filter(Boolean);
   }

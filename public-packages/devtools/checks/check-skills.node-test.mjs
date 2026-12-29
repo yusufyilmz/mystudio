@@ -7,8 +7,11 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 describe("skill validation commands", () => {
-  for (const [entry, ...args] of [["./check-skills.ts"], ["../agents/skills/cli.ts", "validate"]]) {
-    it(`previews, fixes and rejects broken references via ${entry}`, (t) => {
+  for (const args of [
+    ["check", "skills"],
+    ["skills", "validate"],
+  ]) {
+    it(`previews, fixes and rejects invalid input via ${args.join(" ")}`, (t) => {
       const cwd = fs.mkdtempSync(join(tmpdir(), "skills test "));
       t.after(() => fs.rmSync(cwd, { force: true, recursive: true }));
       const dir = join(cwd, ".agents/skills/valid");
@@ -19,12 +22,16 @@ describe("skill validation commands", () => {
       const run = (...flags) =>
         spawnSync(
           process.execPath,
-          [fileURLToPath(new URL(entry, import.meta.url)), ...args, ...flags],
+          [fileURLToPath(new URL("../cli/index.ts", import.meta.url)), ...args, ...flags],
           { cwd, encoding: "utf8" },
         );
       const preview = run("--fix", "--dry-run");
       assert.equal(preview.status, 0, preview.stderr);
+      assert.match(preview.stdout, /Would format \.agents\/skills\/valid\/SKILL\.md/);
       assert.equal(fs.readFileSync(file, "utf8"), original);
+      const invalid = run("--root", join(cwd, "unknown"), "--json");
+      assert.equal(invalid.status, 1, invalid.stderr);
+      assert.equal(JSON.parse(invalid.stdout).findings[0].rule, "input");
       assert.equal(run("--fix").status, 0);
       assert.match(fs.readFileSync(file, "utf8"), /Use \$\$ with \$&/);
       assert.equal(run().status, 0);

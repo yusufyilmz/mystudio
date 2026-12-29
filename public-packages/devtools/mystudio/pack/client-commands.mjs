@@ -38,7 +38,7 @@ export async function checkClientCommands(t, dir) {
     );
     write("src/index.ts", "export const SampleWidget = 1;\n");
     write("README.md", "# Standalone sample\n");
-    write("sample.mjs", 'console.log("client", process.argv.slice(2).join(","));\n');
+    write("sample.mjs", 'console.log("client", JSON.stringify(process.argv.slice(2)));\n');
 
     const commands = Array.from(
       cli("--help").matchAll(/^ {2}([a-z][\w-]+)\s/gm),
@@ -47,7 +47,37 @@ export async function checkClientCommands(t, dir) {
     client.assert.ok(commands.includes("check") && commands.includes("generate"));
     client.assert.ok(!commands.includes("setup"));
     for (const command of commands) {
-      if (command !== "help") client.assert.match(cli(command, "--help"), /Usage:/, command);
+      if (command !== "help" && command !== "check") {
+        client.assert.match(cli(command, "--help"), /Usage:/, command);
+      }
+    }
+    const checkHelp = cli("check", "--help");
+    client.assert.match(checkHelp, /^Usage: devtools check \[command\] \[options\]/);
+    const checks = checkHelp
+      .trimEnd()
+      .split("\n")
+      .slice(3)
+      .map((row) => {
+        const match = /^ {2}([a-z0-9-]+) +\S/.exec(row);
+        client.assert.ok(match, `Missing check name or description: ${row}`);
+        return match[1];
+      });
+    client.assert.equal(new Set(checks).size, checks.length);
+    client.assert.ok(!checks.includes("staged"));
+    for (const command of [
+      "accessibility",
+      "docs",
+      "env",
+      "health",
+      "kebab-folders",
+      "licenses",
+      "links",
+      "lint",
+      "security-scan",
+      "skills",
+    ]) {
+      client.assert.ok(checks.includes(command), command);
+      client.assert.match(cli("check", command, "--help"), /^Usage:/, command);
     }
     client.assert.match(cli("check", "exports"), /standalone-sample/);
     client.assert.match(cli("generate", "catalog"), /Generated 1/);
@@ -91,10 +121,11 @@ export async function checkClientCommands(t, dir) {
     cli("skills", "install", "--update");
     client.assert.equal(read(manager), installed);
     client.assert.doesNotMatch(cli("skills", "install", "--update"), /Wrote/);
-    client.assert.match(cli("check", "scripts", "sample", "--flag", "a b"), /client --flag,a b/);
-    client.assert.match(cli("check", "unit", "--flag", "a b"), /client --flag,a b/);
+    const forwarded = /client \["--flag","a b"\]/;
+    client.assert.match(cli("check", "scripts", "sample", "--flag", "a b"), forwarded);
+    client.assert.match(cli("check", "unit", "--flag", "a b"), forwarded);
     write("package-lock.json", "{}");
-    client.assert.match(cli("check", "unit", "--flag", "a b"), /client --flag,a b/);
+    client.assert.match(cli("check", "unit", "--flag", "a b"), forwarded);
     cli("check", "size", "--files");
     cli("check", "todos");
     write(

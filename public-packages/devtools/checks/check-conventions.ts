@@ -1,271 +1,244 @@
-import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { parse } from "@babel/parser";
 import { Command, Option } from "commander";
 
-import { pullRequestBase } from "../repository/pr/base.ts";
-import { sourceFiles } from "../shared/filesystem/source-files.ts";
-import { writeCommandReport } from "../shared/logger/command-report.ts";
-import { createCliLogger } from "../shared/logger/log.ts";
 import { repoRoot } from "../shared/repository/repository.ts";
 import { readSettings } from "../shared/settings.ts";
+import { resolveConventionRules } from "./conventions/config.ts";
+import { applyFixPlan, destinationFiles } from "./conventions/fix.ts";
 import {
-  checkFile,
-  checkFolder,
-  checkImport,
-  ruleNames,
-  selectViolations,
-  sourceDepth,
-  type Violation,
-} from "./conventions/check.ts";
-import { fixConventions } from "./conventions/fix.ts";
-import { createImportChecker } from "./conventions/import-paths.ts";
-import { moduleKind } from "./conventions/module-kind.ts";
-import { exactCasePath } from "./conventions/real-case.ts";
+  type FixPlan,
+  planFixes,
+  readControl,
+  validateControls,
+} from "./conventions/plan-fixes.ts";
+import { printFindings, printRuleCatalog } from "./conventions/report.ts";
+import { matchesRule, type Rule, ruleNames, type Severity } from "./conventions/rules.ts";
+import {
+  compareFindings,
+  type Finding,
+  type ScanResult,
+  scanConventions,
+} from "./conventions/scan.ts";
+import { normalizeScope } from "./conventions/scope.ts";
 
-function inspect(
-  root: string,
-  file: string,
-  files: ReadonlySet<string>,
-  checkPath: ReturnType<typeof createImportChecker>,
-  edits: Map<Violation, { start: number; end: number; replacement: string }>,
-  sourceRoots: readonly string[],
-): Violation[] {
-  const source = readFileSync(resolve(root, file), "utf8");
-  const ast = parse(source, {
-    plugins: ["typescript", ...(/\.[jt]sx$/.test(file) ? ["jsx" as const] : [])],
-    sourceType: "unambiguous",
+type Options = {
+  root?: string;
+  path?: string;
+  rule?: string;
+  changed?: boolean;
+  all?: boolean;
+  packageAlias?: string;
+  json?: boolean;
+  strict?: boolean;
+  errors?: boolean;
+  warnings?: boolean;
+  info?: boolean;
+  fix?: boolean;
+  dryRun?: boolean;
+  listRules?: boolean;
+  explain?: Rule;
+  report?: boolean;
+};
+
+function severityOf(options: Options, staged: boolean): Severity | undefined {
+  const values: Severity[] = [];
+  if (options.errors) values.push("error");
+  if (options.warnings) values.push("warning");
+  if (options.info) values.push("info");
+  if (values.length > 1)
+    throw new Error("Choose one severity filter, or omit filters to include all diagnostics.");
+  return values[0] ?? (staged ? "error" : undefined);
+}
+
+function checkOptions(options: Options, staged: boolean) {
+  if (options.packageAlias && !/^[@#][a-zA-Z0-9_-]+\/$/.test(options.packageAlias))
+    throw new Error("Package alias must be a prefix such as @ui/ or #ui/.");
+  if (options.all && !options.changed) throw new Error("--all needs --changed.");
+  if (options.listRules && options.explain) throw new Error("Choose --list-rules or --explain.");
+  if ((options.listRules || options.explain) && (options.fix || options.dryRun))
+    throw new Error("Rule inspection cannot be combined with fix flags.");
+  if (staged && options.fix && !options.dryRun) throw new Error("Cannot fix a staged snapshot.");
+}
+
+function apply(
+  scan: ScanResult,
+  plan: FixPlan,
+  scanOptions: Parameters<typeof scanConventions>[0],
+): Finding[] {
+  const files = destinationFiles(plan);
+  if (!files.size) return scan.findings;
+  const { root, policy, settings } = scanOptions;
+  const baseline = scanConventions({
+    ...scanOptions,
+    changed: false,
+    previousFacts: scan.readFacts,
+    rule: undefined,
+    severity: "error",
+    verifyFiles: [...files.keys()],
   });
-  const kind = moduleKind(ast.program, file);
-  const imports: string[] = [];
-  const pathIssues: Violation[] = [];
-  function visit(value: unknown): void {
-    if (!value || typeof value !== "object") return;
-    if (Array.isArray(value)) {
-      for (const item of value) visit(item);
-      return;
-    }
-    const node = value as Record<string, unknown>;
-    if (
-      ["ImportDeclaration", "ExportNamedDeclaration", "ExportAllDeclaration"].includes(
-        String(node.type),
-      )
-    ) {
-      const specifier = node.source as { value?: string; start?: number; end?: number } | undefined;
-      if (specifier?.value) {
-        imports.push(specifier.value);
-        for (const issue of checkPath(file, specifier.value)) {
-          pathIssues.push(issue);
-          if (issue.replacement && specifier.start != null && specifier.end != null)
-            edits.set(issue, {
-              end: specifier.end,
-              replacement: JSON.stringify(issue.replacement),
-              start: specifier.start,
-            });
-        }
-      }
-    }
-    for (const [key, child] of Object.entries(node)) if (key !== "loc") visit(child);
+  const errors = new Set(
+    baseline.findings.map(
+      ({ file, rule, message }) => `${files.get(file) ?? file}\0${rule}\0${message}`,
+    ),
+  );
+  const primary = new Set(
+    [...scan.files, ...scan.findings.map(({ file }) => file)].map(
+      (file) => files.get(file) ?? file,
+    ),
+  );
+  function checkWorkspace() {
+    const current = resolveConventionRules(
+      root,
+      readSettings(root).conventions,
+      policy.manifests.length > 0,
+    );
+    if (current.workspaceIdentity !== policy.workspaceIdentity)
+      throw new Error("Workspace membership changed while planning fixes");
+    return current;
   }
-  visit(ast.program);
-  const barrelIssues: Violation[] = [];
-  if (
-    /\/index\.ts$/.test(file) &&
-    ast.program.body.some((item) => item.type === "ExportAllDeclaration")
-  )
-    barrelIssues.push({
-      file,
-      message: "Prefer explicit public exports where practical",
-      rule: "wildcard-export",
-      severity: "info",
+  checkWorkspace();
+  return applyFixPlan(root, plan, () => {
+    const currentPolicy = checkWorkspace();
+    const verified = scanConventions({
+      ...scanOptions,
+      changed: false,
+      policy: currentPolicy,
+      rule: undefined,
+      settings,
+      severity: undefined,
+      verifyFiles: [...files.values()],
     });
-  return [
-    ...barrelIssues,
-    ...pathIssues,
-    ...checkFile(file, files, kind === "component", kind === "hook", sourceRoots),
-    ...imports.flatMap((specifier) => checkImport(file, specifier)),
-  ];
+    const verifyResolver = verified.getResolver();
+    for (const edit of plan.edits) {
+      const file = files.get(edit.file) ?? edit.file;
+      if (verifyResolver.repairTarget(file, edit.value) !== edit.target)
+        throw new Error(`Could not verify an import repair in ${file}`);
+    }
+    for (const file of files.values()) {
+      if (verified.readFacts(file).failure)
+        throw new Error(`Could not verify modified source in ${file}`);
+    }
+    const regression = verified.findings.find(
+      ({ file, rule, message, severity }) =>
+        severity === "error" && !errors.has(`${file}\0${rule}\0${message}`),
+    );
+    if (regression) throw new Error(`Fix introduced ${regression.rule} in ${regression.file}`);
+    const selected = verified.findings.filter(
+      ({ file, rule, severity }) =>
+        primary.has(file) &&
+        matchesRule(rule, scanOptions.rule) &&
+        (!scanOptions.severity || scanOptions.severity === severity),
+    );
+    return [...scan.findings.filter(({ file }) => !files.has(file)), ...selected].sort(
+      compareFindings,
+    );
+  });
 }
 
-/** The commit where the branch left the pull request base. */
-function branchPoint(root: string): string {
-  const { ref } = pullRequestBase(readSettings(root).pr?.base ?? "origin/main");
-  try {
-    return execFileSync("git", ["merge-base", "HEAD", ref], {
-      cwd: root,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
-  } catch {
-    throw new Error(`No merge base with ${ref}. Fetch it with its history, then run again.`);
+function main(options: Options) {
+  const snapshot = process.env.STAGED_CHECK_ROOT;
+  const root = realpathSync(resolve(options.root ?? snapshot ?? repoRoot));
+  const staged = Boolean(
+    snapshot && (!options.root || (existsSync(snapshot) && root === realpathSync(snapshot))),
+  );
+  checkOptions(options, staged);
+  const severity = severityOf(options, staged);
+  const path = normalizeScope(root, options.path ?? ".");
+  const settingsRevision = readControl(root, "repo-cli.json");
+  const settings = readSettings(root);
+  const discovery = Boolean(options.listRules || options.explain);
+  const policy = resolveConventionRules(root, settings.conventions, discovery || options.report);
+  if (discovery) {
+    printRuleCatalog({
+      explain: options.explain,
+      json: options.json,
+      path: options.path === undefined ? undefined : path,
+      policy,
+      root,
+    });
+    return;
   }
+  const scanOptions = {
+    base: options.all ? (settings.pr?.base ?? "origin/main") : undefined,
+    changed: options.changed,
+    packageAlias: options.packageAlias,
+    path,
+    policy,
+    root,
+    rule: options.rule,
+    settings,
+    severity,
+  };
+  const scan = scanConventions(scanOptions);
+  const plan = options.fix || options.dryRun ? planFixes(scan, policy.manifests) : undefined;
+  if (plan) {
+    plan.controls.set("repo-cli.json", settingsRevision);
+    validateControls(root, plan);
+  }
+  const applied = Boolean(options.fix && !options.dryRun);
+  const findings = applied && plan ? apply(scan, plan, scanOptions) : scan.findings;
+  process.exitCode = printFindings({
+    applied,
+    findings,
+    json: options.json,
+    plan,
+    policy,
+    primary: new Set(scan.files),
+    report: options.report,
+    scope: {
+      branch: Boolean(options.all),
+      changed: Boolean(options.changed),
+      files: scan.files.length,
+      path,
+    },
+    strict: options.strict,
+  });
 }
 
-new Command("devtools check conventions")
-  .description("Report source naming, companion and test-support violations (read-only by default)")
-  .option("--root <directory>", "Project root", repoRoot)
-  .option("--path <path>", "Repository-relative scope", ".")
-  .addOption(
-    new Option(
-      "--rule <rule>",
-      "Filter by rule name (import-paths includes both relative import rules)",
-    ).choices([...ruleNames, "import-paths"]),
-  )
-  .option(
-    "--package-alias <prefix>",
-    "Opt in to package-local aliases, e.g. @ui/ (requires build support)",
-  )
-  .option("--changed", "Only staged, unstaged and untracked changes")
-  .option("--all", "With --changed, also include the commits since the pull request base")
-  .option("--json", "Emit JSON diagnostics")
-  .option("--error, --errors", "Show and fix errors only")
-  .option("--warning, --warnings", "Show and fix warnings only")
-  .option("--info", "Show informational suggestions only")
-  .option("--strict", "Fail on warnings as well as errors")
-  .option("--fix", "Apply conservative filename and import fixes")
-  .option("--dry-run", "Preview fixes without writing")
-  .action(
-    (options: {
-      root: string;
-      path: string;
-      rule?: string;
-      changed?: boolean;
-      all?: boolean;
-      packageAlias?: string;
-      json?: boolean;
-      strict?: boolean;
-      errors?: boolean;
-      warnings?: boolean;
-      info?: boolean;
-      fix?: boolean;
-      dryRun?: boolean;
-    }) => {
-      if ([options.errors, options.warnings, options.info].filter(Boolean).length > 1)
-        throw new Error("Choose one severity filter, or omit filters to include all diagnostics.");
-      if (options.packageAlias && !/^[@#][a-zA-Z0-9_-]+\/$/.test(options.packageAlias))
-        throw new Error("Package alias must be a prefix such as @ui/ or #ui/.");
-      if (options.all && !options.changed) throw new Error("--all needs --changed.");
-      const root = resolve(options.root);
-      const sourceFolders = readSettings(root).sourceFolders ?? {};
-      const sourceRoots = Object.keys(sourceFolders);
-      const log = createCliLogger({ category: "conventions", stream: process.stderr });
-      // Git may list a renamed file under its old case. Use the casing on disk, and skip deleted files.
-      const onDisk = (files: string[]) =>
-        files
-          .map((file) => exactCasePath(root, file))
-          .filter((file): file is string => file !== undefined);
-      const checkPath = createImportChecker(root, options.packageAlias);
-      const since = options.all ? branchPoint(root) : "HEAD";
-      const scan = () => {
-        const all = new Set(onDisk(sourceFiles(root, ["."], true)));
-        let selected = onDisk(sourceFiles(root, [options.path], true)).filter((file) =>
-          all.has(file),
-        );
-        if (options.changed) {
-          const git = (args: string[]) =>
-            execFileSync("git", [...args, "-z", "--", options.path], {
-              cwd: root,
-              encoding: "utf8",
-              maxBuffer: 64 * 1024 * 1024,
-            }).split("\0");
-          const changed = new Set(
-            onDisk([
-              ...git(["diff", "--name-only", since]),
-              ...git(["ls-files", "--others", "--exclude-standard"]),
-            ]),
-          );
-          selected = selected.filter((file) => changed.has(file));
-        }
-        const issues: Violation[] = [];
-        const edits = new Map<Violation, { start: number; end: number; replacement: string }>();
-        for (const file of selected.sort()) {
-          issues.push(...checkFolder(file, sourceFolders));
-          if (
-            sourceDepth(file, sourceRoots) < 0 ||
-            !/\.(?:tsx?|jsx?|mts|cts)$/.test(file) ||
-            /\.d\.ts$/.test(file)
-          )
-            continue;
-          try {
-            issues.push(...inspect(root, file, all, checkPath, edits, sourceRoots));
-          } catch (error) {
-            issues.push({ file, message: String(error), rule: "parse-error", severity: "error" });
-          }
-        }
-        return {
-          edits,
-          issues: selectViolations(
-            issues.filter(
-              (issue) =>
-                !options.rule ||
-                issue.rule === options.rule ||
-                (options.rule === "import-paths" &&
-                  ["relative-import", "deep-relative-import"].includes(issue.rule)),
-            ),
-            options.errors
-              ? "error"
-              : options.warnings
-                ? "warning"
-                : options.info
-                  ? "info"
-                  : undefined,
-          ),
-        };
-      };
-      // Rewrites the import specifiers that have edits. Returns how many were applied or proposed.
-      const applyImportEdits = (
-        issues: Violation[],
-        edits: Map<Violation, { start: number; end: number; replacement: string }>,
-        dryRun: boolean,
-      ) => {
-        const importIssues = issues.filter((issue) => edits.has(issue));
-        for (const file of new Set(importIssues.map((issue) => issue.file))) {
-          let source = readFileSync(resolve(root, file), "utf8");
-          for (const edit of importIssues
-            .filter((issue) => issue.file === file)
-            .map((issue) => edits.get(issue)!)
-            .sort((a, b) => b.start - a.start)) {
-            source = source.slice(0, edit.start) + edit.replacement + source.slice(edit.end);
-          }
-          if (!dryRun) writeFileSync(resolve(root, file), source);
-        }
-        return importIssues.length;
-      };
-      const first = scan();
-      let filtered = first.issues;
-      if (options.fix && !options.dryRun) {
-        // Rename first, so import rewrites are computed from the renamed files.
-        const renamed = fixConventions(root, first.issues, sourceFiles(root, ["."], true), false);
-        const second = scan();
-        const imports = applyImportEdits(second.issues, second.edits, false);
-        log.info(`${imports} import fix(es) applied`);
-        log.info(
-          `${renamed} filename fix(es) applied; rerun the checker to review remaining diagnostics.`,
-        );
-        filtered = scan().issues;
-      } else if (options.dryRun) {
-        const imports = applyImportEdits(first.issues, first.edits, true);
-        log.info(`${imports} import fix(es) proposed`);
-        const count = fixConventions(root, first.issues, sourceFiles(root, ["."], true), true);
-        log.info(
-          `${count} filename fix(es) proposed; rerun the checker to review remaining diagnostics.`,
-        );
-      }
-      const errors = filtered.filter((issue) => issue.severity === "error").length;
-      const warnings = filtered.filter((issue) => issue.severity === "warning").length;
-      const infos = filtered.filter((issue) => issue.severity === "info").length;
-      if (!writeCommandReport(filtered, { findings: filtered, legacyJson: options.json })) {
-        for (const issue of filtered) {
-          const message = `${issue.file}: ${issue.rule}: ${issue.message}`;
-          if (issue.severity === "error") log.error(message);
-          else if (issue.severity === "warning") log.warn(message);
-          else log.info(message);
-        }
-        log.info(`${errors} error(s), ${warnings} warning(s), ${infos} info(s)`);
-      }
-      process.exitCode = errors || (options.strict && warnings) ? 1 : 0;
-    },
-  )
-  .parse();
+try {
+  new Command("devtools check conventions")
+    .description(
+      "Report source naming, companion and test-support violations (read-only by default)",
+    )
+    .option(
+      "--root <directory>",
+      "Project root; defaults to the staged snapshot or caller repository",
+    )
+    .option("--path <path>", "Repository-relative scope")
+    .addOption(
+      new Option(
+        "--rule <rule>",
+        "Filter by rule; import-paths selects both relative import rules",
+      ).choices([...ruleNames, "import-paths"]),
+    )
+    .option(
+      "--package-alias <prefix>",
+      "Opt in to package-local aliases, e.g. @ui/ (requires build support)",
+    )
+    .option(
+      "--changed",
+      "Check staged, unstaged and untracked changes and their impacted references",
+    )
+    .option("--all", "With --changed, also include commits since the pull request base")
+    .option("--json", "Emit JSON diagnostics")
+    .option("--error, --errors", "Show and fix errors only")
+    .option("--warning, --warnings", "Show and fix warnings only")
+    .option("--info", "Show informational suggestions only")
+    .option("--strict", "Fail on warnings as well as errors")
+    .option("--fix", "Apply conservative filename and import fixes")
+    .option("--dry-run", "Preview fixes without writing")
+    .option("--list-rules", "List conventions rules and applicable settings")
+    .addOption(
+      new Option("--explain <rule>", "Explain a rule and its applicable settings").choices(
+        ruleNames,
+      ),
+    )
+    .option("--report", "Include scope, totals, settings and fix details")
+    .action(main)
+    .parse();
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exitCode = 1;
+}

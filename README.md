@@ -36,15 +36,15 @@ flowchart TD
 
 | In Studio | What you can do |
 | --- | --- |
-| [Portfolio editor](docs/dev-studio/editor-workflow.md) | Start from scratch or review a [CV import](docs/dev-studio/cv-import.md). Arrange projects, experience, media and [reusable sections](docs/dev-studio/section-templates.md). Recover drafts and revisit saved revisions. |
+| [Portfolio editor](docs/dev-studio/editor/editor-workflow.md) | Start from scratch or review a [CV import](docs/dev-studio/editor/cv-import.md). Arrange projects, experience, media and [reusable sections](docs/dev-studio/editor/section-templates.md). Recover drafts and revisit saved revisions. |
 | [Website and CV](docs/features.md#layout-appearance-and-language) | Choose a theme, layout and accent. Set contact visibility and language independently for each output. Website and PDF labels support English, Spanish and Turkish. Choose an editorial CV or a single-column format for applicant tracking systems. |
-| [Publishing](docs/dev-studio/publication.md) | Share publicly, by unlisted link or behind a password. Schedule public or unlisted releases. Keep old username links working after a rename. |
-| [Job Hunter](docs/testing/manual-testing.md#job-hunter) | Save searches, review [forwarded alerts](docs/testing/manual-testing.md#linkedin-job-alerts), tailor [private CVs](docs/dev-studio/private-cv-versions.md) and cover letters, and track applications. Apply on the employer’s site. |
-| [Assistant and companion](docs/testing/manual-testing.md#agent-companion) | Follow the feature guide and review job alerts. Pro owners can [review AI edits](docs/dev-studio/private-ai-editor.md) before saving and enable [visitor chat](docs/dev-studio/premium-portfolio-chat.md) grounded in published content. |
-| [Calendar](docs/testing/manual-testing.md#my-calendar) and [Fitness](docs/dev-studio/fitness-reminders.md) | Manage tasks, see connected Google events, plan workouts and meals, and opt into device reminders. These tools stay private. |
-| [Administration](docs/dev-studio/managed-portfolios.md) | Create and transfer managed portfolios to verified recipients. Administrators can also manage boards, cards and comments through [Trello](packages/trello/README.md). |
+| [Publishing](docs/dev-studio/editor/publication.md) | Share publicly, by unlisted link or behind a password. Schedule public or unlisted releases. Keep old username links working after a rename. |
+| [Job Hunter](docs/testing/manual-testing.md#job-hunter) | Save searches, review [forwarded alerts](docs/testing/manual-testing.md#linkedin-job-alerts), tailor [private CVs](docs/dev-studio/editor/private-cv-versions.md) and cover letters, and track applications. Apply on the employer’s site. |
+| [Assistant and companion](docs/testing/manual-testing.md#agent-companion) | Follow the feature guide and review job alerts. Pro owners can [review AI edits](docs/dev-studio/ai/private-ai-editor.md) before saving and enable [visitor chat](docs/dev-studio/ai/premium-portfolio-chat.md) grounded in published content. |
+| [Calendar](docs/testing/manual-testing.md#my-calendar) and [Fitness](docs/dev-studio/integrations/fitness-reminders.md) | Manage tasks, see connected Google events, plan workouts and meals, and opt into device reminders. These tools stay private. |
+| [Administration](docs/dev-studio/accounts/managed-portfolios.md) | Create and transfer managed portfolios to verified recipients. Administrators can also manage boards, cards and comments through [Trello](packages/trello/README.md). |
 
-The homepage and examples work without credentials. Supabase stores account data. CV extraction and AI chat require OpenAI and Redis. Forwarded job alerts need an inbound email relay. [Stripe billing](docs/dev-studio/stripe-billing.md) runs in test mode. See [feature availability](docs/features.md#availability) for the full list.
+The homepage and examples work without credentials. Supabase stores account data. CV extraction and AI chat require OpenAI and Redis. Forwarded job alerts need an inbound email relay. [Stripe billing](docs/dev-studio/billing/stripe-billing.md) runs in test mode. See [feature availability](docs/features.md#availability) for the full list.
 
 ## Building a site with PageForge
 
@@ -182,7 +182,7 @@ pnpm supabase:setup
 pnpm dev:setup --supabase
 ```
 
-Setup reads the local URL and public key. It does not create an account. Follow [local login without Google OAuth](docs/dev-studio/google-login.md#local-testing-without-google-oauth) to create a confirmed test user, or [configure Google sign-in](docs/dev-studio/google-login.md). Run `pnpm dev:studio` and open [Studio](http://localhost:3001/studio).
+Setup reads the local URL and public key. It does not create an account. Follow [local login without Google OAuth](docs/dev-studio/accounts/google-login.md#local-testing-without-google-oauth) to create a confirmed test user, or [configure Google sign-in](docs/dev-studio/accounts/google-login.md). Run `pnpm dev:studio` and open [Studio](http://localhost:3001/studio).
 
 | Task | Root command |
 | --- | --- |
@@ -235,7 +235,7 @@ Start with the [documentation index](docs/README.md) for app development, testin
 - [Maintain shared UI](public-packages/ui/docs/README.md) to change a component, token or effect and verify it in Storybook.
 - [Review design decisions](docs/designs/README.md) to check page layout ownership or trace an audit finding.
 
-Use the [manual checklists](docs/testing/manual-testing.md#contents) to reproduce a workflow and the [evidence records](docs/evidence/README.md) for dated results.
+Use the [manual checklists](docs/testing/manual-testing.md#contents) to reproduce a workflow and record results on the owning task.
 
 ### Keeping this README current
 

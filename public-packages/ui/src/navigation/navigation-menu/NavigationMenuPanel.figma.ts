@@ -4,9 +4,9 @@
 
 import figma from "figma";
 
+import { navigationMenuPanelTemplate } from "./NavigationMenuPanel.figma.helpers";
+
 export default {
-  example: figma.code`<NavigationMenuPanel>${figma.properties.children(["Destinations", "Resources", "Featured template"])}</NavigationMenuPanel>`,
-  id: "mystudio-v2-navigation-menu-panel",
-  imports: ['import { NavigationMenuPanel } from "@mystudio/ui/navigation-menu";'],
-  metadata: { nestable: true },
+  id: navigationMenuPanelTemplate.id,
+  ...navigationMenuPanelTemplate.render(figma.selectedInstance),
 };

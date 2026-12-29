@@ -74,6 +74,7 @@ catalog:
   "pino": "10.4.0"
   "pino-pretty": "13.2.0"
   "postcss": "8.5.33"
+  "@csstools/css-tokenizer": "3.0.4"
   "esbuild": "0.28.2"
   "react": "19.3.1"
   "react-dom": "19.3.1"

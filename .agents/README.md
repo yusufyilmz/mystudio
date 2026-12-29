@@ -85,7 +85,7 @@ Use the [repository skill map](../AGENTS.md#skill-map) first. These skills come 
 
 This repository ships three **self-contained** authoring skills, all in the canonical `.agents/skills` directory:
 
-- [create-plan](skills/create-plan/SKILL.md) keeps active checklists and evidence in `.agents/plans`. See [Implementation plans](https://app.notion.com/p/44431f7bdb5681228ae4e627328fa242) in Notion for archived plans and snapshots. Resume from the local file when one exists.
+- [create-plan](skills/create-plan/SKILL.md) keeps active checklists and evidence in `docs/plans`. See [Implementation plans](https://app.notion.com/p/44431f7bdb5681228ae4e627328fa242) in Notion for archived plans and snapshots. Resume from the local file when one exists.
 - [create-skill](skills/create-skill/SKILL.md) uses the existing `pnpm skills scaffold` command to author skills with `SKILL.md`, `references/`, `workflows/` and optional scripts.
 - [create-subagent](skills/create-subagent/SKILL.md) generates scoped Claude Code subagents in `.agents/agents`, which `.claude/agents` links to, with read-only tools by default. This is a separate runtime format from skills.
 
@@ -93,7 +93,7 @@ Example commands:
 
 ```sh
 pnpm skills scaffold my-skill --description "Use when ..."
-node .agents/skills/create-plan/scripts/mark-task.mjs .agents/plans/example.md --id P1.1 --evidence "Verified with named passing check"
+node .agents/skills/create-plan/scripts/mark-task.mjs docs/plans/example.md --id P1.1 --evidence "Verified with named passing check"
 node --test .agents/skills/create-plan/scripts/mark-task.test.mjs
 node --test .agents/skills/create-subagent/scripts/scaffold-agent.test.mjs
 pnpm check:skills

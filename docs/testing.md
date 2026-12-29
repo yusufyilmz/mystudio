@@ -114,7 +114,7 @@ Coverage includes homepage navigation and metadata, keyboard preview tabs, theme
 
 Use localhost consistently as configured because origin checks depend on the application origin. Do not redirect fixture traffic to a real database. Mobile Chromium emulation is not a real iPhone test.
 
-The [manual checklists](testing/manual-testing.md#contents) hold step-by-step actions and expected results for each feature, including [onboarding](testing/manual-testing.md#onboarding), [recovery](testing/manual-testing.md#draft-recovery), [AI review](testing/manual-testing.md#ai-review), [built-in sections](testing/manual-testing.md#built-in-sections) and [custom sections](testing/manual-testing.md#custom-sections). Dated records are in [evidence](evidence/README.md). New PRs use the [repository PR template](../.github/pull_request_template.md) to record each change, its test steps and actual results.
+The [manual checklists](testing/manual-testing.md#contents) hold step-by-step actions and expected results for each feature, including [onboarding](testing/manual-testing.md#onboarding), [recovery](testing/manual-testing.md#draft-recovery), [AI review](testing/manual-testing.md#ai-review), [built-in sections](testing/manual-testing.md#built-in-sections) and [custom sections](testing/manual-testing.md#custom-sections). Keep dated results on the owning task or in a restricted review record. New PRs use the [repository PR template](../.github/pull_request_template.md) to record each change, its test steps and actual results.
 
 ## Critical journey regression map
 

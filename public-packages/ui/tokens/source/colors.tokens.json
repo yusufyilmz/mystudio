@@ -1,0 +1,2316 @@
+{
+  "palette": {
+    "clr-aqua-100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.0196078431372549, 0.043137254901960784, 0.050980392156862744]
+      }
+    },
+    "clr-aqua-200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.03137254901960784, 0.09019607843137255, 0.09803921568627451]
+      }
+    },
+    "clr-aqua-300": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.047058823529411764, 0.27450980392156865, 0.29411764705882354]
+      }
+    },
+    "clr-aqua-400": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.047058823529411764, 0.38823529411764707, 0.403921568627451]
+      }
+    },
+    "clr-aqua-600": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.03137254901960784, 0.6509803921568628, 0.6470588235294118]
+      }
+    },
+    "clr-aqua-700": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.00392156862745098, 0.7803921568627451, 0.7647058823529411]
+      }
+    },
+    "clr-aqua-900": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.47058823529411764, 0.9647058823529412, 0.8941176470588236]
+      }
+    },
+    "clr-aqua-1000": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.6901960784313725, 0.9882352941176471, 0.9333333333333333]
+      }
+    },
+    "clr-aqua-1100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8274509803921568, 0.9882352941176471, 0.9529411764705882]
+      }
+    },
+    "clr-aqua-1200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9254901960784314, 0.9921568627450981, 0.9764705882352941]
+      }
+    },
+    "clr-aurora-1": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.09019607843137255, 0.09803921568627451, 0.17647058823529413]
+      }
+    },
+    "clr-aurora-2": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.16862745098039217, 0.08235294117647059, 0.13333333333333333]
+      }
+    },
+    "clr-aurora-4": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.09019607843137255, 0.11764705882352941, 0.27450980392156865]
+      }
+    },
+    "clr-aurora-5": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.12941176470588237, 0.1450980392156863, 0.25098039215686274]
+      }
+    },
+    "clr-aurora-6": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.1607843137254902, 0.17647058823529413, 0.2823529411764706]
+      }
+    },
+    "clr-aurora-7": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.16470588235294117, 0.18823529411764706, 0.3137254901960784]
+      }
+    },
+    "clr-aurora-8": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.18823529411764706, 0.23137254901960785, 0.403921568627451]
+      }
+    },
+    "clr-aurora-9": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.1607843137254902, 0.23529411764705882, 0.5725490196078431]
+      }
+    },
+    "clr-aurora-10": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.2235294117647059, 0.26666666666666666, 0.403921568627451]
+      }
+    },
+    "clr-aurora-11": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.2196078431372549, 0.27450980392156865, 0.4588235294117647]
+      }
+    },
+    "clr-aurora-12": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.5843137254901961, 0.15294117647058825, 0.2627450980392157]
+      }
+    },
+    "clr-aurora-13": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.3215686274509804, 0.35294117647058826, 0.49019607843137253]
+      }
+    },
+    "clr-aurora-14": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.24313725490196078, 0.3333333333333333, 0.9333333333333333]
+      }
+    },
+    "clr-aurora-15": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.2784313725490196, 0.3686274509803922, 0.8862745098039215]
+      }
+    },
+    "clr-aurora-16": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.6, 0.6784313725490196, 1]
+      }
+    },
+    "clr-aurora-17": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.6666666666666666, 0.7333333333333333, 1]
+      }
+    },
+    "clr-aurora-18": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [1, 0.6901960784313725, 0.7411764705882353]
+      }
+    },
+    "clr-aurora-19": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.7607843137254902, 0.788235294117647, 0.9176470588235294]
+      }
+    },
+    "clr-aurora-20": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8784313725490196, 0.8901960784313725, 0.9647058823529412]
+      }
+    },
+    "clr-aurora-21": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8862745098039215, 0.9098039215686274, 1]
+      }
+    },
+    "clr-aurora-22": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9019607843137255, 0.9294117647058824, 1]
+      }
+    },
+    "clr-aurora-23": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9137254901960784, 0.9294117647058824, 1]
+      }
+    },
+    "clr-aurora-24": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9333333333333333, 0.9411764705882353, 0.984313725490196]
+      }
+    },
+    "clr-aurora-26": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9568627450980393, 0.9607843137254902, 1]
+      }
+    },
+    "clr-aurora-27": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9647058823529412, 0.9686274509803922, 1]
+      }
+    },
+    "clr-aurora-28": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9764705882352941, 0.9803921568627451, 1]
+      }
+    },
+    "clr-aurora-29": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [1, 1, 1]
+      }
+    },
+    "clr-black": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0, 0, 0]
+      }
+    },
+    "clr-blue-100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.0392156862745098, 0.027450980392156862, 0.10588235294117647]
+      }
+    },
+    "clr-blue-200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.050980392156862744, 0.043137254901960784, 0.26666666666666666]
+      }
+    },
+    "clr-blue-300": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0, 0.09803921568627451, 0.796078431372549]
+      }
+    },
+    "clr-blue-400": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.011764705882352941, 0.23529411764705882, 0.9725490196078431]
+      }
+    },
+    "clr-blue-600": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.35294117647058826, 0.5764705882352941, 0.9882352941176471]
+      }
+    },
+    "clr-blue-700": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.5176470588235295, 0.7098039215686275, 0.9921568627450981]
+      }
+    },
+    "clr-blue-900": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.796078431372549, 0.8901960784313725, 0.984313725490196]
+      }
+    },
+    "clr-blue-1000": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8784313725490196, 0.9372549019607843, 0.9882352941176471]
+      }
+    },
+    "clr-blue-1100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9215686274509803, 0.9607843137254902, 0.9882352941176471]
+      }
+    },
+    "clr-blue-1200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9647058823529412, 0.9803921568627451, 0.9921568627450981]
+      }
+    },
+    "clr-burgundy-1": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.13725490196078433, 0.07450980392156863, 0.09411764705882353]
+      }
+    },
+    "clr-burgundy-3": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.1843137254901961, 0.0784313725490196, 0.10980392156862745]
+      }
+    },
+    "clr-burgundy-4": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.18823529411764706, 0.10980392156862745, 0.1411764705882353]
+      }
+    },
+    "clr-burgundy-5": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.20784313725490197, 0.10980392156862745, 0.1450980392156863]
+      }
+    },
+    "clr-burgundy-6": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.23137254901960785, 0.1411764705882353, 0.1803921568627451]
+      }
+    },
+    "clr-burgundy-7": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.22745098039215686, 0.1450980392156863, 0.17647058823529413]
+      }
+    },
+    "clr-burgundy-8": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.2980392156862745, 0.14901960784313725, 0.21568627450980393]
+      }
+    },
+    "clr-burgundy-9": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.34509803921568627, 0.1803921568627451, 0.25098039215686274]
+      }
+    },
+    "clr-burgundy-10": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.4117647058823529, 0.1450980392156863, 0.24705882352941178]
+      }
+    },
+    "clr-burgundy-11": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.32941176470588235, 0.21568627450980393, 0.2627450980392157]
+      }
+    },
+    "clr-burgundy-12": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.6235294117647059, 0.1450980392156863, 0.23137254901960785]
+      }
+    },
+    "clr-burgundy-13": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.42745098039215684, 0.3137254901960784, 0.35294117647058826]
+      }
+    },
+    "clr-burgundy-14": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.6, 0.25098039215686274, 0.3764705882352941]
+      }
+    },
+    "clr-burgundy-15": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.6274509803921569, 0.28627450980392155, 0.4117647058823529]
+      }
+    },
+    "clr-burgundy-16": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9411764705882353, 0.6039215686274509, 0.7058823529411765]
+      }
+    },
+    "clr-burgundy-17": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9607843137254902, 0.6627450980392157, 0.7490196078431373]
+      }
+    },
+    "clr-burgundy-18": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [1, 0.6901960784313725, 0.7254901960784313]
+      }
+    },
+    "clr-burgundy-19": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8549019607843137, 0.7490196078431373, 0.7803921568627451]
+      }
+    },
+    "clr-burgundy-20": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9215686274509803, 0.8588235294117647, 0.8823529411764706]
+      }
+    },
+    "clr-burgundy-21": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9607843137254902, 0.8784313725490196, 0.9058823529411765]
+      }
+    },
+    "clr-burgundy-22": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [1, 0.8980392156862745, 0.9294117647058824]
+      }
+    },
+    "clr-burgundy-23": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9686274509803922, 0.9098039215686274, 0.9294117647058824]
+      }
+    },
+    "clr-burgundy-24": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9686274509803922, 0.9372549019607843, 0.9490196078431372]
+      }
+    },
+    "clr-burgundy-26": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [1, 0.9568627450980393, 0.9568627450980393]
+      }
+    },
+    "clr-burgundy-27": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9882352941176471, 0.9647058823529412, 0.9607843137254902]
+      }
+    },
+    "clr-burgundy-28": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [1, 0.9725490196078431, 0.9803921568627451]
+      }
+    },
+    "clr-burgundy-29": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [1, 0.9921568627450981, 0.984313725490196]
+      }
+    },
+    "clr-burgundy-30": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [1, 1, 1]
+      }
+    },
+    "clr-copper-1": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.1411764705882353, 0.09019607843137255, 0.07058823529411765]
+      }
+    },
+    "clr-copper-3": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.18823529411764706, 0.09803921568627451, 0.06666666666666667]
+      }
+    },
+    "clr-copper-4": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.18823529411764706, 0.12941176470588237, 0.10196078431372549]
+      }
+    },
+    "clr-copper-5": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.21568627450980393, 0.13725490196078433, 0.10196078431372549]
+      }
+    },
+    "clr-copper-6": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.23137254901960785, 0.1607843137254902, 0.12156862745098039]
+      }
+    },
+    "clr-copper-7": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.23921568627450981, 0.16862745098039217, 0.13333333333333333]
+      }
+    },
+    "clr-copper-8": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.29411764705882354, 0.18823529411764706, 0.1411764705882353]
+      }
+    },
+    "clr-copper-9": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.3333333333333333, 0.22745098039215686, 0.17254901960784313]
+      }
+    },
+    "clr-copper-10": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.32941176470588235, 0.23921568627450981, 0.19607843137254902]
+      }
+    },
+    "clr-copper-11": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.4235294117647059, 0.20784313725490197, 0.12156862745098039]
+      }
+    },
+    "clr-copper-12": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.43137254901960786, 0.3176470588235294, 0.2627450980392157]
+      }
+    },
+    "clr-copper-13": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.6313725490196078, 0.18823529411764706, 0.1411764705882353]
+      }
+    },
+    "clr-copper-14": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.6274509803921569, 0.2980392156862745, 0.1607843137254902]
+      }
+    },
+    "clr-copper-15": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.6509803921568628, 0.3215686274509804, 0.1843137254901961]
+      }
+    },
+    "clr-copper-16": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9254901960784314, 0.6235294117647059, 0.4549019607843137]
+      }
+    },
+    "clr-copper-17": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9647058823529412, 0.6823529411764706, 0.5215686274509804]
+      }
+    },
+    "clr-copper-18": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [1, 0.6823529411764706, 0.596078431372549]
+      }
+    },
+    "clr-copper-19": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8627450980392157, 0.7411764705882353, 0.6784313725490196]
+      }
+    },
+    "clr-copper-20": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9176470588235294, 0.8627450980392157, 0.8117647058823529]
+      }
+    },
+    "clr-copper-21": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9647058823529412, 0.8862745098039215, 0.8274509803921568]
+      }
+    },
+    "clr-copper-22": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9764705882352941, 0.9176470588235294, 0.8666666666666667]
+      }
+    },
+    "clr-copper-23": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [1, 0.9137254901960784, 0.8549019607843137]
+      }
+    },
+    "clr-copper-24": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9647058823529412, 0.9333333333333333, 0.9019607843137255]
+      }
+    },
+    "clr-copper-26": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.984313725490196, 0.9607843137254902, 0.9372549019607843]
+      }
+    },
+    "clr-copper-27": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [1, 0.9647058823529412, 0.9254901960784314]
+      }
+    },
+    "clr-copper-28": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [1, 0.9764705882352941, 0.9450980392156862]
+      }
+    },
+    "clr-copper-29": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [1, 0.9921568627450981, 0.9725490196078431]
+      }
+    },
+    "clr-copper-30": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [1, 1, 1]
+      }
+    },
+    "clr-cyan-100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.0196078431372549, 0.03529411764705882, 0.06666666666666667]
+      }
+    },
+    "clr-cyan-200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.0392156862745098, 0.08235294117647059, 0.1450980392156863]
+      }
+    },
+    "clr-cyan-300": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.03529411764705882, 0.25098039215686274, 0.4549019607843137]
+      }
+    },
+    "clr-cyan-400": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.01568627450980392, 0.3568627450980392, 0.611764705882353]
+      }
+    },
+    "clr-cyan-600": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.01568627450980392, 0.6196078431372549, 0.8862745098039215]
+      }
+    },
+    "clr-cyan-700": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.09019607843137255, 0.7529411764705882, 0.9921568627450981]
+      }
+    },
+    "clr-cyan-900": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.5098039215686274, 0.9450980392156862, 0.9882352941176471]
+      }
+    },
+    "clr-cyan-1000": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.7019607843137254, 0.9803921568627451, 0.9882352941176471]
+      }
+    },
+    "clr-cyan-1100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8313725490196079, 0.984313725490196, 0.9882352941176471]
+      }
+    },
+    "clr-cyan-1200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9372549019607843, 0.9882352941176471, 0.9921568627450981]
+      }
+    },
+    "clr-emerald-100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.01568627450980392, 0.043137254901960784, 0.0392156862745098]
+      }
+    },
+    "clr-emerald-200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.03137254901960784, 0.09411764705882353, 0.08627450980392157]
+      }
+    },
+    "clr-emerald-300": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.050980392156862744, 0.2823529411764706, 0.23529411764705882]
+      }
+    },
+    "clr-emerald-400": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.047058823529411764, 0.396078431372549, 0.3176470588235294]
+      }
+    },
+    "clr-emerald-450": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.043137254901960784, 0.4627450980392157, 0.3607843137254902]
+      }
+    },
+    "clr-emerald-600": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.03137254901960784, 0.6627450980392157, 0.48627450980392156]
+      }
+    },
+    "clr-emerald-700": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.00392156862745098, 0.796078431372549, 0.5647058823529412]
+      }
+    },
+    "clr-emerald-900": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.5176470588235295, 0.9647058823529412, 0.7647058823529411]
+      }
+    },
+    "clr-emerald-1000": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.7058823529411765, 0.9921568627450981, 0.8549019607843137]
+      }
+    },
+    "clr-emerald-1100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8431372549019608, 0.9882352941176471, 0.9176470588235294]
+      }
+    },
+    "clr-emerald-1200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9333333333333333, 0.9921568627450981, 0.9607843137254902]
+      }
+    },
+    "clr-graphite-1": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.08235294117647059, 0.09411764705882353, 0.11372549019607843]
+      }
+    },
+    "clr-graphite-2": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.1607843137254902, 0.09019607843137255, 0.09803921568627451]
+      }
+    },
+    "clr-graphite-4": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.12549019607843137, 0.1450980392156863, 0.17254901960784313]
+      }
+    },
+    "clr-graphite-5": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.12549019607843137, 0.1568627450980392, 0.19215686274509805]
+      }
+    },
+    "clr-graphite-6": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.14901960784313725, 0.17647058823529413, 0.21176470588235294]
+      }
+    },
+    "clr-graphite-7": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.16470588235294117, 0.18823529411764706, 0.2196078431372549]
+      }
+    },
+    "clr-graphite-8": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.18823529411764706, 0.22745098039215686, 0.27450980392156865]
+      }
+    },
+    "clr-graphite-9": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.17647058823529413, 0.2549019607843137, 0.32941176470588235]
+      }
+    },
+    "clr-graphite-10": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.20784313725490197, 0.25882352941176473, 0.3176470588235294]
+      }
+    },
+    "clr-graphite-11": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.23921568627450981, 0.27450980392156865, 0.3176470588235294]
+      }
+    },
+    "clr-graphite-12": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.5725490196078431, 0.17647058823529413, 0.19215686274509805]
+      }
+    },
+    "clr-graphite-13": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.27450980392156865, 0.33725490196078434, 0.4]
+      }
+    },
+    "clr-graphite-14": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.3215686274509804, 0.3686274509803922, 0.41568627450980394]
+      }
+    },
+    "clr-graphite-15": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.30196078431372547, 0.3843137254901961, 0.4666666666666667]
+      }
+    },
+    "clr-graphite-16": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.6470588235294118, 0.7254901960784313, 0.803921568627451]
+      }
+    },
+    "clr-graphite-17": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [1, 0.6784313725490196, 0.6823529411764706]
+      }
+    },
+    "clr-graphite-18": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.7490196078431373, 0.788235294117647, 0.8274509803921568]
+      }
+    },
+    "clr-graphite-19": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.7176470588235294, 0.796078431372549, 0.8784313725490196]
+      }
+    },
+    "clr-graphite-20": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8588235294117647, 0.8784313725490196, 0.8980392156862745]
+      }
+    },
+    "clr-graphite-21": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8823529411764706, 0.9137254901960784, 0.9411764705882353]
+      }
+    },
+    "clr-graphite-22": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9058823529411765, 0.9294117647058824, 0.9490196078431372]
+      }
+    },
+    "clr-graphite-23": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9294117647058824, 0.9411764705882353, 0.9529411764705882]
+      }
+    },
+    "clr-graphite-24": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9137254901960784, 0.9490196078431372, 0.9882352941176471]
+      }
+    },
+    "clr-graphite-26": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9529411764705882, 0.9607843137254902, 0.9647058823529412]
+      }
+    },
+    "clr-graphite-27": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9490196078431372, 0.9607843137254902, 0.9764705882352941]
+      }
+    },
+    "clr-graphite-28": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9764705882352941, 0.984313725490196, 0.9921568627450981]
+      }
+    },
+    "clr-graphite-29": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [1, 1, 1]
+      }
+    },
+    "clr-gray-100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.0392156862745098, 0.0392156862745098, 0.0392156862745098]
+      }
+    },
+    "clr-gray-200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.08235294117647059, 0.08235294117647059, 0.08235294117647059]
+      }
+    },
+    "clr-gray-300": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.24705882352941178, 0.24705882352941178, 0.24705882352941178]
+      }
+    },
+    "clr-gray-400": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.34901960784313724, 0.34901960784313724, 0.34901960784313724]
+      }
+    },
+    "clr-gray-500": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.4588235294117647, 0.4588235294117647, 0.4588235294117647]
+      }
+    },
+    "clr-gray-600": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.5843137254901961, 0.5843137254901961, 0.5843137254901961]
+      }
+    },
+    "clr-gray-700": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.6980392156862745, 0.6980392156862745, 0.6980392156862745]
+      }
+    },
+    "clr-gray-800": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8235294117647058, 0.8235294117647058, 0.8235294117647058]
+      }
+    },
+    "clr-gray-900": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8784313725490196, 0.8784313725490196, 0.8784313725490196]
+      }
+    },
+    "clr-gray-1000": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9294117647058824, 0.9294117647058824, 0.9294117647058824]
+      }
+    },
+    "clr-gray-1100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9529411764705882, 0.9529411764705882, 0.9529411764705882]
+      }
+    },
+    "clr-gray-1200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9764705882352941, 0.9764705882352941, 0.9764705882352941]
+      }
+    },
+    "clr-green-100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.01568627450980392, 0.043137254901960784, 0.027450980392156862]
+      }
+    },
+    "clr-green-200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.03137254901960784, 0.09411764705882353, 0.06274509803921569]
+      }
+    },
+    "clr-green-300": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.050980392156862744, 0.28627450980392155, 0.1607843137254902]
+      }
+    },
+    "clr-green-400": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.047058823529411764, 0.403921568627451, 0.19215686274509805]
+      }
+    },
+    "clr-green-600": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.03137254901960784, 0.6745098039215687, 0.22745098039215686]
+      }
+    },
+    "clr-green-700": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.00392156862745098, 0.8117647058823529, 0.2196078431372549]
+      }
+    },
+    "clr-green-900": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.5686274509803921, 0.9725490196078431, 0.5490196078431373]
+      }
+    },
+    "clr-green-1000": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.7529411764705882, 0.9921568627450981, 0.7333333333333333]
+      }
+    },
+    "clr-green-1100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8549019607843137, 0.9921568627450981, 0.8431372549019608]
+      }
+    },
+    "clr-green-1200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9411764705882353, 0.9921568627450981, 0.9372549019607843]
+      }
+    },
+    "clr-indigo-100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.054901960784313725, 0.027450980392156862, 0.09411764705882353]
+      }
+    },
+    "clr-indigo-200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.10980392156862745, 0.043137254901960784, 0.20784313725490197]
+      }
+    },
+    "clr-indigo-300": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.23921568627450981, 0.00392156862745098, 0.7725490196078432]
+      }
+    },
+    "clr-indigo-400": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.33725490196078434, 0.1450980392156863, 0.9686274509803922]
+      }
+    },
+    "clr-indigo-600": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.5843137254901961, 0.5215686274509804, 0.9803921568627451]
+      }
+    },
+    "clr-indigo-700": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.7019607843137254, 0.6627450980392157, 0.9921568627450981]
+      }
+    },
+    "clr-indigo-900": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8784313725490196, 0.8705882352941177, 0.9803921568627451]
+      }
+    },
+    "clr-indigo-1000": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9294117647058824, 0.9294117647058824, 0.984313725490196]
+      }
+    },
+    "clr-indigo-1100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9529411764705882, 0.9490196078431372, 0.9882352941176471]
+      }
+    },
+    "clr-indigo-1200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9764705882352941, 0.9764705882352941, 0.9921568627450981]
+      }
+    },
+    "clr-magenta-100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.06274509803921569, 0.0196078431372549, 0.06666666666666667]
+      }
+    },
+    "clr-magenta-200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.1450980392156863, 0.0392156862745098, 0.14901960784313725]
+      }
+    },
+    "clr-magenta-300": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.4392156862745098, 0.027450980392156862, 0.4823529411764706]
+      }
+    },
+    "clr-magenta-400": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.6, 0.00784313725490196, 0.7019607843137254]
+      }
+    },
+    "clr-magenta-600": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8196078431372549, 0.4, 0.9803921568627451]
+      }
+    },
+    "clr-magenta-700": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8627450980392157, 0.596078431372549, 0.9921568627450981]
+      }
+    },
+    "clr-magenta-900": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9372549019607843, 0.8509803921568627, 0.984313725490196]
+      }
+    },
+    "clr-magenta-1000": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9607843137254902, 0.9137254901960784, 0.9882352941176471]
+      }
+    },
+    "clr-magenta-1100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9725490196078431, 0.9450980392156862, 0.9882352941176471]
+      }
+    },
+    "clr-magenta-1200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.984313725490196, 0.9725490196078431, 0.9921568627450981]
+      }
+    },
+    "clr-moss-100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.03137254901960784, 0.043137254901960784, 0.01568627450980392]
+      }
+    },
+    "clr-moss-200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.06666666666666667, 0.09019607843137255, 0.027450980392156862]
+      }
+    },
+    "clr-moss-300": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.1843137254901961, 0.27450980392156865, 0.047058823529411764]
+      }
+    },
+    "clr-moss-400": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.23529411764705882, 0.38823529411764707, 0.0392156862745098]
+      }
+    },
+    "clr-moss-600": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.30980392156862746, 0.6627450980392157, 0]
+      }
+    },
+    "clr-moss-700": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.32941176470588235, 0.8, 0.00392156862745098]
+      }
+    },
+    "clr-moss-900": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.596078431372549, 0.9686274509803922, 0.5372549019607843]
+      }
+    },
+    "clr-moss-1000": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.7529411764705882, 0.9921568627450981, 0.7333333333333333]
+      }
+    },
+    "clr-moss-1100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8549019607843137, 0.9921568627450981, 0.8431372549019608]
+      }
+    },
+    "clr-moss-1200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9411764705882353, 0.9921568627450981, 0.9372549019607843]
+      }
+    },
+    "clr-orange-100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.07058823529411765, 0.023529411764705882, 0.0196078431372549]
+      }
+    },
+    "clr-orange-200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.15294117647058825, 0.050980392156862744, 0.0392156862745098]
+      }
+    },
+    "clr-orange-300": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.48627450980392156, 0.10196078431372549, 0.023529411764705882]
+      }
+    },
+    "clr-orange-400": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.6745098039215687, 0.1411764705882353, 0.00392156862745098]
+      }
+    },
+    "clr-orange-600": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9921568627450981, 0.38823529411764707, 0.1450980392156863]
+      }
+    },
+    "clr-orange-700": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [1, 0.6, 0.39215686274509803]
+      }
+    },
+    "clr-orange-900": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9921568627450981, 0.8549019607843137, 0.7607843137254902]
+      }
+    },
+    "clr-orange-1000": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9921568627450981, 0.9176470588235294, 0.8666666666666667]
+      }
+    },
+    "clr-orange-1100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9882352941176471, 0.9490196078431372, 0.9137254901960784]
+      }
+    },
+    "clr-orange-1200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9882352941176471, 0.9764705882352941, 0.9607843137254902]
+      }
+    },
+    "clr-pink-100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.07058823529411765, 0.0196078431372549, 0.043137254901960784]
+      }
+    },
+    "clr-pink-200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.1568627450980392, 0.0392156862745098, 0.10196078431372549]
+      }
+    },
+    "clr-pink-300": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.49019607843137253, 0.027450980392156862, 0.2901960784313726]
+      }
+    },
+    "clr-pink-400": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.6823529411764706, 0.00392156862745098, 0.4117647058823529]
+      }
+    },
+    "clr-pink-600": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9725490196078431, 0.32941176470588235, 0.7450980392156863]
+      }
+    },
+    "clr-pink-700": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9921568627450981, 0.5450980392156862, 0.8941176470588236]
+      }
+    },
+    "clr-pink-900": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9882352941176471, 0.8352941176470589, 0.9607843137254902]
+      }
+    },
+    "clr-pink-1000": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9882352941176471, 0.9058823529411765, 0.9764705882352941]
+      }
+    },
+    "clr-pink-1100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9882352941176471, 0.9411764705882353, 0.9803921568627451]
+      }
+    },
+    "clr-pink-1200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9921568627450981, 0.9725490196078431, 0.9882352941176471]
+      }
+    },
+    "clr-red-100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.07450980392156863, 0.0196078431372549, 0.027450980392156862]
+      }
+    },
+    "clr-red-200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.16470588235294117, 0.0392156862745098, 0.06274509803921569]
+      }
+    },
+    "clr-red-300": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.5137254901960784, 0.027450980392156862, 0.06666666666666667]
+      }
+    },
+    "clr-red-400": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.7137254901960784, 0.00784313725490196, 0.047058823529411764]
+      }
+    },
+    "clr-red-500": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9137254901960784, 0.0196078431372549, 0.027450980392156862]
+      }
+    },
+    "clr-red-600": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [1, 0.37254901960784315, 0.3254901960784314]
+      }
+    },
+    "clr-red-700": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [1, 0.5882352941176471, 0.5372549019607843]
+      }
+    },
+    "clr-red-900": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9921568627450981, 0.8470588235294118, 0.8235294117647058]
+      }
+    },
+    "clr-red-1000": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9921568627450981, 0.9176470588235294, 0.9019607843137255]
+      }
+    },
+    "clr-red-1100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9882352941176471, 0.9450980392156862, 0.9372549019607843]
+      }
+    },
+    "clr-red-1200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9921568627450981, 0.9764705882352941, 0.9725490196078431]
+      }
+    },
+    "clr-sand-100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.050980392156862744, 0.0392156862745098, 0]
+      }
+    },
+    "clr-sand-200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.10588235294117647, 0.08627450980392157, 0.03137254901960784]
+      }
+    },
+    "clr-sand-300": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.26666666666666666, 0.24705882352941178, 0.18823529411764706]
+      }
+    },
+    "clr-sand-400": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.3686274509803922, 0.34901960784313724, 0.2980392156862745]
+      }
+    },
+    "clr-sand-500": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.4745098039215686, 0.4549019607843137, 0.396078431372549]
+      }
+    },
+    "clr-sand-600": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.6, 0.5803921568627451, 0.5254901960784314]
+      }
+    },
+    "clr-sand-700": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.7176470588235294, 0.6980392156862745, 0.6431372549019608]
+      }
+    },
+    "clr-sand-900": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8980392156862745, 0.8784313725490196, 0.8235294117647058]
+      }
+    },
+    "clr-sand-1000": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9490196078431372, 0.9294117647058824, 0.8745098039215686]
+      }
+    },
+    "clr-sand-1100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9725490196078431, 0.9529411764705882, 0.8980392156862745]
+      }
+    },
+    "clr-sand-1200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9921568627450981, 0.9764705882352941, 0.9333333333333333]
+      }
+    },
+    "clr-slate-100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.01568627450980392, 0.03137254901960784, 0.08627450980392157]
+      }
+    },
+    "clr-slate-200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.058823529411764705, 0.08235294117647059, 0.16862745098039217]
+      }
+    },
+    "clr-slate-300": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.2235294117647059, 0.24705882352941178, 0.3333333333333333]
+      }
+    },
+    "clr-slate-400": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.3215686274509804, 0.34509803921568627, 0.43529411764705883]
+      }
+    },
+    "clr-slate-600": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.5568627450980392, 0.5803921568627451, 0.6666666666666666]
+      }
+    },
+    "clr-slate-700": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.6745098039215687, 0.6980392156862745, 0.7843137254901961]
+      }
+    },
+    "clr-slate-900": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8549019607843137, 0.8784313725490196, 0.9647058823529412]
+      }
+    },
+    "clr-slate-1000": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9137254901960784, 0.9294117647058824, 0.996078431372549]
+      }
+    },
+    "clr-slate-1100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9450980392156862, 0.9529411764705882, 0.9921568627450981]
+      }
+    },
+    "clr-slate-1200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9725490196078431, 0.9764705882352941, 0.9921568627450981]
+      }
+    },
+    "clr-studio-1": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.0196078431372549, 0.03529411764705882, 0.06666666666666667]
+      }
+    },
+    "clr-studio-2": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.0392156862745098, 0.08235294117647059, 0.1450980392156863]
+      }
+    },
+    "clr-studio-3": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.03529411764705882, 0.25098039215686274, 0.4549019607843137]
+      }
+    },
+    "clr-studio-4": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8627450980392157, 0.14901960784313725, 0.14901960784313725]
+      }
+    },
+    "clr-studio-6": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.01568627450980392, 0.6196078431372549, 0.8862745098039215]
+      }
+    },
+    "clr-studio-7": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9725490196078431, 0.44313725490196076, 0.44313725490196076]
+      }
+    },
+    "clr-studio-8": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.09019607843137255, 0.7529411764705882, 0.9921568627450981]
+      }
+    },
+    "clr-studio-9": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.5098039215686274, 0.9450980392156862, 0.9882352941176471]
+      }
+    },
+    "clr-studio-10": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.7019607843137254, 0.9803921568627451, 0.9882352941176471]
+      }
+    },
+    "clr-studio-11": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8313725490196079, 0.984313725490196, 0.9882352941176471]
+      }
+    },
+    "clr-studio-12": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9372549019607843, 0.9882352941176471, 0.9921568627450981]
+      }
+    },
+    "clr-studio-13": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [1, 1, 1]
+      }
+    },
+    "clr-violet-100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.054901960784313725, 0.0196078431372549, 0.07058823529411765]
+      }
+    },
+    "clr-violet-200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.12941176470588237, 0.043137254901960784, 0.16862745098039217]
+      }
+    },
+    "clr-violet-300": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.3764705882352941, 0.03529411764705882, 0.6078431372549019]
+      }
+    },
+    "clr-violet-400": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.49019607843137253, 0.01568627450980392, 0.8941176470588236]
+      }
+    },
+    "clr-violet-600": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.6901960784313725, 0.47843137254901963, 0.9803921568627451]
+      }
+    },
+    "clr-violet-700": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.7803921568627451, 0.6352941176470588, 0.9921568627450981]
+      }
+    },
+    "clr-violet-900": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9019607843137255, 0.8627450980392157, 0.984313725490196]
+      }
+    },
+    "clr-violet-1000": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9411764705882353, 0.9215686274509803, 0.9882352941176471]
+      }
+    },
+    "clr-violet-1100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9607843137254902, 0.9529411764705882, 0.9882352941176471]
+      }
+    },
+    "clr-violet-1200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9803921568627451, 0.9725490196078431, 0.9921568627450981]
+      }
+    },
+    "clr-white": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [1, 1, 1]
+      }
+    },
+    "clr-yellow-100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.06274509803921569, 0.027450980392156862, 0.01568627450980392]
+      }
+    },
+    "clr-yellow-200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.13725490196078433, 0.06274509803921569, 0.03529411764705882]
+      }
+    },
+    "clr-yellow-300": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.4196078431372549, 0.17647058823529413, 0.03529411764705882]
+      }
+    },
+    "clr-yellow-400": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.5725490196078431, 0.25882352941176473, 0.0196078431372549]
+      }
+    },
+    "clr-yellow-600": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.8784313725490196, 0.4823529411764706, 0]
+      }
+    },
+    "clr-yellow-700": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.996078431372549, 0.611764705882353, 0.043137254901960784]
+      }
+    },
+    "clr-yellow-900": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.996078431372549, 0.8705882352941177, 0.4745098039215686]
+      }
+    },
+    "clr-yellow-1000": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.9882352941176471, 0.9333333333333333, 0.6549019607843137]
+      }
+    },
+    "clr-yellow-1100": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.984313725490196, 0.9607843137254902, 0.796078431372549]
+      }
+    },
+    "clr-yellow-1200": {
+      "$type": "color",
+      "$value": {
+        "alpha": 1,
+        "colorSpace": "srgb",
+        "components": [0.984313725490196, 0.9803921568627451, 0.9215686274509803]
+      }
+    }
+  }
+}

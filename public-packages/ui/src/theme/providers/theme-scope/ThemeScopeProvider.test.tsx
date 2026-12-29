@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { createPortal } from "react-dom";
 import { renderToString } from "react-dom/server";
 
 import { act, cleanup, render, screen } from "@testing-library/react";
@@ -11,11 +12,14 @@ import { ThemeScopeProvider, useThemeScope } from ".";
 const root = document.documentElement;
 
 function Portal() {
-  return <div data-testid="portal" {...useThemeScope()} />;
+  return createPortal(<div data-testid="portal" {...useThemeScope()} />, document.body);
 }
 
 function PortalWithClasses() {
-  return <div className="rounded-md" data-testid="styled-portal" {...useThemeScope()} />;
+  return createPortal(
+    <div className="rounded-md" data-testid="styled-portal" {...useThemeScope()} />,
+    document.body,
+  );
 }
 
 function EffectPreview({ blur }: { blur?: string }) {
@@ -163,6 +167,40 @@ describe("ThemeScopeProvider", () => {
     });
     expect(dataset.brand).toBeUndefined();
     expect(root.dataset.brand).toBe("blue");
+  });
+
+  it("clears Blue on an isolated Studio preview and its body portal without inheriting Winter", () => {
+    root.dataset.theme = "royal-indigo";
+    root.dataset.brand = "copper";
+    const preview = (brand?: "blue") => (
+      <ThemeScopeProvider brand="pink" data-testid="parent" mode="light" theme="winter">
+        <ThemeScopeProvider brand={brand} data-testid="preview" isolated mode="dark" theme="studio">
+          <Portal />
+        </ThemeScopeProvider>
+        <ThemeScopeProvider data-testid="sibling" />
+      </ThemeScopeProvider>
+    );
+    const { rerender } = render(preview("blue"));
+    const portal = screen.getByTestId("portal");
+    expect(portal.parentElement).toBe(document.body);
+    const surfaces = [screen.getByTestId("preview"), portal];
+    for (const surface of surfaces) {
+      expect(surface.dataset).toMatchObject({ brand: "blue", mode: "dark", theme: "studio" });
+    }
+
+    rerender(preview());
+    for (const surface of surfaces) {
+      expect(surface.dataset).toMatchObject({ mode: "dark", theme: "studio" });
+      expect(surface.dataset.brand).toBeUndefined();
+    }
+    for (const id of ["parent", "sibling"]) {
+      expect(screen.getByTestId(id).dataset).toMatchObject({
+        brand: "pink",
+        mode: "light",
+        theme: "winter",
+      });
+    }
+    expect(root.dataset).toMatchObject({ brand: "copper", theme: "royal-indigo" });
   });
 
   it("renders two independent previews without writing the document root", () => {

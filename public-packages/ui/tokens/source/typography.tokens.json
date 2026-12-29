@@ -1,0 +1,8 @@
+{
+  "typography": {
+    "font-serif": {
+      "$type": "fontFamily",
+      "$value": ["Georgia", "Times New Roman", "serif"]
+    }
+  }
+}

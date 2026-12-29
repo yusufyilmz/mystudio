@@ -10,7 +10,7 @@ import { Typography } from "../../../typography/typography";
 import type { ScrollProcessProps, ScrollProcessStep } from "../types";
 import { useProcessSelection } from "../useProcessSelection";
 import { OrbitNode, orbitRadius } from "./OrbitNode";
-import { orbitStepAngle, useOrbitScroll } from "./useOrbitScroll";
+import { orbitStepAngle, useOrbitScroll } from "./orbit-scroll";
 
 const orbitCenterX = -0.6 * orbitRadius;
 

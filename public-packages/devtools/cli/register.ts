@@ -123,6 +123,33 @@ export function registerCommands(program: Command, output: OutputOptions = {}) {
       },
     },
   );
+  group(program, output, "tokens", "Audit, export and compare shared design tokens", {
+    audit: {
+      cwd: process.cwd(),
+      description: "Inventory CSS custom properties and their source scopes",
+      module: "design/tokens/audit-cli",
+    },
+    diff: {
+      cwd: process.cwd(),
+      description: "Compare authored aliases and resolved token values",
+      module: "design/tokens/diff-cli",
+    },
+    export: {
+      cwd: process.cwd(),
+      description: "Export scoped DTCG token sources and their resolver",
+      module: "design/tokens/export-cli",
+    },
+    generate: {
+      cwd: process.cwd(),
+      description: "Generate or check CSS and TypeScript token outputs",
+      module: "design/tokens/generate-cli",
+    },
+    validate: {
+      cwd: process.cwd(),
+      description: "Validate a local DTCG resolver and every context",
+      module: "design/tokens/validate-cli",
+    },
+  });
   register("clean", "Remove build output, test artifacts or caches", "repository/clean/cli");
   register("lookup", "Search repository symbols and guides");
   register(

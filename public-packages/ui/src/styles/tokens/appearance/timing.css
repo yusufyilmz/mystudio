@@ -1,15 +1,17 @@
 :root {
-  --transition-fast: 150ms;
-  --transition-base: 200ms;
-  --transition-medium: 300ms;
-  --transition-smooth: 400ms;
-  --transition-slow: 500ms;
-  --easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
   /* The design timing scale and the legacy "emphasized" preference have distinct curves. */
-  --easing-emphasized: cubic-bezier(0.4, 0, 0.6, 1);
-  --easing-bouncy: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* dtcg:begin motion-scale */
   --ease-in-out: var(--easing-standard);
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --easing-bouncy: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --easing-emphasized: cubic-bezier(0.4, 0, 0.6, 1);
+  --easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 200ms;
+  --transition-fast: 150ms;
+  --transition-medium: 300ms;
+  --transition-slow: 500ms;
+  --transition-smooth: 400ms;
+  /* dtcg:end motion-scale */
 }
 
 /* === Transition (scales animation timing) === */

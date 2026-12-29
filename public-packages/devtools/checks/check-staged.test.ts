@@ -153,6 +153,36 @@ describe("staged checks", () => {
     }
   });
 
+  it("stops staged lint on the first failed batch and preserves the staged tree", ({
+    onTestFinished,
+  }) => {
+    const f = fixture();
+    onTestFinished(f.cleanup);
+    const first = "src/000 first.ts";
+    const files = [
+      first,
+      ...Array.from({ length: 100 }, (_, index) => `src/${String(index + 1).padStart(3, "0")}.ts`),
+    ];
+    for (const file of files) f.write(file, file === first ? "INVALID" : "valid");
+    f.git("add", "src");
+    const before = f.git("write-tree");
+    const workingFile = f.write(first, "valid");
+    const result = f.run(["biome"]);
+    expect(result.status, result.output).toBe(1);
+    expect(result.output.trim().split("\n")).toEqual([
+      [
+        "biome",
+        "check",
+        "--files-ignore-unknown=true",
+        "--no-errors-on-unmatched",
+        ...files.slice(0, 100).map((file) => `./${file}`),
+      ].join(" "),
+      "biome failed with exit 1.",
+    ]);
+    expect(f.git("write-tree")).toBe(before);
+    expect(readFileSync(workingFile, "utf8")).toBe("valid");
+  });
+
   it("checks source folders in the staged snapshot", ({ onTestFinished }) => {
     const f = fixture();
     onTestFinished(f.cleanup);

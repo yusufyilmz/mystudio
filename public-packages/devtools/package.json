@@ -12,6 +12,7 @@
   "exports": {
     "./generators": "./generators/config.ts",
     "./lookup": "./lookup/index.ts",
+    "./tokens/resolve": "./design/tokens/resolve.ts",
     "./storybook": "./storybook/index.ts",
     "./catalog": "./generators/catalog/cli.ts",
     "./catalog-table": "./generators/catalog/table.ts",
@@ -53,12 +54,14 @@
   },
   "dependencies": {
     "@babel/parser": "catalog:",
+    "@csstools/css-tokenizer": "catalog:",
     "@turbo/gen": "catalog:",
     "commander": "catalog:",
     "glob": "catalog:",
     "js-tiktoken": "catalog:",
     "js-yaml": "catalog:",
     "oxc-resolver": "catalog:",
+    "postcss": "catalog:",
     "remark-gfm": "catalog:",
     "remark-parse": "catalog:",
     "skills": "catalog:",
@@ -105,6 +108,7 @@
     "exports": {
       "./generators": "./dist/generators/config.js",
       "./lookup": "./dist/lookup/index.js",
+      "./tokens/resolve": "./dist/design/tokens/resolve.js",
       "./storybook": "./dist/storybook/index.js",
       "./catalog": "./dist/generators/catalog/cli.js",
       "./catalog-table": "./dist/generators/catalog/table.js",

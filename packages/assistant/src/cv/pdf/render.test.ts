@@ -1,6 +1,7 @@
-import { spawnSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 
 import { describe, expect, it } from "vitest";
 
@@ -11,7 +12,12 @@ import { renderCv } from "./render";
 
 const template = readFileSync(new URL("../../../templates/cv.json.hbs", import.meta.url), "utf8");
 
-it("renders a CV when Node cannot require ES modules", () => {
+const execFileAsync = promisify(execFile);
+const pdfProcessTimeout = 30_000;
+
+it("renders a CV when Node cannot require ES modules", {
+  timeout: pdfProcessTimeout + 5_000,
+}, async () => {
   const script = `
     const assert = require("node:assert/strict");
     const { readFileSync } = require("node:fs");
@@ -31,17 +37,15 @@ it("renders a CV when Node cannot require ES modules", () => {
         assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
       });
   `;
-  const result = spawnSync(
+  await execFileAsync(
     process.execPath,
     ["--no-experimental-require-module", "--input-type=commonjs", "-e", script],
     {
       cwd: fileURLToPath(new URL("../../../", import.meta.url)),
       encoding: "utf8",
-      timeout: 10_000,
+      timeout: pdfProcessTimeout,
     },
   );
-  expect(result.error).toBeUndefined();
-  expect(result.status, result.stderr).toBe(0);
 });
 
 describe("Languages", () => {

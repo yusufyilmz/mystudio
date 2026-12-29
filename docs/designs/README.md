@@ -21,7 +21,7 @@ Plans and registers for the UI foundation and the token and effect audit.
 | Which colors, effects and motion rules should a screen use? | [Theme and token foundations](theme-reference.md#theme-and-token-foundations) and [effects and motion](theme-reference.md#effects-and-motion-variables). |
 | Where does a token live and how can a host override it? | [Ownership and precedence](../../public-packages/ui/docs/styling.md#token-ownership-and-precedence) explains runtime behavior. [Changing tokens](../../public-packages/ui/docs/README.md#change-a-token-or-effect) points to the source files. |
 | Which Figma component matches the implementation? | [Look up a record](ui-review.md#look-up-a-record), then check the [family register](../../public-packages/ui/docs/figma/ui-migration-register.csv) and [Storybook](../../public-packages/ui/docs/storybook.md). |
-| How does the AI composer choose a PageForge recipe? | [Studio design guide](../dev-studio/design-guide.md) covers that workflow. |
+| How does the AI composer choose a PageForge recipe? | [Studio design guide](../dev-studio/ai/design-guide.md) covers that workflow. |
 
 ## Choose the review scope
 

@@ -95,13 +95,22 @@ describe("Marquee", () => {
     expect(screen.getAllByRole("link")).toHaveLength(2);
   });
 
-  it("takes a loop length in seconds", () => {
-    const { container } = render(
-      <Marquee duration={40} label="Templates">
-        {items}
-      </Marquee>,
+  it("keeps a local loop length off sibling Marquees", () => {
+    render(
+      <>
+        <Marquee duration={40} label="Templates">
+          {items}
+        </Marquee>
+        <Marquee label="Examples">{items}</Marquee>
+      </>,
     );
-    const track = container.querySelector("[data-marquee]") as HTMLElement;
-    expect(track.style.getPropertyValue("--marquee-duration")).toBe("40s");
+    const local = screen
+      .getByRole("region", { name: "Templates" })
+      .querySelector<HTMLElement>("[data-marquee]");
+    const inherited = screen
+      .getByRole("region", { name: "Examples" })
+      .querySelector<HTMLElement>("[data-marquee]");
+    expect(local?.style.getPropertyValue("--marquee-duration")).toBe("40s");
+    expect(inherited?.style.getPropertyValue("--marquee-duration")).toBe("");
   });
 });

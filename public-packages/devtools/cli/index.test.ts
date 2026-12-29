@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -42,6 +43,9 @@ describe("devtools executable", () => {
     for (const command of program.commands) {
       expect(catalog).toContain(`| \`devtools ${command.name()}\` |`);
     }
+    for (const command of ["audit", "diff", "export", "generate", "validate"]) {
+      expect(catalog).toContain(`| \`devtools tokens ${command}\` |`);
+    }
     for (const command of ["list", "enable", "disable", "remove", "apply", "find", "install"])
       expect(catalog).toContain(`| \`devtools skills ${command}\` |`);
   });
@@ -76,10 +80,63 @@ describe("devtools executable", () => {
     ["skills", "find"],
     ["skills", "install"],
     ["storybook"],
+    ["tokens"],
+    ["tokens", "audit"],
+    ["tokens", "diff"],
+    ["tokens", "export"],
+    ["tokens", "generate"],
+    ["tokens", "validate"],
   ])("exposes %s help without running its actions", (...command) => {
     const { status, stderr, stdout } = invoke(...command, "--format=ai", "--help");
     expect(status, stderr).toBe(0);
     expect(stdout).toContain("Usage: ");
+  });
+
+  it("audits tokens in the caller's directory with the shared output formats", () => {
+    const cwd = mkdtempSync(join(tmpdir(), "devtools-token-cli-"));
+    const audit = (...flags: string[]) =>
+      spawnSync(
+        process.execPath,
+        [
+          join(import.meta.dirname, "index.ts"),
+          "tokens",
+          "audit",
+          "--config",
+          "manifest.json",
+          ...flags,
+        ],
+        { cwd, encoding: "utf8" },
+      );
+    try {
+      writeFileSync(
+        join(cwd, "manifest.json"),
+        JSON.stringify({ inputs: ["index.css"], schemaVersion: 1, sourceRoot: "." }),
+      );
+      writeFileSync(join(cwd, "index.css"), ":root { --ink: #123; }");
+      for (const format of ["json", "ai"]) {
+        const { status, stderr, stdout } = audit("--format", format);
+        expect(status, stderr).toBe(0);
+        expect(stderr).toBe("");
+        expect(JSON.parse(stdout)).toMatchObject({ counts: { declarations: 1, files: 1 } });
+        expect(stdout).not.toContain("\u001B[");
+      }
+      expect(audit("--format", "text").stdout).toContain("1 declaration");
+      writeFileSync(
+        join(cwd, "manifest.json"),
+        JSON.stringify({ inputs: ["index.css"], mappings: [], schemaVersion: 1, sourceRoot: "." }),
+      );
+      const unmapped = audit("--format", "json");
+      expect(unmapped.status).toBe(1);
+      expect(JSON.parse(unmapped.stdout)).toMatchObject({ unclassified: ["--ink"] });
+      expect(unmapped.stderr).toContain("index.css:1:9");
+      writeFileSync(join(cwd, "index.css"), '@import "missing.css";');
+      const invalid = audit("--format", "json");
+      expect(invalid.status).toBe(1);
+      expect(invalid.stderr).toContain("index.css:1:1");
+      expect(invalid.stdout).toBe("");
+    } finally {
+      rmSync(cwd, { force: true, recursive: true });
+    }
   });
 
   it("describes every command in a readable list with examples", () => {
@@ -134,7 +191,31 @@ describe("devtools executable", () => {
     expect(stdout).not.toContain("accessibility");
   });
 
+  it("forwards a flag and a space-containing argument as separate script arguments", () => {
+    const cwd = mkdtempSync(join(tmpdir(), "devtools-check-script-"));
+    try {
+      writeFileSync(
+        join(cwd, "package.json"),
+        JSON.stringify({ scripts: { "check:sample": "node sample.mjs" } }),
+      );
+      writeFileSync(join(cwd, "package-lock.json"), "{}");
+      writeFileSync(join(cwd, "sample.mjs"), "console.log(JSON.stringify(process.argv.slice(2)));");
+      const { status, stderr, stdout } = spawnSync(
+        process.execPath,
+        [join(import.meta.dirname, "index.ts"), "check", "scripts", "sample", "--flag", "a b"],
+        { cwd, encoding: "utf8" },
+      );
+      expect(status, stderr).toBe(0);
+      expect(stdout.trim().split("\n").at(-1)).toBe('["--flag","a b"]');
+    } finally {
+      rmSync(cwd, { force: true, recursive: true });
+    }
+  });
+
   it("returns a nonzero status on invalid input and never runs arbitrary paths", () => {
+    const invalid = invoke("check", "made-up");
+    expect(invalid.status).toBe(1);
+    expect(invalid.stderr).toContain("'made-up'");
     expect(invoke("check", "../package").status).not.toBe(0);
     expect(invoke("check", "verify", "--resume").status).not.toBe(0);
   });

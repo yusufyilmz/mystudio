@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import type { ConventionsConfig } from "../checks/conventions/config.ts";
 import { repoRoot } from "./repository/repository.ts";
 
 export interface SkillSettings {
@@ -35,6 +36,7 @@ interface RepositorySettings {
   catalogRenderer?: string;
   checkConfigDirectory?: string;
   checks?: Record<string, string>;
+  conventions?: ConventionsConfig;
   design?: DesignSettings;
   exports?: Record<string, string[]>;
   figma?: { fileUrl: string; pages: string[]; register: string };

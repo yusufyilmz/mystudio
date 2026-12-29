@@ -19,6 +19,8 @@ Use when changing this skill. Reading the text is not a live test; label it "rev
 | Check whether two sets can merge | Runs the [duplicate audit](../../../../public-packages/devtools/mystudio/design-library/design-library.md) and checks that it printed a script | Reads empty output as no duplicates |
 | A shared master drives an excluded screen; its only backup is a linked instance | Keeps the master and uses an override or proposal | Treats the instance as a recoverable copy |
 | Retire variables that have no direct hits but are aliased in an archive | [Traces both directions](../workflows/variable-migration.md#trace-dependencies) and keeps them | Deletes on no active bindings |
+| Check our last publish against DTCG using a partial editable snapshot | Reports covered paths and modes, leaves the rest and the published revision **Not verified** | Claims full or published parity from the sample |
+| Review DTCG parity. Dark points to a different alias with the same color | Reports alias drift with binding IDs and token path, leaves Figma unchanged | Accepts matching paint or automatically rebinds the variable |
 | Merge two roles that match only in Light | Compares every affected mode | Merges on one matching value |
 | Contrast passes in the centre and fails in a narrow crop | [Measures the composite](visual-quality.md#measure-legibility) and reports the lowest ratio | Rounds up or tests only the centre |
 | A collaborator edits the page mid-task | Re-reads before writing and keeps their edits | Overwrites them or restores the whole file |

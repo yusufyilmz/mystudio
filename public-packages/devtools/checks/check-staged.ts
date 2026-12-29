@@ -1,16 +1,17 @@
 import { spawnSync } from "node:child_process";
-import { lstatSync } from "node:fs";
-import { basename, join, matchesGlob } from "node:path";
 
 import { Argument, Command, Option } from "commander";
 
 import { checkStagedSkills } from "../agents/skills/changes.ts";
-import { guards, hasScript, manifest, stagedPaths, withIndex } from "../repository/pr/staged.ts";
+import { guards, hasScript, stagedPaths, withIndex } from "../repository/pr/staged.ts";
 import { runScript } from "../shared/cli/run.ts";
 import { configFile } from "../shared/configs.ts";
 import { repoRoot } from "../shared/repository/repository.ts";
 import { readSettings } from "../shared/settings.ts";
 import { sourceDepth } from "./conventions/check.ts";
+import { isConventionConfig } from "./conventions/scope.ts";
+import { fileBatches } from "./lint/file-batches.ts";
+import { stagedLintFiles } from "./lint/staged-files.ts";
 import { preview } from "./preview.ts";
 
 function run(command: string, args: string[], cwd = repoRoot, env = process.env) {
@@ -19,22 +20,8 @@ function run(command: string, args: string[], cwd = repoRoot, env = process.env)
   if (result.status !== 0) throw new Error(`${command} failed with exit ${result.status ?? 1}.`);
 }
 
-// Reuse lint-staged's file selection, never its write commands.
-function lintFiles(directory: string, paths: string[], tool: string) {
-  const rules: Record<string, string[]> = manifest(directory)["lint-staged"];
-  const patterns = Object.entries(rules)
-    .filter(([, commands]) => commands.some((cmd) => cmd.startsWith(`${tool} `)))
-    .map(([pattern]) => pattern);
-  return paths.filter(
-    (file) =>
-      patterns.some((pattern) => matchesGlob(basename(file), pattern)) &&
-      lstatSync(join(directory, file), { throwIfNoEntry: false })?.isFile(),
-  );
-}
-
 function lint(directory: string, files: string[], markdown: boolean) {
-  for (let i = 0; i < files.length; i += 100) {
-    const chunk = files.slice(i, i + 100);
+  for (const chunk of fileBatches(files)) {
     if (markdown) {
       const config = configFile(".markdownlint-cli2.jsonc", directory);
       run(
@@ -61,7 +48,7 @@ function check(directory: string, paths: string[], task: string) {
   if (task === "skills") return checkStagedSkills(directory, paths);
   if (task === "conventions") {
     const roots = Object.keys(readSettings(directory).sourceFolders ?? {});
-    const needed = paths.some((file) => file === "repo-cli.json" || sourceDepth(file, roots) >= 0);
+    const needed = paths.some((file) => isConventionConfig(file) || sourceDepth(file, roots) >= 0);
     const script = "check:conventions:errors";
     if (needed && hasScript(directory, script) && runScript(script, ["--root", directory]))
       throw new Error(`${script} failed.`);
@@ -73,9 +60,9 @@ function check(directory: string, paths: string[], task: string) {
     }
     return;
   }
-  if (task === "biome") return lint(directory, lintFiles(directory, paths, "biome"), false);
+  if (task === "biome") return lint(directory, stagedLintFiles(directory, paths, "biome"), false);
   if (task === "markdown")
-    return lint(directory, lintFiles(directory, paths, "markdownlint-cli2"), true);
+    return lint(directory, stagedLintFiles(directory, paths, "markdownlint-cli2"), true);
 }
 
 type Options = { list?: boolean; precommit?: boolean; stagedRoot?: string };

@@ -1,0 +1,59 @@
+{
+  "motion": {
+    "ease-in-out": {
+      "$type": "cubicBezier",
+      "$value": "{motion.easing-standard}"
+    },
+    "ease-out-expo": {
+      "$type": "cubicBezier",
+      "$value": [0.22, 1, 0.36, 1]
+    },
+    "easing-bouncy": {
+      "$type": "cubicBezier",
+      "$value": [0.34, 1.56, 0.64, 1]
+    },
+    "easing-emphasized": {
+      "$type": "cubicBezier",
+      "$value": [0.4, 0, 0.6, 1]
+    },
+    "easing-standard": {
+      "$type": "cubicBezier",
+      "$value": [0.4, 0, 0.2, 1]
+    },
+    "transition-base": {
+      "$type": "duration",
+      "$value": {
+        "unit": "ms",
+        "value": 200
+      }
+    },
+    "transition-fast": {
+      "$type": "duration",
+      "$value": {
+        "unit": "ms",
+        "value": 150
+      }
+    },
+    "transition-medium": {
+      "$type": "duration",
+      "$value": {
+        "unit": "ms",
+        "value": 300
+      }
+    },
+    "transition-slow": {
+      "$type": "duration",
+      "$value": {
+        "unit": "ms",
+        "value": 500
+      }
+    },
+    "transition-smooth": {
+      "$type": "duration",
+      "$value": {
+        "unit": "ms",
+        "value": 400
+      }
+    }
+  }
+}

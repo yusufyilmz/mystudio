@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { checkFile, checkFolder, checkImport, selectViolations } from "./check.ts";
-import { suggestedName } from "./fix.ts";
 
 const source = "packages/ui/src/button/Button.tsx";
 const files = new Set([source]);
@@ -100,7 +99,7 @@ describe("hook naming", () => {
       "useOutsideClick.test.ts",
       "useOutsideClick.fixtures.ts",
     ]) {
-      expect(checkFile(`packages/ui/src/hooks/${name}`, files, false)).toEqual([]);
+      expect(checkFile(`packages/ui/src/hooks/${name}`, files, false, true)).toEqual([]);
     }
   });
   it("reports legacy kebab-case hook modules when detected", () => {
@@ -122,7 +121,7 @@ describe("role naming", () => {
   it("suggests a hyphen for dotted roles", () => {
     const [issue] = checkFile("packages/ui/src/chat/chat.store.ts", files, false);
     expect(issue?.rule).toBe("file-naming");
-    expect(suggestedName(issue!)).toBe("chat-store.ts");
+    expect(issue?.suggestion).toBe("chat-store.ts");
   });
 });
 
@@ -134,9 +133,9 @@ describe("companion basenames", () => {
   it("suggests the source basename for a mismatched companion", () => {
     const [test] = checkFile("packages/ui/src/billing/account-overview.test.tsx", sources, false);
     expect(test).toMatchObject({ rule: "companion-basename", severity: "error" });
-    expect(suggestedName(test!)).toBe("AccountOverview.test.tsx");
+    expect(test?.suggestion).toBe("AccountOverview.test.tsx");
     const [hookTest] = checkFile("packages/ui/src/billing/use-draft.test.tsx", sources, false);
-    expect(suggestedName(hookTest!)).toBe("useDraft.test.tsx");
+    expect(hookTest?.suggestion).toBe("useDraft.test.tsx");
   });
   it("ignores similar sources in other folders", () => {
     expect(checkFile("packages/ui/src/account-overview.test.tsx", sources, false)).toEqual([]);

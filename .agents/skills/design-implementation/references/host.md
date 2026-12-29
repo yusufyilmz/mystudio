@@ -6,3 +6,9 @@
 - Public exports are listed in the [UI manifest](../../../../public-packages/ui/package.json). Shared parts go in `@mystudio/ui`.
 - Storybook and test commands are in [AGENTS.md](../../../../AGENTS.md#verification-gates).
 - When testing or changing this skill, use the [evaluation cases](evaluation.md).
+
+## Map and sync tokens
+
+- Before mapping a Figma value, use the [DTCG workflow](../../repo-ui-theme-audit/references/token-workflow.md) to identify its owner in the manifest. Record the path or runtime recipe in the property sheet. Keep the authored alias, unit and rendered value distinct.
+- For release comparisons, `pnpm figma:diff` covers component trees. Check variable snapshots for both pinned versions separately, even when masters match. Mark missing historical coverage **Not verified**. Keep release reports read-only.
+- For an approved token-only sync, edit the owning JSON or hand-written shared rule and regenerate dependent outputs. Never patch managed CSS or generated TypeScript by hand. Check the diff for unrelated changes, run the workflow checks and verify the affected consumer at matching settings. Report component gaps separately.

@@ -157,7 +157,7 @@ Use the [design review mode guide](../../.agents/skills/design-review/SKILL.md#c
 
 ### Page review order
 
-After the [Sections checks](../../.agents/plans/2026-12-12-ui-sections.md), trace one Engineer portfolio through the public page, preview, editor and creation flow. Use the [Figma library](#figma-library) for the current designs.
+After the [Sections checks](../../docs/plans/2026-12-12-ui-sections.md), trace one Engineer portfolio through the public page, preview, editor and creation flow. Use the [Figma library](#figma-library) for the current designs.
 
 For P1B.5–10, review the homepage, [platform pages](https://app.notion.com/p/5cc31f7bdb56828d806b81a055a07fc1?v=43131f7bdb5681cb953f000cb6909bde), [user sites](https://app.notion.com/p/5cc31f7bdb56828d806b81a055a07fc1?v=43131f7bdb5681a0a939000c4a5db396), templates, user apps and finally cover and organization. Check template previews and starters before guided creation. Record each result on its owning task.
 
@@ -165,7 +165,7 @@ For P1B.5–10, review the homepage, [platform pages](https://app.notion.com/p/5
 
 A page contains ordered layout groups. The page sets defaults, the group arranges sections and controls gaps, and columns own ratios and stacking order. A placement controls visibility and local overrides. The section editor owns the content. Zoom, preview size and open panels affect the editor view only.
 
-See the [archived design reference](https://app.notion.com/p/44431f7bdb56812d8561f6767d8a2c59) for examples and the [builder plan](../../.agents/plans/2026-12-24-easy-builder-and-ai.md) for current work.
+See the [archived design reference](https://app.notion.com/p/44431f7bdb56812d8561f6767d8a2c59) for examples and the [builder plan](../../docs/plans/2026-12-24-easy-builder-and-ai.md) for current work.
 
 ### Figma UI handoff
 
@@ -189,10 +189,10 @@ Choose the plan that owns the master. Use the [same checklist](#execution-checkl
 
 | Plan | Scope |
 | --- | --- |
-| [Design Library](../../.agents/plans/2026-12-12-ui-design-library.md) | Shared foundations, controls, effects, assets and reusable components |
-| [Sections](../../.agents/plans/2026-12-12-ui-sections.md) | Structure, compositions, templates and Section Builder handoff |
-| [Editors & Customizers](../../.agents/plans/2026-12-12-ui-editors.md) | Appearance, layout choices, outline, canvas, inspectors and builder integration |
-| [Socials](../../.agents/plans/2026-12-12-ui-socials.md) | Activity, comments, reactions, notifications and messages |
+| [Design Library](../../docs/plans/2026-12-12-ui-design-library.md) | Shared foundations, controls, effects, assets and reusable components |
+| [Sections](../../docs/plans/2026-12-12-ui-sections.md) | Structure, compositions, templates and Section Builder handoff |
+| [Editors & Customizers](../../docs/plans/2026-12-12-ui-editors.md) | Appearance, layout choices, outline, canvas, inspectors and builder integration |
+| [Socials](../../docs/plans/2026-12-12-ui-socials.md) | Activity, comments, reactions, notifications and messages |
 
 #### Shared UI theme audit
 

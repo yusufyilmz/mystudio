@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, readFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 
@@ -55,6 +55,63 @@ describe("lint CLI", () => {
     const result = lint(args);
     expect(result.status).toBe(1);
     expect(result.stdout).toBe("");
+  });
+
+  it("stops affected lint after the first failed batch and skips generated catalogs when writing", ({
+    onTestFinished,
+  }) => {
+    const f = project();
+    onTestFinished(f.cleanup);
+    const env = { ...process.env };
+    for (const key of Object.keys(env)) if (/^(GIT|TURBO)_/.test(key)) delete env[key];
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd: f.root, encoding: "utf8", env });
+    git("init", "--quiet");
+    f.write("package.json", "{}");
+    const customCatalog = "docs/guide.md";
+    f.write("repo-cli.json", JSON.stringify({ catalogOutputs: { kit: customCatalog } }));
+    git("add", "package.json", "repo-cli.json");
+    const commit = git(
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.com",
+      "commit-tree",
+      git("write-tree").trim(),
+      "-m",
+      "fixture",
+    );
+    git("update-ref", "HEAD", commit.trim());
+    f.write(customCatalog, "# Catalog\n");
+    f.write("packages/kit/CATALOG.md", "# Catalog\n");
+    const first = "src/000 first.ts";
+    const files = [
+      first,
+      ...Array.from({ length: 100 }, (_, index) => `src/${String(index + 1).padStart(3, "0")}.ts`),
+    ];
+    for (const file of files) f.write(file, "export {};\n");
+    const bin = f.write(".git/bin/pnpm", '#!/bin/sh\nprintf "%s\\n" "$@"\nexit 3\n');
+    chmodSync(bin, 0o755);
+    const result = spawnSync(
+      process.execPath,
+      [join(import.meta.dirname, "check-lint.ts"), "--affected", "--base", "HEAD", "--write"],
+      {
+        cwd: f.root,
+        encoding: "utf8",
+        env: { ...env, PATH: join(f.root, ".git/bin") + delimiter + env.PATH },
+      },
+    );
+    expect(result.status, result.stderr).toBe(3);
+    expect(result.stdout.trim().split("\n")).toEqual([
+      "exec",
+      "biome",
+      "check",
+      "--files-ignore-unknown=true",
+      "--no-errors-on-unmatched",
+      "--write",
+      "--linter-enabled=false",
+      ...files.slice(0, 100).map((file) => `./${file}`),
+    ]);
   });
 });
 

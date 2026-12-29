@@ -1,6 +1,6 @@
 # Plan template
 
-Copy the block into `.agents/plans/YYYY-MM-DD-short-slug.md`. Keep every heading. Under one that does not apply, write why. Replace every example with verified repository details.
+Copy the block into `docs/plans/YYYY-MM-DD-short-slug.md`. Keep every heading. Under one that does not apply, write why. Replace every example with verified repository details.
 
 ````md
 # <Feature> plan

@@ -1,0 +1,30 @@
+{
+  "shadow": {
+    "drop-shadow-sm": {
+      "$type": "shadow",
+      "$value": {
+        "blur": {
+          "unit": "px",
+          "value": 2
+        },
+        "color": {
+          "alpha": 0.15,
+          "colorSpace": "srgb",
+          "components": [0, 0, 0]
+        },
+        "offsetX": {
+          "unit": "px",
+          "value": 0
+        },
+        "offsetY": {
+          "unit": "px",
+          "value": 1
+        },
+        "spread": {
+          "unit": "px",
+          "value": 0
+        }
+      }
+    }
+  }
+}

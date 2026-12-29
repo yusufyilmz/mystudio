@@ -1,0 +1,25 @@
+{
+  "radius": {
+    "radius-full": {
+      "$type": "dimension",
+      "$value": {
+        "unit": "px",
+        "value": 9999
+      }
+    },
+    "radius-m": {
+      "$type": "dimension",
+      "$value": {
+        "unit": "px",
+        "value": 8
+      }
+    },
+    "radius-s": {
+      "$type": "dimension",
+      "$value": {
+        "unit": "px",
+        "value": 4
+      }
+    }
+  }
+}

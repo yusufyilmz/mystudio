@@ -63,7 +63,7 @@ describe("unused docs check", () => {
   it("reports only docs without an incoming local link from another file", () => {
     write(".gitignore", "docs/generated/\n");
     write(
-      ".agents/plans/current.md",
+      "docs/plans/current.md",
       "[Guide][guide]\n[guide]: /packages/example/docs/guide%20one.mdx?view=1#heading\n",
     );
     write("README.md", "[Docs](docs/)\n`[Example](docs/orphan.md)`\n");

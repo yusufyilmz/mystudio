@@ -9,8 +9,8 @@ import { fileURLToPath } from "node:url";
 const script = fileURLToPath(new URL("./mark-task.mjs", import.meta.url));
 function fixture() {
   const root = mkdtempSync(path.join(os.tmpdir(), "create-plan-"));
-  mkdirSync(path.join(root, ".agents/plans"), { recursive: true });
-  const file = path.join(root, ".agents/plans/sample.md");
+  mkdirSync(path.join(root, "docs/plans"), { recursive: true });
+  const file = path.join(root, "docs/plans/sample.md");
   writeFileSync(
     file,
     "# A plan\n\n## Execution checklist\n\n- [ ] **P1.1** Verified feature.\n- [ ] **P1.2** Review.\n\n## Completion evidence\n\n| Task | Verified evidence |\n| --- | --- |\n",
@@ -29,7 +29,7 @@ describe("mark-task helper", () => {
     const { file, root } = fixture();
     try {
       const arguments_ = [
-        ".agents/plans/sample.md",
+        "docs/plans/sample.md",
         "--id",
         "P1.1",
         "--evidence",
@@ -50,7 +50,7 @@ describe("mark-task helper", () => {
     const { file, root } = fixture();
     try {
       const original = readFileSync(file, "utf8");
-      assert.notEqual(run(root, ".agents/plans/sample.md", "--id", "P1.1").status, 0);
+      assert.notEqual(run(root, "docs/plans/sample.md", "--id", "P1.1").status, 0);
       assert.notEqual(
         run(root, ".agents/README.md", "--id", "P1.1", "--evidence", "pass").status,
         0,
@@ -66,7 +66,7 @@ describe("mark-task helper", () => {
     try {
       writeFileSync(file, `${readFileSync(file, "utf8")}- [ ] **P1.1** Duplicated.\n`);
       assert.notEqual(
-        run(root, ".agents/plans/sample.md", "--id", "P1.1", "--evidence", "pass").status,
+        run(root, "docs/plans/sample.md", "--id", "P1.1", "--evidence", "pass").status,
         0,
       );
     } finally {

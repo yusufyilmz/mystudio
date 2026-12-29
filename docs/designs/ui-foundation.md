@@ -1,6 +1,6 @@
 # UI foundation register
 
-[Migration plan](../../.agents/plans/2026-12-12-ui-design-library.md) · [Figma foundations](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mydevstudio?node-id=3845-22151) · [Token reconciliation](https://app.notion.com/p/43131f7bdb568126acc6e335451aa23f) · [Shared theme extraction](https://app.notion.com/p/43131f7bdb568183884cd58966b2b6f7)
+[Migration plan](../../docs/plans/2026-12-12-ui-design-library.md) · [Figma foundations](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mydevstudio?node-id=3845-22151) · [Token reconciliation](https://app.notion.com/p/43131f7bdb568126acc6e335451aa23f) · [Shared theme extraction](https://app.notion.com/p/43131f7bdb568183884cd58966b2b6f7)
 
 December 13, 2026 · Design Library at `0f67e05d` plus local work. Use [Design guidance](theme-reference.md#theme-and-token-foundations) for current theme rules and [effects and motion](theme-reference.md#effects-and-motion-variables). This register records the Figma comparison, migration decisions and checks.
 

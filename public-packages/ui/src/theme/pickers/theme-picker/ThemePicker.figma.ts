@@ -5,10 +5,11 @@
 import figma from "figma";
 
 const instance = figma.selectedInstance;
-const { renderProp } = figma.helpers.react;
+const title = JSON.stringify(instance.getString("Title"));
+const description = JSON.stringify(instance.getString("Description"));
 
 export default {
-  example: figma.code`<ThemePicker${renderProp("title", instance.getString("Title"))}${renderProp("description", instance.getString("Description"))} value={theme} onValueChange={setTheme} />`,
+  example: figma.code`<ThemePicker title={${title}} description={${description}} value={theme} onValueChange={setTheme} />`,
   id: "mystudio-v2-theme-picker",
   imports: ['import { ThemePicker } from "@mystudio/ui/theme/pickers";'],
 };

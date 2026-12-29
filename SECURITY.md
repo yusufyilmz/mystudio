@@ -30,7 +30,11 @@ Only publishable or earlier anon Supabase keys belong in browser configuration. 
 
 Review migrations and policy changes against anonymous, owner, other-user and administrator access. Test both allowed and denied operations, including direct Data API access. Do not apply policy changes to production merely to satisfy a build.
 
-The repository contains a [portfolio table RLS review](docs/reference/portfolio-table-rls-review.md) documenting earlier findings on original portfolio tables. Treat these as findings to revalidate, not as proof of current production state or of a completed remediation. New profile isolation does not automatically secure unrelated original portfolio tables.
+### Portfolio access review
+
+Check the current schema, grants, row-level security policies and ownership tests together. Before changing access, test anonymous, owner and unrelated-account behavior against disposable records. Verify that private drafts stay private and that public reads use published data. Follow the migration review process for changes.
+
+The earlier table review was a point-in-time assessment. Keep follow-up results and environment details in the restricted security record. The original review at Git revision `6dcc0b759` includes incomplete SQL and must not be used as a migration.
 
 Use pinned catalog versions and the committed lockfile. Review dependency updates and license notices, run the required checks, and investigate security advisories rather than silently suppressing them.
 

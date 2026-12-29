@@ -198,6 +198,9 @@ catalogs:
     '@chromatic-com/storybook':
       specifier: ^5.6.1
       version: 5.6.1
+    '@csstools/css-tokenizer':
+      specifier: 3.0.4
+      version: 3.0.4
     '@electric-sql/pglite':
       specifier: latest
       version: 0.6.4
@@ -1266,6 +1269,9 @@ importers:
       '@babel/parser':
         specifier: 'catalog:'
         version: 8.1.9
+      '@csstools/css-tokenizer':
+        specifier: 'catalog:'
+        version: 3.0.4
       '@turbo/gen':
         specifier: 'catalog:'
         version: 2.11.14(@types/node@26.6.12)
@@ -1284,6 +1290,9 @@ importers:
       oxc-resolver:
         specifier: 'catalog:'
         version: 11.25.0
+      postcss:
+        specifier: 'catalog:'
+        version: 8.5.33
       remark-gfm:
         specifier: 'catalog:'
         version: 4.0.1(supports-color@10.2.2)

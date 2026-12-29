@@ -12,11 +12,11 @@ Choose the plan that owns the master. Use this same audit for every plan. Each p
 
 | Plan | Scope |
 | --- | --- |
-| [Design Library](../../.agents/plans/2026-12-12-ui-design-library.md) | Shared foundations, controls, effects, assets and reusable components |
-| [Sections](../../.agents/plans/2026-12-12-ui-sections.md) | Structure, compositions, templates and Section Builder handoff |
-| [Editors & Customizers](../../.agents/plans/2026-12-12-ui-editors.md) | Appearance, layout choices, outline, canvas, inspectors and builder integration |
+| [Design Library](../../docs/plans/2026-12-12-ui-design-library.md) | Shared foundations, controls, effects, assets and reusable components |
+| [Sections](../../docs/plans/2026-12-12-ui-sections.md) | Structure, compositions, templates and Section Builder handoff |
+| [Editors & Customizers](../../docs/plans/2026-12-12-ui-editors.md) | Appearance, layout choices, outline, canvas, inspectors and builder integration |
 | Chat and AI | Conversation, composer, assistant and companion presentation |
-| [Socials](../../.agents/plans/2026-12-12-ui-socials.md) | Activity, comments, reactions, notifications and messages |
+| [Socials](../../docs/plans/2026-12-12-ui-socials.md) | Activity, comments, reactions, notifications and messages |
 | Planning | Calendar, week selection, availability, boards and Fitness examples |
 
 ## 0. Define the scope

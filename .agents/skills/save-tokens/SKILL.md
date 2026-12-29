@@ -11,7 +11,7 @@ Every step sends the whole conversation again. A long session with many small st
 
 ## Before you start
 
-1. Look for a plan or handoff in `.agents/plans` that covers the task. Trust its facts, and check only the ones you are about to change.
+1. Look for a plan or handoff in `docs/plans` that covers the task. Trust its facts, and check only the ones you are about to change.
 2. Decide what you need to know. Stop searching once you know it.
 3. For a code change, read the related test first. It shows what done means.
 

@@ -42,66 +42,89 @@
 
 :root,
 [data-effect-intensity="balanced"] {
+  /* dtcg:begin intensity-balanced-1 */
   --effect-glow-opacity: 40%;
   --effect-glow-blur: 20px;
   --effect-glow-spread: 0px;
+  /* dtcg:end intensity-balanced-1 */
 
+  /* dtcg:begin intensity-balanced-2 */
   --effect-ambient-shadow-opacity: 13%;
   --effect-ambient-shadow-blur: 45px;
   --effect-ambient-shadow-y: 20px;
   --effect-ambient-shadow-spread: -8px;
+  /* dtcg:end intensity-balanced-2 */
 
+  /* dtcg:begin intensity-balanced-3 */
   --effect-glass-opacity: 30%;
   --effect-frosted-opacity: 68%;
   --effect-translucent-opacity: 40%;
   --effect-glass-blur: 12px;
   --effect-frosted-blur: 16px;
   --effect-glass-border-opacity: 40%;
+  /* dtcg:end intensity-balanced-3 */
 
+  /* dtcg:begin intensity-balanced-4 */
   --effect-gradient-opacity: 100%;
+  /* dtcg:end intensity-balanced-4 */
 
+  /* dtcg:begin intensity-balanced-5 */
   --effect-border-width: 2px;
   --effect-beam-width: 3px;
   --effect-beam-intensity: 100%;
   --effect-shine-opacity: 100%;
   --effect-beam-duration: 4s;
   --effect-beam-track-opacity: 18%;
+  /* dtcg:end intensity-balanced-5 */
   --effect-beam-rest-angle: 220deg;
   --effect-shine-angle: 105deg;
+  /* dtcg:begin intensity-balanced-6 */
   --effect-shine-strength: 36%;
   --effect-shine-duration: 1.1s;
+  /* dtcg:end intensity-balanced-6 */
   --effect-shine-easing: var(--ease-out-expo);
   --effect-iridescent-angle: 120deg;
 
+  /* dtcg:begin intensity-balanced-7 */
   --effect-pattern-size: 24px;
   --effect-pattern-gap: 22px;
   --effect-pattern-opacity: 32%;
+  /* dtcg:end intensity-balanced-7 */
 
   --effect-gradient-angle: 135deg;
 
+  /* dtcg:begin intensity-balanced-8 */
   --effect-mask-size: 65%;
   --effect-mask-position: 50%;
   --effect-mask-feather: 35%;
+  /* dtcg:end intensity-balanced-8 */
 
   --effect-motion-duration: var(--transition-medium);
   --effect-motion-easing: var(--ease-in-out);
+  /* dtcg:begin intensity-balanced-9 */
   --effect-motion-delay: 60ms;
   --effect-motion-stagger: 80ms;
   --effect-motion-translate: 6px;
   --effect-motion-scale: 1.03;
+  /* dtcg:end intensity-balanced-9 */
   --effect-motion-rotate: 3deg;
   --effect-motion-tilt: 8deg;
   --effect-motion-perspective: var(--perspective, 800px);
 
+  /* dtcg:begin intensity-balanced-10 */
   --effect-parallax-speed: 0.25;
   --effect-reveal-distance: 24px;
+  /* dtcg:end intensity-balanced-10 */
 
+  /* dtcg:begin intensity-balanced-11 */
   --effect-spring-stiffness: 180;
   --effect-spring-damping: 22;
   --effect-spring-mass: 1;
+  /* dtcg:end intensity-balanced-11 */
 }
 
 [data-effect-intensity="none"] {
+  /* dtcg:begin intensity-none-1 */
   --effect-glow-opacity: 0%;
   --effect-glow-blur: 0px;
   --effect-glow-spread: 0px;
@@ -122,36 +145,48 @@
   --effect-shine-opacity: 0%;
   --effect-beam-duration: 4s;
   --effect-beam-track-opacity: 0%;
+  /* dtcg:end intensity-none-1 */
   --effect-beam-rest-angle: 220deg;
   --effect-shine-angle: 105deg;
+  /* dtcg:begin intensity-none-2 */
   --effect-shine-strength: 0%;
   --effect-shine-duration: 1.1s;
+  /* dtcg:end intensity-none-2 */
   --effect-shine-easing: var(--ease-out-expo);
   --effect-iridescent-angle: 120deg;
+  /* dtcg:begin intensity-none-3 */
   --effect-pattern-size: 24px;
   --effect-pattern-gap: 22px;
   --effect-pattern-opacity: 0%;
+  /* dtcg:end intensity-none-3 */
   --effect-gradient-angle: 135deg;
+  /* dtcg:begin intensity-none-4 */
   --effect-mask-size: 100%;
   --effect-mask-position: 50%;
   --effect-mask-feather: 0%;
+  /* dtcg:end intensity-none-4 */
   --effect-motion-duration: 0ms;
   --effect-motion-easing: linear;
+  /* dtcg:begin intensity-none-5 */
   --effect-motion-delay: 0ms;
   --effect-motion-stagger: 0ms;
   --effect-motion-translate: 0px;
   --effect-motion-scale: 1;
+  /* dtcg:end intensity-none-5 */
   --effect-motion-rotate: 0deg;
   --effect-motion-tilt: 0deg;
   --effect-motion-perspective: var(--perspective, 800px);
+  /* dtcg:begin intensity-none-6 */
   --effect-parallax-speed: 0;
   --effect-reveal-distance: 0px;
   --effect-spring-stiffness: 180;
   --effect-spring-damping: 22;
   --effect-spring-mass: 1;
+  /* dtcg:end intensity-none-6 */
 }
 
 [data-effect-intensity="subtle"] {
+  /* dtcg:begin intensity-subtle-1 */
   --effect-glow-opacity: 15%;
   --effect-glow-blur: 8px;
   --effect-glow-spread: 0px;
@@ -172,36 +207,48 @@
   --effect-shine-opacity: 55%;
   --effect-beam-duration: 6s;
   --effect-beam-track-opacity: 10%;
+  /* dtcg:end intensity-subtle-1 */
   --effect-beam-rest-angle: 220deg;
   --effect-shine-angle: 105deg;
+  /* dtcg:begin intensity-subtle-2 */
   --effect-shine-strength: 36%;
   --effect-shine-duration: 1.1s;
+  /* dtcg:end intensity-subtle-2 */
   --effect-shine-easing: var(--ease-out-expo);
   --effect-iridescent-angle: 120deg;
+  /* dtcg:begin intensity-subtle-3 */
   --effect-pattern-size: 16px;
   --effect-pattern-gap: 32px;
   --effect-pattern-opacity: 15%;
+  /* dtcg:end intensity-subtle-3 */
   --effect-gradient-angle: 135deg;
+  /* dtcg:begin intensity-subtle-4 */
   --effect-mask-size: 85%;
   --effect-mask-position: 50%;
   --effect-mask-feather: 20%;
+  /* dtcg:end intensity-subtle-4 */
   --effect-motion-duration: var(--transition-fast);
   --effect-motion-easing: var(--ease-in-out);
+  /* dtcg:begin intensity-subtle-5 */
   --effect-motion-delay: 0ms;
   --effect-motion-stagger: 40ms;
   --effect-motion-translate: 2px;
   --effect-motion-scale: 1.01;
+  /* dtcg:end intensity-subtle-5 */
   --effect-motion-rotate: 1deg;
   --effect-motion-tilt: 3deg;
   --effect-motion-perspective: var(--perspective, 800px);
+  /* dtcg:begin intensity-subtle-6 */
   --effect-parallax-speed: 0.12;
   --effect-reveal-distance: 12px;
   --effect-spring-stiffness: 220;
   --effect-spring-damping: 28;
   --effect-spring-mass: 1;
+  /* dtcg:end intensity-subtle-6 */
 }
 
 [data-effect-intensity="expressive"] {
+  /* dtcg:begin intensity-expressive-1 */
   --effect-glow-opacity: 75%;
   --effect-glow-blur: 38px;
   --effect-glow-spread: 2px;
@@ -222,33 +269,44 @@
   --effect-shine-opacity: 100%;
   --effect-beam-duration: 3s;
   --effect-beam-track-opacity: 24%;
+  /* dtcg:end intensity-expressive-1 */
   --effect-beam-rest-angle: 220deg;
   --effect-shine-angle: 105deg;
+  /* dtcg:begin intensity-expressive-2 */
   --effect-shine-strength: 36%;
   --effect-shine-duration: 1.1s;
+  /* dtcg:end intensity-expressive-2 */
   --effect-shine-easing: var(--ease-out-expo);
   --effect-iridescent-angle: 120deg;
+  /* dtcg:begin intensity-expressive-3 */
   --effect-pattern-size: 32px;
   --effect-pattern-gap: 16px;
   --effect-pattern-opacity: 50%;
+  /* dtcg:end intensity-expressive-3 */
   --effect-gradient-angle: 135deg;
+  /* dtcg:begin intensity-expressive-4 */
   --effect-mask-size: 55%;
   --effect-mask-position: 50%;
   --effect-mask-feather: 55%;
+  /* dtcg:end intensity-expressive-4 */
   --effect-motion-duration: var(--transition-slow);
   --effect-motion-easing: var(--easing-bouncy);
+  /* dtcg:begin intensity-expressive-5 */
   --effect-motion-delay: 100ms;
   --effect-motion-stagger: 120ms;
   --effect-motion-translate: 12px;
   --effect-motion-scale: 1.06;
+  /* dtcg:end intensity-expressive-5 */
   --effect-motion-rotate: 6deg;
   --effect-motion-tilt: 12deg;
   --effect-motion-perspective: var(--perspective, 800px);
+  /* dtcg:begin intensity-expressive-6 */
   --effect-parallax-speed: 0.4;
   --effect-reveal-distance: 40px;
   --effect-spring-stiffness: 140;
   --effect-spring-damping: 14;
   --effect-spring-mass: 1;
+  /* dtcg:end intensity-expressive-6 */
 }
 
 /* Re-resolve on a nested perspective scope even when it inherits its intensity preset. */

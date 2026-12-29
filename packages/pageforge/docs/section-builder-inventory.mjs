@@ -138,7 +138,7 @@ for (const line of git(
   "^(# |### |\\[Figma family\\]|\\| .*\\.figma\\.ts)",
   review,
   "--",
-  ".agents/plans/figma-section-catalog/*.md",
+  "docs/plans/figma-section-catalog/*.md",
 )) {
   if (line.startsWith("# 03.")) owner = line.slice(2);
   if (line.startsWith("### ")) name = line.slice(4);

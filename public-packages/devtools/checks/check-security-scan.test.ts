@@ -59,6 +59,7 @@ describe("security scan", () => {
     );
     const result = f.run("--json");
     expect(result.status).toBe(1);
+    expect(result.stderr).toBe("");
     expect(JSON.parse(result.stdout)).toMatchObject({
       audit: null,
       checked: 5,
@@ -186,5 +187,20 @@ describe("security scan", () => {
     ]) {
       expect(f.run(...args).status).toBe(2);
     }
+  });
+
+  it("defaults an absent policy and rejects an explicitly invalid policy", () => {
+    const f = fixture();
+    f.write("README.md", "Example repository documentation.");
+    expect(f.run("--json").status).toBe(0);
+    f.write("repo-cli.json", JSON.stringify({ security: null }));
+    const invalid = f.run("--json");
+    expect(invalid.status).toBe(2);
+    expect(invalid.stderr).toBe("");
+    expect(JSON.parse(invalid.stdout)).toMatchObject({
+      checked: 0,
+      exitCode: 2,
+      problems: ["Invalid security policy in repo-cli.json."],
+    });
   });
 });

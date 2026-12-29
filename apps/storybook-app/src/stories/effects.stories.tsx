@@ -17,6 +17,7 @@ import { Button } from "@mystudio/ui/button";
 import { Card } from "@mystudio/ui/card";
 import { HeroBlock } from "@mystudio/ui/hero-block";
 import { Marquee } from "@mystudio/ui/marquee";
+import { effectRecipes } from "@mystudio/ui/motion";
 import { useMotionPreference } from "@mystudio/ui/motion-preference";
 import { StatCounter } from "@mystudio/ui/stat-counter";
 import {
@@ -75,55 +76,10 @@ function useResolvedVariables(names: readonly string[]) {
 }
 
 // Shared paint and timing defaults are CSS variables, not saved appearance settings.
-const recipeGroups = [
-  [
-    "Patterns & ink",
-    [
-      "artwork-pattern-size",
-      "artwork-pattern-opacity",
-      "card-pattern-opacity",
-      "artwork-ink-opacity",
-    ],
-  ],
-  [
-    "Artwork",
-    [
-      "artwork-duration",
-      "artwork-float-distance",
-      "artwork-pulse-opacity",
-      "artwork-tint",
-      "artwork-tint-soft",
-    ],
-  ],
-  [
-    "Surface",
-    ["surface-loop-duration", "surface-glow-opacity", "surface-tilt", "surface-perspective"],
-  ],
-  ["Spotlight", ["spotlight-radius", "spotlight-opacity", "spotlight-falloff"]],
-  ["Orbit timing", ["orbit-ring-duration", "orbit-inner-duration", "orbit-outer-duration"]],
-  [
-    "Orbit paint",
-    [
-      "orbit-light-opacity",
-      "orbit-ring-opacity",
-      "orbit-inner-opacity",
-      "orbit-outer-opacity",
-      "orbit-glow-blur",
-      "orbit-inset-blur",
-    ],
-  ],
-  [
-    "Marquee",
-    [
-      "marquee-duration",
-      "marquee-fade-size",
-      "marquee-control-fill",
-      "marquee-control-hover",
-      "marquee-control-border",
-    ],
-  ],
-  ["Easing", ["easing-standard", "easing-emphasized", "easing-bouncy"]],
-] as const;
+const recipeGroups = Array.from(
+  Map.groupBy(effectRecipes, ([group]) => group),
+  ([group, entries]) => [group, entries.map(([, property]) => property)] as const,
+);
 
 const preferenceNames = effectGroups.flatMap(([, names]) => names);
 const recipeNames = recipeGroups.flatMap(([, names]) => names);
@@ -859,6 +815,12 @@ export const Default: Story = {
     });
     await expect(canvas.getByText("--effect-motion-stagger")).toBeVisible();
     await expect(canvas.getByText("--card-pattern-opacity")).toBeVisible();
+    await expect(recipes.querySelector('[data-token="card-pattern-opacity"]')).toHaveTextContent(
+      "35%",
+    );
+    await expect(recipes.querySelector('[data-token="artwork-pattern-opacity"]')).toHaveTextContent(
+      "9%",
+    );
     await expect(canvas.getByText("--orbit-outer-duration")).toBeVisible();
     await expect(canvas.getByText("--easing-bouncy")).toBeVisible();
   },

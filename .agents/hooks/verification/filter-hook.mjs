@@ -28,6 +28,7 @@ const verificationScripts = new Set([
   "test:all",
   "test:apps",
   "test:changed",
+  "test:changed:branch",
   "test:cli",
   "test:coverage",
   "test:e2e",

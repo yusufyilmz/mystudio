@@ -12,26 +12,28 @@ Read the [shared prerequisites](testing/manual-testing.md#before-you-start) and 
 
 Install with `pnpm install --frozen-lockfile`. Choose the command for the change.
 
-| Command                 | Scope                                                |
-| ----------------------- | ---------------------------------------------------- |
-| `pnpm verify:changeset` | Check release notes for changed public packages      |
-| `pnpm check`            | Read-only checks on staged files before commit       |
-| `pnpm check:health`     | Maintenance report for configured checks             |
-| `pnpm verify`           | Repo and security checks, affected types, fast tests |
-| `pnpm test`             | Cached workspace unit suites via Turbo               |
-| `pnpm test:all`         | Unit projects, then Storybook browser tests          |
-| `pnpm test:coverage`    | V8 coverage of the configured source subset          |
-| `pnpm build`            | Production workspace build                           |
+| Command                    | Scope                                                |
+| -------------------------- | ---------------------------------------------------- |
+| `pnpm verify:changeset`    | Check release notes for changed public packages      |
+| `pnpm check`               | Read-only checks on staged files before commit       |
+| `pnpm check:health`        | Maintenance report for configured checks             |
+| `pnpm verify`              | Repo and security checks, affected types, fast tests |
+| `pnpm test`                | Full Vitest unit suite                               |
+| `pnpm test:changed`        | Tests affected by uncommitted changes                |
+| `pnpm test:changed:branch` | Tests affected by changes against `origin/main`      |
+| `pnpm test:all`            | Unit projects, then Storybook browser tests          |
+| `pnpm test:coverage`       | V8 coverage of the configured source subset          |
+| `pnpm build`               | Production workspace build                           |
 
 Before committing, use `pnpm check`. Turbo runs applicable staged Biome and Markdown checks alongside Gitleaks and checks for affected skills, catalogs and agent instructions. Partial commits use the staged versions. An empty index diff prints `Nothing staged`. Use `pnpm verify` to check the whole working tree before staging.
 
 The Git hook runs `pnpm precommit`. After `pnpm lint:staged` applies fixes, `pnpm check:precommit` runs Gitleaks and checks affected skills, catalogs and agent instructions in parallel. It skips the two linters and never regenerates files. If a catalog or the agent guide is out of date, run `pnpm generate:catalogs` or `pnpm generate:agents-md` and stage the result. See [how to change the hooks](../CONTRIBUTING.md#verify-before-opening-a-pr).
 
-`pnpm verify` starts with the repository checks, the dependency audit and the staged secret scan in parallel. The repository checks cover lint, boundaries, skills, catalogs, `DESIGN.md` values and documentation. It runs the root TypeScript check before workspace typechecks.
+`pnpm verify` starts with the repository checks, the dependency audit and the staged secret scan in parallel. The repository checks cover lint, boundaries, skills, catalogs, `DESIGN.md` values and documentation.
 
-- `pnpm verify` runs `typecheck:affected` and `verify:tests` together. `verify:tests` is `pnpm test:fast`, which runs every unit test except the devtools suite. If you changed devtools or root config such as `turbo.json`, `.github` or the root `package.json`, also run `pnpm test:cli`.
-- `pnpm test:affected:workspaces` runs the whole suite of each affected workspace through Turbo and reuses cached results for unchanged ones. A test that reads a file outside its workspace must list that file as a `test` input in the workspace's `turbo.json`, or Turbo reuses the old result.
-- While working, run only what you touched. `pnpm test:fast` runs every unit test except the slow devtools CLI suite, which CI still covers. `pnpm test:changed` covers uncommitted changes and `pnpm test:affected` covers changes since `origin/main`; both pick the tests that import a changed file. `pnpm exec vitest related <file> --run` does the same for files you name. They miss tests that read a file from disk and dependency upgrades, and only a changed Vite or Vitest config reruns everything.
+- `pnpm verify` uses the merge base with `origin/main` by default. It checks branch commits and pending edits, and runs unfiltered conventions, workspace typechecks and unit tests if the base is unavailable. The devtools suite runs separately with `pnpm test:cli` when you change devtools or root config.
+- `pnpm test:affected` runs the whole suite of each affected workspace through Turbo and reuses cached results for unchanged ones. A test that reads a file outside its workspace must list that file as a `test` input in the workspace's `turbo.json`, or Turbo reuses the old result.
+- The changed-test commands use Vitest's import graph to pick tests. `pnpm exec vitest related <file> --run` does the same for files you name. They can miss tests that read a file from disk and dependency upgrades. A changed Vite or Vitest config reruns all tests in scope.
 - CI runs all typechecks, tests and builds on ready PRs. Use `test:apps`, `test:packages` or `test:public` for one group, and `pnpm test:watch` for watch mode in every package (`--filter` narrows it).
 
 Use `pnpm check --list`, `pnpm check:precommit --list`, `pnpm verify --list` and `pnpm check:health --list` to inspect the [Turbo groups](../turbo.json) without executing them. For periodic maintenance, `pnpm check:health` runs the configured checks with `--continue=always`. The [health report](../README.md#repository-health) distinguishes advisory findings from incomplete collection. A collection or report-writing failure returns a nonzero exit code.

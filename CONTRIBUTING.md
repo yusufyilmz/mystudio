@@ -38,12 +38,12 @@ Husky runs `pnpm precommit` before each commit and `pnpm prepush` before each br
 
 ```json
 "precommit": "devtools pr precommit lint:staged check:precommit",
-"prepush": "devtools pr prepush lint lint:docs check:links"
+"prepush": "devtools pr prepush lint typecheck lint:docs check:links test --pretty"
 ```
 
 `pnpm lint:staged` runs Biome before Markdownlint because both can edit `.md` files. Then `pnpm check:precommit` runs the remaining checks in parallel on the staged result. Use `pnpm check` to run all six checks without applying fixes.
 
-If `<name>:affected` exists, the hook runs it in place of `<name>`, so `lint` becomes `lint:affected`. The push hook does not typecheck or run tests. Run `pnpm verify` for those before you push. `pnpm prepush` covers committed changes and pending edits. Changed documents also bring in the guides that link to them, and a change to the Markdown lint configuration checks every document. It never fixes or stages files.
+When Git supplies a usable comparison base, the hook selects scripts such as `lint:affected`, `typecheck:affected` and `test:affected`. Without one, it runs full lint, typechecks and tests. Changed documents also bring in the guides that link to them, and a change to the Markdown lint configuration checks every document. The hook reports failures without fixing or staging files.
 
 The hook compares against the remote commit supplied by Git, or the merge base with remote `main` for a new branch. With missing or divergent history it runs the full scripts. Push the checked-out commit so the checks run on the intended code. Tag-only pushes and deletions skip the hook.
 

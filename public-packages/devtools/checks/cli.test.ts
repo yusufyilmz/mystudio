@@ -251,6 +251,7 @@ describe("workspace verification scripts", () => {
     expect(tasks["//#verify:tasks"].dependsOn).toEqual(
       expect.arrayContaining([
         "//#check:catalogs",
+        "//#check:conventions:scoped",
         "//#check:design",
         "//#check:docs:format",
         "//#lint:docs",
@@ -261,14 +262,21 @@ describe("workspace verification scripts", () => {
         "//#verify:tests",
       ]),
     );
-    expect(scripts["verify:types"]).toBe("pnpm typecheck:affected");
-    expect(scripts["verify:tests"]).toBe("pnpm test:fast");
-    expect(scripts["test:fast"]).toBe("vitest run --changed --project '!@mystudio/devtools'");
-    expect(scripts["test:affected:workspaces"]).toBe(
-      "turbo run test --affected --continue --concurrency=2",
+    expect(scripts["check:conventions:scoped"]).toBe(
+      "devtools pr prepush check:conventions --pretty",
     );
+    expect(scripts["verify:types"]).toBe("devtools pr prepush typecheck --pretty");
+    expect(scripts["verify:tests"]).toBe("devtools pr prepush verify:unit --pretty");
+    expect(scripts["verify:unit"]).toBe("vitest run --project '!@mystudio/devtools'");
+    expect(scripts["verify:unit:affected"]).toBe(
+      `vitest run --changed="$TURBO_SCM_BASE" --project '!@mystudio/devtools' --passWithNoTests`,
+    );
+    expect(scripts["test:changed"]).toBe("vitest run --changed --passWithNoTests");
+    expect(scripts["test:changed:branch"]).toBe(
+      "vitest run --changed=origin/main --passWithNoTests",
+    );
+    expect(scripts["test:affected"]).toBe("turbo run test --affected --continue --concurrency=2");
     expect(tasks["//#verify:tests"].cache).toBe(false);
-    expect(scripts["test:affected"]).toBe("pnpm exec vitest run --changed --passWithNoTests");
     expect(scripts["typecheck:affected"]).toBe("turbo run typecheck --affected --continue");
     expect(turboConfig.global.ui).toBe("tui");
     expect(turboConfig.tasks["//#check:security"].cache).toBe(false);
@@ -280,6 +288,12 @@ describe("workspace verification scripts", () => {
       expect(scripts[name], name).toBeUndefined();
     }
     expect(scripts.postbuild).toBeUndefined();
+  });
+
+  it("lets pre-push select affected or full types and tests", () => {
+    expect(scripts.prepush).toBe(
+      "devtools pr prepush lint typecheck lint:docs check:links test --pretty",
+    );
   });
 
   it("prepares before verification while keeping install and verification read-only for sources", () => {

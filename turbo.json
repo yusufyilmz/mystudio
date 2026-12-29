@@ -99,6 +99,9 @@
     "//#check:conventions:errors": {
       "cache": false
     },
+    "//#check:conventions:scoped": {
+      "cache": false
+    },
     "//#check:coverage": {
       "cache": false
     },
@@ -315,7 +318,7 @@
     "//#verify:tasks": {
       "dependsOn": [
         "//#check:boundaries",
-        "//#check:conventions:affected",
+        "//#check:conventions:scoped",
         "//#check:imports",
         "//#check:circular",
         "//#check:complexity",

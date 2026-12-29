@@ -25,12 +25,12 @@
       "supabase:start:full": "Include Supabase Studio",
       "supabase:users:dev": "Create a confirmed test user on mystudio",
       "test": "Run unit tests, optionally filtered by path",
-      "test:affected": "Test what changed since origin/main",
+      "test:changed": "Run tests affected by uncommitted changes",
+      "test:changed:branch": "Run tests affected by changes against origin/main",
       "test:cli": "Run the devtools tests, which verify leaves out",
-      "test:fast": "Run unit tests except the devtools package",
       "test:unit": "Run the unit projects in one Vitest invocation",
       "typecheck": "Check root and workspace types",
-      "verify": "Run repository and security checks, affected typechecks and `test:fast`"
+      "verify": "Run repository and security checks, typechecks and tests using the branch base when available"
     },
     "roots": ["apps/devstudio", "apps/devportfolio"],
     "workspaceGuides": false

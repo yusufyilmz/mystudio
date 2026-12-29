@@ -253,9 +253,6 @@ Use the [workflow index](docs/README.md#current-studio-workflows) to locate a ma
 - [Studio page structure plan](docs/plans/2026-12-26-page-structure.md) — Goal: Moving around Studio no longer reloads the page, and likely next pages load ahead.
 - [MyStudio UI 6.0.1 · Figma migration report and agent plan](docs/plans/2026-12-27-ui6-figma.md) — Goal — Designers can select an existing instance, change its appearance and copy a React example that works with the released package.
 - [DevStudio and DevPortfolio page alignment plan](docs/plans/2026-12-29-app-page-alignment.md) — Goal — Use the same header and footer on every platform page and keep only Next.js entries and metadata in both apps’ src/app trees.
-- [Devtools checks refactor plan](docs/plans/2026-12-29-devtools-checks-refactor.md) — Goal — Make it possible to test and change check logic without starting the CLI, while keeping existing commands, output, exit codes and file effects stable.
-- [Devtools CLI output implementation plan](docs/plans/2026-12-29-devtools-cli-output.md) — Goal — Give every devtools command the same output controls.
-- [Devtools conventions checker implementation plan](docs/plans/2026-12-29-devtools-conventions.md) — Goal — Make devtools check conventions fast enough for daily use and safe enough to trust with renames.
 - [MyStudio UI · DTCG 2025.10 adoption plan](docs/plans/2026-12-29-ui-dtcg.md) — Goal — A maintainer can export the shared design tokens, compare them with the current UI and safely change one migrated value in one place.
 - [Shared UI theme audit plan](docs/plans/ui-theme-audit-plan.md) — Goal — A developer can choose an effect or motion setting once, see it work on the page and in previews, and tell which Figma variable controls the result.
 - [Reference records](docs/reference/README.md) — Ownership, routing and access decisions for package integration and publishing.

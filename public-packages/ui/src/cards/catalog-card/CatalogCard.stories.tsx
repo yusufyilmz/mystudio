@@ -157,7 +157,10 @@ export const MotionDisabled: Story = {
     const icon = preview.querySelector("span[aria-hidden]");
     const scope = preview.closest("[data-transition]");
     if (!icon || !scope) throw new Error("Missing catalog action icon or motion scope");
-    await waitFor(() => expect(getComputedStyle(icon).translate).toBe("0px -2px"));
+    const canLift = window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+    await waitFor(() =>
+      expect(getComputedStyle(icon).translate).toBe(canLift ? "0px -2px" : "none"),
+    );
     scope.setAttribute("data-transition", "none");
     await waitFor(() =>
       expect(["none", "0px", "0px 0px"]).toContain(getComputedStyle(icon).translate),

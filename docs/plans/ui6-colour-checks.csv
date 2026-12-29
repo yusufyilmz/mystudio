@@ -1,0 +1,73 @@
+Theme,Mode,Brand,Role,Variable ID,WEB,Before,After,Chromium,Result
+Winter,Light,Default,primary,VariableID:116:800,var(--primary),#103d34,#103d34,#103d34,Exact
+Winter,Light,Default,primary-foreground,VariableID:116:801,var(--primary-foreground),#ffffff,#ffffff,#ffffff,Exact
+Winter,Light,Default,secondary,VariableID:737:8107,var(--secondary),#f6eddf,#f6eddf,#f6eddf,Exact
+Winter,Light,Default,secondary-foreground,VariableID:737:8108,var(--secondary-foreground),#103d34,#103d34,#103d34,Exact
+Winter,Light,Default,foreground,VariableID:116:797,var(--foreground),#103d34,#103d34,#103d34,Exact
+Winter,Light,Default,background,VariableID:116:796,var(--background),#fbf9f4,#fbf9f4,#fbf9f4,Exact
+Winter,Light,Default,primary-lighter,VariableID:5415:85029,var(--color-primary-lighter),#103d3429,#103d3429,#103d3429,Exact
+Winter,Light,Default,primary-hover,VariableID:5415:85030,var(--color-primary-hover),#0a2822,#0a2822,#0a2822,Exact
+Winter,Light,Default,secondary-hover,VariableID:5415:85031,var(--color-secondary-hover),#c3c6b9,#c3c6b9,#c3c6b9,Exact
+Winter,Light,Copper,primary,VariableID:116:800,var(--primary),#a04c29,#a04c29,#a04c29,Exact
+Winter,Light,Copper,primary-foreground,VariableID:116:801,var(--primary-foreground),#ffffff,#ffffff,#ffffff,Exact
+Winter,Light,Copper,secondary,VariableID:737:8107,var(--secondary),#f6eddf,#f6eddf,#f6eddf,Exact
+Winter,Light,Copper,secondary-foreground,VariableID:737:8108,var(--secondary-foreground),#103d34,#103d34,#103d34,Exact
+Winter,Light,Copper,foreground,VariableID:116:797,var(--foreground),#103d34,#103d34,#103d34,Exact
+Winter,Light,Copper,background,VariableID:116:796,var(--background),#fbf9f4,#fbf9f4,#fbf9f4,Exact
+Winter,Light,Copper,primary-lighter,VariableID:5415:85029,var(--color-primary-lighter),#a04c2929,#a04c2929,#a04c2929,Exact
+Winter,Light,Copper,primary-hover,VariableID:5415:85030,var(--color-primary-hover),#68311b,#68311b,#68311b,Exact
+Winter,Light,Copper,secondary-hover,VariableID:5415:85031,var(--color-secondary-hover),#c3c6b9,#e3cab7,#e3cab7,Exact
+Winter,Dark,Default,primary,VariableID:116:800,var(--primary),#e4c89a,#e4c89a,#e4c89a,Exact
+Winter,Dark,Default,primary-foreground,VariableID:116:801,var(--primary-foreground),#092f29,#092f29,#092f29,Exact
+Winter,Dark,Default,secondary,VariableID:737:8107,var(--secondary),#1c473d,#1c473d,#1c473d,Exact
+Winter,Dark,Default,secondary-foreground,VariableID:737:8108,var(--secondary-foreground),#fbf9f4,#fbf9f4,#fbf9f4,Exact
+Winter,Dark,Default,foreground,VariableID:116:797,var(--foreground),#fbf9f4,#fbf9f4,#fbf9f4,Exact
+Winter,Dark,Default,background,VariableID:116:796,var(--background),#092f29,#092f29,#092f29,Exact
+Winter,Dark,Default,primary-lighter,VariableID:5415:85029,var(--color-primary-lighter),#e4c89a29,#e4c89a29,#e4c89a29,Exact
+Winter,Dark,Default,primary-hover,VariableID:5415:85030,var(--color-primary-hover),#e4d1b4,#e4d1b4,#e4d1b4,Exact
+Winter,Dark,Default,secondary-hover,VariableID:5415:85031,var(--color-secondary-hover),#486351,#486351,#486351,Exact
+Winter,Dark,Copper,primary,VariableID:116:800,var(--primary),#ec9f74,#ec9f74,#ec9f74,Exact
+Winter,Dark,Copper,primary-foreground,VariableID:116:801,var(--primary-foreground),#241712,#241712,#241712,Exact
+Winter,Dark,Copper,secondary,VariableID:737:8107,var(--secondary),#1c473d,#1c473d,#1c473d,Exact
+Winter,Dark,Copper,secondary-foreground,VariableID:737:8108,var(--secondary-foreground),#fbf9f4,#fbf9f4,#fbf9f4,Exact
+Winter,Dark,Copper,foreground,VariableID:116:797,var(--foreground),#fbf9f4,#fbf9f4,#fbf9f4,Exact
+Winter,Dark,Copper,background,VariableID:116:796,var(--background),#092f29,#092f29,#092f29,Exact
+Winter,Dark,Copper,primary-lighter,VariableID:5415:85029,var(--color-primary-lighter),#ec9f7429,#ec9f7429,#ec9f7429,Exact
+Winter,Dark,Copper,primary-hover,VariableID:5415:85030,var(--color-primary-hover),#e9b79b,#e9b79b,#e9b79b,Exact
+Winter,Dark,Copper,secondary-hover,VariableID:5415:85031,var(--color-secondary-hover),#486351,#4a5a49,#4a5a49,Exact
+Royal Indigo,Light,Default,primary,VariableID:116:800,var(--primary),#6336dd,#6336dd,#6336dd,Exact
+Royal Indigo,Light,Default,primary-foreground,VariableID:116:801,var(--primary-foreground),#ffffff,#ffffff,#ffffff,Exact
+Royal Indigo,Light,Default,secondary,VariableID:737:8107,var(--secondary),#f1ebfc,#f1ebfc,#f1ebfc,Exact
+Royal Indigo,Light,Default,secondary-foreground,VariableID:737:8108,var(--secondary-foreground),#191333,#191333,#191333,Exact
+Royal Indigo,Light,Default,foreground,VariableID:116:797,var(--foreground),#191333,#191333,#191333,Exact
+Royal Indigo,Light,Default,background,VariableID:116:796,var(--background),#faf8f5,#faf8f5,#faf8f5,Exact
+Royal Indigo,Light,Default,primary-lighter,VariableID:5415:85029,var(--color-primary-lighter),#6336dd29,#6336dd29,#6336dd29,Exact
+Royal Indigo,Light,Default,primary-hover,VariableID:5415:85030,var(--color-primary-hover),#402390,#402390,#402390,Exact
+Royal Indigo,Light,Default,secondary-hover,VariableID:5415:85031,var(--color-secondary-hover),#d2c3f5,#d2c3f5,#d2c3f5,Exact
+Royal Indigo,Light,Copper,primary,VariableID:116:800,var(--primary),#a04c29,#a04c29,#a04c29,Exact
+Royal Indigo,Light,Copper,primary-foreground,VariableID:116:801,var(--primary-foreground),#ffffff,#ffffff,#ffffff,Exact
+Royal Indigo,Light,Copper,secondary,VariableID:737:8107,var(--secondary),#f1ebfc,#f1ebfc,#f1ebfc,Exact
+Royal Indigo,Light,Copper,secondary-foreground,VariableID:737:8108,var(--secondary-foreground),#191333,#191333,#191333,Exact
+Royal Indigo,Light,Copper,foreground,VariableID:116:797,var(--foreground),#191333,#191333,#191333,Exact
+Royal Indigo,Light,Copper,background,VariableID:116:796,var(--background),#faf8f5,#faf8f5,#faf8f5,Exact
+Royal Indigo,Light,Copper,primary-lighter,VariableID:5415:85029,var(--color-primary-lighter),#a04c2929,#a04c2929,#a04c2929,Exact
+Royal Indigo,Light,Copper,primary-hover,VariableID:5415:85030,var(--color-primary-hover),#68311b,#68311b,#68311b,Exact
+Royal Indigo,Light,Copper,secondary-hover,VariableID:5415:85031,var(--color-secondary-hover),#d2c3f5,#dfc8ce,#dfc8ce,Exact
+Royal Indigo,Dark,Default,primary,VariableID:116:800,var(--primary),#b09af7,#b09af7,#b09af7,Exact
+Royal Indigo,Dark,Default,primary-foreground,VariableID:116:801,var(--primary-foreground),#151023,#151023,#151023,Exact
+Royal Indigo,Dark,Default,secondary,VariableID:737:8107,var(--secondary),#322348,#322348,#322348,Exact
+Royal Indigo,Dark,Default,secondary-foreground,VariableID:737:8108,var(--secondary-foreground),#f7f2ff,#f7f2ff,#f7f2ff,Exact
+Royal Indigo,Dark,Default,foreground,VariableID:116:797,var(--foreground),#f7f2ff,#f7f2ff,#f7f2ff,Exact
+Royal Indigo,Dark,Default,background,VariableID:116:796,var(--background),#151023,#151023,#151023,Exact
+Royal Indigo,Dark,Default,primary-lighter,VariableID:5415:85029,var(--color-primary-lighter),#b09af729,#b09af729,#b09af729,Exact
+Royal Indigo,Dark,Default,primary-hover,VariableID:5415:85030,var(--color-primary-hover),#c3b4f1,#c3b4f1,#c3b4f1,Exact
+Royal Indigo,Dark,Default,secondary-hover,VariableID:5415:85031,var(--color-secondary-hover),#4e3d6f,#4e3d6f,#4e3d6e,Within 1 channel level
+Royal Indigo,Dark,Copper,primary,VariableID:116:800,var(--primary),#ec9f74,#ec9f74,#ec9f74,Exact
+Royal Indigo,Dark,Copper,primary-foreground,VariableID:116:801,var(--primary-foreground),#241712,#241712,#241712,Exact
+Royal Indigo,Dark,Copper,secondary,VariableID:737:8107,var(--secondary),#322348,#322348,#322348,Exact
+Royal Indigo,Dark,Copper,secondary-foreground,VariableID:737:8108,var(--secondary-foreground),#f7f2ff,#f7f2ff,#f7f2ff,Exact
+Royal Indigo,Dark,Copper,foreground,VariableID:116:797,var(--foreground),#f7f2ff,#f7f2ff,#f7f2ff,Exact
+Royal Indigo,Dark,Copper,background,VariableID:116:796,var(--background),#151023,#151023,#151023,Exact
+Royal Indigo,Dark,Copper,primary-lighter,VariableID:5415:85029,var(--color-primary-lighter),#ec9f7429,#ec9f7429,#ec9f7429,Exact
+Royal Indigo,Dark,Copper,primary-hover,VariableID:5415:85030,var(--color-primary-hover),#e9b79b,#e9b79b,#e9b79b,Exact
+Royal Indigo,Dark,Copper,secondary-hover,VariableID:5415:85031,var(--color-secondary-hover),#4e3d6f,#5b3e52,#5b3e52,Exact

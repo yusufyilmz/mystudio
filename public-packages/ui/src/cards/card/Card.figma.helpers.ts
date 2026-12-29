@@ -1,5 +1,6 @@
 import figma from "figma";
 
+import { borderEffectValues } from "../../effects/border/Border.figma.helpers";
 import { renderLayers, slotLayers } from "../../utils/slot.figma.helpers";
 
 export const cardTemplate = {
@@ -62,15 +63,7 @@ export const cardTemplate = {
       Directional: "directional",
       "Edge glow": "edge",
     });
-    const borderEffect = layer("Border effect", "Effect", {
-      "Beam end": "beam",
-      "Beam start": "beam",
-      Gradient: "gradient",
-      Luminous: "luminous",
-      "Shine end": "shine",
-      "Shine midpoint": "shine",
-      "Shine start": "shine",
-    });
+    const borderEffect = layer("Border effect", "Effect", borderEffectValues);
     const gradient = layer("Gradient", "gradient", { "accent-glow": "accent-glow" });
     const pattern = layer("Pattern", "pattern", { dots: "dots", grid: "grid" });
     const borderAccent = layer("Border accent", "borderAccent", {

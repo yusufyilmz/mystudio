@@ -4,6 +4,8 @@
 
 import figma from "figma";
 
+import { cardMedia } from "../card/CardMedia.figma.helpers";
+
 const instance = figma.selectedInstance;
 const { renderProp } = figma.helpers.react;
 const state = instance.getEnum("State", {
@@ -15,9 +17,10 @@ const mode = instance.getEnum("Mode", {
   rich: "rich",
   standard: "standard",
 });
+const media = mode === "rich" ? cardMedia(instance, "Preview media") : undefined;
 
 export default {
-  example: figma.code`<RevealCard${renderProp("mode", mode)}${renderProp("defaultExpanded", state === "expanded")}${renderProp("heading", instance.getString("Heading"))}${renderProp("brief", instance.getString("Brief"))}${renderProp("details", instance.getString("Details"))} />`,
+  example: figma.code`<RevealCard${renderProp("mode", mode)}${renderProp("defaultExpanded", state === "expanded")}${renderProp("heading", instance.getString("Heading"))}${renderProp("brief", instance.getString("Brief"))}${renderProp("details", instance.getString("Details"))}${renderProp("media", media)} />`,
   id: "mystudio-v2-reveal-card",
   imports: ['import { RevealCard } from "@mystudio/ui/reveal-card";'],
   metadata: { nestable: false },

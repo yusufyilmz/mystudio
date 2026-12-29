@@ -4,6 +4,8 @@
 
 import figma from "figma";
 
+import { borderEffectValues } from "../../effects/border/Border.figma.helpers";
+
 const instance = figma.selectedInstance;
 const { renderProp } = figma.helpers.react;
 
@@ -133,17 +135,7 @@ const lighting = layer("Lighting")?.getEnum("Lighting", {
   Directional: "directional",
   "Edge glow": "edge",
 });
-const borderEffect = layer("Border effect")?.getEnum("Effect", {
-  "Beam end": "beam",
-  "Beam start": "beam",
-  Gradient: "gradient",
-  Luminous: "luminous",
-  Reflective: "gradient",
-  Shimmer: "beam",
-  "Shimmer sweep": "beam",
-  "Shine end": "shine",
-  "Shine start": "shine",
-});
+const borderEffect = layer("Border effect")?.getEnum("Effect", borderEffectValues);
 
 /** Structured gradient is the alternative to the named gradient, so it only appears without one. */
 const customGradient = gradient

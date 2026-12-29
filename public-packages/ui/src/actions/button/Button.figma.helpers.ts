@@ -1,6 +1,8 @@
 import figma from "figma";
 
-function readDecoration(instance: figma.InstanceHandle) {
+import { borderEffectValues } from "../../effects/border/Border.figma.helpers";
+
+function readDecoration(instance: figma.InstanceHandle, active: boolean) {
   const decoration = instance.getInstanceSwap("Decoration");
   const finish =
     decoration?.type === "INSTANCE"
@@ -12,18 +14,27 @@ function readDecoration(instance: figma.InstanceHandle) {
           Primary: "primary",
         })
       : undefined;
+  if (!active) return { finish };
+
   const effectLayer = instance.getInstanceSwap("Effect");
   const effect =
     effectLayer?.type === "INSTANCE"
       ? effectLayer.getEnum("Effect", {
-          None: "none",
+          Aurora: "aurora",
           Shimmer: "shimmer",
           Spotlight: "spotlight",
         })
       : undefined;
+  const borderLayer = instance.getInstanceSwap("Border effect");
+  const borderEffect =
+    borderLayer?.type === "INSTANCE"
+      ? borderLayer.getEnum("Effect", borderEffectValues)
+      : undefined;
 
+  // Older instances selected either the face or the edge through Decoration.
   return {
-    effect: finish === "aurora" && (!effect || effect === "none") ? "aurora" : effect,
+    borderEffect: borderEffect ?? (finish === "luminous" ? "luminous" : undefined),
+    effect: effect ?? (finish === "aurora" ? "aurora" : undefined),
     finish,
   };
 }
@@ -93,10 +104,11 @@ export const buttonTemplate = {
     const label = instance.getString("Label");
     const fallbackIcon = iconOnly && !startIcon;
 
-    const { finish, effect } = readDecoration(instance);
+    const active = !unstyled && !disabled && !loading;
+    const { finish, effect, borderEffect } = readDecoration(instance, active);
 
     return {
-      example: figma.code`<Button${renderProp("unstyled", unstyled ? true : undefined)}${renderProp("variant", unstyled ? undefined : finish === "glass" ? "glass" : variant)}${renderProp("size", size)}${renderProp("aria-label", iconOnly ? label : undefined)}${renderProp("borderEffect", finish === "luminous" ? "luminous" : undefined)}${renderProp("effect", effect)}${renderProp("hoverEffect", hoverEffect)}${renderProp("disabled", disabled)}${renderProp("loading", loading)}${renderProp("loadingLabel", loading ? instance.getString("Loading label") : undefined)}${startIcon && !iconOnly ? figma.code` startIcon={${startIcon}}` : ""}${endIcon ? figma.code` endIcon={${endIcon}}` : ""}>${iconOnly ? (startIcon ?? figma.code`<Plus aria-hidden="true" />`) : label}</Button>`,
+      example: figma.code`<Button${renderProp("unstyled", unstyled ? true : undefined)}${renderProp("variant", unstyled ? undefined : finish === "glass" ? "glass" : variant)}${renderProp("size", size)}${renderProp("aria-label", iconOnly ? label : undefined)}${renderProp("borderEffect", borderEffect)}${renderProp("effect", effect)}${renderProp("hoverEffect", active ? hoverEffect : undefined)}${renderProp("disabled", disabled)}${renderProp("loading", loading)}${renderProp("loadingLabel", loading ? instance.getString("Loading label") : undefined)}${startIcon && !iconOnly ? figma.code` startIcon={${startIcon}}` : ""}${endIcon ? figma.code` endIcon={${endIcon}}` : ""}>${iconOnly ? (startIcon ?? figma.code`<Plus aria-hidden="true" />`) : label}</Button>`,
       imports: [
         'import { Button } from "@mystudio/ui/button";',
         ...iconImports,

@@ -25,7 +25,7 @@ const meta = {
       <AppLayout {...args} />
     </LocaleProvider>
   ),
-  title: "Devportfolio/Platform/Layout",
+  title: "Devportfolio/Layout/App Layout",
 } satisfies Meta<typeof AppLayout>;
 export default meta;
 type Story = StoryObj<typeof meta>;

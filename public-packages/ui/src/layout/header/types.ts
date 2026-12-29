@@ -52,21 +52,10 @@ export type PageHeaderNavigation = {
   };
 };
 
-export type PageHeaderSearchForm = {
-  /** Destination for the native GET form. */
-  action: string;
-  /** Name of the query parameter. Defaults to q. */
-  name?: string;
-  defaultValue?: string;
-  maxLength?: number;
-};
-
 export type PageHeaderProps = Pick<
   HeaderProps,
   "actions" | "context" | "onSearch" | "searchLabels" | "settings"
 > & {
-  /** Search in a popover using a native GET form. Takes precedence over onSearch. */
-  searchForm?: PageHeaderSearchForm;
   /** The host's session state. Defaults to signed out. */
   signedIn?: boolean;
   /** Link for guests. Omit it on the sign-in page. */

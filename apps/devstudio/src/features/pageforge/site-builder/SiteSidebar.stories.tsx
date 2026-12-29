@@ -27,7 +27,7 @@ const meta = {
       </LocaleProvider>
     ),
   ],
-  title: "App/Sites/Site Sidebar",
+  title: "PageForge/Site Builder/Site Sidebar",
 } satisfies Meta<typeof SiteSidebarView>;
 export default meta;
 type Story = StoryObj<typeof meta>;

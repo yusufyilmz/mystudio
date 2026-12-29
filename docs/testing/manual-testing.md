@@ -441,7 +441,6 @@ Start Storybook with `pnpm storybook`. Use the theme toolbar to compare Light an
 | Story | Check | Manual result |
 | --- | --- | --- |
 | [Responsive Group](http://localhost:6006/?path=/story/ui-layout-header-page-header--responsive-group) | Open Explore with Enter at tablet width. Check Escape and focus restoration. On phones use the drawer. At 1280 px the short links are visible and Reports is the current page. | Not run |
-| [Native Search](http://localhost:6006/?path=/story/ui-layout-header-page-header--native-search) | Open Search notes and confirm the initial query and focused field. Escape closes the popover and returns focus to the trigger. | Not run |
 | [Themed Surface](http://localhost:6006/?path=/story/ui-layout-footer-page-footer--themed-surface) | Compare palettes with and without footer colors. Read the links and headings, and open the compact language picker and appearance control. | Not run |
 
 ## request-limits

@@ -13,7 +13,8 @@ const meta = {
 } satisfies Meta;
 
 export default meta;
-const prefix = "apps-mystudio-views-pageforge";
+const studioPrefix = "apps-devstudio-views-pageforge";
+const packagePrefix = "apps-mystudio-views-pageforge";
 const builders = [
   {
     description: "Manage the pages in a site. Choose Home or Menu to open that page.",
@@ -45,7 +46,7 @@ export const StartHere: StoryObj<typeof meta> = {
     for (const { name, story } of builders) {
       await expect(canvas.getByRole("link", { name: new RegExp(name) })).toHaveAttribute(
         "href",
-        storyHref(`${prefix}-site-builder--${story}`),
+        storyHref(`${studioPrefix}-site-builder--${story}`),
       );
     }
   },
@@ -59,7 +60,7 @@ export const StartHere: StoryObj<typeof meta> = {
           {builders.map(({ icon: Icon, name, story, description, location }, i) => (
             <a
               className="flex flex-col gap-md rounded-xl border border-border bg-card p-lg text-card-foreground shadow-sm hover:border-primary focus-visible:ring-2"
-              href={storyHref(`${prefix}-site-builder--${story}`)}
+              href={storyHref(`${studioPrefix}-site-builder--${story}`)}
               key={story}
               target="_parent"
             >
@@ -76,9 +77,11 @@ export const StartHere: StoryObj<typeof meta> = {
         <div className="grid gap-md sm:grid-cols-2">
           <section className="grid content-start gap-sm">
             <h2 className="text-lg font-semibold">Before editing</h2>
-            <StoryLink id={`${prefix}-site-builder--create`}>Choose or create a site</StoryLink>
-            <StoryLink id={`${prefix}-starter-gallery--browse`}>Browse templates</StoryLink>
-            <StoryLink id={`${prefix}-create-page-form--existing-site`}>
+            <StoryLink id={`${studioPrefix}-site-builder--create`}>
+              Choose or create a site
+            </StoryLink>
+            <StoryLink id={`${packagePrefix}-starter-gallery--browse`}>Browse templates</StoryLink>
+            <StoryLink id={`${packagePrefix}-create-page-form--existing-site`}>
               Add a page to a site
             </StoryLink>
           </section>
@@ -86,7 +89,7 @@ export const StartHere: StoryObj<typeof meta> = {
             <h2 className="text-lg font-semibold">Other versions</h2>
             <p>
               The{" "}
-              <StoryLink id={`${prefix}-page-builder--layout-and-sections`}>
+              <StoryLink id={`${studioPrefix}-page-builder--layout-and-sections`}>
                 original editor
               </StoryLink>{" "}
               is still available for older drafts.

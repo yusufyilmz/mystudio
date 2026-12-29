@@ -43,7 +43,7 @@ const meta = {
     ),
   ],
   parameters: { pageCanvas: true },
-  title: "Studio/Managed Portfolios/Workspace",
+  title: "PageForge/Portfolios/Managed Portfolios/Managed Workspace",
 } satisfies Meta<typeof ManagedWorkspace>;
 export default meta;
 type Story = StoryObj<typeof meta>;

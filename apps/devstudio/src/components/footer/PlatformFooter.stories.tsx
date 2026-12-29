@@ -17,7 +17,7 @@ const meta = {
     ),
   ],
   parameters: { layout: "fullscreen" },
-  title: "App/Footer/Home Footer",
+  title: "App/Footer/Platform Footer",
 } satisfies Meta<typeof PlatformFooter>;
 
 export default meta;

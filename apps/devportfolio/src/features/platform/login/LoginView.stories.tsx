@@ -19,7 +19,7 @@ const meta = {
   },
   component: LoginView,
   parameters: { layout: "fullscreen" },
-  title: "Devportfolio/Platform/Login",
+  title: "Devportfolio/Platform/Login/Login View",
 } satisfies Meta<typeof LoginView>;
 export default meta;
 type Story = StoryObj<typeof meta>;

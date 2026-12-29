@@ -6,7 +6,7 @@ import { TrelloCreateView } from "./TrelloCreateView";
 const meta = {
   args: { locale: "en" },
   component: TrelloCreateView,
-  title: "App/Trello/Create Board",
+  title: "App/Trello/Trello Create View",
 } satisfies Meta<typeof TrelloCreateView>;
 export default meta;
 type Story = StoryObj<typeof meta>;

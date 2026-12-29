@@ -53,7 +53,6 @@ export function PageHeader({
   className,
   navigation,
   onSearch,
-  searchForm,
   searchLabels,
   context,
   ...controls
@@ -146,14 +145,13 @@ export function PageHeader({
       )}
     >
       <Header
-        {...renderPageHeaderControls({ ...controls, searchForm })}
+        {...renderPageHeaderControls(controls)}
         className={cn(
           "max-lg:gap-xs max-lg:px-s max-sm:[&_[data-slot=header-actions]_[data-slot=separator]]:hidden",
           "max-[24rem]:gap-1 max-[24rem]:px-2",
           "max-lg:[&_[data-slot=header-actions]_[data-slot=language-details]]:hidden max-lg:[&_[data-slot=header-actions]_button:has([data-slot=language-details])]:px-s",
           items.length > 4 &&
             onSearch &&
-            !searchForm &&
             "max-lg:[&_.navigation-menu-item]:text-[calc(0.8125rem*var(--text-scale))]",
           !rightMenu && "max-md:*:data-[slot=header-navigation]:hidden",
           !hasLinks && "md:*:data-[slot=header-navigation]:hidden",
@@ -223,7 +221,7 @@ export function PageHeader({
           )
         }
         navigationPosition={position}
-        onSearch={searchForm ? undefined : onSearch}
+        onSearch={onSearch}
         searchLabels={searchLabels}
       />
     </div>

@@ -8,7 +8,6 @@ import { Button } from "../../actions/button";
 import { Brand } from "../../navigation/brand";
 import { LanguageSelector } from "../../navigation/language-selector";
 import { Link, RouterLink } from "../../navigation/link";
-import { LocaleProvider } from "../locale";
 import { PageHeader } from "./index";
 
 const profile = {
@@ -147,37 +146,6 @@ export const ResponsiveGroup: Story = {
     );
     await userEvent.keyboard("{Escape}");
     await expect(trigger).toHaveFocus();
-  },
-};
-
-export const NativeSearch: Story = {
-  args: {
-    searchForm: {
-      action: "/notes",
-      defaultValue: "woodland",
-      maxLength: 120,
-    },
-  },
-  decorators: [
-    (Story) => (
-      <LocaleProvider
-        messages={{ ui: { headerSearch: { field: "Notes and photos", search: "Search notes" } } }}
-      >
-        <Story />
-      </LocaleProvider>
-    ),
-  ],
-  play: async ({ canvas, userEvent }) => {
-    const trigger = canvas.getByRole("button", { name: "Search notes" });
-    await userEvent.click(trigger);
-    const portal = within(trigger.ownerDocument.body);
-    const search = within(await portal.findByRole("dialog", { name: "Search notes" }));
-    const query = search.getByRole("searchbox", { name: "Notes and photos" });
-    await expect(query).toHaveValue("woodland");
-    await expect(query).toHaveFocus();
-    await waitFor(() => expect(search.getByRole("button", { name: "Search notes" })).toBeVisible());
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(trigger).toHaveFocus());
   },
 };
 

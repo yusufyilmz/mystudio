@@ -18,7 +18,7 @@ const meta = {
   },
   component: ExampleView,
   parameters: { layout: "fullscreen" },
-  title: "Devportfolio/Platform/Example",
+  title: "Devportfolio/Platform/Home/Example View",
 } satisfies Meta<typeof ExampleView>;
 export default meta;
 type Story = StoryObj<typeof meta>;

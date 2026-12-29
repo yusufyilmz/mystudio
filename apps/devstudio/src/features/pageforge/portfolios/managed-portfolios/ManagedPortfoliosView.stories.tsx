@@ -11,7 +11,7 @@ const meta = {
     result: { hasNext: false, ok: true, portfolios: [] },
   },
   component: ManagedPortfoliosView,
-  title: "Studio/Managed Portfolios/List",
+  title: "PageForge/Portfolios/Managed Portfolios/Managed Portfolios View",
 } satisfies Meta<typeof ManagedPortfoliosView>;
 export default meta;
 type Story = StoryObj<typeof meta>;

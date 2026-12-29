@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 import type { ComponentProps } from "react";
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { LocaleProvider } from "../locale";
 import { PageHeader } from "./index";
 
 const labels = { label: "Ana gezinme", mobile: { label: "Menüyü aç" } };
@@ -147,47 +146,25 @@ describe("PageHeader", () => {
     expect(drawer.queryByText("Browse the template library")).toBeNull();
   });
 
-  it("offers the same search control without dropping the page links", () => {
-    render(
+  it("enables search through onSearch and passes the submitted query", () => {
+    const onSearch = vi.fn();
+    const { rerender } = render(<PageHeader brand="Market" />);
+    expect(screen.queryByRole("button", { name: "Search" })).toBeNull();
+    rerender(
       <PageHeader
         brand="Market"
         navigation={{ ...labels, items: [{ href: "/all", label: "All" }] }}
-        onSearch={vi.fn()}
+        onSearch={onSearch}
       />,
     );
     expect(screen.getByRole("link", { name: "All" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
-    expect(document.activeElement).toBe(screen.getByRole("searchbox", { name: "Search" }));
-  });
-
-  it("initializes the native search form from the latest query each time it opens", async () => {
-    const searchForm = { action: "/catalog", maxLength: 120 };
-    const messages = { ui: { headerSearch: { field: "Search the catalog", search: "Find" } } };
-    const header = (query: string) => (
-      <LocaleProvider messages={messages}>
-        <PageHeader brand="Market" searchForm={{ ...searchForm, defaultValue: query }} />
-      </LocaleProvider>
-    );
-    const { rerender } = render(header("clock"));
-    const trigger = screen.getByRole("button", { name: "Find" });
-    fireEvent.click(trigger);
-    const search = within(screen.getByRole("dialog", { name: "Find" }));
-    const input = search.getByRole<HTMLInputElement>("searchbox", { name: "Search the catalog" });
-    expect(input.value).toBe("clock");
-    expect(input.maxLength).toBe(120);
-    expect(input.form?.getAttribute("method")).toBe("get");
-    expect(input.form?.getAttribute("action")).toBe("/catalog");
-    expect(search.getByRole("button", { name: "Find" }).getAttribute("type")).toBe("submit");
-    fireEvent.change(input, { target: { value: "draft" } });
-    fireEvent.keyDown(input, { key: "Escape" });
-    await waitFor(() => expect(document.activeElement).toBe(trigger));
-
-    rerender(header("lamp"));
-    fireEvent.click(trigger);
-    const reopened = screen.getByRole<HTMLInputElement>("searchbox", {
-      name: "Search the catalog",
-    });
-    expect(new FormData(reopened.form ?? undefined).get("q")).toBe("lamp");
+    const input = screen.getByRole<HTMLInputElement>("searchbox", { name: "Search" });
+    expect(document.activeElement).toBe(input);
+    fireEvent.change(input, { target: { value: "mantel clock" } });
+    if (!input.form) throw new Error("Missing search form");
+    fireEvent.submit(input.form);
+    expect(onSearch).toHaveBeenCalledExactlyOnceWith("mantel clock");
   });
 
   it.each(["left", "center", "right"] as const)(

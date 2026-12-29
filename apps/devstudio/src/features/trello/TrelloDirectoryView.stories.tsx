@@ -10,7 +10,7 @@ import { TrelloLoadError, TrelloLoading } from "./TrelloStates";
 const meta = {
   args: { boards: null, locale: "en" },
   component: TrelloDirectoryView,
-  title: "App/Trello/Board Directory",
+  title: "App/Trello/Trello Directory View",
 } satisfies Meta<typeof TrelloDirectoryView>;
 export default meta;
 type Story = StoryObj<typeof meta>;

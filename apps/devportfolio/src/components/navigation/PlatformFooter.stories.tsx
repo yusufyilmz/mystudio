@@ -7,7 +7,7 @@ const meta = {
   args: { locale: "en", studioOrigin: "https://studio.example.test" },
   component: PlatformFooter,
   parameters: { layout: "fullscreen" },
-  title: "Devportfolio/Platform/Footer",
+  title: "Devportfolio/Navigation/Platform Footer",
 } satisfies Meta<typeof PlatformFooter>;
 export default meta;
 type Story = StoryObj<typeof meta>;

@@ -7,6 +7,7 @@
       "check:agents": "Check AGENTS.md without writing",
       "check:design": "Check the DESIGN.md values without writing",
       "check:health": "Run maintenance checks and save the report",
+      "check:security:scan": "Scan local files for secrets and unsafe settings. Add `--extended --osv-offline` for the installed security tools",
       "dev:both": "Start Studio and MyDevPortfolio together",
       "dev:devportfolio": "Start MyDevPortfolio on port 3002",
       "dev:studio": "Start MyStudio on port 3001",

@@ -5,7 +5,7 @@ import { TemplateUnavailable } from "./TemplateUnavailable";
 const meta = {
   args: { locale: "en" },
   component: TemplateUnavailable,
-  title: "PageForge/Missing template",
+  title: "PageForge/Site Builder/Template Unavailable",
 } satisfies Meta<typeof TemplateUnavailable>;
 export default meta;
 type Story = StoryObj<typeof meta>;

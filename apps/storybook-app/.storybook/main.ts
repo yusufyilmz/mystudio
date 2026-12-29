@@ -26,9 +26,9 @@ const guideOrder = [
   "storybook-foundations--motion",
   "storybook-foundations--themes",
   "pageforge-start-here--start-here",
-  "apps-mystudio-views-pageforge-site-builder--pages",
-  "apps-mystudio-views-pageforge-site-builder--page-editor",
-  "apps-mystudio-views-pageforge-site-builder--section-editor",
+  "apps-devstudio-views-pageforge-site-builder--pages",
+  "apps-devstudio-views-pageforge-site-builder--page-editor",
+  "apps-devstudio-views-pageforge-site-builder--section-editor",
 ];
 
 function guideRank(id: string) {

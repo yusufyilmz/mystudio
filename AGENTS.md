@@ -74,6 +74,7 @@ For a first run, use `pnpm dev:setup` to create the app's local environment file
 - `pnpm check:agents` — Check AGENTS.md without writing
 - `pnpm check:design` — Check the DESIGN.md values without writing
 - `pnpm check:health` — Run maintenance checks and save the report
+- `pnpm check:security:scan` — Scan local files for secrets and unsafe settings. Add `--extended --osv-offline` for the installed security tools
 - `pnpm dev:both` — Start Studio and MyDevPortfolio together
 - `pnpm dev:devportfolio` — Start MyDevPortfolio on port 3002
 - `pnpm dev:studio` — Start MyStudio on port 3001

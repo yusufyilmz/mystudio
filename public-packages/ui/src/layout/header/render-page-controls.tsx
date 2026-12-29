@@ -3,7 +3,6 @@ import { ArrowUpRight } from "lucide-react";
 import { Button } from "../../actions/button";
 import { ProfileMenu } from "../../navigation/profile-menu";
 import { ThemeSettingsToggle } from "../../theme/controls/theme-settings-toggle";
-import { HeaderSearchForm } from "./HeaderSearchForm";
 import type { PageHeaderProps } from "./types";
 
 function renderAccountControls({
@@ -39,29 +38,20 @@ export function renderPageHeaderControls({
   signIn,
   profileMenu,
   actions,
-  searchForm,
   language,
   settings,
   theme,
 }: Pick<
   PageHeaderProps,
-  | "signedIn"
-  | "signIn"
-  | "profileMenu"
-  | "actions"
-  | "searchForm"
-  | "language"
-  | "settings"
-  | "theme"
+  "signedIn" | "signIn" | "profileMenu" | "actions" | "language" | "settings" | "theme"
 >) {
   const account = renderAccountControls({ profileMenu, signedIn, signIn });
   const appearance = theme && <ThemeSettingsToggle {...(theme === true ? {} : theme)} />;
   return {
     actions:
-      searchForm || language || appearance ? (
+      language || appearance ? (
         <>
           {actions}
-          {searchForm && <HeaderSearchForm {...searchForm} />}
           {language}
           {appearance}
         </>

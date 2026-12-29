@@ -7,7 +7,7 @@ import { StudioPage } from "@mystudio/ui/studio";
 
 import { TrelloLoadError, TrelloLoading } from "./TrelloStates";
 
-export default { title: "App/Trello/Route Recovery" };
+export default { title: "App/Trello/Trello States" };
 type Story = StoryObj;
 
 const boardHref = "/studio/trello/boards/aaaaaaaaaaaaaaaaaaaaaaaa";

@@ -15,7 +15,7 @@ const meta = {
       </PageFrame>
     ),
   ],
-  title: "App/Jobs/Load Error",
+  title: "App/Jobs/Jobs Load Error",
 } satisfies Meta<typeof JobsLoadError>;
 export default meta;
 type Story = StoryObj<typeof meta>;

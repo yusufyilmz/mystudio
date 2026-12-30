@@ -1,14 +1,9 @@
 name: Browser tests
 
-# Studio Playwright suites against the fixture backend. Builds Studio once,
-# runs the e2e projects in parallel shards, merges their reports, and runs the
-# screenshot suite in the pinned Playwright Linux image so baselines match.
+# CI supplies the fixture build for affected app journeys and UI screenshots.
 on:
   workflow_call:
     inputs:
-      full:
-        type: boolean
-        default: false
       studio:
         type: boolean
         default: false
@@ -64,7 +59,7 @@ jobs:
         if: inputs.portfolio
         run: pnpm test:e2e:devportfolio
       - name: Run affected Studio journeys
-        if: ${{ !cancelled() && steps.studio.outcome == 'success' && inputs.studio && inputs.journeys != 'skip' }}
+        if: ${{ !cancelled() && steps.studio.outcome == 'success' && inputs.studio }}
         env:
           JOURNEYS: ${{ inputs.journeys }}
         run: pnpm --filter devstudio test:e2e --workers=2 --reporter=list ${JOURNEYS:+"$JOURNEYS"}
@@ -76,84 +71,6 @@ jobs:
           name: mydevportfolio-browser
           path: apps/devportfolio/test-results/**/*.png
           if-no-files-found: ignore
-          retention-days: 1
-
-  e2e:
-    name: Studio e2e (shard ${{ matrix.shard }}/${{ strategy.job-total }})
-    if: inputs.full
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [ 1, 2, 3, 4 ]
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Set up workspace
-        uses: $/.github/actions/setup-workspace
-      - name: Set up Chromium
-        uses: $/.github/actions/setup-chromium
-        with:
-          cache: "true"
-      - name: Restore Studio build
-        uses: $/.github/actions/restore-studio-build
-      - name: Run Studio journeys
-        working-directory: apps/devstudio
-        env:
-          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
-        run: >-
-          pnpm exec playwright test
-          --project desktop-chromium --project mobile-chromium
-          --shard="$SHARD" --reporter=list,blob
-      - name: Upload blob report
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: blob-report-${{ matrix.shard }}
-          path: apps/devstudio/blob-report
-          retention-days: 1
-
-  report:
-    name: Studio e2e report
-    needs: e2e
-    if: ${{ !cancelled() && needs.e2e.result != 'skipped' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      summary: ${{ steps.summary.outputs.summary }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Set up workspace
-        uses: $/.github/actions/setup-workspace
-      - name: Download blob reports
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          path: apps/devstudio/all-blob-reports
-          pattern: blob-report-*
-          merge-multiple: true
-      - name: Merge reports
-        working-directory: apps/devstudio
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_NAME: e2e-results.json
-        run: pnpm exec playwright merge-reports --reporter=html,github,json ./all-blob-reports
-      - name: Summarize results
-        id: summary
-        if: ${{ !cancelled() }}
-        run: >-
-          pnpm ci:playwright-summary "Studio e2e" apps/devstudio/e2e-results.json
-          --step-summary "$GITHUB_STEP_SUMMARY" --github-output "$GITHUB_OUTPUT"
-      - name: Upload HTML report
-        continue-on-error: true
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: playwright-report-attempt-${{ github.run_attempt }}
-          path: apps/devstudio/playwright-report
           retention-days: 1
 
   visual:

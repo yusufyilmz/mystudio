@@ -113,9 +113,9 @@ describe("shared workflow actions", () => {
   });
 
   it("restores the same fixture archive for journeys and screenshots", () => {
-    const { e2e, visual, fixtures } = yaml(".github/workflows/e2e.yml").jobs;
+    const { visual, fixtures } = yaml(".github/workflows/e2e.yml").jobs;
     const build = yaml(".github/workflows/ci.yml").jobs.fixtures;
-    expect(e2e.steps).toContainEqual(
+    expect(fixtures.steps).toContainEqual(
       expect.objectContaining({ uses: chromium, with: { cache: "true" } }),
     );
     expect(visual.steps.some((step: Step) => step.uses === chromium)).toBe(false);
@@ -125,7 +125,7 @@ describe("shared workflow actions", () => {
     const [download, extract] = yaml(".github/actions/restore-studio-build/action.yml").runs.steps;
     expect(download.with.name).toBe(archive.with.name);
     expect(extract.run).toBe(`tar -xf ${archive.with.path} -C apps/devstudio`);
-    for (const job of [e2e, visual, fixtures]) {
+    for (const job of [visual, fixtures]) {
       expect(job.steps).toContainEqual(expect.objectContaining({ uses: restore }));
     }
   });

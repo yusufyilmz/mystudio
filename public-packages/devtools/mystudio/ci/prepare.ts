@@ -2,7 +2,8 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 
 import { changedPaths, classifyChanges } from "./changes.ts";
-import { classifyReview, isVersionRelease, reviewSelection, storybookPush } from "./review.ts";
+import { studioFilter } from "./e2e.ts";
+import { classifyReview, isVersionRelease, storybookPush } from "./review.ts";
 
 type Task = { taskId: string; directory: string };
 
@@ -25,7 +26,7 @@ export function planTasks(tasks: Task[]) {
   return { build: build.join(" "), matrix };
 }
 
-export function browserSelection(paths: string[], tasks: Task[]) {
+export function browserSelection(paths: string[], tasks: Task[], runE2E: boolean) {
   // A dependent app can need E2E even when no file under apps/ changed.
   const affected = new Set(
     tasks
@@ -33,9 +34,9 @@ export function browserSelection(paths: string[], tasks: Task[]) {
       .map((t) => t.directory),
   );
   return {
-    portfolio: affected.has("apps/devportfolio"),
+    portfolio: runE2E && affected.has("apps/devportfolio"),
     screenshots: paths.some((path) => path.startsWith("public-packages/ui/")),
-    studio: affected.has("apps/devstudio"),
+    studio: runE2E && affected.has("apps/devstudio"),
   };
 }
 
@@ -112,7 +113,7 @@ function affectedTasks(base: string, head: string, all: boolean): Task[] {
 }
 
 if (import.meta.main) {
-  const [base = "", head, output] = process.argv.slice(2);
+  const [base = "", head, output, mode] = process.argv.slice(2);
   if (!head || !output) throw new Error("Expected head and GitHub output path");
   const cwd = process.cwd();
   const pr = process.env.GITHUB_EVENT_NAME === "pull_request";
@@ -123,26 +124,27 @@ if (import.meta.main) {
     pr,
     process.env.FULL_REVIEW === "true",
   );
+  if (mode === "--release-only") {
+    appendFileSync(output, `releaseOnly=${releaseOnly}\n`);
+    process.exit(0);
+  }
   const checksOnly = docsOnly || releaseOnly;
   const tasks = checksOnly ? [] : affectedTasks(base, head, full);
   const { build, matrix } = planTasks(tasks);
-  const review =
-    pr && !checksOnly
-      ? reviewSelection(cwd, base, head, full)
-      : { ...classifyReview(paths), journeys: "" };
+  const review = classifyReview(full ? [] : paths);
   const site = build.includes("storybook-app#build-storybook");
   const studio = build.includes("devstudio#build");
   const {
     studio: studioTests,
     portfolio,
     screenshots,
-  } = browserSelection(checksOnly ? [] : paths, tasks);
+  } = browserSelection(checksOnly ? [] : paths, tasks, process.env.RUN_E2E === "true");
   const plan = {
     browser: studioTests || portfolio,
     build,
     chromatic: screenshots && review.chromatic,
     docsOnly,
-    journeys: review.journeys,
+    journeys: studioTests && !full ? studioFilter(paths) : "",
     matrix: JSON.stringify(matrix),
     packages,
     pages: site && storybookPush(cwd, base, head),

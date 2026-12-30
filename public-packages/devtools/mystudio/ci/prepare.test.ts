@@ -25,41 +25,52 @@ describe("CI preparation", () => {
     expect(() => planTasks([{ directory: "packages/lib", taskId: "--flag#test" }])).toThrow();
   });
 
+  it("skips E2E setup on PRs while allowing UI screenshots", () => {
+    const pr = { portfolio: false, screenshots: false, studio: false };
+    expect(browserSelection(["apps/devstudio/src/view.ts"], tasks, false)).toEqual(pr);
+    expect(browserSelection(["public-packages/ui/src/Chip.tsx"], tasks, false)).toEqual({
+      ...pr,
+      screenshots: true,
+    });
+  });
+
   it("runs browser journeys for affected apps and screenshots only for UI package changes", () => {
     const studio = { directory: "apps/devstudio", taskId: "devstudio#test" };
     const portfolio = { directory: "apps/devportfolio", taskId: "devportfolio#test" };
     const both = [studio, portfolio];
-    expect(browserSelection(["apps/devstudio/src/view.ts"], [studio])).toEqual({
+    expect(browserSelection(["apps/devstudio/src/view.ts"], [studio], true)).toEqual({
       portfolio: false,
       screenshots: false,
       studio: true,
     });
-    expect(browserSelection(["apps/devportfolio/src/page.tsx"], [portfolio])).toEqual({
+    expect(browserSelection(["apps/devportfolio/src/page.tsx"], [portfolio], true)).toEqual({
       portfolio: true,
       screenshots: false,
       studio: false,
     });
-    expect(browserSelection(["packages/lib/src/model.ts"], both)).toEqual({
+    expect(browserSelection(["packages/lib/src/model.ts"], both, true)).toEqual({
       portfolio: true,
       screenshots: false,
       studio: true,
     });
-    expect(browserSelection(["public-packages/ui/src/Chip.tsx"], both)).toEqual({
+    expect(browserSelection(["public-packages/ui/src/Chip.tsx"], both, true)).toEqual({
       portfolio: true,
       screenshots: true,
       studio: true,
     });
-    expect(browserSelection(["public-packages/ui/package.json"], [])).toEqual({
+    expect(browserSelection(["public-packages/ui/package.json"], [], true)).toEqual({
       portfolio: false,
       screenshots: true,
       studio: false,
     });
-    expect(browserSelection(["docs/testing.md"], [])).toEqual({
+    expect(browserSelection(["docs/testing.md"], [], true)).toEqual({
       portfolio: false,
       screenshots: false,
       studio: false,
     });
-    expect(browserSelection(["public-packages/ui-kit/src/index.ts"], []).screenshots).toBe(false);
+    expect(browserSelection(["public-packages/ui-kit/src/index.ts"], [], true).screenshots).toBe(
+      false,
+    );
   });
 
   it("widens selection on an invalid base and honors manual requests", () => {

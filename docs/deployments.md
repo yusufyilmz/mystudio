@@ -8,7 +8,7 @@ Use this guide to check how CI selects a production release and to find the work
 
 [CI](../.github/workflows/ci.yml) owns PR, main, manual and scheduled triggers. The [prepare step](../public-packages/devtools/mystudio/ci/prepare.ts) compares the whole PR or push. [Documentation-only changes](testing.md#parallel-ci-jobs) run documentation checks and Secret Scan in parallel without deploying. Other drafts run lint, types and selected unit tests. Missing history broadens the build and unit test selection.
 
-On ready PRs and main, Verify requires code quality and the selected builds, unit tests, screenshots and secret scan. [App E2E and screenshots](../.github/workflows/e2e.yml) can run alongside unit tests. Only changes under `public-packages/ui/` trigger automatic screenshots. App E2E reports separately for now. Deployments and releases can proceed while E2E is running or after it fails.
+On ready PRs and main, Verify requires code quality and the selected builds, unit tests, screenshots and secret scan. [App E2E](../.github/workflows/e2e.yml) runs only on pushes to `main` and only for affected apps. Only changes under `public-packages/ui/` trigger automatic screenshots. App E2E reports separately for now. Deployments and releases can proceed while E2E is running or after it fails.
 
 After Verify, eligible deliveries start independently on main.
 
@@ -16,7 +16,7 @@ After Verify, eligible deliveries start independently on main.
 | --- | --- |
 | Studio on Vercel | An affected Studio production build and a matching app or shared path. Manual `studio` also deploys from main. |
 | [Storybook on Pages](../.github/workflows/storybook.yml) | Pushes with relevant combined site changes. Reuse the validated artifact. |
-| [npm](../.github/workflows/publish.yml) | Changesets or public package manifests on a regular push. Only a verified release merge can publish. |
+| [npm](../.github/workflows/publish.yml) | Changesets or public package manifests on a regular push. Only a confirmed Changesets release merge can publish. |
 
 Manual `verify` does not deploy. The other manual targets are `browser`, `storybook` and `weekly`. [Weekly analysis and quality](testing.md#parallel-ci-jobs) runs in one job every Monday at 09:17 Madrid time, independently of PRs and releases.
 
@@ -43,7 +43,7 @@ The command skips private workspaces, tests, stories, internal tooling and docum
 3. Review the versions and changelogs in **chore: release shared packages**. The bot puts `[skip ci]` on its generated commit to [skip PR workflows](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs). If you add required status checks to `main`, revisit this setting because skipped workflows can leave required checks pending.
 4. Merge the release PR into `main` to start publishing automatically. Keep `[skip ci]` out of the final merge or squash message. On a push to `main`, the workflow [looks up the PR for that commit](https://docs.github.com/en/rest/commits/commits#list-pull-requests-associated-with-a-commit). It requires a merged PR from the GitHub Actions bot's `changeset-release/main` branch in this repository, with the exact pushed commit as its merge SHA. An approval, a closed PR, a force push or a regular feature merge cannot publish.
 
-On a push that only removes Changesets, increases package versions and updates changelogs, CI still runs code quality and Verify. It skips workspace builds, unit tests, browsers and app deployments. Any source, dependency or configuration edit restores normal selection. The PR title alone cannot skip checks.
+On a regular push to `main` that only removes Changesets, increases package versions and updates changelogs, Prepare checks the Git diff with Node and calls the release workflow. It skips the normal workspace install, Code quality, Verify, builds, tests and app deployments. The release workflow still checks the bot merge, validates the archives and publishes the selected packages. Any source, dependency or configuration edit restores normal selection. The PR title alone cannot skip checks.
 
 In publish mode, the workflow compares the release merge with its first parent. It selects a package only if a removed changeset names it and its stable version increased. A manual version edit alone cannot trigger a release. Missing history and invalid versions for a selected package fail validation.
 
@@ -86,7 +86,7 @@ Check the selected app and Verify result for the release commit before changing 
 ## Free-only controls and their limits
 
 - Every job requires a public repository and uses only standard `ubuntu-latest`. Jobs skip if the repository becomes private. Write permissions are scoped to the jobs that need them.
-- [PR reviews](../.github/workflows/ci.yml) retain fixture screenshots for one day. The [manual Studio browser workflow](../.github/workflows/e2e.yml) keeps reports for one day and requested baselines for seven days. Release archives keep their own retention settings.
+- [CI](../.github/workflows/ci.yml) retains fixture screenshots for one day. The [manual screenshot run](../.github/workflows/e2e.yml) keeps reports for one day and requested baselines for seven days. Release archives keep their own retention settings.
 - Keep the repository cache ceiling at **10 GB**. Each isolated runner installs the frozen lockfile. Prepare warms the pnpm store. The shared setup action restores Turbo task results by runner, stage and toolchain. Turbo checks input hashes before reusing an entry. Production and fixture builds have separate caches. Archive validation and npm release installs use neither cache. Deployments use the verified Pages artifact or build with their production settings.
 - Actions are pinned to full commit IDs, Vercel CLI to a reviewed exact version, jobs have timeouts and PR verification cancels obsolete PR runs.
 - A repository workflow cannot promise future pricing or enforce account-wide billing. For a hard stop, open [GitHub Budgets and alerts](https://github.com/settings/billing/budgets), choose Actions, set the budget to **$0** and enable **Stop usage when budget limit is reached**, where available. Verify the scope covers this repository/account. This personal-account setting is not exposed by the connected APIs and must be confirmed in GitHub's UI. No paid plan has been enabled by this work.

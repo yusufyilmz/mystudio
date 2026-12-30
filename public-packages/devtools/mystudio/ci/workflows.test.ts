@@ -127,6 +127,27 @@ describe("GitHub workflows", () => {
     expect(last.env.NPM_RELEASE_PACKAGES).toContain("needs.select-mode.outputs.releases");
   });
 
+  it("routes version-only pushes to publishing before installation and verification", () => {
+    const { prepare, quality, verify, publish } = yaml(".github/workflows/ci.yml").jobs;
+    const steps: { id?: string; uses?: string; if?: string; run?: string }[] = prepare.steps;
+    const route = steps.findIndex((step) => step.id === "route");
+    const install = steps.findIndex((step) => step.uses === "$/.github/actions/setup-workspace");
+    expect(route).toBeGreaterThan(0);
+    expect(route).toBeLessThan(install);
+    expect(steps[route]?.if).toContain("github.event_name == 'push'");
+    expect(steps[route]?.run).toContain("--release-only");
+    expect(prepare.outputs.releaseOnly).toContain("steps.route.outputs.releaseOnly");
+    expect(steps[install]?.if).toBe("steps.route.outputs.releaseOnly != 'true'");
+    expect(steps.find((step) => step.id === "plan")?.if).toBe(steps[install]?.if);
+    expect(quality.if).toBe("needs.prepare.outputs.releaseOnly != 'true'");
+    expect(verify.if).toContain("needs.prepare.outputs.releaseOnly != 'true'");
+    expect(publish.if).toContain("needs.prepare.result == 'success'");
+    expect(publish.if).toContain("needs.prepare.outputs.releaseOnly == 'true' ||");
+    expect(publish.if).toContain(
+      "needs.verify.result == 'success' && needs.prepare.outputs.release == 'true'",
+    );
+  });
+
   it("runs only release-specific checks after the full PR gates", () => {
     const { packages, quality, verify } = yaml(".github/workflows/ci.yml").jobs;
     expect(verify.needs).toContain("unit");
@@ -293,6 +314,16 @@ describe("GitHub workflows", () => {
     });
     expect(selectInputs(fixture.root, base, release, true).releaseOnly).toBe(false);
     expect(selectInputs(fixture.root, "missing", release, false).releaseOnly).toBe(false);
+    const route = (head: string) => {
+      const file = fixture.write("release-route", "");
+      execFileSync(
+        process.execPath,
+        [join(import.meta.dirname, "prepare.ts"), base, head, file, "--release-only"],
+        { cwd: fixture.root, env: { ...env, GITHUB_EVENT_NAME: "push" } },
+      );
+      return readFileSync(file, "utf8").trim();
+    };
+    expect(route(release)).toBe("releaseOnly=true");
     const plan = fixture.write("plan", "");
     execFileSync(process.execPath, [join(import.meta.dirname, "prepare.ts"), base, release, plan], {
       cwd: fixture.root,
@@ -313,7 +344,7 @@ describe("GitHub workflows", () => {
       "public-packages/ui/package.json",
       JSON.stringify({ ...readPackage("ui"), main: "new.js" }),
     );
-    expect(selectInputs(fixture.root, base, push(), false).releaseOnly).toBe(false);
+    expect(route(push())).toBe("releaseOnly=false");
     manifest("ui", "0.1.10");
     fixture.write("public-packages/ui/src/index.ts", "export {};");
     expect(selectInputs(fixture.root, base, push(), false).releaseOnly).toBe(false);
@@ -403,6 +434,24 @@ describe("GitHub workflows", () => {
     expect(cache(build)).toBe("fixtures");
     expect(cache(fixtures)).toContain("inputs.portfolio");
     expect(cache(fixtures)).toContain("fixture-portfolio");
+  });
+
+  it("only starts app journeys on pushes to main and shares the fixture build with screenshots", () => {
+    const { jobs } = yaml(".github/workflows/ci.yml");
+    const plan = jobs.prepare.steps.find((step: { id?: string }) => step.id === "plan");
+    expect(plan.env.RUN_E2E).toContain(
+      "github.event_name == 'push' && github.ref == 'refs/heads/main'",
+    );
+    expect(jobs.prepare.outputs.browser).toContain("steps.plan.outputs.browser");
+    expect(jobs.fixtures.if).toContain(
+      "needs.prepare.outputs.browser == 'true' || needs.prepare.outputs.screenshots == 'true'",
+    );
+    expect(jobs.e2e.if).toContain("needs.prepare.outputs.browser == 'true'");
+    expect(jobs.browser.with).toEqual({
+      screenshots: true,
+      update_visual_baselines: expect.stringContaining("inputs.update_visual_baselines"),
+    });
+    expect(Object.keys(yaml(".github/workflows/e2e.yml").jobs)).toEqual(["fixtures", "visual"]);
   });
 
   it("keeps app E2E outside Verify and requires every selected screenshot check", () => {
@@ -629,18 +678,16 @@ describe("GitHub workflows", () => {
 describe("browser artifact retention", () => {
   it("allows review uploads to fail but keeps build inputs and requested baselines required", () => {
     const portfolio = yaml(".github/workflows/e2e.yml").jobs.fixtures;
-    const { e2e, report, visual } = yaml(".github/workflows/e2e.yml").jobs;
+    const { visual } = yaml(".github/workflows/e2e.yml").jobs;
     const build = yaml(".github/workflows/ci.yml").jobs.fixtures;
     expect(visual.if).toContain("inputs.screenshots");
     expect(portfolio.if).toContain("inputs.studio");
-    expect(e2e.if).toBe("inputs.full");
-    const steps = [portfolio, build, e2e, report, visual].flatMap((job) => job.steps);
+    const steps = [portfolio, build, visual].flatMap((job) => job.steps);
     const uploads = steps.filter((step) => step.uses?.startsWith("actions/upload-artifact@"));
-    expect(uploads).toHaveLength(7);
+    expect(uploads).toHaveLength(5);
     for (const step of uploads) {
       const optional = [
         "Retain fixture screenshots",
-        "Upload HTML report",
         "Upload visual report page",
         "Upload visual diffs",
       ].includes(step.name);

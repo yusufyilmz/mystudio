@@ -229,7 +229,7 @@ Review the diff for scope and secrets. Update docs for changed commands, boundar
 
 If a PR changes what an `@mystudio/*` package ships, run `pnpm changeset` and include the generated `.changeset/*.md` file in the PR. Check the planned releases with `pnpm changeset:status`. See [changesets](docs/conventions.md#changesets) for scope and version choices.
 
-Before a PR run `pnpm verify --ai`; CI typechecks all workspaces, builds and tests affected workspaces and runs screenshots for UI package changes. Report actual results, skipped checks and blockers. See [CI and PR health](.github/workflows/ci.yml) and [browser CI](.github/workflows/e2e.yml).
+Before a PR run `pnpm verify --ai`. For [documentation-only changes](docs/testing.md#parallel-ci-jobs), CI runs documentation checks and Secret Scan in parallel. Other ready PRs get workspace typechecks, affected builds and tests, and screenshots for UI package changes. Report actual results, skipped checks and blockers. See [CI and PR health](.github/workflows/ci.yml) and [browser CI](.github/workflows/e2e.yml).
 
 <!-- mystudio:agents.md:end id=verification -->
 

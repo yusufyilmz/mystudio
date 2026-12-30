@@ -8,7 +8,7 @@ import { parse } from "yaml";
 
 import { project } from "../../agents/skills/fixture.ts";
 import { repoRoot } from "../../shared/repository/repository.ts";
-import { releaseInputs } from "./prepare.ts";
+import { selectInputs } from "./prepare.ts";
 
 function yaml(path: string) {
   return parse(readFileSync(join(repoRoot, path), "utf8"));
@@ -39,7 +39,7 @@ describe("GitHub workflows", () => {
     expect(Object.keys(workflow.on)).toEqual(["workflow_call"]);
     expect(workflow.concurrency["cancel-in-progress"]).toBe(false);
     const caller = yaml(".github/workflows/ci.yml").jobs.publish;
-    expect(caller.needs).toEqual(["prepare", "changes"]);
+    expect(caller.needs).toEqual(["prepare", "verify"]);
     expect(caller.if).toContain("github.event_name == 'push'");
     expect(caller.if).toContain("github.ref == 'refs/heads/main'");
     expect(caller.if).toContain("needs.prepare.outputs.release");
@@ -85,10 +85,15 @@ describe("GitHub workflows", () => {
     expect(pack.permissions).toEqual({ contents: "read" });
     expect(pack.steps).toContainEqual(
       expect.objectContaining({
-        env: { NPM_RELEASE_DIR: expect.any(String) },
+        env: {
+          NPM_RELEASE_DIR: expect.any(String),
+          NPM_RELEASE_PACKAGES: expect.stringContaining("needs.select-mode.outputs.releases"),
+        },
         run: "pnpm test:publish",
       }),
     );
+    const checksums = pack.steps.find((s: { id?: string }) => s.id === "checksums");
+    expect(checksums.run).toContain("sha512sum -- *.tgz");
     expect(publish.needs).toEqual(["select-mode", "pack"]);
     expect(publish.if).toContain("github.event_name == 'push'");
     expect(publish.if).toContain("needs.select-mode.outputs.merge == github.sha");
@@ -140,7 +145,7 @@ describe("GitHub workflows", () => {
     ]);
   });
 
-  it("includes earlier package changes, renames and unavailable history", ({ onTestFinished }) => {
+  it("only narrows checks for a complete documentation-only diff", ({ onTestFinished }) => {
     const f = project();
     onTestFinished(f.cleanup);
     const git = (...args: string[]) =>
@@ -156,23 +161,57 @@ describe("GitHub workflows", () => {
       git("commit", "-qm", "fixture", "--no-gpg-sign");
       return git("rev-parse", "HEAD");
     };
-    const changed = (base: string, head: string) =>
-      releaseInputs(f.root, base, head, true).packages;
+    const changed = (base: string, head: string) => selectInputs(f.root, base, head, true).packages;
     const base = commit("README.md");
     const docs = commit("docs/change.md");
     expect(changed(base, docs)).toBe(false);
+    const instructions = commit(".agents/skills/example/SKILL.md");
+    const readme = commit("apps/devstudio/README.md");
+    expect(selectInputs(f.root, base, readme, true).docsOnly).toBe(true);
+    expect(selectInputs(f.root, base, readme, true, true).docsOnly).toBe(false);
+    expect(selectInputs(f.root, docs, instructions, false).docsOnly).toBe(true);
+    expect(selectInputs(f.root, base, base, true).docsOnly).toBe(false);
+    expect(selectInputs(f.root, "missing", docs, true).docsOnly).toBe(false);
+    const plan = f.write("plan", "");
+    execFileSync(process.execPath, [join(import.meta.dirname, "prepare.ts"), base, readme, plan], {
+      cwd: f.root,
+      env: { ...process.env, FULL_REVIEW: "false", GITHUB_EVENT_NAME: "pull_request" },
+    });
+    expect(readFileSync(plan, "utf8").split("\n")).toEqual(
+      expect.arrayContaining([
+        "docsOnly=true",
+        "build=",
+        "matrix=[]",
+        "browser=false",
+        "screenshots=false",
+        "health=false",
+        "packages=false",
+        "release=false",
+        "studio=false",
+        "pages=false",
+      ]),
+    );
+    const code = commit("docs/script.ts");
+    expect(selectInputs(f.root, readme, code, true).docsOnly).toBe(false);
+    const more = commit("docs/more.md");
+    expect(selectInputs(f.root, readme, more, true).docsOnly).toBe(false);
+    expect(selectInputs(f.root, code, more, true).docsOnly).toBe(true);
     const pkg = commit("public-packages/ui/example.ts");
-    expect(changed(base, commit("docs/more.md"))).toBe(true);
+    expect(changed(base, commit("docs/after-package.md"))).toBe(true);
     git("mv", "public-packages/ui/example.ts", "docs/example.ts");
     expect(changed(pkg, commit("docs/other.md"))).toBe(true);
     expect(changed("missing", docs)).toBe(true);
     for (const file of [
       ".github/actions/setup-workspace/action.yml",
       ".changeset/bug.md",
+      "public-packages/ui/docs/npm.md",
       "pnpm-lock.yaml",
     ]) {
       const previous = git("rev-parse", "HEAD");
-      expect(changed(previous, commit(file))).toBe(true);
+      expect(selectInputs(f.root, previous, commit(file), true)).toMatchObject({
+        docsOnly: false,
+        packages: true,
+      });
     }
   });
 
@@ -241,6 +280,44 @@ describe("GitHub workflows", () => {
       "Fix UI.",
     );
     expect(check(previous)).toEqual({ output: "releases=ui", status: 0 });
+    // Replay the actual Changesets output, including the removed note.
+    const base = git("rev-parse", "HEAD");
+    git("add", "-A", "--", ".changeset/ui.md");
+    const push = () => {
+      git("add", "public-packages/ui");
+      return git("commit-tree", git("write-tree"), "-p", base, "-m", "release");
+    };
+    const release = push();
+    expect(selectInputs(fixture.root, base, release, false)).toMatchObject({
+      release: true,
+      releaseOnly: true,
+    });
+    expect(selectInputs(fixture.root, base, release, true).releaseOnly).toBe(false);
+    expect(selectInputs(fixture.root, "missing", release, false).releaseOnly).toBe(false);
+    const plan = fixture.write("plan", "");
+    execFileSync(process.execPath, [join(import.meta.dirname, "prepare.ts"), base, release, plan], {
+      cwd: fixture.root,
+      env: { ...env, GITHUB_EVENT_NAME: "push" },
+    });
+    expect(readFileSync(plan, "utf8").split("\n")).toEqual(
+      expect.arrayContaining([
+        "build=",
+        "matrix=[]",
+        "browser=false",
+        "screenshots=false",
+        "studio=false",
+        "pages=false",
+        "release=true",
+      ]),
+    );
+    fixture.write(
+      "public-packages/ui/package.json",
+      JSON.stringify({ ...readPackage("ui"), main: "new.js" }),
+    );
+    expect(selectInputs(fixture.root, base, push(), false).releaseOnly).toBe(false);
+    manifest("ui", "0.1.10");
+    fixture.write("public-packages/ui/src/index.ts", "export {};");
+    expect(selectInputs(fixture.root, base, push(), false).releaseOnly).toBe(false);
     manifest("services", "0.3.0");
     expect(check(previous, "0.1.9")).toEqual(skip);
     expect(check(previous, "0.1.8")).toEqual(skip);
@@ -289,22 +366,44 @@ describe("GitHub workflows", () => {
     expect(cache.if).toContain("inputs.release == 'false'");
   });
 
-  it("runs static checks and types in one graph and caches only fixture builds", () => {
+  it("runs documentation tasks together alongside the required secret scan", () => {
+    const { prepare, quality, secrets, verify } = yaml(".github/workflows/ci.yml").jobs;
+    expect(prepare.outputs.docsOnly).toContain("steps.plan.outputs.docsOnly");
+    expect(prepare.outputs.scan).toContain("steps.plan.outputs.docsOnly == 'true'");
+    expect(secrets.needs).toBe("prepare");
+    expect(secrets.if).toContain("needs.prepare.outputs.scan == 'true'");
+    expect(verify.steps[0].env.EXPECT_SCAN).toContain("needs.prepare.outputs.scan");
+    const commands = quality.steps.filter((step: { run?: string }) => step.run);
+    const docs = commands.find((step: { if: string }) => step.if.includes("docsOnly == 'true'"));
+    expect(docs.run).toContain("pnpm exec turbo run");
+    for (const task of ["docs:tasks", "links", "skills", "catalogs", "design"]) {
+      expect(docs.run).toContain(`'//#check:${task}'`);
+    }
+    expect(docs.run).not.toMatch(/check:ci|check:types|check:lint|check:duplicates/);
+    for (const step of commands) {
+      if (step !== docs) expect(step.if).toContain("docsOnly != 'true'");
+    }
+  });
+
+  it("runs typechecks once in the static graph and separates app fixture caches", () => {
     expect(yaml("package.json").scripts["check:ci"]).toBe(
-      "turbo run '//#check:ci:tasks' typecheck --env-mode=loose",
+      "turbo run '//#check:ci:tasks' --env-mode=loose",
     );
     const { tasks } = yaml("turbo.json");
+    expect(
+      tasks["//#check:ci:tasks"].dependsOn.filter((id: string) => id === "//#check:types"),
+    ).toHaveLength(1);
     expect(tasks["build:e2e"].outputs).toContain(".next/**");
     expect(tasks["build:e2e"].dependsOn).toContain("transit");
     const { fixtures } = yaml(".github/workflows/e2e.yml").jobs;
     const build = yaml(".github/workflows/ci.yml").jobs.fixtures;
     expect(JSON.stringify(build.steps)).toContain("devstudio#build:e2e");
     expect(JSON.stringify(fixtures.steps)).not.toContain("devstudio#build:e2e");
-    for (const job of [build, fixtures]) {
-      expect(
-        job.steps.find((s: { uses?: string }) => s.uses?.endsWith("setup-workspace")).with.turbo,
-      ).toBe("fixtures");
-    }
+    const cache = (job: { steps: { uses?: string; with?: { turbo: string } }[] }) =>
+      job.steps.find((step) => step.uses?.endsWith("setup-workspace"))?.with?.turbo;
+    expect(cache(build)).toBe("fixtures");
+    expect(cache(fixtures)).toContain("inputs.portfolio");
+    expect(cache(fixtures)).toContain("fixture-portfolio");
   });
 
   it("requires successful selected checks and allows only intentional skips", () => {
@@ -352,21 +451,33 @@ describe("GitHub workflows", () => {
     ).toBe(0);
   });
 
-  it("groups routine npm and Actions updates every other Monday", () => {
-    const config = yaml(".github/dependabot.yaml");
-    expect(config["multi-ecosystem-groups"]).toEqual({
-      dependencies: {
-        schedule: { cronjob: "0 9 * * mon%2", interval: "cron", timezone: "Europe/Madrid" },
-      },
-    });
-    expect(
-      config.updates.map((update: Record<string, string>) => update["package-ecosystem"]),
-    ).toEqual(["npm", "github-actions"]);
-    for (const entry of config.updates) {
-      expect(entry["multi-ecosystem-group"]).toBe("dependencies");
-      expect(entry.patterns).toEqual(["*"]);
-      expect(entry.schedule).toBeUndefined();
+  it("groups version updates every other Monday after the cooldown", () => {
+    const { updates } = yaml(".github/dependabot.yaml");
+    const [npm, actions, docker] = updates;
+    for (const entry of updates) {
+      expect(entry.schedule).toEqual({
+        cronjob: "0 9 * * mon%2",
+        interval: "cron",
+        timezone: "Europe/Madrid",
+      });
+      expect(entry["open-pull-requests-limit"]).not.toBe(0);
+      expect(entry.cooldown["default-days"]).toBe(3);
     }
+    expect(npm["package-ecosystem"]).toBe("npm");
+    expect(npm.cooldown["semver-major-days"]).toBe(7);
+    expect(npm.groups).toEqual({
+      "development-dependencies": { "dependency-type": "development" },
+      "production-dependencies": { "dependency-type": "production" },
+    });
+    expect(actions["package-ecosystem"]).toBe("github-actions");
+    expect(actions.groups.actions.patterns).toEqual(["*"]);
+    expect(docker["package-ecosystem"]).toBe("docker");
+    expect(docker.directories).toEqual(["/.devcontainer", "/apps/devportfolio", "/apps/devstudio"]);
+    expect(docker.groups.docker["group-by"]).toBe("dependency-name");
+    expect(docker.ignore).toContainEqual({
+      "dependency-name": "node",
+      "update-types": ["version-update:semver-major"],
+    });
   });
 
   it("selects affected fixtures and separates advisory checks from CI", () => {
@@ -466,7 +577,9 @@ describe("GitHub workflows", () => {
     expect(deploy.if).toContain("github.ref == 'refs/heads/main'");
     expect(deploy.if).toContain("inputs.target == 'studio'");
     expect(deploy.environment).toBe("production");
-    expect(JSON.stringify(deploy.steps)).toContain("--current");
+    const guard = deploy.steps.find((step: { id?: string }) => step.id === "newer");
+    expect(guard.run).toContain('prepare.ts "$GITHUB_SHA" "$latest"');
+    expect(deploy.steps.at(-1).if).toBe("steps.newer.outputs.studio == 'false'");
   });
 
   it("uses the workspace Playwright version for visual tests", () => {

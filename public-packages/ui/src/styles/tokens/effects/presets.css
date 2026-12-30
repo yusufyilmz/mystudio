@@ -6,14 +6,14 @@
 
 /* data-material="floating": the glass bar of the public site header. */
 [data-material="floating"] {
-  --floating-glass-opacity: 65%;
-  --floating-glass-blur: 80px;
-  --floating-glass-border-opacity: 7%;
-  --floating-glass-shadow-y: 8px;
-  --floating-glass-shadow-blur: 30px;
-  --floating-glass-shadow-spread: -12px;
-  --floating-glass-shadow-opacity: 18%;
-  --floating-glass-highlight-opacity: 15%;
+  --floating-glass-opacity: 62%;
+  --floating-glass-blur: 16px;
+  --floating-glass-border-opacity: 14%;
+  --floating-glass-shadow-y: 12px;
+  --floating-glass-shadow-blur: 40px;
+  --floating-glass-shadow-spread: -20px;
+  --floating-glass-shadow-opacity: 70%;
+  --floating-glass-highlight-opacity: 0%;
 }
 
 /* Button halo on hover and focus. */

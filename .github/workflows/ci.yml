@@ -46,6 +46,8 @@ jobs:
     timeout-minutes: 10
     outputs:
       build: ${{ steps.plan.outputs.build }}
+      docsOnly: ${{ steps.plan.outputs.docsOnly }}
+      scan: ${{ steps.plan.outputs.docsOnly == 'true' || (github.event_name != 'push' && !github.event.pull_request.draft) }}
       matrix: ${{ steps.plan.outputs.matrix }}
       site: ${{ steps.plan.outputs.site }}
       browser: ${{ steps.plan.outputs.browser }}
@@ -86,23 +88,25 @@ jobs:
       - uses: $/.github/actions/setup-workspace
         with:
           turbo: checks
-      - name: Lint (draft PR)
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
-        run: pnpm check:lint
-      - name: Typecheck (draft PR)
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
-        run: pnpm check:types
+      - name: Documentation and agent guides
+        if: needs.prepare.outputs.docsOnly == 'true'
+        run: >-
+          pnpm exec turbo run '//#check:docs:tasks' '//#check:links' '//#check:skills'
+          '//#check:catalogs' '//#check:design' --env-mode=loose
+      - name: Lint and typecheck (draft PR)
+        if: needs.prepare.outputs.docsOnly != 'true' && github.event.pull_request.draft
+        run: pnpm exec turbo run '//#check:lint' '//#check:types' --env-mode=loose
       - name: Code quality
-        if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+        if: needs.prepare.outputs.docsOnly != 'true' && !github.event.pull_request.draft
         run: pnpm check:ci
       - name: New duplicate code
-        if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft }}
+        if: needs.prepare.outputs.docsOnly != 'true' && github.event_name == 'pull_request' && !github.event.pull_request.draft
         run: pnpm check:duplicates --baseline-from-ref origin/main --fail-on-new-clones
 
   secrets:
     name: Secret Scan
     needs: prepare
-    if: ${{ github.event.repository.private == false && (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft)) }}
+    if: needs.prepare.outputs.scan == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -251,7 +255,7 @@ jobs:
           BROWSER: ${{ needs.e2e.result }}
           SHOTS: ${{ needs.screenshots.result }}
           EXPECT_SHOTS: ${{ needs.prepare.outputs.screenshots == 'true' && !github.event.pull_request.draft }}
-          EXPECT_SCAN: ${{ github.event_name != 'push' && !github.event.pull_request.draft }}
+          EXPECT_SCAN: ${{ needs.prepare.outputs.scan }}
           EXPECT_BUILD: ${{ needs.prepare.outputs.build != '' && !github.event.pull_request.draft }}
           EXPECT_UNIT: ${{ needs.prepare.outputs.matrix != '[]' }}
           EXPECT_BROWSER: ${{ needs.prepare.outputs.browser == 'true' && !github.event.pull_request.draft }}
@@ -312,12 +316,18 @@ jobs:
           fetch-depth: 0
       - uses: $/.github/actions/setup-workspace
       - name: Skip superseded Studio releases
-        id: release
+        id: newer
         run: |
           git fetch --no-tags origin main
-          node public-packages/devtools/mystudio/ci/changes.ts --current studio --head "$GITHUB_SHA" --github-output "$GITHUB_OUTPUT"
+          latest=$(git rev-parse origin/main)
+          # A later version-only release must not cancel an in-flight Studio deployment.
+          if [[ "$latest" == "$GITHUB_SHA" ]]; then
+            echo "studio=false" >> "$GITHUB_OUTPUT"
+          else
+            node public-packages/devtools/mystudio/ci/prepare.ts "$GITHUB_SHA" "$latest" "$GITHUB_OUTPUT"
+          fi
       - uses: $/.github/actions/deploy-studio
-        if: steps.release.outputs.current == 'true'
+        if: steps.newer.outputs.studio == 'false'
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}

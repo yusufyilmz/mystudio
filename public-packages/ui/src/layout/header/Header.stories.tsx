@@ -30,6 +30,7 @@ import {
 } from "../../navigation/navigation-menu";
 import { UserMenuTrigger } from "../../navigation/profile-menu";
 import { Menubar, type MenubarEntry } from "../../overlays/menubar";
+import { ThemeScopeProvider } from "../../theme/providers";
 import { Header, type HeaderProps } from "./Header";
 
 const publicLinks: MenubarEntry[] = [
@@ -199,6 +200,47 @@ export const Default: Story = {
   render: (args) => (
     <div className="min-h-96">
       <PublicHeader {...args} />
+    </div>
+  ),
+};
+
+const glassSamples = [
+  { label: "Light", mode: "light", theme: "royal-indigo" },
+  { label: "Dark", mode: "dark", theme: "royal-indigo" },
+  { label: "Winter dark", mode: "dark", theme: "winter" },
+] as const;
+
+/** Compare the floating header over artwork in separate theme scopes. */
+export const GlassSurface: Story = {
+  play: async ({ canvas }) => {
+    const backgrounds = glassSamples.map(({ label }) => {
+      const header = canvas.getByRole("region", { name: label }).querySelector("header");
+      if (!header) throw new Error(`Missing header for ${label}`);
+      const styles = getComputedStyle(header);
+      expect(styles.backdropFilter).toBe("blur(16px)");
+      expect(styles.boxShadow).toContain("0px 12px 40px -20px");
+      return styles.backgroundColor;
+    });
+    const [light, dark, winter] = backgrounds;
+    await expect(light).not.toBe(dark);
+    await expect(dark).toBe(winter);
+  },
+  render: (args) => (
+    <div className="grid gap-md">
+      {glassSamples.map(({ label, mode, theme }) => (
+        <ThemeScopeProvider
+          aria-label={label}
+          className="rounded-2xl bg-linear-to-r from-background via-primary/30 to-background p-md text-foreground"
+          isolated
+          key={label}
+          mode={mode}
+          role="region"
+          theme={theme}
+        >
+          <p className="mb-sm text-sm">{label}</p>
+          <PublicHeader {...args} />
+        </ThemeScopeProvider>
+      ))}
     </div>
   ),
 };

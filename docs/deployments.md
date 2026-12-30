@@ -6,7 +6,7 @@ Use this guide to check how CI selects a production release and to find the work
 
 ## What deploys
 
-[CI](../.github/workflows/ci.yml) owns PR, main, manual and scheduled triggers. The [prepare step](../public-packages/devtools/mystudio/ci/prepare.ts) compares the whole PR or push and asks Turbo for affected tasks. Missing history broadens the build and unit test selection. A draft runs lint, types and selected unit tests.
+[CI](../.github/workflows/ci.yml) owns PR, main, manual and scheduled triggers. The [prepare step](../public-packages/devtools/mystudio/ci/prepare.ts) compares the whole PR or push. [Documentation-only changes](testing.md#parallel-ci-jobs) run documentation checks and Secret Scan in parallel without deploying. Other drafts run lint, types and selected unit tests. Missing history broadens the build and unit test selection.
 
 On ready PRs and main, Verify requires code quality, the selected builds and tests and any required secret scan. Unit tests, [app journeys and screenshots](../.github/workflows/e2e.yml) can run concurrently. Only changes under `public-packages/ui/` trigger automatic screenshots. Health reports remain advisory.
 
@@ -20,7 +20,9 @@ After Verify, eligible deliveries start independently on main.
 
 Manual `verify` does not deploy. The other manual targets are `browser`, `storybook`, `health` and `weekly`.
 
-Dependabot groups routine npm and Actions updates in one PR every other Monday at 09:00 Madrid time. Security updates can arrive separately.
+[Dependabot](../.github/dependabot.yaml) checks every other Monday at 09:00 Madrid time. Production and development npm dependencies have separate groups. GitHub Actions has its own group. Docker groups the same image across both apps and the dev container, excluding Node major upgrades. Check the image tag against `.nvmrc` before merging.
+
+The [cooldown](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference#cooldown) is seven days for npm major releases and three days otherwise. Security updates can arrive immediately. Dependabot PRs use normal affected CI. Changes to the shared catalog can select both apps. The health report stays in the run summary and Chromatic skips runs started by Dependabot.
 
 ## Shared GitHub actions
 
@@ -30,7 +32,7 @@ For jobs selecting tests before installation, `yusufyilmz/mystudio/public-packag
 
 ## npm package checks
 
-[CI](../.github/workflows/ci.yml) checks the full diff of ready PRs for changes to public packages, Changesets and release inputs. After Verify and Code quality pass, Validate npm archives checks the Changesets, runs release tests and rehearses installation and publication. New revisions cancel older validations. `pnpm verify:changeset` compares the working tree with the merge base of `origin/main` or `--since <ref>`. It includes committed, staged, unstaged and untracked changes. Each changed public package needs a new or updated `.changeset/*.md` file naming it with a patch, minor or major bump and a summary. One file can cover several packages. Existing unchanged notes, empty changesets and `none` bumps do not count.
+[CI](../.github/workflows/ci.yml) checks the full diff of ready PRs for changes to public packages, Changesets and release inputs. After Verify and Code quality pass, Validate npm archives checks the Changesets, runs release tests and rehearses installation and publication for all three packages. New revisions cancel older validations. `pnpm verify:changeset` compares the working tree with the merge base of `origin/main` or `--since <ref>`. It includes committed, staged, unstaged and untracked changes. Each changed public package needs a new or updated `.changeset/*.md` file naming it with a patch, minor or major bump and a summary. One file can cover several packages. Existing unchanged notes, empty changesets and `none` bumps do not count.
 
 The command skips private workspaces, tests, stories, internal tooling and documentation outside the published guides. On PRs, Unit tests covers affected workspaces and Code quality handles boundaries, security and types. [Publish npm packages](../.github/workflows/publish.yml) runs only on qualifying pushes to main. It serializes releases and reuses the CI result for the exact release commit. Run `pnpm test:publish` for the archive rehearsal alone.
 
@@ -40,6 +42,8 @@ The command skips private workspaces, tests, stories, internal tooling and docum
 2. Merge the feature PR. With pending notes, `select-mode` selects `version` and skips packing and publishing. The [Changesets action](https://github.com/changesets/action) runs `pnpm changeset:version` on a release branch. It opens or updates a PR that removes the notes and updates each selected manifest and `CHANGELOG.md`. The [configuration](../.changeset/config.json) versions the three public packages independently and excludes apps and internal packages.
 3. Review the versions and changelogs in **chore: release shared packages**. The bot puts `[skip ci]` on its generated commit to [skip PR workflows](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs). If you add required status checks to `main`, revisit this setting because skipped workflows can leave required checks pending.
 4. Merge the release PR into `main` to start publishing automatically. Keep `[skip ci]` out of the final merge or squash message. On a push to `main`, the workflow [looks up the PR for that commit](https://docs.github.com/en/rest/commits/commits#list-pull-requests-associated-with-a-commit). It requires a merged PR from the GitHub Actions bot's `changeset-release/main` branch in this repository, with the exact pushed commit as its merge SHA. An approval, a closed PR, a force push or a regular feature merge cannot publish.
+
+On a push that only removes Changesets, increases package versions and updates changelogs, CI still runs code quality and Verify. It skips workspace builds, unit tests, browsers and app deployments. Any source, dependency or configuration edit restores normal selection. The PR title alone cannot skip checks.
 
 In publish mode, the workflow compares the release merge with its first parent. It selects a package only if a removed changeset names it and its stable version increased. A manual version edit alone cannot trigger a release. Missing history and invalid versions for a selected package fail validation.
 
@@ -61,7 +65,7 @@ For a [local release](../public-packages/devtools/README.md#check-a-local-npm-re
 | [Services](../public-packages/services/README.md) | Compiled modules and declarations. Tests cover portable imports and optional providers separately. |
 | [UI](../public-packages/ui/docs/npm.md) | Compiled React modules, declarations and CSS plus styling guidance. All subpaths resolve without stories, tests or app media. |
 
-The [packaging step](../public-packages/devtools/mystudio/pack/candidate.mjs) keeps the workspace version and removes development dependencies and scripts only in the temporary archive. On release merge, `pack` builds fresh archives with the new versions and runs the [consumer tests](../public-packages/devtools/mystudio/pack/npm-packages.node-test.mjs). CI calls this workflow only after Verify succeeds for the same SHA. There is no separate CI lookup or wait. The `publish` job verifies the archive checksums, then checks each selected manifest and registry version before publishing with provenance. Only this job can request an OIDC token.
+The [packaging step](../public-packages/devtools/mystudio/pack/candidate.mjs) keeps the workspace version and removes development dependencies and scripts only in the temporary archive. On release merge, `pack` builds only the packages selected by Changesets and the version check. It runs the [consumer tests](../public-packages/devtools/mystudio/pack/npm-packages.node-test.mjs). CI calls this workflow only after Verify succeeds for the same SHA. There is no separate CI lookup or wait. The `publish` job verifies the archive checksums, then checks each selected manifest and registry version before publishing with provenance. Only this job can request an OIDC token.
 
 npm publishes packages individually. If a run stops after a partial release, rerun the failed job with the original artifacts. The [release script](../public-packages/devtools/mystudio/pack/release.mjs) skips an existing version with matching integrity and stops on different bytes. For a conflicting version, investigate the existing release and add a new changeset for that package. Confirm each released version and its provenance on npm after publication.
 

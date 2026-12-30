@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 
 import { changedPaths, classifyChanges } from "./changes.ts";
-import { classifyReview, reviewSelection, storybookPush } from "./review.ts";
+import { classifyReview, isVersionRelease, reviewSelection, storybookPush } from "./review.ts";
 
 type Task = { taskId: string; directory: string };
 
@@ -49,8 +49,15 @@ export function selectRange(cwd: string, base: string, head: string, pr: boolean
   }
 }
 
-export function releaseInputs(cwd: string, base: string, head: string, pr: boolean) {
+export function selectInputs(
+  cwd: string,
+  base: string,
+  head: string,
+  pr: boolean,
+  fullReview = false,
+) {
   const range = selectRange(cwd, base, head, pr);
+  const full = range.full || fullReview;
   const release =
     range.full ||
     range.paths.some(
@@ -72,17 +79,17 @@ export function releaseInputs(cwd: string, base: string, head: string, pr: boole
           ".github/workflows/publish.yml",
         ].includes(path),
     );
-  return { ...range, packages, release };
+  // Changesets and public package guides can be release inputs even when they are Markdown.
+  const docsOnly =
+    !full &&
+    !packages &&
+    range.paths.length > 0 &&
+    range.paths.every((path) => path.endsWith(".md") || /^docs\/.*\.mdx$/.test(path));
+  const releaseOnly = !pr && !full && isVersionRelease(cwd, base, head, range.paths);
+  return { docsOnly, full, packages, paths: range.paths, release, releaseOnly };
 }
 
-if (import.meta.main) {
-  const [base = "", head, output] = process.argv.slice(2);
-  if (!head || !output) throw new Error("Expected head and GitHub output path");
-  const cwd = process.cwd();
-  const pr = process.env.GITHUB_EVENT_NAME === "pull_request";
-  const { paths, full, packages, release } = releaseInputs(cwd, base, head, pr);
-  const requested = process.env.FULL_REVIEW === "true";
-  const all = full || requested;
+function affectedTasks(base: string, head: string, all: boolean): Task[] {
   const graph = execFileSync(
     "pnpm",
     [
@@ -93,27 +100,49 @@ if (import.meta.main) {
       "build-storybook",
       "test",
       "--dry=json",
-      ...(all ? [] : ["--affected"]),
+      // Use only committed changes in the event range, even if installation wrote files.
+      ...(all ? [] : [`--filter=...[${base}...${head}]`]),
     ],
     {
       encoding: "utf8",
-      env: { ...process.env, TURBO_SCM_BASE: base, TURBO_SCM_HEAD: head },
       maxBuffer: 32 * 1024 * 1024,
     },
   );
-  const { tasks } = JSON.parse(graph) as { tasks: Task[] };
+  return JSON.parse(graph).tasks;
+}
+
+if (import.meta.main) {
+  const [base = "", head, output] = process.argv.slice(2);
+  if (!head || !output) throw new Error("Expected head and GitHub output path");
+  const cwd = process.cwd();
+  const pr = process.env.GITHUB_EVENT_NAME === "pull_request";
+  const { docsOnly, paths, full, packages, release, releaseOnly } = selectInputs(
+    cwd,
+    base,
+    head,
+    pr,
+    process.env.FULL_REVIEW === "true",
+  );
+  const checksOnly = docsOnly || releaseOnly;
+  const tasks = checksOnly ? [] : affectedTasks(base, head, full);
   const { build, matrix } = planTasks(tasks);
-  const review = pr
-    ? reviewSelection(cwd, base, head, all)
-    : { ...classifyReview(paths), journeys: "" };
+  const review =
+    pr && !checksOnly
+      ? reviewSelection(cwd, base, head, full)
+      : { ...classifyReview(paths), journeys: "" };
   const site = build.includes("storybook-app#build-storybook");
   const studio = build.includes("devstudio#build");
-  const { studio: studioTests, portfolio, screenshots } = browserSelection(paths, tasks);
+  const {
+    studio: studioTests,
+    portfolio,
+    screenshots,
+  } = browserSelection(checksOnly ? [] : paths, tasks);
   const plan = {
     browser: studioTests || portfolio,
     build,
     chromatic: screenshots && review.chromatic,
-    health: review.health,
+    docsOnly,
+    health: !checksOnly && review.health,
     journeys: review.journeys,
     matrix: JSON.stringify(matrix),
     packages,
@@ -122,7 +151,7 @@ if (import.meta.main) {
     release,
     screenshots,
     site,
-    studio: studio && (all || classifyChanges(paths).studio),
+    studio: studio && (full || classifyChanges(paths).studio),
     studioTests,
   };
   for (const [name, value] of Object.entries(plan)) appendFileSync(output, `${name}=${value}\n`);

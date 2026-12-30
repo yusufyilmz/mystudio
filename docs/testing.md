@@ -47,11 +47,19 @@ See [focused runs](#focused-runs) for fixture-backed browser tests.
 
 [CI](../.github/workflows/ci.yml) is the single entry point. Choose `verify` for full manual verification without deployment. A new PR revision cancels the previous run. Apply `ci:full` to a ready PR for full workspace coverage, Storybook fixtures and a refreshed health report.
 
+**Documentation only** covers a nonempty diff of Markdown files (`.md`, plus `.mdx` under `docs/`). Changesets and files under `public-packages/` keep their normal checks because they can affect npm releases. CI checks the whole PR or push, including deleted files. The commit message has no effect on selection.
+
+For docs-only changes, Turbo runs the `check:docs` tasks (formatting, Markdown lint and `check:agents`) alongside `check:links`, `check:skills`, `check:catalogs` and `check:design`. Secret Scan runs in parallel, including on drafts and pushes to main. Verify requires both jobs. There are no builds, typechecks, tests, health reports or deliveries.
+
+For other changes, CI follows these steps.
+
 1. Prepare installs pinned dependencies and uses the complete PR or push range to select Turbo tasks. Missing comparison history widens workspace coverage.
 2. Code quality runs the static checks and typechecks together. Ready PRs also check new duplicate code and scan history for secrets. Drafts run lint, typechecks and affected unit tests.
 3. Turbo builds affected apps and packages together. A separate cache holds fixture builds with test settings.
 4. App and package unit tests, affected app journeys and UI screenshots can run in parallel. Shared dependencies can select both apps. The Portfolio compatibility tests need Studio as a host even when its journeys are skipped. Only a change under `public-packages/ui/` selects automatic screenshots.
 5. Verify requires the selected jobs to succeed. Main deployments and package releases can start together. Eligible PRs validate archives without publishing.
+
+Dependabot PRs use the same affected checks. The [Changesets release PR](deployments.md#release-a-package) skips CI on its generated commit. A version-only merge runs quality and release checks, skipping workspace builds, unit tests and browsers. Mixed changes follow the usual path.
 
 The health job also runs on manual dispatch. It runs `pnpm check:health --pr` and `pnpm check:health --audit --pr`. The audit owns duplication, dependency and convention checks. CI also fails on convention errors. CI owns package lint, Markdown formatting, Markdown lint and translation tests. Its duplicate check compares with the base branch. The audit reports the whole repository. Append `--list` to preview either selection. Omit `--pr` for the full local commands.
 

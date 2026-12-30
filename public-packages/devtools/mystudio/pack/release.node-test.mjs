@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { isReleaseMerge, needsPublish, retainCandidate } from "./release.mjs";
+import { isReleaseMerge, needsPublish, releasePackages, retainCandidate } from "./release.mjs";
 
 describe("npm release authorization", () => {
   it("requires the bot's merged release from this repository at the event SHA on main", () => {
@@ -37,6 +37,14 @@ describe("npm release authorization", () => {
 });
 
 describe("npm release candidates", () => {
+  it("packs only the selected release and rejects missing or invalid package names", () => {
+    assert.deepEqual(releasePackages("ui"), ["ui"]);
+    assert.deepEqual(releasePackages("devtools,services,devtools"), ["devtools", "services"]);
+    for (const value of [undefined, "", "ui,", "ui,other", "../ui"]) {
+      assert.throws(() => releasePackages(value), /Expected a list/);
+    }
+  });
+
   it("retains the checked bytes once for each expected package", (t) => {
     const dir = mkdtempSync(join(tmpdir(), "release-fixture-"));
     t.after(() => rmSync(dir, { force: true, recursive: true }));

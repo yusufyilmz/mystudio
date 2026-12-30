@@ -49,13 +49,14 @@ jobs:
       - name: Set up workspace
         uses: $/.github/actions/setup-workspace
         with:
-          turbo: fixtures
+          turbo: ${{ inputs.portfolio && 'fixture-portfolio' || '' }}
       - name: Set up Chromium
         uses: $/.github/actions/setup-chromium
         with:
           cache: "true"
       # Portfolio compatibility cases use Studio as a host even when its journeys are skipped.
       - uses: $/.github/actions/restore-studio-build
+        id: studio
       - name: Build Portfolio for compatibility tests
         if: inputs.portfolio
         run: pnpm exec turbo run devportfolio#build:e2e
@@ -63,7 +64,7 @@ jobs:
         if: inputs.portfolio
         run: pnpm test:e2e:devportfolio
       - name: Run affected Studio journeys
-        if: inputs.studio && inputs.journeys != 'skip'
+        if: ${{ !cancelled() && steps.studio.outcome == 'success' && inputs.studio && inputs.journeys != 'skip' }}
         env:
           JOURNEYS: ${{ inputs.journeys }}
         run: pnpm --filter devstudio test:e2e --workers=2 --reporter=list ${JOURNEYS:+"$JOURNEYS"}

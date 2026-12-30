@@ -1,4 +1,4 @@
-FROM node:26.13.1-trixie-slim AS base
+FROM node:26.15.1-trixie-slim AS base
 
 WORKDIR /workspace
 RUN npm install --global pnpm@12.30.1
@@ -23,7 +23,7 @@ ARG NEXT_PUBLIC_SUPABASE_URL
 ENV NODE_ENV=production
 RUN pnpm build:devstudio
 
-FROM node:26.13.1-trixie-slim AS runner
+FROM node:26.15.1-trixie-slim AS runner
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3001 \

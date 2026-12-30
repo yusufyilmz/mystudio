@@ -1,21 +1,35 @@
-name: Publish npm packages
+name: Main CI / CD
 
+# npm trusted publishing checks the top-level workflow filename.
 on:
-  workflow_call:
-    secrets:
-      NPM_TOKEN:
-        required: false
+  push:
+    branches: [ main ]
 
 permissions: {}
 
-concurrency:
-  group: npm-packages-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
+  ci:
+    uses: $/.github/workflows/ci.yml
+    # The called workflow limits these permissions to the jobs that need them.
+    permissions:
+      contents: read
+      pull-requests: read
+      pages: write
+      id-token: write
+      actions: write # Scheduled cleanup only, skipped on pushes
+    secrets:
+      CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
   select-mode:
     name: Select Changesets mode
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'yusufyilmz/mystudio' && !github.event.forced
+    needs: ci
+    if: >-
+      !cancelled() && needs.ci.outputs.release == 'true' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.repository == 'yusufyilmz/mystudio' && !github.event.repository.private && !github.event.forced
     permissions:
       contents: read
       pull-requests: read
@@ -59,8 +73,12 @@ jobs:
 
   version:
     name: Open or update the release PR
+    concurrency:
+      group: changesets-version
+      cancel-in-progress: false
     needs: select-mode
     if: >-
+      !cancelled() && needs.select-mode.result == 'success' &&
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
       github.repository == 'yusufyilmz/mystudio' && needs.select-mode.outputs.mode == 'version'
     permissions:
@@ -88,6 +106,7 @@ jobs:
     name: Pack and validate release archives
     needs: select-mode
     if: >-
+      !cancelled() && needs.select-mode.result == 'success' &&
       needs.select-mode.outputs.mode == 'publish' &&
       needs.select-mode.outputs.merge == github.sha &&
       needs.select-mode.outputs.releases != ''
@@ -125,8 +144,12 @@ jobs:
 
   publish:
     name: Publish validated packages
+    concurrency:
+      group: npm-packages-main
+      cancel-in-progress: false
     needs: [ select-mode, pack ]
     if: >-
+      !cancelled() && needs.select-mode.result == 'success' && needs.pack.result == 'success' &&
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
       github.event.forced == false && needs.select-mode.outputs.merge == github.sha &&
       github.repository == 'yusufyilmz/mystudio' && github.event.repository.private == false &&

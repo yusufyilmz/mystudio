@@ -36,18 +36,39 @@ describe("GitHub workflows", () => {
   it("isolates Changesets PRs, read-only validation and publishing on main", () => {
     const workflow = yaml(".github/workflows/publish.yml");
     expect(workflow.permissions).toEqual({});
-    expect(Object.keys(workflow.on)).toEqual(["workflow_call"]);
-    expect(workflow.concurrency["cancel-in-progress"]).toBe(false);
-    const caller = yaml(".github/workflows/ci.yml").jobs.publish;
-    expect(caller.needs).toEqual(["prepare", "verify"]);
-    expect(caller.if).toContain("github.event_name == 'push'");
-    expect(caller.if).toContain("github.ref == 'refs/heads/main'");
-    expect(caller.if).toContain("needs.prepare.outputs.release");
-    expect(caller.uses).toBe("$/.github/workflows/publish.yml");
-    expect(Object.keys(caller.secrets)).toEqual(["NPM_TOKEN"]);
+    expect(workflow.on).toEqual({ push: { branches: ["main"] } });
+    expect(workflow.concurrency).toBeUndefined();
+    const ci = yaml(".github/workflows/ci.yml");
+    expect(ci.on.push).toBeUndefined();
+    expect(ci.jobs.publish).toBeUndefined();
+    const { ci: caller, "select-mode": select, pack, publish, version } = workflow.jobs;
+    expect(caller.uses).toBe("$/.github/workflows/ci.yml");
+    expect(Object.keys(caller.secrets).sort()).toEqual([
+      "CHROMATIC_PROJECT_TOKEN",
+      "VERCEL_ORG_ID",
+      "VERCEL_PROJECT_ID",
+      "VERCEL_TOKEN",
+    ]);
+    expect(Object.keys(ci.on.workflow_call.secrets).sort()).toEqual(
+      Object.keys(caller.secrets).sort(),
+    );
+    expect(caller.permissions.contents).toBe("read");
+    expect(caller.permissions["pull-requests"]).toBe("read");
+    expect(caller.permissions.pages).toBe("write");
+    expect(caller.permissions["id-token"]).toBe("write");
+    expect(caller.permissions.actions).toBe("write");
+    expect(select.needs).toBe("ci");
+    for (const job of [version, pack, publish]) {
+      expect(job.if).toContain("!cancelled() && needs.select-mode.result == 'success'");
+    }
+    expect(publish.if).toContain("needs.pack.result == 'success'");
+    expect(select.if).toContain("needs.ci.outputs.release == 'true'");
+    expect(select.if).toContain("!github.event.forced");
+    expect(select.if).toContain("!github.event.repository.private");
     expect(JSON.stringify(workflow)).not.toContain("gh run");
+    expect(version.concurrency["cancel-in-progress"]).toBe(false);
+    expect(publish.concurrency["cancel-in-progress"]).toBe(false);
 
-    const { "select-mode": select, pack, publish, version } = workflow.jobs;
     const merge = select.steps.find((step: { id?: string }) => step.id === "merge");
     expect(merge.if).toContain("github.event_name == 'push'");
     expect(merge.if).toContain("github.event.forced == false");
@@ -128,7 +149,8 @@ describe("GitHub workflows", () => {
   });
 
   it("routes version-only pushes to publishing before installation and verification", () => {
-    const { prepare, quality, verify, publish } = yaml(".github/workflows/ci.yml").jobs;
+    const { jobs, on } = yaml(".github/workflows/ci.yml");
+    const { prepare, quality, verify } = jobs;
     const steps: { id?: string; uses?: string; if?: string; run?: string }[] = prepare.steps;
     const route = steps.findIndex((step) => step.id === "route");
     const install = steps.findIndex((step) => step.uses === "$/.github/actions/setup-workspace");
@@ -141,10 +163,13 @@ describe("GitHub workflows", () => {
     expect(steps.find((step) => step.id === "plan")?.if).toBe(steps[install]?.if);
     expect(quality.if).toBe("needs.prepare.outputs.releaseOnly != 'true'");
     expect(verify.if).toContain("needs.prepare.outputs.releaseOnly != 'true'");
-    expect(publish.if).toContain("needs.prepare.result == 'success'");
-    expect(publish.if).toContain("needs.prepare.outputs.releaseOnly == 'true' ||");
-    expect(publish.if).toContain(
-      "needs.verify.result == 'success' && needs.prepare.outputs.release == 'true'",
+    expect(prepare.outputs.releaseOnly).toContain("steps.route.outcome == 'success'");
+    expect(verify.steps[0].id).toBe("required");
+    expect(verify.outputs.release).toContain(
+      "steps.required.outcome == 'success' && needs.prepare.outputs.release == 'true'",
+    );
+    expect(on.workflow_call.outputs.release.value).toContain(
+      "jobs.prepare.outputs.releaseOnly == 'true' || jobs.verify.outputs.release == 'true'",
     );
   });
 
@@ -361,12 +386,12 @@ describe("GitHub workflows", () => {
     expect(missing.status).not.toBe(0);
   });
 
-  it("routes every event through CI and caches checks, builds and unit tests independently", () => {
+  it("keeps browser and Storybook workflows reusable and caches CI tasks independently", () => {
     const files = readdirSync(join(repoRoot, ".github/workflows"))
       .filter((file) => /\.ya?ml$/.test(file))
       .sort();
     expect(files).toEqual(["ci.yml", "e2e.yml", "publish.yml", "storybook.yml"]);
-    for (const file of files.slice(1))
+    for (const file of ["e2e.yml", "storybook.yml"])
       expect(Object.keys(yaml(`.github/workflows/${file}`).on)).toEqual(["workflow_call"]);
     const { jobs } = yaml(".github/workflows/ci.yml");
     expect(jobs.prepare.steps[0].with["fetch-depth"]).toBe(0);

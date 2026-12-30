@@ -4,8 +4,21 @@ on:
   pull_request:
     branches: [ main ]
     types: [ opened, synchronize, reopened, ready_for_review, converted_to_draft, labeled ]
-  push:
-    branches: [ main ]
+  # publish.yml owns main pushes so npm sees its registered workflow.
+  workflow_call:
+    secrets:
+      CHROMATIC_PROJECT_TOKEN:
+        required: false
+      VERCEL_ORG_ID:
+        required: false
+      VERCEL_PROJECT_ID:
+        required: false
+      VERCEL_TOKEN:
+        required: false
+    outputs:
+      release:
+        description: A version-only merge or verified release inputs
+        value: ${{ jobs.prepare.outputs.releaseOnly == 'true' || jobs.verify.outputs.release == 'true' }}
   workflow_dispatch:
     inputs:
       target:
@@ -60,7 +73,7 @@ jobs:
       studio: ${{ steps.plan.outputs.studio }}
       packages: ${{ steps.plan.outputs.packages }}
       release: ${{ steps.plan.outputs.release }}
-      releaseOnly: ${{ steps.route.outputs.releaseOnly }}
+      releaseOnly: ${{ steps.route.outcome == 'success' && steps.route.outputs.releaseOnly == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -261,8 +274,11 @@ jobs:
     if: ${{ !cancelled() && needs.prepare.result != 'skipped' && needs.prepare.outputs.releaseOnly != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      release: ${{ steps.required.outcome == 'success' && needs.prepare.outputs.release == 'true' }}
     steps:
       - name: Check required results
+        id: required
         env:
           PREPARE: ${{ needs.prepare.result }}
           QUALITY: ${{ needs.quality.result }}
@@ -361,22 +377,6 @@ jobs:
       contents: read
       pages: write
       id-token: write
-
-  publish:
-    needs: [ prepare, verify ]
-    if: >-
-      !cancelled() && needs.prepare.result == 'success' &&
-      github.repository == 'yusufyilmz/mystudio' && github.event_name == 'push' &&
-      github.ref == 'refs/heads/main' && !github.event.forced &&
-      (needs.prepare.outputs.releaseOnly == 'true' ||
-       (needs.verify.result == 'success' && needs.prepare.outputs.release == 'true'))
-    uses: $/.github/workflows/publish.yml
-    permissions:
-      contents: write
-      pull-requests: write
-      id-token: write
-    secrets:
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   # Optional reviews and standalone manual checks.
   storybook:

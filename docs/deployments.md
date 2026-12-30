@@ -6,11 +6,11 @@ Use this guide to check how CI selects a production release and to find the work
 
 ## What deploys
 
-[CI](../.github/workflows/ci.yml) owns PR, main, manual and scheduled triggers. The [prepare step](../public-packages/devtools/mystudio/ci/prepare.ts) compares the whole PR or push. [Documentation-only changes](testing.md#parallel-ci-jobs) run documentation checks and Secret Scan in parallel without deploying. Other drafts run lint, types and selected unit tests. Missing history broadens the build and unit test selection.
+[Main CI / CD](../.github/workflows/publish.yml) handles pushes to `main` and calls [CI](../.github/workflows/ci.yml) once for the pushed commit. CI handles PRs, manual runs and schedules directly. The [prepare step](../public-packages/devtools/mystudio/ci/prepare.ts) compares the whole PR or push. [Documentation-only changes](testing.md#parallel-ci-jobs) run documentation checks and Secret Scan in parallel without deploying. Other drafts run lint, types and selected unit tests. Missing history broadens the build and unit test selection.
 
-On ready PRs and main, Verify requires code quality and the selected builds, unit tests, screenshots and secret scan. [App E2E](../.github/workflows/e2e.yml) runs only on pushes to `main` and only for affected apps. Only changes under `public-packages/ui/` trigger automatic screenshots. App E2E reports separately for now. Deployments and releases can proceed while E2E is running or after it fails.
+On ready PRs and main, Verify requires code quality and the selected builds, unit tests, screenshots and secret scan. [App E2E](../.github/workflows/e2e.yml) runs only on pushes to `main` and only for affected apps. Only changes under `public-packages/ui/` trigger automatic screenshots. App E2E reports separately for now. Studio and Pages can deploy while E2E runs. On mixed changes, Changesets waits for the CI workflow to return. Its release decision uses Verify and ignores separate E2E and deployment results.
 
-After Verify, eligible deliveries start independently on main.
+The following rules select deliveries on main.
 
 | Destination | Selection |
 | --- | --- |
@@ -34,7 +34,7 @@ For jobs selecting tests before installation, `yusufyilmz/mystudio/public-packag
 
 [CI](../.github/workflows/ci.yml) checks the full diff of ready PRs for changes to public packages, Changesets and release inputs. After Verify and Code quality pass, Validate npm archives checks the Changesets, runs release tests and rehearses installation and publication for all three packages. New revisions cancel older validations. `pnpm verify:changeset` compares the working tree with the merge base of `origin/main` or `--since <ref>`. It includes committed, staged, unstaged and untracked changes. Each changed public package needs a new or updated `.changeset/*.md` file naming it with a patch, minor or major bump and a summary. One file can cover several packages. Existing unchanged notes, empty changesets and `none` bumps do not count.
 
-The command skips private workspaces, tests, stories, internal tooling and documentation outside the published guides. On PRs, Unit tests covers affected workspaces and Code quality handles boundaries, security and types. [Publish npm packages](../.github/workflows/publish.yml) runs only on qualifying pushes to main. It serializes releases and reuses the CI result for the exact release commit. Run `pnpm test:publish` for the archive rehearsal alone.
+The command skips private workspaces, tests, stories, internal tooling and documentation outside the published guides. On PRs, Unit tests covers affected workspaces and Code quality handles boundaries, security and types. [Main CI / CD](../.github/workflows/publish.yml) starts Changesets only for eligible pushes. Version PR updates and npm publishes each have their own queue. Run `pnpm test:publish` for the archive rehearsal alone.
 
 ### Release a package
 
@@ -43,7 +43,7 @@ The command skips private workspaces, tests, stories, internal tooling and docum
 3. Review the versions and changelogs in **chore: release shared packages**. The bot puts `[skip ci]` on its generated commit to [skip PR workflows](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs). If you add required status checks to `main`, revisit this setting because skipped workflows can leave required checks pending.
 4. Merge the release PR into `main` to start publishing automatically. Keep `[skip ci]` out of the final merge or squash message. On a push to `main`, the workflow [looks up the PR for that commit](https://docs.github.com/en/rest/commits/commits#list-pull-requests-associated-with-a-commit). It requires a merged PR from the GitHub Actions bot's `changeset-release/main` branch in this repository, with the exact pushed commit as its merge SHA. An approval, a closed PR, a force push or a regular feature merge cannot publish.
 
-On a regular push to `main` that only removes Changesets, increases package versions and updates changelogs, Prepare checks the Git diff with Node and calls the release workflow. It skips the normal workspace install, Code quality, Verify, builds, tests and app deployments. The release workflow still checks the bot merge, validates the archives and publishes the selected packages. Any source, dependency or configuration edit restores normal selection. The PR title alone cannot skip checks.
+On a regular push to `main` that only removes Changesets, increases package versions and updates changelogs, Prepare checks the Git diff with Node and returns the release decision to `publish.yml`. It skips the normal workspace install, Code quality, Verify, builds, tests and app deployments. The release workflow still checks the bot merge, validates the archives and publishes the selected packages. Any source, dependency or configuration edit restores normal selection. The PR title alone cannot skip checks.
 
 In publish mode, the workflow compares the release merge with its first parent. It selects a package only if a removed changeset names it and its stable version increased. A manual version edit alone cannot trigger a release. Missing history and invalid versions for a selected package fail validation.
 
@@ -54,7 +54,7 @@ For a [local release](../public-packages/devtools/README.md#check-a-local-npm-re
 ### Before an automated release
 
 1. In GitHub **Settings → Actions → General**, enable **Allow GitHub Actions to create and approve pull requests**. Confirm publishing rights for the `@mystudio` scope and check each package's current version. Configure the GitHub `npm` environment for `main` and set any required reviewers.
-2. Configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for each package using owner `yusufyilmz`, repository `mystudio`, calling workflow `ci.yml` and environment `npm`. Update any previous `publish.yml` registration before the first release through CI. Allow direct publication. If a new package needs an initial authenticated publish, put a short-lived granular token with the required package or scope write permissions in the environment secret `NPM_TOKEN`. Remove the secret after switching to trusted publishing.
+2. Configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for each package using owner `yusufyilmz`, repository `mystudio`, workflow `publish.yml` and environment `npm`. Keep `publish.yml` as the entry point because npm checks the calling workflow. Allow direct publication. If a new package needs an initial authenticated publish, put a short-lived granular token with the required package or scope write permissions in the environment secret `NPM_TOKEN`. Remove the secret after switching to trusted publishing.
 3. Run `pnpm test:publish` to rehearse locally. The npm dry run uses an offline, disabled registry. The consumer installs need registry access or a populated pnpm store. Set `NPM_RELEASE_DIR` to a new temporary directory to keep the tested tarballs. Local rehearsal does not publish.
 
 ### What gets published

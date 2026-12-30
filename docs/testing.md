@@ -45,7 +45,7 @@ See [focused runs](#focused-runs) for fixture-backed browser tests.
 
 ## Parallel CI jobs
 
-[CI](../.github/workflows/ci.yml) is the single entry point. Choose `verify` for full manual verification without deployment. A new PR revision cancels the previous run. Apply `ci:full` to a ready PR for full workspace coverage and Storybook fixtures.
+[Main CI / CD](../.github/workflows/publish.yml) calls [CI](../.github/workflows/ci.yml) once per push to `main`. CI handles PRs, manual runs and schedules directly. Choose `verify` for full manual verification without deployment. A new PR revision cancels the previous run. Apply `ci:full` to a ready PR for full workspace coverage and Storybook fixtures.
 
 **Documentation only** covers a nonempty diff of Markdown files (`.md`, plus `.mdx` under `docs/`). Changesets and files under `public-packages/` keep their normal checks because they can affect npm releases. CI checks the whole PR or push, including deleted files. The commit message has no effect on selection.
 
@@ -57,7 +57,7 @@ For other changes, CI follows these steps.
 2. Code quality runs the static checks and typechecks together. Ready PRs also check new duplicate code and scan history for secrets. Drafts run lint, typechecks and affected unit tests.
 3. Turbo builds affected apps and packages together. A separate cache holds fixture builds with test settings.
 4. App and package unit tests run in parallel. Only pushes to `main` run affected app journeys. A PR skips the browser fixture build unless it needs screenshots. Shared dependencies can select both apps on `main`. The Portfolio compatibility tests need Studio as a host even when its journeys are skipped. Only a change under `public-packages/ui/` selects automatic screenshots.
-5. Verify requires code quality, the selected secret scan, builds, unit tests and screenshots. App E2E runs separately for now. Its failures remain visible in Actions, and Verify can finish while E2E is running. Main deployments and package releases can start together. Eligible PRs validate archives without publishing.
+5. Verify requires code quality, the selected secret scan, builds, unit tests and screenshots. App E2E runs separately for now. Its failures remain visible in Actions, and Verify can finish while E2E is running. Studio and Pages deploy independently. On mixed pushes the package jobs start when CI returns its release decision. Eligible PRs validate archives without publishing.
 
 Dependabot PRs use the same affected checks. The [Changesets release PR](deployments.md#release-a-package) skips CI on its generated commit. On a version-only push to `main`, Prepare checks the Git diff before installing dependencies. Only the release workflow runs after that check. Mixed changes follow the usual path.
 

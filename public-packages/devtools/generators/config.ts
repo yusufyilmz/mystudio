@@ -1,5 +1,7 @@
 // import type { PlopTypes } from "@turbo/gen";
 
+import type { PlopTypes } from "@turbo/gen";
+
 import { settings } from "../shared/settings.ts";
 
 export default function generator(plop: PlopTypes.NodePlopAPI): void {

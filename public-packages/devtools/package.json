@@ -74,6 +74,7 @@
     "@playwright/test": "catalog:",
     "@tailwindcss/node": "catalog:",
     "@testing-library/jest-dom": "catalog:",
+    "@turbo/gen": "latest",
     "@types/node": "catalog:",
     "jsdom": "catalog:",
     "tsdown": "catalog:",

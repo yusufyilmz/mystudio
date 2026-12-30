@@ -39,7 +39,7 @@ describe("GitHub workflows", () => {
     expect(Object.keys(workflow.on)).toEqual(["push"]);
     expect(workflow.on.push.branches).toEqual(["main"]);
     expect(workflow.on.push.paths).toContain(".changeset/**");
-    expect(workflow.concurrency["cancel-in-progress"]).toBe(false);
+    expect(workflow.concurrency["cacel-in-prognress"]).toBe(false);
 
     const { "select-mode": select, pack, publish, version } = workflow.jobs;
     const merge = select.steps.find((step: { id?: string }) => step.id === "merge");

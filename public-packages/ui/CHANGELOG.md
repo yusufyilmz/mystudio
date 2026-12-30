@@ -1,5 +1,11 @@
 # @mystudio/ui
 
+## 7.1.1
+
+### Patch Changes
+
+- ece1bfd: Give the shared header a translucent navy surface in dark mode, with a 16px blur, a subtle border, and a diffused shadow in both modes.
+
 ## 7.1.0
 
 ### Minor Changes

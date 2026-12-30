@@ -273,6 +273,9 @@ catalogs:
     '@tsdown/css':
       specifier: latest
       version: 0.23.13
+    '@turbo/gen':
+      specifier: 2.11.18
+      version: 2.11.18
     '@types/jsdom':
       specifier: 30.0.0
       version: 30.0.0
@@ -1269,6 +1272,9 @@ importers:
       '@csstools/css-tokenizer':
         specifier: 'catalog:'
         version: 4.0.3
+      '@turbo/gen':
+        specifier: 'catalog:'
+        version: 2.11.18(@types/node@26.6.12)
       commander:
         specifier: 'catalog:'
         version: 15.1.0
@@ -1318,9 +1324,6 @@ importers:
       '@testing-library/jest-dom':
         specifier: 'catalog:'
         version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2)
-      '@turbo/gen':
-        specifier: latest
-        version: 2.11.18(@types/node@26.6.12)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12

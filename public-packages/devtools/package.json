@@ -56,6 +56,7 @@
   "dependencies": {
     "@babel/parser": "catalog:",
     "@csstools/css-tokenizer": "catalog:",
+    "@turbo/gen": "catalog:",
     "commander": "catalog:",
     "glob": "catalog:",
     "js-tiktoken": "catalog:",
@@ -74,7 +75,6 @@
     "@playwright/test": "catalog:",
     "@tailwindcss/node": "catalog:",
     "@testing-library/jest-dom": "catalog:",
-    "@turbo/gen": "latest",
     "@types/node": "catalog:",
     "jsdom": "catalog:",
     "tsdown": "catalog:",

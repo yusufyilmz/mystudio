@@ -59,6 +59,7 @@ catalog:
   "@supabase/supabase-js": "2.121.0"
   "@testing-library/jest-dom": "8.0.0"
   "@testing-library/react": "16.3.3"
+  "@turbo/gen": "2.11.18"
   "@types/node": "26.6.12"
   "@types/react": "19.3.4"
   "@types/react-dom": "19.3.0"

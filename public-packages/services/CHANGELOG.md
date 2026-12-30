@@ -1,5 +1,11 @@
 # @mystudio/services
 
+## 1.2.3
+
+### Patch Changes
+
+- 2e6a3b8: Update the peer dependencies for Stripe to 23.4.0, Supabase JS to 2.121.0 and Zustand to 5.1.1.
+
 ## 1.2.2
 
 ### Patch Changes

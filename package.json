@@ -24,7 +24,7 @@
     "check:build": "devtools check build --pretty",
     "check:bundle-size": "devtools check size --bundle --pretty",
     "check:catalogs": "devtools check catalogs --pretty",
-    "check:ci": "turbo run '//#check:ci:tasks' --env-mode=loose && pnpm check:types",
+    "check:ci": "turbo run '//#check:ci:tasks' --env-mode=loose",
     "check:circular": "devtools check circular --pretty",
     "check:complexity": "devtools check complexity --pretty",
     "check:conventions": "devtools check conventions --pretty",

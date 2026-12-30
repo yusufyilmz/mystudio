@@ -1,0 +1,25 @@
+name: Deploy Studio with the pinned Vercel CLI
+description: Deploy Studio with the pinned Vercel CLI on an isolated runner.
+runs:
+  using: composite
+  steps:
+    - name: Install deployment CLI
+      working-directory: .github/tools/vercel
+      shell: bash
+      run: |
+        npm ci --ignore-scripts --no-audit --no-fund
+        cli="$PWD/node_modules/@vercel/vc-native-linux-x64/bin"
+        "$cli/vercel" --version
+    - name: Pull production configuration
+      shell: bash
+      run: |
+        : "${VERCEL_TOKEN:?Set the VERCEL_TOKEN secret}"
+        : "${VERCEL_ORG_ID:?Set the VERCEL_ORG_ID secret}"
+        : "${VERCEL_PROJECT_ID:?Set the application project ID}"
+        .github/tools/vercel/node_modules/@vercel/vc-native-linux-x64/bin/vercel pull --yes --environment=production
+    - name: Build production output
+      shell: bash
+      run: .github/tools/vercel/node_modules/@vercel/vc-native-linux-x64/bin/vercel build --prod
+    - name: Deploy verified production output
+      shell: bash
+      run: .github/tools/vercel/node_modules/@vercel/vc-native-linux-x64/bin/vercel deploy --prebuilt --prod

@@ -1,0 +1,122 @@
+name: Storybook
+
+on:
+  workflow_call:
+    inputs:
+      deploy:
+        type: boolean
+        default: false
+      chromatic:
+        type: boolean
+        default: false
+      smoke:
+        type: boolean
+        default: false
+    secrets:
+      CHROMATIC_PROJECT_TOKEN:
+        required: false
+
+# CI grants Pages permissions only to the deploy call.
+jobs:
+  smoke:
+    permissions:
+      contents: read
+    name: Test Storybook fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: inputs.smoke
+    env:
+      STORYBOOK_DISABLE_TELEMETRY: "1"
+      STORYBOOK_SCOPE: combined
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Set up workspace
+        uses: $/.github/actions/setup-workspace
+
+      - name: Set up Chromium
+        uses: $/.github/actions/setup-chromium
+
+      - name: Test UI Storybook fixtures
+        run: >-
+          pnpm test:storybook
+          apps/storybook-app/src/stories/welcome.stories.tsx
+          apps/storybook-app/src/stories/foundations.stories.tsx
+          apps/storybook-app/src/stories/migration-qa.stories.tsx
+          public-packages/ui/src/typography/section-heading/SectionHeading.stories.tsx
+
+  chromatic:
+    permissions:
+      contents: read
+    name: Chromatic (UI)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: >-
+      inputs.chromatic && github.actor != 'dependabot[bot]' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+
+    env:
+      CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+      STORYBOOK_DISABLE_TELEMETRY: "1"
+      STORYBOOK_SCOPE: ui
+
+    steps:
+      - name: Report missing token
+        if: env.CHROMATIC_PROJECT_TOKEN == ''
+        run: echo "Skipped. Add the CHROMATIC_PROJECT_TOKEN repository secret." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Checkout
+        if: env.CHROMATIC_PROJECT_TOKEN != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up workspace
+        if: env.CHROMATIC_PROJECT_TOKEN != ''
+        uses: $/.github/actions/setup-workspace
+        with:
+          turbo: chromatic
+
+      - name: Build the UI Storybook
+        if: env.CHROMATIC_PROJECT_TOKEN != ''
+        run: pnpm exec turbo run storybook-app#build-storybook -- --stats-json
+
+      - name: Run Chromatic
+        if: env.CHROMATIC_PROJECT_TOKEN != ''
+        uses: chromaui/action@b89b03bdfe16d94ac5117dde8d322d02d278d9ff # v19.0.3
+        with:
+          projectToken: ${{ env.CHROMATIC_PROJECT_TOKEN }}
+          storybookBuildDir: apps/storybook-app/storybook-static
+          storybookBaseDir: apps/storybook-app
+          onlyChanged: true
+          # CSS pulled in with @import is outside the story import graph, so capture everything.
+          externals: |
+            public-packages/ui/src/**/*.css
+          autoAcceptChanges: main
+          exitZeroOnChanges: true
+
+  deploy:
+    if: inputs.deploy && github.event.repository.private == false && github.repository == 'yusufyilmz/mystudio' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    name: Deploy to GitHub Pages
+    concurrency:
+      group: storybook-pages
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

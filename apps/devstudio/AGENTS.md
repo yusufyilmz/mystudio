@@ -103,7 +103,7 @@ Verify the changed behavior and report any checks you could not run.
 
 ### Browser Tests
 
-For browser tests run `pnpm exec playwright install chromium`, `pnpm --filter devstudio build:e2e` and `pnpm test:e2e`. CI skips the Studio browser suite while `browser-studio` in [ci.yml](../../.github/workflows/ci.yml) has `if: false`, so run affected journeys locally.
+For browser tests run `pnpm exec playwright install chromium`, `pnpm --filter devstudio build:e2e` and `pnpm test:e2e`. [CI](../../.github/workflows/ci.yml) runs affected Studio journeys and selects screenshots for UI package changes. Choose `browser` in CI to run all Studio journeys and screenshots manually.
 
 <!-- mystudio:agents.md:end id=verification -->
 

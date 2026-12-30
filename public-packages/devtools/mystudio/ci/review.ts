@@ -10,10 +10,10 @@ const all = { chromatic: true, health: true, portfolio: true, storybook: true };
 
 export function classifyReview(paths: readonly string[]) {
   if (!paths.length) return all;
-  // Match the main-branch Chromatic filters, including deleted and renamed files.
+  // Use the same Chromatic filters on PRs and main, including deleted and renamed files.
   const chromatic = paths.some(
     (path) =>
-      path === ".github/workflows/chromatic-ui.yml" ||
+      path === ".github/workflows/storybook.yml" ||
       path.startsWith("apps/storybook-app/.storybook/") ||
       (path.startsWith("public-packages/ui/src/") &&
         !/\.(?:test\.tsx?|figma\.ts|figma\.batch\.(?:ts|json)|md)$/.test(path)),

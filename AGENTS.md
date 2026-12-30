@@ -207,7 +207,7 @@ Re-read files after `pnpm exec biome check --write <paths>`. On macOS use `sed -
 | Tooling, Turbo or CI | Run relevant Devtools tests, checks and affected builds. Inspect workflow changes. |
 | `public-packages/devtools` | Run matching tests, including any that read changed files directly from disk. |
 
-**Use `pnpm test:changed` during development.** Pre-push and `pnpm verify --ai` share `pnpm test:verify` against `origin/main`, including affected Devtools tests. Both fall back to `pnpm test` when the branch base is unavailable. CI runs the full suite. Use `pnpm test:affected` only when you want every test in affected workspaces.
+**Use `pnpm test:changed` during development.** Pre-push and `pnpm verify --ai` share `pnpm test:verify` against `origin/main`, including affected Devtools tests. Both fall back to `pnpm test` when the branch base is unavailable. CI runs Turbo tests for affected workspaces. Use `pnpm test:affected` only when you want every test in affected workspaces.
 
 **Run long checks in the background.** Start `pnpm verify --ai`, `pnpm test` and builds as background tasks when your agent supports it, and continue with work that does not edit files. An edit during the run can make its result wrong. Run one long check at a time. Read the exit code and the failures before you report a result. Run single test files in the foreground.
 
@@ -229,7 +229,7 @@ Review the diff for scope and secrets. Update docs for changed commands, boundar
 
 If a PR changes what an `@mystudio/*` package ships, run `pnpm changeset` and include the generated `.changeset/*.md` file in the PR. Check the planned releases with `pnpm changeset:status`. See [changesets](docs/conventions.md#changesets) for scope and version choices.
 
-Before a PR run `pnpm verify --ai`; CI runs all typechecks, tests and builds on ready PRs. Report actual results, skipped checks and blockers. See [Verify](.github/workflows/ci.yml), [PR health and quality](.github/workflows/pr-health.yml) and [browser CI](.github/workflows/e2e.yml).
+Before a PR run `pnpm verify --ai`; CI typechecks all workspaces, builds and tests affected workspaces and runs screenshots for UI package changes. Report actual results, skipped checks and blockers. See [CI and PR health](.github/workflows/ci.yml) and [browser CI](.github/workflows/e2e.yml).
 
 <!-- mystudio:agents.md:end id=verification -->
 
@@ -259,6 +259,7 @@ Use the [workflow index](docs/README.md#current-studio-workflows) to locate a ma
 - [DevStudio and DevPortfolio page alignment plan](docs/plans/2026-12-29-app-page-alignment.md) — Goal — Use the same header and footer on every platform page and keep only Next.js entries and metadata in both apps’ src/app trees.
 - [Figma CLI for coding agents plan](docs/plans/2026-12-29-figma-agent-cli.md) — Goal — An agent can inspect a Figma frame, generate reviewable React TSX, audit a library and preview layout or naming changes from the terminal.
 - [DTCG verification links](docs/plans/2026-12-29-ui-dtcg.md) — The DTCG adoption plan and its evidence moved to Notion.
+- [Affected CI and release plan](docs/plans/2026-12-30-ci.md) — Goal — One CI run selects affected work, verifies it and starts eligible deliveries together.
 - [Shared UI theme audit plan](docs/plans/ui-theme-audit-plan.md) — Goal — A developer can choose an effect or motion setting once, see it work on the page and in previews, and tell which Figma variable controls the result.
 - [Reference records](docs/reference/README.md) — Ownership, routing and access decisions for package integration and publishing.
 - [Testing and verification](docs/testing.md) — Use this guide to choose a check, run one suite or interpret CI.

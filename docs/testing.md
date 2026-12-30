@@ -33,7 +33,7 @@ The commit hook runs `devtools check --staged --fix` through `pnpm precommit`. I
 - During development, run `pnpm test:changed` for pending edits. Pre-push and `pnpm verify` both run `pnpm test:verify` against `origin/main` for branch commits and pending edits. Both include matching Devtools tests and fall back to `pnpm test` if the branch base is unavailable.
 - Use `pnpm test:affected` on demand to run the whole suite of each affected workspace through Turbo. A test that reads a file outside its workspace must list that file as a `test` input in the workspace's `turbo.json`, or Turbo may reuse the old result.
 - The changed-test commands use Vitest's import graph to pick tests. `pnpm exec vitest related <file> --run` does the same for files you name. They can miss tests that read a file from disk and dependency upgrades. A changed Vite or Vitest config reruns all tests in scope.
-- CI runs all typechecks, tests and builds on ready PRs.
+- CI checks all workspace types and uses Turbo to select affected builds and tests.
 
 Use `pnpm check --list`, `pnpm precommit --list`, `pnpm verify --list` and `pnpm check:health --list` to inspect the [Turbo groups](../turbo.json) without executing them. For periodic maintenance, `pnpm check:health` runs the configured checks with `--continue=always`. The [health report](../README.md#repository-health) distinguishes advisory findings from incomplete collection. A collection or report-writing failure returns a nonzero exit code.
 
@@ -45,19 +45,21 @@ See [focused runs](#focused-runs) for fixture-backed browser tests.
 
 ## Parallel CI jobs
 
-On ready PRs, pushes to main and manual dispatch, [CI](../.github/workflows/ci.yml) runs unit tests alongside `pnpm build:verify`. Turbo builds production and Storybook together so shared packages build once. **Verify requires unit tests and both builds.** Code quality reports separately, and on ready PRs it fails on any duplicate block that is not already on `main`. CI also scans commit history for secrets on ready PRs and manual runs. Draft PRs run lint, typechecks and unit tests.
+[CI](../.github/workflows/ci.yml) is the single entry point. Choose `verify` for full manual verification without deployment. A new PR revision cancels the previous run. Apply `ci:full` to a ready PR for full workspace coverage, Storybook fixtures and a refreshed health report.
 
-The [PR review workflow](../.github/workflows/pr-health.yml) checks the full diff after Verify and code quality pass on a PR that opens ready or leaves draft. Changed paths select MyDevPortfolio, Studio journeys and Chromatic. Markdown changes limited to the root README and `docs/` skip those checks and health. Missing history selects all three.
-
-A new push cancels an older review. It can leave a skipped workflow entry in Actions without starting a review runner. To refresh all review checks after fixes, add `ci:full` to a ready PR. Remove and reapply it for another run. Leaving the label on does not repeat the checks. Fork and Dependabot reviews skip Chromatic. Storybook fixture tests need no deployment credentials. The separate sharded workflow with visual baselines stays manual.
+1. Prepare installs pinned dependencies and uses the complete PR or push range to select Turbo tasks. Missing comparison history widens workspace coverage.
+2. Code quality runs the static checks and typechecks together. Ready PRs also check new duplicate code and scan history for secrets. Drafts run lint, typechecks and affected unit tests.
+3. Turbo builds affected apps and packages together. A separate cache holds fixture builds with test settings.
+4. App and package unit tests, affected app journeys and UI screenshots can run in parallel. Shared dependencies can select both apps. The Portfolio compatibility tests need Studio as a host even when its journeys are skipped. Only a change under `public-packages/ui/` selects automatic screenshots.
+5. Verify requires the selected jobs to succeed. Main deployments and package releases can start together. Eligible PRs validate archives without publishing.
 
 The health job also runs on manual dispatch. It runs `pnpm check:health --pr` and `pnpm check:health --audit --pr`. The audit owns duplication, dependency and convention checks. CI also fails on convention errors. CI owns package lint, Markdown formatting, Markdown lint and translation tests. Its duplicate check compares with the base branch. The audit reports the whole repository. Append `--list` to preview either selection. Omit `--pr` for the full local commands.
 
 The workflow adds both sections to the run summary and updates one PR comment linked to the checked commit. Fork and Dependabot PRs get the summary only. Findings, missing results and comment failures do not block the PR. A clean runner has no Studio build, so the bundle check reports a skip.
 
-On ready PRs, the fixture job also runs affected Studio journeys against the same build. Portfolio-only changes skip Studio journeys. Shared changes, missing history and `ci:full` select the complete suite. Only `ci:full` runs the Storybook browser fixtures. The separate [Studio browser workflow](../.github/workflows/e2e.yml) remains available manually. A dispatched run splits the journeys across four workers and uploads browser reports. The shared Studio build travels in a tar archive so native dependencies such as Sharp keep their pnpm links. The [weekly workflow](../.github/workflows/weekly.yml) adds scheduled checks including coverage. These workflows skip private repositories. See [deployments](deployments.md) for the main-branch release conditions.
+Choose `browser` in CI for the [full Studio browser suite](../.github/workflows/e2e.yml) with four shards and screenshots. Request updated baselines explicitly. The shared Studio build travels in a tar archive so native dependencies keep their pnpm links. Choose `storybook` for fixtures and Chromatic. Fork and Dependabot reviews skip Chromatic. The weekly schedule includes coverage. See [deployments](deployments.md) for release conditions.
 
-Download MyDevPortfolio screenshots and Studio browser reports within 24 hours. The [daily cleanup](../.github/workflows/cleanup-artifacts.yml) deletes older fixture screenshots, shard reports, HTML reports and visual diffs. GitHub also expires these after one day. Upload failures for review images and final reports do not fail a job. The shared build, shard uploads and explicitly requested baseline exports remain required.
+Download MyDevPortfolio screenshots and Studio browser reports within 24 hours. The [daily cleanup](../.github/workflows/ci.yml) deletes older fixture screenshots, shard reports, HTML reports and visual diffs. GitHub also expires these after one day. Upload failures for review images and final reports do not fail a job. The shared build, shard uploads and explicitly requested baseline exports remain required.
 
 ## Colocated unit tests
 
@@ -153,6 +155,6 @@ Distinguish local checks, GitHub `Verify`, deployed smoke checks and external-se
 
 ## UI visual tests
 
-The [UI visual tests workflow](../.github/workflows/chromatic-ui.yml) sends screenshots of the `public-packages/ui` stories to Chromatic on matching pushes to `main`, selected PR reviews and manual runs, and only for the affected stories (CSS changes capture all of them). Only one story per component is captured: `Default`, or the first one when there is none. Changes on `main` become the baseline; changes on other branches wait for review in Chromatic and do not fail the run. The run is skipped until the `CHROMATIC_PROJECT_TOKEN` repository secret exists.
+The [UI visual tests workflow](../.github/workflows/storybook.yml) sends screenshots of the `public-packages/ui` stories to Chromatic on matching pushes to `main`, selected PR reviews and manual runs, and only for the affected stories (CSS changes capture all of them). Only one story per component is captured: `Default`, or the first one when there is none. Changes on `main` become the baseline; changes on other branches wait for review in Chromatic and do not fail the run. The run is skipped until the `CHROMATIC_PROJECT_TOKEN` repository secret exists.
 
 To build the same Storybook locally: `pnpm --filter storybook-app build-storybook:ui`. A manual `npx chromatic` run from `apps/storybook-app` uses that script through `chromatic.config.json`, so `@mystudio/ui` stories are not sent. For `pnpm --filter storybook-app chromatic`, set `CHROMATIC_PROJECT_TOKEN` in your shell or in the git-ignored `apps/storybook-app/.env`; never put the token in a script.

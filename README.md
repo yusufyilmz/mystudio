@@ -209,7 +209,7 @@ Run commands from the repository root. Start with [focused tests](docs/testing.m
 | Look up a component and its usage | `pnpm --silent lookup Button --package @mystudio/ui --limit 1` |
 | Check Markdown and local links | `pnpm check:docs` and `pnpm check:links` |
 | Test local edits or the whole branch | `pnpm test:changed` or `pnpm test:verify` |
-| Run the full CI unit suite or test a Storybook file | `pnpm test` or `pnpm test:storybook <story-file>` |
+| Run the full unit suite or test a Storybook file | `pnpm test` or `pnpm test:storybook <story-file>` |
 | Run Studio browser journeys | Follow the [Playwright setup](docs/testing.md#focused-runs), then `pnpm test:e2e` |
 | Check staged files or verify affected workspaces | `pnpm check` or `pnpm verify` |
 | Build the app or Storybook | `pnpm build:devstudio` or `pnpm build:storybook` |
@@ -228,8 +228,8 @@ Run `pnpm cv:generate` to choose a public profile and output path, or use `pnpm 
 
 ## CI and deployment
 
-- **Application** · [Verify](.github/workflows/ci.yml) requires unit tests and both the production and Storybook builds. Quality and secret scans report separately. Eligible changes on `main` can deploy to Vercel. [Storybook](.github/workflows/deploy-storybook.yml) publishes separately to GitHub Pages.
-- **Browser tests** · The automatic Studio browser job is disabled in CI. Run the affected journeys locally or dispatch the [Playwright workflow](.github/workflows/e2e.yml). Fixture results cover the app flow. Live providers and hosted database policies need separate checks.
+- **Application** · [CI](.github/workflows/ci.yml) checks the repo, then builds and tests affected workspaces. After Verify, eligible main changes can deploy Studio to Vercel, publish [Storybook](.github/workflows/storybook.yml) to Pages and release npm packages in parallel.
+- **Browser tests** · CI runs affected app journeys alongside unit tests. Changes in `public-packages/ui/` also trigger screenshots. Choose `browser` in CI for the full [Playwright suite](.github/workflows/e2e.yml). Hosted database and provider checks remain separate.
 - **npm** · Run `pnpm changeset` for changes to published packages. After merge, [release CI](.github/workflows/publish.yml) opens or updates a release PR with independent versions and changelogs. Merging that PR publishes only the selected, tested archives. See [release and retry instructions](docs/deployments.md#npm-package-checks).
 
 ## Documentation

@@ -4,20 +4,24 @@ name: Browser tests
 # runs the e2e projects in parallel shards, merges their reports, and runs the
 # screenshot suite in the pinned Playwright Linux image so baselines match.
 on:
-  workflow_dispatch:
-    inputs:
-      blocking:
-        description: Fail the run when a browser test fails
-        type: boolean
-        default: true
-      update_visual_baselines:
-        description: Regenerate screenshot baselines and upload them as an artifact
-        type: boolean
-        default: false
   workflow_call:
     inputs:
-      blocking:
-        description: Fail the caller when a browser test fails
+      full:
+        type: boolean
+        default: false
+      studio:
+        type: boolean
+        default: false
+      screenshots:
+        type: boolean
+        default: false
+      portfolio:
+        type: boolean
+        default: false
+      journeys:
+        type: string
+        default: ""
+      update_visual_baselines:
         type: boolean
         default: false
 
@@ -29,11 +33,14 @@ env:
   TURBO_TELEMETRY_DISABLED: "1"
 
 jobs:
-  build:
-    if: ${{ github.event.repository.private == false }}
-    name: Build Studio for browser tests
+  fixtures:
+    name: Affected app journeys
+    if: inputs.studio || inputs.portfolio
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      MYDEVPORTFOLIO_COMPAT: "1"
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -41,31 +48,40 @@ jobs:
           persist-credentials: false
       - name: Set up workspace
         uses: $/.github/actions/setup-workspace
-      - name: Cache Next.js incremental build
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: apps/devstudio/.next/cache/turbopack
-          key: ${{ runner.os }}-${{ runner.arch }}-studio-fixture-v1-${{ hashFiles('.nvmrc', 'pnpm-lock.yaml', 'apps/devstudio/next.config.*') }}
-      # Not `build:devstudio`: the fixture `NEXT_PUBLIC_*` values must be inlined.
-      - name: Build Studio with fixture environment
-        run: pnpm --filter devstudio build:e2e
-      # Keep Turbopack's relative links to native pnpm dependencies such as sharp.
-      # Uploading .next directly copies their contents without their dependency graph.
-      - name: Archive Studio build
-        run: tar -cf studio-build.tar --exclude=.next/cache -C apps/devstudio .next
-      - name: Upload Studio build
+          turbo: fixtures
+      - name: Set up Chromium
+        uses: $/.github/actions/setup-chromium
+        with:
+          cache: "true"
+      # Portfolio compatibility cases use Studio as a host even when its journeys are skipped.
+      - uses: $/.github/actions/restore-studio-build
+      - name: Build Portfolio for compatibility tests
+        if: inputs.portfolio
+        run: pnpm exec turbo run devportfolio#build:e2e
+      - name: Run Portfolio journeys
+        if: inputs.portfolio
+        run: pnpm test:e2e:devportfolio
+      - name: Run affected Studio journeys
+        if: inputs.studio && inputs.journeys != 'skip'
+        env:
+          JOURNEYS: ${{ inputs.journeys }}
+        run: pnpm --filter devstudio test:e2e --workers=2 --reporter=list ${JOURNEYS:+"$JOURNEYS"}
+      - name: Retain fixture screenshots
+        if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: studio-build
-          path: studio-build.tar
+          name: mydevportfolio-browser
+          path: apps/devportfolio/test-results/**/*.png
+          if-no-files-found: ignore
           retention-days: 1
 
   e2e:
     name: Studio e2e (shard ${{ matrix.shard }}/${{ strategy.job-total }})
-    needs: build
+    if: inputs.full
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    continue-on-error: ${{ !inputs.blocking }}
     strategy:
       fail-fast: false
       matrix:
@@ -140,15 +156,14 @@ jobs:
           retention-days: 1
 
   visual:
-    name: Studio visual
-    needs: build
+    name: Studio screenshots
+    if: inputs.screenshots
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Screenshot baselines are made in this exact image.
     # Keep the tag in step with `@playwright/test` in pnpm-workspace.yaml.
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-noble
-    continue-on-error: ${{ !inputs.blocking }}
     outputs:
       summary: ${{ steps.summary.outputs.summary }}
       report-url: ${{ steps.page.outputs.artifact-url }}
@@ -206,27 +221,3 @@ jobs:
           name: visual-diffs-attempt-${{ github.run_attempt }}
           path: apps/devstudio/test-results
           retention-days: 1
-
-  comment:
-    name: Comment browser test results
-    needs: [ build, report, visual ]
-    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - name: Comment on the pull request
-        uses: $/.github/actions/pr-comment
-        with:
-          id: browser-tests
-          body: |
-            ## Browser tests
-            ${{ needs.build.result != 'success' && '❌ The Studio build failed, so no tests ran.' || '' }}
-
-            ${{ needs.report.outputs.summary }}
-
-            ${{ needs.visual.outputs.summary }}
-
-            ${{ needs.visual.outputs.report-url && format('[Open the visual report]({0})', needs.visual.outputs.report-url) || '' }}

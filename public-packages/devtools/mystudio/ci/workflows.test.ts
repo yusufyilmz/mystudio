@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -8,7 +8,7 @@ import { parse } from "yaml";
 
 import { project } from "../../agents/skills/fixture.ts";
 import { repoRoot } from "../../shared/repository/repository.ts";
-import { deploymentSelection } from "./changes.ts";
+import { releaseInputs } from "./prepare.ts";
 
 function yaml(path: string) {
   return parse(readFileSync(join(repoRoot, path), "utf8"));
@@ -36,10 +36,16 @@ describe("GitHub workflows", () => {
   it("isolates Changesets PRs, read-only validation and publishing on main", () => {
     const workflow = yaml(".github/workflows/publish.yml");
     expect(workflow.permissions).toEqual({});
-    expect(Object.keys(workflow.on)).toEqual(["push"]);
-    expect(workflow.on.push.branches).toEqual(["main"]);
-    expect(workflow.on.push.paths).toContain(".changeset/**");
-    expect(workflow.concurrency["cacel-in-prognress"]).toBe(false);
+    expect(Object.keys(workflow.on)).toEqual(["workflow_call"]);
+    expect(workflow.concurrency["cancel-in-progress"]).toBe(false);
+    const caller = yaml(".github/workflows/ci.yml").jobs.publish;
+    expect(caller.needs).toEqual(["prepare", "changes"]);
+    expect(caller.if).toContain("github.event_name == 'push'");
+    expect(caller.if).toContain("github.ref == 'refs/heads/main'");
+    expect(caller.if).toContain("needs.prepare.outputs.release");
+    expect(caller.uses).toBe("$/.github/workflows/publish.yml");
+    expect(Object.keys(caller.secrets)).toEqual(["NPM_TOKEN"]);
+    expect(JSON.stringify(workflow)).not.toContain("gh run");
 
     const { "select-mode": select, pack, publish, version } = workflow.jobs;
     const merge = select.steps.find((step: { id?: string }) => step.id === "merge");
@@ -76,10 +82,7 @@ describe("GitHub workflows", () => {
       /vitest run|typecheck|pnpm check:|pnpm changeset:status|release.node-test/,
     );
     expect(JSON.stringify([select, version])).not.toContain("test:publish");
-    expect(pack.permissions).toEqual({ actions: "read", checks: "read", contents: "read" });
-    const ci = pack.steps.find((step: { run?: string }) => step.run?.includes("gh run list"));
-    expect(ci.run).toContain('--workflow ci.yml --branch main --event push --commit "$GITHUB_SHA"');
-    expect(ci.run).toContain('gh run watch "$run_id" --exit-status');
+    expect(pack.permissions).toEqual({ contents: "read" });
     expect(pack.steps).toContainEqual(
       expect.objectContaining({
         env: { NPM_RELEASE_DIR: expect.any(String) },
@@ -98,7 +101,6 @@ describe("GitHub workflows", () => {
       step.uses?.startsWith("actions/upload-artifact@"),
     );
     expect(upload.with.name).toBe("npm-release");
-    expect(pack.steps.indexOf(ci)).toBeLessThan(pack.steps.indexOf(upload));
     expect(pack.outputs.digest).toContain("steps.checksums.outputs.digest");
     expect(publish.steps).toContainEqual(
       expect.objectContaining({
@@ -121,15 +123,13 @@ describe("GitHub workflows", () => {
   });
 
   it("runs only release-specific checks after the full PR gates", () => {
-    const { packages, quality, unit, verify } = yaml(".github/workflows/ci.yml").jobs;
+    const { packages, quality, verify } = yaml(".github/workflows/ci.yml").jobs;
     expect(verify.needs).toContain("unit");
-    expect(unit.steps).toContainEqual(expect.objectContaining({ run: "pnpm test" }));
     expect(quality.steps).toContainEqual(expect.objectContaining({ run: "pnpm check:ci" }));
-    expect(quality.outputs.packages).toContain("steps.packages.outputs.changed");
-    expect(packages.needs).toEqual(["verify", "quality"]);
+    expect(packages.needs).toEqual(["prepare", "verify"]);
     expect(packages.if).toContain("github.event_name == 'pull_request'");
     expect(packages.if).toContain("!github.event.pull_request.draft");
-    expect(packages.if).toContain("needs.quality.outputs.packages == 'true'");
+    expect(packages.if).toContain("needs.prepare.outputs.packages == 'true'");
     expect(packages.permissions).toEqual({ contents: "read" });
     expect(packages.steps[0].with["fetch-depth"]).toBe(0);
     expect(packages.steps.flatMap((step: { run?: string }) => step.run ?? [])).toEqual([
@@ -141,8 +141,6 @@ describe("GitHub workflows", () => {
   });
 
   it("includes earlier package changes, renames and unavailable history", ({ onTestFinished }) => {
-    const { quality } = yaml(".github/workflows/ci.yml").jobs;
-    const select = quality.steps.find((step: { id?: string }) => step.id === "packages");
     const f = project();
     onTestFinished(f.cleanup);
     const git = (...args: string[]) =>
@@ -158,30 +156,23 @@ describe("GitHub workflows", () => {
       git("commit", "-qm", "fixture", "--no-gpg-sign");
       return git("rev-parse", "HEAD");
     };
-    const changed = (base: string, head: string) => {
-      const output = f.write("output", "");
-      const result = spawnSync("bash", ["-eo", "pipefail", "-c", select.run], {
-        cwd: f.root,
-        env: { BASE: base, GITHUB_OUTPUT: output, HEAD_SHA: head, PATH: process.env.PATH },
-      });
-      expect(result.status).toBe(0);
-      return readFileSync(output, "utf8").trim();
-    };
+    const changed = (base: string, head: string) =>
+      releaseInputs(f.root, base, head, true).packages;
     const base = commit("README.md");
     const docs = commit("docs/change.md");
-    expect(changed(base, docs)).toBe("changed=false");
+    expect(changed(base, docs)).toBe(false);
     const pkg = commit("public-packages/ui/example.ts");
-    expect(changed(base, commit("docs/more.md"))).toBe("changed=true");
+    expect(changed(base, commit("docs/more.md"))).toBe(true);
     git("mv", "public-packages/ui/example.ts", "docs/example.ts");
-    expect(changed(pkg, commit("docs/other.md"))).toBe("changed=true");
-    expect(changed("missing", docs)).toBe("changed=true");
+    expect(changed(pkg, commit("docs/other.md"))).toBe(true);
+    expect(changed("missing", docs)).toBe(true);
     for (const file of [
       ".github/actions/setup-workspace/action.yml",
       ".changeset/bug.md",
       "pnpm-lock.yaml",
     ]) {
       const previous = git("rev-parse", "HEAD");
-      expect(changed(previous, commit(file))).toBe("changed=true");
+      expect(changed(previous, commit(file))).toBe(true);
     }
   });
 
@@ -263,61 +254,102 @@ describe("GitHub workflows", () => {
     expect(missing.status).not.toBe(0);
   });
 
-  it("reuses typechecks separately and publishes large build caches only from main", () => {
-    const { build, quality, unit, secrets } = yaml(".github/workflows/ci.yml").jobs;
-    const types = quality.steps.find(
-      (step: { name: string }) => step.name === "Cache Turbo typechecks",
+  it("routes every event through CI and caches checks, builds and unit tests independently", () => {
+    const files = readdirSync(join(repoRoot, ".github/workflows"))
+      .filter((file) => /\.ya?ml$/.test(file))
+      .sort();
+    expect(files).toEqual(["ci.yml", "e2e.yml", "publish.yml", "storybook.yml"]);
+    for (const file of files.slice(1))
+      expect(Object.keys(yaml(`.github/workflows/${file}`).on)).toEqual(["workflow_call"]);
+    const { jobs } = yaml(".github/workflows/ci.yml");
+    expect(jobs.prepare.steps[0].with["fetch-depth"]).toBe(0);
+    expect(jobs.prepare.outputs.matrix).toContain("steps.plan.outputs.matrix");
+    expect(jobs.quality.needs).toBe("prepare");
+    expect(jobs.build.needs).toEqual(["prepare", "quality"]);
+    expect(jobs.unit.strategy.matrix.include).toContain("fromJSON(needs.prepare.outputs.matrix)");
+    expect(jobs.unit.needs).toEqual(["prepare", "quality", "build"]);
+    expect(jobs.e2e.needs).toEqual(["prepare", "quality", "build", "fixtures"]);
+    expect(jobs.screenshots.needs).toEqual(jobs.e2e.needs);
+    expect(jobs.screenshots.if).toContain("needs.prepare.outputs.screenshots == 'true'");
+    expect(jobs.screenshots.with.screenshots).toBe(true);
+    expect(jobs.e2e.with.screenshots).toBeUndefined();
+    expect(jobs.e2e.with.studio).toContain("needs.prepare.outputs.studioTests");
+    expect(jobs.e2e.with.portfolio).toContain("needs.prepare.outputs.portfolio");
+    for (const job of [jobs.quality, jobs.build, jobs.unit]) {
+      expect(
+        job.steps.find((s: { uses?: string }) => s.uses?.endsWith("setup-workspace")).with.turbo,
+      ).toBeTruthy();
+    }
+    const cache = yaml(".github/actions/setup-workspace/action.yml").runs.steps.find(
+      (s: { id?: string }) => s.id === "turbo",
     );
-    expect(quality.env.TURBO_CACHE_MAX_AGE).toBe("1d");
-    expect(build.env.TURBO_CACHE_MAX_AGE).toBe("1d");
-    expect(types.with.path).toBe(".turbo/cache");
-    expect(types.with.key).toContain("github.sha");
-    expect(types.with["restore-keys"]).toContain("turbo-types");
-    expect(JSON.stringify([unit, secrets])).not.toContain(".turbo/cache");
-    const restore = build.steps.find((step: { id: string }) => step.id === "build_cache");
-    const save = build.steps.find((step: { uses?: string }) =>
-      step.uses?.startsWith("actions/cache/save@"),
-    );
-    expect(restore.uses).toMatch(/^actions\/cache\/restore@[a-f0-9]{40}$/);
-    expect(restore.with.path.trim().split("\n")).toEqual([
-      ".turbo/cache",
-      "apps/devstudio/.next/cache/turbopack",
-      "apps/devportfolio/.next/cache/turbopack",
-    ]);
-    expect(restore.with.key).toContain("steps.bucket.outputs.day");
-    expect(restore.with.key).not.toContain("github.sha");
-    expect(restore.with["restore-keys"]).toContain("turbo-build");
-    expect(save.with.path).toBe(restore.with.path);
-    expect(save.with.key).toContain("steps.build_cache.outputs.cache-primary-key");
-    expect(save.if).toContain("github.event_name == 'push'");
-    expect(save.if).toContain("github.ref == 'refs/heads/main'");
-    expect(save.if).toContain("steps.build_cache.outputs.cache-hit != 'true'");
-    const index = build.steps.findIndex(
-      (step: { run: string }) => step.run === "pnpm build:verify",
-    );
-    expect(build.steps.indexOf(restore)).toBeLessThan(index);
-    expect(build.steps.indexOf(save)).toBeGreaterThan(index);
+    expect(cache.with.path).toContain(".turbo/cache");
+    expect(cache.with.key).toContain("inputs.turbo");
+    expect(cache.with.key).toContain("github.sha");
+    expect(cache.if).toContain("inputs.release == 'false'");
   });
 
-  it("builds production and Storybook together and requires both builds and unit tests", () => {
-    const { jobs } = yaml(".github/workflows/ci.yml");
-    expect(jobs.build.steps).toContainEqual(expect.objectContaining({ run: "pnpm build:verify" }));
-    expect(jobs.storybook).toBeUndefined();
-    expect(jobs.unit.steps).toContainEqual(expect.objectContaining({ run: "pnpm test" }));
-    expect(yaml("package.json").scripts.test).toBe("vitest run");
-    expect(jobs.verify.needs).toEqual(["unit", "build"]);
-    const gate = jobs.verify.steps[0];
-    expect(gate.env).toEqual({
-      BUILD_RESULT: expect.stringContaining("needs.build.result"),
-      UNIT_RESULT: expect.stringContaining("needs.unit.result"),
-    });
-    const verify = (unit: string, build: string) =>
-      spawnSync("bash", ["-e", "-c", gate.run], {
-        env: { ...process.env, BUILD_RESULT: build, UNIT_RESULT: unit },
+  it("runs static checks and types in one graph and caches only fixture builds", () => {
+    expect(yaml("package.json").scripts["check:ci"]).toBe(
+      "turbo run '//#check:ci:tasks' typecheck --env-mode=loose",
+    );
+    const { tasks } = yaml("turbo.json");
+    expect(tasks["build:e2e"].outputs).toContain(".next/**");
+    expect(tasks["build:e2e"].dependsOn).toContain("transit");
+    const { fixtures } = yaml(".github/workflows/e2e.yml").jobs;
+    const build = yaml(".github/workflows/ci.yml").jobs.fixtures;
+    expect(JSON.stringify(build.steps)).toContain("devstudio#build:e2e");
+    expect(JSON.stringify(fixtures.steps)).not.toContain("devstudio#build:e2e");
+    for (const job of [build, fixtures]) {
+      expect(
+        job.steps.find((s: { uses?: string }) => s.uses?.endsWith("setup-workspace")).with.turbo,
+      ).toBe("fixtures");
+    }
+  });
+
+  it("requires successful selected checks and allows only intentional skips", () => {
+    const { verify } = yaml(".github/workflows/ci.yml").jobs;
+    expect(verify.needs).toEqual([
+      "prepare",
+      "quality",
+      "secrets",
+      "build",
+      "unit",
+      "e2e",
+      "screenshots",
+    ]);
+    const run = (env: Record<string, string>) =>
+      spawnSync("bash", ["-eo", "pipefail", "-c", verify.steps[0].run], {
+        env: {
+          BROWSER: "success",
+          BUILD: "success",
+          PREPARE: "success",
+          QUALITY: "success",
+          SCAN: "success",
+          SHOTS: "success",
+          UNIT: "success",
+          ...env,
+        },
       }).status;
-    expect(verify("success", "success")).toBe(0);
-    expect(verify("failure", "success")).toBe(1);
-    expect(verify("success", "failure")).toBe(1);
+    expect(run({})).toBe(0);
+    for (const job of ["PREPARE", "QUALITY", "BUILD", "UNIT", "BROWSER", "SHOTS", "SCAN"]) {
+      expect(run({ [job]: "failure" })).not.toBe(0);
+      expect(run({ [job]: "skipped" })).not.toBe(0);
+    }
+    expect(
+      run({
+        BROWSER: "skipped",
+        BUILD: "skipped",
+        EXPECT_BROWSER: "false",
+        EXPECT_BUILD: "false",
+        EXPECT_SCAN: "false",
+        EXPECT_SHOTS: "false",
+        EXPECT_UNIT: "false",
+        SCAN: "skipped",
+        SHOTS: "skipped",
+        UNIT: "skipped",
+      }),
+    ).toBe(0);
   });
 
   it("groups routine npm and Actions updates every other Monday", () => {
@@ -337,39 +369,17 @@ describe("GitHub workflows", () => {
     }
   });
 
-  it("starts automatic reviews after Verify and code quality, with independent explicit reruns", () => {
-    const ci = yaml(".github/workflows/ci.yml");
-    const { on, jobs, concurrency } = yaml(".github/workflows/pr-health.yml");
-    expect(ci.on.pull_request.types).not.toContain("labeled");
-    expect(ci.jobs.review.needs).toEqual(["verify", "quality"]);
-    expect(ci.jobs.review.uses).toBe("$/.github/workflows/pr-health.yml");
-    expect(ci.jobs.review.if).toContain("github.event.action == 'ready_for_review'");
-    expect(ci.jobs.review.if).not.toContain("synchronize");
-    expect(ci.jobs["browser-mydevportfolio"]).toBeUndefined();
-    expect(on).toHaveProperty("workflow_call");
-    expect(on.pull_request.types).toEqual([
-      "labeled",
-      "synchronize",
-      "converted_to_draft",
-      "closed",
-    ]);
-    expect(concurrency.group).toContain("github.event.label.name != 'ci:full'");
-    expect(concurrency["cancel-in-progress"]).toBe(true);
-    expect(jobs.select.if).toContain("!github.event.pull_request.draft");
-    expect(jobs.select.if).toContain(
-      "github.event.action == 'labeled' && github.event.label.name == 'ci:full'",
+  it("selects affected fixtures and separates advisory checks from CI", () => {
+    const { jobs } = yaml(".github/workflows/ci.yml");
+    expect(jobs.e2e.uses).toBe("$/.github/workflows/e2e.yml");
+    expect(jobs.e2e.with.journeys).toContain("needs.prepare.outputs.journeys");
+    const fixtures = yaml(".github/workflows/e2e.yml").jobs.fixtures;
+    const journeys = fixtures.steps.find(
+      (step: { env?: Record<string, string> }) => step.env?.JOURNEYS,
     );
-    expect(jobs.select.if).not.toMatch(/synchronize|pull_request.labels/);
-    expect(jobs.select.steps.at(-1).env.FULL_REVIEW).toContain("github.event.action == 'labeled'");
-    expect(jobs["browser-mydevportfolio"].if).toContain("needs.select.outputs.portfolio");
-    const journeys = jobs["browser-mydevportfolio"].steps.find(
-      (step: { env?: { JOURNEYS?: string } }) => step.env?.JOURNEYS,
-    );
-    expect(journeys.env.JOURNEYS).toContain("needs.select.outputs.journeys");
-    expect(journeys.if).toContain("steps.hosts.outcome == 'success'");
+    expect(journeys.env.JOURNEYS).toContain("inputs.journeys");
     expect(journeys.run).toContain('"$JOURNEYS"');
-    expect(jobs.checks.if).toContain("needs.select.outputs.health");
-    expect(jobs.checks.if).toContain("workflow_dispatch");
+    expect(jobs.checks.if).toContain("needs.prepare.outputs.health");
     const { tasks } = yaml("turbo.json");
     const required = tasks["//#check:ci:tasks"].dependsOn;
     expect(required).toContain("//#lint:docs");
@@ -378,53 +388,37 @@ describe("GitHub workflows", () => {
     }
   });
 
-  it("deploys only the combined site built by CI on matching verified main pushes", () => {
+  it("deploys the combined Pages artifact after verification and isolates Chromatic", () => {
     const { jobs } = yaml(".github/workflows/ci.yml");
-    const pages = yaml(".github/workflows/deploy-storybook.yml");
+    const { deploy, smoke, chromatic } = yaml(".github/workflows/storybook.yml").jobs;
     const publish = jobs["deploy-storybook"];
-    expect(Object.keys(pages.on)).toEqual(["workflow_call"]);
-    expect(publish.needs).toEqual(["verify", "build"]);
-    expect(publish.uses).toBe("$/.github/workflows/deploy-storybook.yml");
-    expect(pages.jobs.deploy.permissions.pages).toBe("write");
-    expect(pages.jobs.deploy.needs).toBeUndefined();
-    expect(pages.jobs.smoke).toBeUndefined();
+    expect(publish.needs).toEqual(["prepare", "verify"]);
+    expect(publish.uses).toBe("$/.github/workflows/storybook.yml");
+    expect(publish.permissions.pages).toBe("write");
+    expect(deploy.if).toContain("inputs.deploy");
+    expect(jobs.storybook.permissions?.pages).toBeUndefined();
     expect(jobs.build.env.STORYBOOK_SCOPE).toBe("combined");
-    const upload = jobs.build.steps.find((step: { uses?: string }) =>
-      step.uses?.startsWith("actions/upload-pages-artifact@"),
+    const upload = jobs.build.steps.find((s: { uses?: string }) =>
+      s.uses?.startsWith("actions/upload-pages-artifact@"),
     );
     expect(upload.with.path).toBe("apps/storybook-app/storybook-static");
-    for (const condition of [upload.if, publish.if, pages.jobs.deploy.if]) {
+    for (const condition of [upload.if, publish.if, deploy.if]) {
       expect(condition).toContain("github.event_name == 'push'");
       expect(condition).toContain("github.ref == 'refs/heads/main'");
     }
-    expect(upload.if).toContain("steps.pages.outputs.storybook == 'true'");
-    expect(publish.if).toContain("needs.build.outputs.storybook == 'true'");
-    const review = yaml(".github/workflows/pr-health.yml").jobs;
-    expect(review.storybook.uses).toBe("$/.github/workflows/test-storybook.yml");
-    expect(review.storybook.if).toBe(
-      "github.event.action == 'labeled' && github.event.label.name == 'ci:full'",
-    );
-    expect(review.storybook.secrets).toBeUndefined();
-    const smoke = yaml(".github/workflows/test-storybook.yml");
+    expect(publish.if).toContain("needs.prepare.outputs.pages");
     expect(JSON.stringify(smoke)).toContain("pnpm test:storybook");
-    expect(JSON.stringify([smoke, review, pages])).not.toMatch(
-      /VERCEL_|build-storybook|build:verify/,
-    );
-    const visual = yaml(".github/workflows/chromatic-ui.yml");
-    expect(visual.on.push.branches).toEqual(["main"]);
-    expect(
-      visual.jobs.chromatic.steps.find((step: { name: string }) => step.name === "Checkout").with
-        .ref,
-    ).toContain("github.event.pull_request.head.sha");
-    expect(review.chromatic.if).toContain(
+    expect(JSON.stringify([smoke, deploy])).not.toMatch(/VERCEL_|build-storybook|build:verify/);
+    expect(chromatic.if).toContain(
       "github.event.pull_request.head.repo.full_name == github.repository",
     );
-    expect(review.chromatic.if).toContain("github.actor != 'dependabot[bot]'");
-    expect(Object.keys(review.chromatic.secrets)).toEqual(["CHROMATIC_PROJECT_TOKEN"]);
+    expect(chromatic.if).toContain("github.actor != 'dependabot[bot]'");
+    expect(Object.keys(jobs.storybook.secrets)).toEqual(["CHROMATIC_PROJECT_TOKEN"]);
+    expect(publish.secrets).toBeUndefined();
   });
 
   it("reports both advisory checks in one commit-linked comment and keeps secret scanning strict", () => {
-    const { jobs, permissions } = yaml(".github/workflows/pr-health.yml");
+    const { jobs, permissions } = yaml(".github/workflows/ci.yml");
     expect(permissions).toEqual({ contents: "read" });
     expect(jobs.checks.if).toContain("!github.event.pull_request.draft");
     expect(jobs.checks["continue-on-error"]).toBe(true);
@@ -465,19 +459,14 @@ describe("GitHub workflows", () => {
     );
   });
 
-  it("offers only manual deployments that have a deploy job", () => {
-    const { on, jobs } = yaml(".github/workflows/ci.yml");
-    for (const application of on.workflow_dispatch.inputs.application.options) {
-      const selected = deploymentSelection(
-        "workflow_dispatch",
-        { inputs: { application } },
-        "",
-        ".",
-      );
-      const targets = Object.entries(selected).filter(([, value]) => value === true);
-      expect(targets.length).toBeGreaterThan(0);
-      for (const [target] of targets) expect(jobs[`deploy-${target}`]).toBeDefined();
-    }
+  it("deploys Studio only from verified main and keeps manual verification read-only", () => {
+    const { jobs } = yaml(".github/workflows/ci.yml");
+    const deploy = jobs["deploy-studio"];
+    expect(deploy.needs).toEqual(["prepare", "verify"]);
+    expect(deploy.if).toContain("github.ref == 'refs/heads/main'");
+    expect(deploy.if).toContain("inputs.target == 'studio'");
+    expect(deploy.environment).toBe("production");
+    expect(JSON.stringify(deploy.steps)).toContain("--current");
   });
 
   it("uses the workspace Playwright version for visual tests", () => {
@@ -487,7 +476,7 @@ describe("GitHub workflows", () => {
   });
 
   it("passes weekly checks only when every required step succeeded", () => {
-    const { steps } = yaml(".github/workflows/weekly.yml").jobs.analysis;
+    const { steps } = yaml(".github/actions/weekly/action.yml").runs;
     const gate = steps.find((step: { id?: string }) => step.id === "findings");
     const active = new Set(steps.map((step: { id?: string }) => step.id));
     const env: Record<string, string> = {};
@@ -508,8 +497,12 @@ describe("GitHub workflows", () => {
 
 describe("browser artifact retention", () => {
   it("allows review uploads to fail but keeps build inputs and requested baselines required", () => {
-    const portfolio = yaml(".github/workflows/pr-health.yml").jobs["browser-mydevportfolio"];
-    const { build, e2e, report, visual } = yaml(".github/workflows/e2e.yml").jobs;
+    const portfolio = yaml(".github/workflows/e2e.yml").jobs.fixtures;
+    const { e2e, report, visual } = yaml(".github/workflows/e2e.yml").jobs;
+    const build = yaml(".github/workflows/ci.yml").jobs.fixtures;
+    expect(visual.if).toContain("inputs.screenshots");
+    expect(portfolio.if).toContain("inputs.studio");
+    expect(e2e.if).toBe("inputs.full");
     const steps = [portfolio, build, e2e, report, visual].flatMap((job) => job.steps);
     const uploads = steps.filter((step) => step.uses?.startsWith("actions/upload-artifact@"));
     expect(uploads).toHaveLength(7);
@@ -526,9 +519,9 @@ describe("browser artifact retention", () => {
   });
 
   it("limits scheduled deletes to old browser reports across all pages", () => {
-    const workflow = yaml(".github/workflows/cleanup-artifacts.yml");
-    expect(Object.keys(workflow.on)).toEqual(["schedule"]);
-    expect(workflow.permissions).toEqual({ actions: "write" });
+    const workflow = yaml(".github/workflows/ci.yml");
+    expect(workflow.jobs.cleanup.if).toContain("github.event.schedule == '23 3 * * *'");
+    expect(workflow.jobs.cleanup.permissions).toEqual({ actions: "write" });
     const pages = [
       ["mydevportfolio-browser", "studio-build", "npm-release", "visual-baselines"],
       [

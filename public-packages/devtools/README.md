@@ -709,7 +709,7 @@ Turbo only forwards flags to tasks named on its command line. The staged and hea
 
 ## CI reports
 
-The [CI health job](../../.github/workflows/ci.yml) combines the two `--pr` summaries in one non-blocking comment for the checked commit. Each command writes counts and statuses to the GitHub step output and leaves the full local health report untouched.
+The [weekly job](../../.github/workflows/ci.yml) runs `pnpm check:health` once for analysis and quality. It publishes only counts and statuses to the Actions summary. The `--pr` and `--audit --pr` options remain available to hosts that want separate reports.
 
 The [CI commands](ci/cli.ts) read existing Playwright JSON results. Relative paths start in the directory where you run the CLI. Replace the sample paths with files from your run.
 

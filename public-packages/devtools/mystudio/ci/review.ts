@@ -2,11 +2,11 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 
-import { classifyChanges, isGuide } from "../../ci/affected.ts";
+import { classifyChanges } from "../../ci/affected.ts";
 import { changedPaths, studioRules } from "./changes.ts";
 import { studioFilter } from "./e2e.ts";
 
-const all = { chromatic: true, health: true, portfolio: true, storybook: true };
+const all = { chromatic: true, portfolio: true, storybook: true };
 
 export function classifyReview(paths: readonly string[]) {
   if (!paths.length) return all;
@@ -20,7 +20,6 @@ export function classifyReview(paths: readonly string[]) {
   );
   return {
     chromatic,
-    health: paths.some((path) => !isGuide(path)),
     portfolio: classifyChanges(paths, {
       ...studioRules,
       app: "portfolio",

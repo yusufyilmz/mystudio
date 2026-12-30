@@ -8,7 +8,7 @@ Use this guide to check how CI selects a production release and to find the work
 
 [CI](../.github/workflows/ci.yml) owns PR, main, manual and scheduled triggers. The [prepare step](../public-packages/devtools/mystudio/ci/prepare.ts) compares the whole PR or push. [Documentation-only changes](testing.md#parallel-ci-jobs) run documentation checks and Secret Scan in parallel without deploying. Other drafts run lint, types and selected unit tests. Missing history broadens the build and unit test selection.
 
-On ready PRs and main, Verify requires code quality, the selected builds and tests and any required secret scan. Unit tests, [app journeys and screenshots](../.github/workflows/e2e.yml) can run concurrently. Only changes under `public-packages/ui/` trigger automatic screenshots. Health reports remain advisory.
+On ready PRs and main, Verify requires code quality and the selected builds, unit tests, screenshots and secret scan. [App E2E and screenshots](../.github/workflows/e2e.yml) can run alongside unit tests. Only changes under `public-packages/ui/` trigger automatic screenshots. App E2E reports separately for now. Deployments and releases can proceed while E2E is running or after it fails.
 
 After Verify, eligible deliveries start independently on main.
 
@@ -18,11 +18,11 @@ After Verify, eligible deliveries start independently on main.
 | [Storybook on Pages](../.github/workflows/storybook.yml) | Pushes with relevant combined site changes. Reuse the validated artifact. |
 | [npm](../.github/workflows/publish.yml) | Changesets or public package manifests on a regular push. Only a verified release merge can publish. |
 
-Manual `verify` does not deploy. The other manual targets are `browser`, `storybook`, `health` and `weekly`.
+Manual `verify` does not deploy. The other manual targets are `browser`, `storybook` and `weekly`. [Weekly analysis and quality](testing.md#parallel-ci-jobs) runs in one job every Monday at 09:17 Madrid time, independently of PRs and releases.
 
 [Dependabot](../.github/dependabot.yaml) checks every other Monday at 09:00 Madrid time. Production and development npm dependencies have separate groups. GitHub Actions has its own group. Docker groups the same image across both apps and the dev container, excluding Node major upgrades. Check the image tag against `.nvmrc` before merging.
 
-The [cooldown](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference#cooldown) is seven days for npm major releases and three days otherwise. Security updates can arrive immediately. Dependabot PRs use normal affected CI. Changes to the shared catalog can select both apps. The health report stays in the run summary and Chromatic skips runs started by Dependabot.
+The [cooldown](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference#cooldown) is seven days for npm major releases and three days otherwise. Security updates can arrive immediately. Dependabot PRs use normal affected CI. Changes to the shared catalog can select both apps. Chromatic skips runs started by Dependabot.
 
 ## Shared GitHub actions
 

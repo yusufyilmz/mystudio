@@ -142,7 +142,6 @@ if (import.meta.main) {
     build,
     chromatic: screenshots && review.chromatic,
     docsOnly,
-    health: !checksOnly && review.health,
     journeys: review.journeys,
     matrix: JSON.stringify(matrix),
     packages,

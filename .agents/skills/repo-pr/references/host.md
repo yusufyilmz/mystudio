@@ -4,7 +4,7 @@
 - Verify with `pnpm verify --ai` and the [gates](../../../../AGENTS.md#verification-gates). `pnpm pr:new` runs `verify` itself, and CI runs documentation checks and Secret Scan for [docs-only changes](../../../../docs/testing.md#parallel-ci-jobs). Other ready PRs get typechecks and affected tests and builds.
 - [CI](../../../../.github/workflows/ci.yml) runs affected app journeys and checks screenshots for UI package changes. Reproduce affected Playwright specs [locally](../../../../docs/testing.md#focused-runs).
 - The description starts from the [PR template](../../../../.github/pull_request_template.md). Titles read like "Fix PageForge draft renames and public layouts" and commits use Conventional Commits.
-- [PR health](../../../../.github/workflows/ci.yml) has its own conditions.
+- [Weekly analysis and quality](../../../../.github/workflows/ci.yml) runs separately on Mondays. PRs skip these reports.
 
 | Request                      | Command                                            |
 | ---------------------------- | -------------------------------------------------- |

@@ -184,7 +184,6 @@ describe("GitHub workflows", () => {
         "matrix=[]",
         "browser=false",
         "screenshots=false",
-        "health=false",
         "packages=false",
         "release=false",
         "studio=false",
@@ -406,21 +405,13 @@ describe("GitHub workflows", () => {
     expect(cache(fixtures)).toContain("fixture-portfolio");
   });
 
-  it("requires successful selected checks and allows only intentional skips", () => {
+  it("keeps app E2E outside Verify and requires every selected screenshot check", () => {
     const { verify } = yaml(".github/workflows/ci.yml").jobs;
-    expect(verify.needs).toEqual([
-      "prepare",
-      "quality",
-      "secrets",
-      "build",
-      "unit",
-      "e2e",
-      "screenshots",
-    ]);
+    expect(verify.needs).toEqual(["prepare", "quality", "secrets", "build", "unit", "screenshots"]);
+    expect(JSON.stringify(verify.steps)).not.toMatch(/needs\.e2e|BROWSER/);
     const run = (env: Record<string, string>) =>
       spawnSync("bash", ["-eo", "pipefail", "-c", verify.steps[0].run], {
         env: {
-          BROWSER: "success",
           BUILD: "success",
           PREPARE: "success",
           QUALITY: "success",
@@ -431,15 +422,13 @@ describe("GitHub workflows", () => {
         },
       }).status;
     expect(run({})).toBe(0);
-    for (const job of ["PREPARE", "QUALITY", "BUILD", "UNIT", "BROWSER", "SHOTS", "SCAN"]) {
+    for (const job of ["PREPARE", "QUALITY", "BUILD", "UNIT", "SHOTS", "SCAN"]) {
       expect(run({ [job]: "failure" })).not.toBe(0);
       expect(run({ [job]: "skipped" })).not.toBe(0);
     }
     expect(
       run({
-        BROWSER: "skipped",
         BUILD: "skipped",
-        EXPECT_BROWSER: "false",
         EXPECT_BUILD: "false",
         EXPECT_SCAN: "false",
         EXPECT_SHOTS: "false",
@@ -490,7 +479,7 @@ describe("GitHub workflows", () => {
     );
     expect(journeys.env.JOURNEYS).toContain("inputs.journeys");
     expect(journeys.run).toContain('"$JOURNEYS"');
-    expect(jobs.checks.if).toContain("needs.prepare.outputs.health");
+    expect(jobs.prepare.outputs.health).toBeUndefined();
     const { tasks } = yaml("turbo.json");
     const required = tasks["//#check:ci:tasks"].dependsOn;
     expect(required).toContain("//#lint:docs");
@@ -528,30 +517,33 @@ describe("GitHub workflows", () => {
     expect(publish.secrets).toBeUndefined();
   });
 
-  it("reports both advisory checks in one commit-linked comment and keeps secret scanning strict", () => {
-    const { jobs, permissions } = yaml(".github/workflows/ci.yml");
+  it("runs analysis and quality once a week, outside PR verification", () => {
+    const { jobs, permissions, on } = yaml(".github/workflows/ci.yml");
     expect(permissions).toEqual({ contents: "read" });
-    expect(jobs.checks.if).toContain("!github.event.pull_request.draft");
-    expect(jobs.checks["continue-on-error"]).toBe(true);
-    for (const [id, run] of [
-      ["health", 'pnpm check:health --pr --github-output "$GITHUB_OUTPUT"'],
-      ["audit", 'pnpm check:health --audit --pr --github-output "$GITHUB_OUTPUT"'],
-    ] as const) {
-      expect(jobs.checks.steps).toContainEqual(
-        expect.objectContaining({ "continue-on-error": true, id, run }),
-      );
-      expect(jobs.checks.outputs[id]).toContain(`steps.${id}.outputs.summary`);
-      expect(jobs.comment.env.REPORT).toContain(`needs.checks.outputs.${id} || 'Incomplete`);
-    }
-    expect(jobs.comment["continue-on-error"]).toBe(true);
-    expect(jobs.comment.env.REPORT).toContain("github.event.pull_request.head.sha");
-    expect(jobs.comment.steps).toContainEqual(
-      expect.objectContaining({
-        uses: "./.github/actions/pr-comment",
-        with: { body: expect.stringContaining("env.REPORT"), id: "pr-quality" },
-      }),
+    expect(jobs.checks).toBeUndefined();
+    expect(jobs.comment).toBeUndefined();
+    expect(on.workflow_dispatch.inputs.target.options).not.toContain("health");
+    expect(on.schedule).toContainEqual({ cron: "17 9 * * 1", timezone: "Europe/Madrid" });
+    expect(jobs.analysis.if).toContain(
+      "github.event.schedule == '17 9 * * 1' || inputs.target == 'weekly'",
     );
-    const { secrets } = yaml(".github/workflows/ci.yml").jobs;
+    expect(jobs.analysis.needs).toBeUndefined();
+    expect(
+      jobs.analysis.steps.filter(
+        (step: { uses?: string }) => step.uses === "$/.github/actions/setup-workspace",
+      ),
+    ).toHaveLength(1);
+    expect(jobs.analysis.steps).toContainEqual(
+      expect.objectContaining({ uses: "$/.github/actions/weekly" }),
+    );
+    expect(JSON.stringify(jobs)).not.toMatch(/check:health --|pr-comment/);
+    const { steps } = yaml(".github/actions/weekly/action.yml").runs;
+    const commands = steps.map((step: { run: string }) => step.run);
+    expect(commands.filter((run: string) => run === "pnpm check:health")).toHaveLength(1);
+    for (const id of yaml("turbo.json").tasks["//#health:tasks"].dependsOn) {
+      expect(commands).not.toContain(`pnpm ${id.slice(3)}`);
+    }
+    const { secrets } = jobs;
     expect(secrets["continue-on-error"]).toBeFalsy();
     expect(secrets.steps).toContainEqual(
       expect.objectContaining({ uses: expect.stringMatching(/^gitleaks\//) }),
@@ -588,23 +580,49 @@ describe("GitHub workflows", () => {
     expect(visual.container.image).toBe(`mcr.microsoft.com/playwright:v${version}-noble`);
   });
 
-  it("passes weekly checks only when every required step succeeded", () => {
+  it("fails weekly analysis on required findings and missing results, and keeps recommendations advisory", ({
+    onTestFinished,
+  }) => {
+    const f = project();
+    onTestFinished(f.cleanup);
     const { steps } = yaml(".github/actions/weekly/action.yml").runs;
     const gate = steps.find((step: { id?: string }) => step.id === "findings");
-    const active = new Set(steps.map((step: { id?: string }) => step.id));
+    expect(gate.run).toContain('weekly.ts >> "$GITHUB_STEP_SUMMARY"');
+    const required = [
+      "unused:deps",
+      "unused:code",
+      "duplicates",
+      "depcheck",
+      "workspaces:depcheck",
+    ];
     const env: Record<string, string> = {};
     for (const [name, expression] of Object.entries<string>(gate.env)) {
-      // Linux bash rejects other names; the older bash on macOS lets them through.
-      expect(name).toMatch(/^[A-Z_]+$/);
       const id = /steps\.(\w+)\.outcome/.exec(expression)?.[1];
-      env[name] = id && active.has(id) ? "success" : "";
+      expect(steps.some((step: { id?: string }) => step.id === id)).toBe(true);
+      env[name] = "success";
     }
-    const run = (outcomes: Record<string, string>) =>
-      spawnSync("bash", ["-eo", "pipefail", "-c", gate.run], {
-        env: { ...process.env, GITHUB_OUTPUT: "/dev/null", ...outcomes },
-      }).status;
-    expect(run(env)).toBe(0);
-    expect(run({ ...env, COVERAGE: "failure" })).toBe(1);
+    const run = (names: string[], outcomes = {}, review = "") => {
+      const checks = names.map((name) => ({
+        findings: ["private source text"],
+        name: `check:${name}`,
+        status: name === review ? "review" : "pass",
+      }));
+      f.write("reports/health/latest.json", JSON.stringify({ checks }));
+      return spawnSync(process.execPath, [join(import.meta.dirname, "weekly.ts")], {
+        cwd: f.root,
+        encoding: "utf8",
+        env: { ...process.env, ...env, ...outcomes },
+      });
+    };
+    const advisory = run([...required, "todos"], { OUTDATED: "failure" }, "todos");
+    expect(advisory.status, advisory.stderr).toBe(0);
+    expect(advisory.stdout).toContain("check:todos");
+    expect(advisory.stdout).not.toContain("private source text");
+    expect(run(required, {}, "duplicates").status).toBe(1);
+    expect(run(required.slice(1)).status).toBe(1);
+    for (const key of ["HEALTH", "COVERAGE", "UI_CATALOG", "SECURITY_PROD"]) {
+      expect(run(required, { [key]: "failure" }).status).toBe(1);
+    }
   });
 });
 

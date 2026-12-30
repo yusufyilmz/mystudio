@@ -45,7 +45,7 @@ See [focused runs](#focused-runs) for fixture-backed browser tests.
 
 ## Parallel CI jobs
 
-[CI](../.github/workflows/ci.yml) is the single entry point. Choose `verify` for full manual verification without deployment. A new PR revision cancels the previous run. Apply `ci:full` to a ready PR for full workspace coverage, Storybook fixtures and a refreshed health report.
+[CI](../.github/workflows/ci.yml) is the single entry point. Choose `verify` for full manual verification without deployment. A new PR revision cancels the previous run. Apply `ci:full` to a ready PR for full workspace coverage and Storybook fixtures.
 
 **Documentation only** covers a nonempty diff of Markdown files (`.md`, plus `.mdx` under `docs/`). Changesets and files under `public-packages/` keep their normal checks because they can affect npm releases. CI checks the whole PR or push, including deleted files. The commit message has no effect on selection.
 
@@ -57,15 +57,15 @@ For other changes, CI follows these steps.
 2. Code quality runs the static checks and typechecks together. Ready PRs also check new duplicate code and scan history for secrets. Drafts run lint, typechecks and affected unit tests.
 3. Turbo builds affected apps and packages together. A separate cache holds fixture builds with test settings.
 4. App and package unit tests, affected app journeys and UI screenshots can run in parallel. Shared dependencies can select both apps. The Portfolio compatibility tests need Studio as a host even when its journeys are skipped. Only a change under `public-packages/ui/` selects automatic screenshots.
-5. Verify requires the selected jobs to succeed. Main deployments and package releases can start together. Eligible PRs validate archives without publishing.
+5. Verify requires code quality, the selected secret scan, builds, unit tests and screenshots. App E2E runs separately for now. Its failures remain visible in Actions, and Verify can finish while E2E is running. Main deployments and package releases can start together. Eligible PRs validate archives without publishing.
 
 Dependabot PRs use the same affected checks. The [Changesets release PR](deployments.md#release-a-package) skips CI on its generated commit. A version-only merge runs quality and release checks, skipping workspace builds, unit tests and browsers. Mixed changes follow the usual path.
 
-The health job also runs on manual dispatch. It runs `pnpm check:health --pr` and `pnpm check:health --audit --pr`. The audit owns duplication, dependency and convention checks. CI also fails on convention errors. CI owns package lint, Markdown formatting, Markdown lint and translation tests. Its duplicate check compares with the base branch. The audit reports the whole repository. Append `--list` to preview either selection. Omit `--pr` for the full local commands.
+**Weekly analysis and quality** runs on Mondays at 09:17 Madrid time. Select `weekly` for a manual run. One job installs dependencies and runs `pnpm check:health` once for both reports. It also checks secrets, the UI catalog, production dependencies, outdated packages and coverage. The Actions summary shows counts and statuses. A clean runner without a Studio build skips the bundle check.
 
-The workflow adds both sections to the run summary and updates one PR comment linked to the checked commit. Fork and Dependabot PRs get the summary only. Findings, missing results and comment failures do not block the PR. A clean runner has no Studio build, so the bundle check reports a skip.
+Missing or incomplete results, unused dependency or export findings, duplicates, Depcheck failures, secret leaks, catalog errors, production audit failures and coverage failures fail the weekly run. Outdated packages and other review findings are advisory. PRs still check new duplicates against the base branch. PRs and `ci:full` never start weekly analysis or post a health comment.
 
-Choose `browser` in CI for the [full Studio browser suite](../.github/workflows/e2e.yml) with four shards and screenshots. Request updated baselines explicitly. The shared Studio build travels in a tar archive so native dependencies keep their pnpm links. Choose `storybook` for fixtures and Chromatic. Fork and Dependabot reviews skip Chromatic. The weekly schedule includes coverage. See [deployments](deployments.md) for release conditions.
+Choose `browser` in CI for the [full Studio browser suite](../.github/workflows/e2e.yml) with four shards and screenshots. Request updated baselines explicitly. The shared Studio build travels in a tar archive so native dependencies keep their pnpm links. Choose `storybook` for fixtures and Chromatic. Fork and Dependabot reviews skip Chromatic. See [deployments](deployments.md) for release conditions.
 
 Download MyDevPortfolio screenshots and Studio browser reports within 24 hours. The [daily cleanup](../.github/workflows/ci.yml) deletes older fixture screenshots, shard reports, HTML reports and visual diffs. GitHub also expires these after one day. Upload failures for review images and final reports do not fail a job. The shared build, shard uploads and explicitly requested baseline exports remain required.
 

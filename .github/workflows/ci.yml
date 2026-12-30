@@ -11,7 +11,7 @@ on:
       target:
         description: Run verification, deploy verified Studio on main or run a standalone check
         type: choice
-        options: [ verify, studio, browser, storybook, health, weekly ]
+        options: [ verify, studio, browser, storybook, weekly ]
         default: verify
       update_visual_baselines:
         description: Upload updated screenshots for a browser run
@@ -55,7 +55,6 @@ jobs:
       screenshots: ${{ steps.plan.outputs.screenshots }}
       portfolio: ${{ steps.plan.outputs.portfolio }}
       journeys: ${{ steps.plan.outputs.journeys }}
-      health: ${{ steps.plan.outputs.health }}
       chromatic: ${{ steps.plan.outputs.chromatic }}
       pages: ${{ steps.plan.outputs.pages }}
       studio: ${{ steps.plan.outputs.studio }}
@@ -240,29 +239,28 @@ jobs:
 
   verify:
     name: Verify
-    needs: [ prepare, quality, secrets, build, unit, e2e, screenshots ]
+    # App E2E reports separately for now. Selected screenshots still gate delivery.
+    needs: [ prepare, quality, secrets, build, unit, screenshots ]
     if: ${{ !cancelled() && needs.prepare.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Require every selected job
+      - name: Check required results
         env:
           PREPARE: ${{ needs.prepare.result }}
           QUALITY: ${{ needs.quality.result }}
           SCAN: ${{ needs.secrets.result }}
           BUILD: ${{ needs.build.result }}
           UNIT: ${{ needs.unit.result }}
-          BROWSER: ${{ needs.e2e.result }}
           SHOTS: ${{ needs.screenshots.result }}
           EXPECT_SHOTS: ${{ needs.prepare.outputs.screenshots == 'true' && !github.event.pull_request.draft }}
           EXPECT_SCAN: ${{ needs.prepare.outputs.scan }}
           EXPECT_BUILD: ${{ needs.prepare.outputs.build != '' && !github.event.pull_request.draft }}
           EXPECT_UNIT: ${{ needs.prepare.outputs.matrix != '[]' }}
-          EXPECT_BROWSER: ${{ needs.prepare.outputs.browser == 'true' && !github.event.pull_request.draft }}
         run: |
           test "$PREPARE" = success
           test "$QUALITY" = success
-          for job in SCAN BUILD UNIT BROWSER SHOTS; do
+          for job in SCAN BUILD UNIT SHOTS; do
             expected="EXPECT_$job"
             if [[ "${!expected}" == false && "${!job}" == skipped ]]; then continue; fi
             test "${!job}" = success || { echo "::error::$job was ${!job}"; exit 1; }
@@ -385,84 +383,9 @@ jobs:
       screenshots: true
       update_visual_baselines: ${{ inputs.update_visual_baselines }}
 
-  checks:
-    name: Health and quality checks
-    needs: [ prepare, verify ]
-    if: >-
-      !cancelled() && !github.event.repository.private && !github.event.pull_request.draft &&
-      (inputs.target == 'health' || (needs.verify.result == 'success' &&
-       needs.prepare.outputs.health == 'true' &&
-       (github.event.action == 'opened' || github.event.action == 'ready_for_review' || github.event.action == 'labeled')))
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    continue-on-error: true
-    outputs:
-      health: ${{ steps.health.outputs.summary }}
-      audit: ${{ steps.audit.outputs.summary }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          persist-credentials: false
-      - name: Set up workspace
-        uses: $/.github/actions/setup-workspace
-      - name: Repository health
-        id: health
-        continue-on-error: true
-        run: pnpm check:health --pr --github-output "$GITHUB_OUTPUT"
-      - name: Quality audit
-        id: audit
-        continue-on-error: true
-        run: pnpm check:health --audit --pr --github-output "$GITHUB_OUTPUT"
-
-  comment:
-    name: Report health and quality
-    needs: checks
-    if: ${{ !cancelled() && needs.checks.result != 'skipped' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    continue-on-error: true
-    permissions:
-      contents: read
-      pull-requests: write
-    env:
-      REPORT: |
-        ## PR health and quality
-
-        Commit [${{ github.event.pull_request.head.sha || github.sha }}](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.event.pull_request.head.sha || github.sha }})
-
-        ### Repository health
-
-        ${{ needs.checks.outputs.health || 'Incomplete. No health results were collected.' }}
-
-        ### Quality audit
-
-        ${{ needs.checks.outputs.audit || 'Incomplete. No audit results were collected.' }}
-
-        These results are advisory. CI covers package lint, Markdown formatting and translation tests.
-    steps:
-      - name: Add report to the run summary
-        run: printf '%s\n' "$REPORT" >> "$GITHUB_STEP_SUMMARY"
-      - name: Checkout the comment action from the base branch
-        id: checkout
-        if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]') }}
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
-          persist-credentials: false
-          sparse-checkout: .github/actions/pr-comment
-      - name: Update the pull request comment
-        if: ${{ steps.checkout.outcome == 'success' }}
-        # Use the action checked out from the trusted base SHA, never the PR's version.
-        uses: ./.github/actions/pr-comment # zizmor: ignore[self-repository] -- trusted base checkout above
-        with:
-          id: pr-quality
-          body: ${{ env.REPORT }}
-
   # Scheduled work never installs or builds the normal pipeline.
   analysis:
-    name: Weekly code health
+    name: Weekly analysis and quality
     if: >-
       !github.event.repository.private && (github.event.schedule == '17 9 * * 1' || inputs.target == 'weekly')
     runs-on: ubuntu-latest

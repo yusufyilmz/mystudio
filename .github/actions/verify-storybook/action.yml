@@ -8,6 +8,8 @@ runs:
       run: |
         test -f apps/storybook-app/storybook-static/index.html
         test -f apps/storybook-app/storybook-static/iframe.html
+        test ! -L apps/storybook-app/storybook-static/favicon.svg
+        cmp apps/storybook-app/public/favicon.svg apps/storybook-app/storybook-static/favicon.svg
         node --input-type=commonjs <<'NODE'
         const assert = require("node:assert/strict");
         const { entries } = require("./apps/storybook-app/storybook-static/index.json");

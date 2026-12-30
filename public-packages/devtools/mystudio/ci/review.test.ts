@@ -28,11 +28,10 @@ describe("review selection", () => {
     ).toBe("");
     expect(studioFilter([])).toBe("");
   });
-  const all = { chromatic: true, health: true, portfolio: true, storybook: true };
+  const all = { chromatic: true, portfolio: true, storybook: true };
   it("skips extra work for guides alone, but considers the whole PR", () => {
     expect(classifyReview(["README.md", "docs/guides/setup.md"])).toEqual({
       chromatic: false,
-      health: false,
       portfolio: false,
       storybook: false,
     });
@@ -43,7 +42,6 @@ describe("review selection", () => {
   it("selects only the affected fixtures and previews", () => {
     expect(classifyReview(["apps/devportfolio/page.tsx"])).toEqual({
       chromatic: false,
-      health: true,
       portfolio: true,
       storybook: false,
     });
@@ -89,7 +87,7 @@ describe("review selection", () => {
     };
     const base = revision("README.md");
     const guide = revision("docs/guide.md");
-    expect(reviewSelection(f.root, base, guide, false).health).toBe(false);
+    expect(reviewSelection(f.root, base, guide, false)).not.toHaveProperty("health");
     expect(reviewSelection(f.root, base, guide, true)).toEqual({ ...all, journeys: "" });
     const calendar = revision("apps/devstudio/src/features/calendar/Calendar.tsx");
     expect(reviewSelection(f.root, guide, calendar, false).journeys).toContain("calendar");
@@ -120,7 +118,6 @@ describe("review selection", () => {
     );
     expect(readFileSync(output, "utf8").trim().split("\n").sort()).toEqual([
       "chromatic=false",
-      "health=true",
       "journeys=",
       "portfolio=true",
       "storybook=false",

@@ -257,6 +257,7 @@ components:
     textColor: "{colors.foreground}"
     rounded: "{rounded.xl}"
   header-floating:
+    # 62% tint with 16px blur. Light mode uses card and dark mode uses #080c16.
     backgroundColor: "{colors.card}"
     textColor: "{colors.foreground}"
     typography: "{typography.button}"

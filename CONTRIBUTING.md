@@ -49,7 +49,7 @@ For lint and typechecks, the hook compares against the remote commit supplied by
 
 For a custom base, run `pnpm exec devtools check --changed=HEAD~1 lint typecheck`. Preview the hooks with `pnpm precommit --list` and `pnpm prepush --dry-run`.
 
-During development, use `pnpm test:changed` for local edits and `pnpm check` for staged changes. Run `pnpm verify` before opening a PR. CI runs all typechecks, tests and both builds once the PR is ready. Run the separate browser tests for relevant changes.
+During development, use `pnpm test:changed` for local edits and `pnpm check` for staged changes. Run `pnpm verify` before opening a PR. For [documentation-only changes](docs/testing.md#parallel-ci-jobs), CI runs documentation checks and Secret Scan in parallel. Other ready PRs get workspace typechecks, affected builds, unit tests and app browser tests. UI package changes also trigger screenshots.
 
 ```sh
 pnpm verify

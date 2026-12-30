@@ -8,14 +8,7 @@ import { sectionLocation } from "./group-edits";
 
 export type ContainerParents = { row?: Theme; column?: Theme };
 type Source =
-  | "site"
-  | "page"
-  | "row"
-  | "column"
-  | "placement"
-  | "section"
-  | "group"
-  | "theme preset";
+  "site" | "page" | "row" | "column" | "placement" | "section" | "group" | "theme preset";
 type Section = PageForgePageDraft["sections"][number];
 export type ThemeContext = {
   site: Theme;

@@ -23,24 +23,20 @@ export type GoogleSetupActionResult =
   | { ok: false; error: string; status: number };
 
 export type GoogleImportActionResult =
-  | { ok: true; review: GoogleProfileReview }
-  | { ok: false; error: string; status: number };
+  { ok: true; review: GoogleProfileReview } | { ok: false; error: string; status: number };
 
 export type CvImportStatusActionResult =
-  | { ok: true; enabled: boolean }
-  | { ok: false; error: string; status: number };
+  { ok: true; enabled: boolean } | { ok: false; error: string; status: number };
 
 export type CvImportExtractActionResult =
-  | { ok: true; result: unknown }
-  | { ok: false; error: string; status: number };
+  { ok: true; result: unknown } | { ok: false; error: string; status: number };
 
 export type ScheduleChangeInput =
   | { kind: "create"; revision: number; runAt: string; timezone: string }
   | { kind: "cancel"; scheduleId: string };
 
 export type ScheduleActionResult =
-  | { ok: true; result: unknown }
-  | { ok: false; error: string; status: number };
+  { ok: true; result: unknown } | { ok: false; error: string; status: number };
 
 /**
  * Server-backed publication and revision-history operations supplied by the app. `managedId` is

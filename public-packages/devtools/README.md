@@ -709,7 +709,7 @@ Turbo only forwards flags to tasks named on its command line. The staged and hea
 
 ## CI reports
 
-The [PR health workflow](../../.github/workflows/pr-health.yml) combines the two `--pr` summaries in one non-blocking comment for the checked commit. Each command writes counts and statuses to the GitHub step output and leaves the full local health report untouched.
+The [weekly job](../../.github/workflows/ci.yml) runs `pnpm check:health` once for analysis and quality. It publishes only counts and statuses to the Actions summary. The `--pr` and `--audit --pr` options remain available to hosts that want separate reports.
 
 The [CI commands](ci/cli.ts) read existing Playwright JSON results. Relative paths start in the directory where you run the CLI. Replace the sample paths with files from your run.
 
@@ -889,8 +889,6 @@ devtools check --changed=origin/main lint typecheck
 `--changed=<ref>` runs the named root scripts in order and stops at the first failure. With a merge base, it uses `<name>:affected` where available and passes the comparison commits to Turbo. If the base is unavailable, it uses the full scripts. Use `--dry-run` to preview the selected scripts. In a Git push hook, add `--hook <remote>` to read the pushed refs from stdin and choose the comparison base for that push.
 
 Use [`pr prepare`](repository/pr/prepare.ts) for changes you want to prepare before a PR. Add `--require-clean` to fail when files are still uncommitted. [`pr commit-push`](repository/pr/commit-push.ts) runs the host's preparation and verification workflow before committing and pushing.
-
-The older `pr precommit`, `pr prepush` and `check --precommit` forms are accepted for existing clients.
 
 ## Shared helpers
 

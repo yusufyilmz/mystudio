@@ -4,13 +4,7 @@ import { NotificationClient } from "@mystudio/services/notifications/client";
 const path = "/studio/fitness/notifications";
 const scope = `${path}/`;
 export type PushState =
-  | "blocked"
-  | "install"
-  | "off"
-  | "on"
-  | "unconfigured"
-  | "unsupported"
-  | "paused";
+  "blocked" | "install" | "off" | "on" | "unconfigured" | "unsupported" | "paused";
 
 // getRegistration can return a parent worker. A different app's device must never be reused.
 async function subscription() {

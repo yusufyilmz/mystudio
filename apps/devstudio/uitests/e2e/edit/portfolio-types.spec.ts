@@ -99,10 +99,12 @@ test("a new owner chooses a layout, saves it and returns to the editor without l
   expect(savedPdf.headers()["content-language"]).toBe("tr");
   expect((await savedPdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
   await selectEditorSection(page, "Appearance");
-  await page
+  const paper = page
     .getByRole("radiogroup", { name: "Portfolio theme" })
-    .getByText("Paper", { exact: true })
-    .click();
+    .getByText("Paper", { exact: true });
+  // The floating assistant can cover the bottom row on a phone.
+  await paper.evaluate((label) => label.scrollIntoView({ behavior: "instant", block: "center" }));
+  await paper.click();
   await expect(page.getByRole("radio", { name: "Paper" })).toBeChecked();
   await page.getByRole("button", { name: "Preview light" }).click();
   const preview = page.getByRole("region", { name: "Portfolio theme preview" });

@@ -31,8 +31,7 @@ export type AssistantStatusResult =
   | AssistantFailure;
 
 export type AssistantProposalResult =
-  | { ok: true; proposal: unknown; revision: number }
-  | AssistantFailure;
+  { ok: true; proposal: unknown; revision: number } | AssistantFailure;
 
 async function workspace() {
   const result = await requireWorkspace();

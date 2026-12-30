@@ -12,13 +12,7 @@ import { disclosureFrame, disclosureIndicator, disclosureStyles } from "./styles
 import { useDisclosureState } from "./useDisclosureState";
 
 export type DisclosureItemPresentation =
-  | "plain"
-  | "compact"
-  | "editorial"
-  | "chapter"
-  | "standalone"
-  | "numbered"
-  | "reveal";
+  "plain" | "compact" | "editorial" | "chapter" | "standalone" | "numbered" | "reveal";
 
 export type DisclosureItemProps = {
   /** The question or heading that toggles the answer. */

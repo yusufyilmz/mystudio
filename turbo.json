@@ -84,7 +84,8 @@
         "//#check:links",
         "//#check:skills",
         "//#check:agent-authoring",
-        "//#check:security"
+        "//#check:security",
+        "//#check:types"
       ]
     },
     "//#check:circular": {
@@ -388,6 +389,18 @@
       "outputLogs": "new-only",
       "outputs": ["storybook-static/**"]
     },
+    "build:e2e": {
+      "dependsOn": ["transit"],
+      "description": "Build Next.js with the Playwright fixture settings.",
+      "env": ["CI", "NODE_ENV", "NEXT_PUBLIC_*"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env",
+        ".env.*",
+        "$TURBO_ROOT$/public-packages/ui/src/assets/**"
+      ],
+      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]
+    },
     "depcheck": {
       "cache": false,
       "description": "Find missing and unused dependencies in one workspace.",
@@ -459,6 +472,9 @@
       "inputs": ["$TURBO_DEFAULT$", ".env", ".env.*"],
       "outputLogs": "new-only",
       "outputs": []
+    },
+    "test:affected": {
+      "persistent": true
     },
     "test:watch": {
       "cache": false,

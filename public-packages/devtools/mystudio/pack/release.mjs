@@ -6,6 +6,14 @@ import { join, resolve } from "node:path";
 const packages = ["devtools", "services", "ui"];
 const repository = "yusufyilmz/mystudio";
 
+export function releasePackages(value) {
+  const selected = new Set(value?.split(","));
+  if (!selected.size || [...selected].some((name) => !packages.includes(name))) {
+    throw new Error("Expected a list of shared packages to publish");
+  }
+  return [...selected];
+}
+
 export function isReleaseMerge(pr, sha) {
   return (
     pr?.state === "closed" &&
@@ -146,12 +154,9 @@ if (import.meta.main && process.argv[2] === "--check-merge") {
   ) {
     throw new Error("Publish only via the main branch release workflow");
   }
-  const selected = new Set(process.env.NPM_RELEASE_PACKAGES?.split(","));
-  if (!selected.size || [...selected].some((name) => !packages.includes(name))) {
-    throw new Error("Expected a list of shared packages to publish");
-  }
+  const selected = releasePackages(process.env.NPM_RELEASE_PACKAGES);
   // Check every selected archive before the first write. A rerun can finish a partial release.
-  const files = await Promise.all([...selected].map((name) => prepare(name, NPM_RELEASE_DIR)));
+  const files = await Promise.all(selected.map((name) => prepare(name, NPM_RELEASE_DIR)));
   for (const file of files) {
     if (file)
       execFileSync(

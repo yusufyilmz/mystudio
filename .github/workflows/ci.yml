@@ -3,127 +3,109 @@ name: CI / CD
 on:
   pull_request:
     branches: [ main ]
-    types: [ opened, synchronize, reopened, ready_for_review, converted_to_draft ]
-
+    types: [ opened, synchronize, reopened, ready_for_review, converted_to_draft, labeled ]
   push:
     branches: [ main ]
-
   workflow_dispatch:
     inputs:
-      application:
-        description: Application to deploy after verification
+      target:
+        description: Run verification, deploy verified Studio on main or run a standalone check
         type: choice
-        options: [ all, studio ]
-        default: all
+        options: [ verify, studio, browser, storybook, weekly ]
+        default: verify
+      update_visual_baselines:
+        description: Upload updated screenshots for a browser run
+        type: boolean
+        default: false
+  schedule:
+    - cron: "17 9 * * 1"
+      timezone: Europe/Madrid
+    - cron: "23 3 * * *"
 
 permissions:
   contents: read
 
-# Pull requests and manual runs replace an older run of the same ref.
-# Keep main releases independent so a later docs-only push cannot cancel a deployment.
+# Only replace a previous run of the same PR. An unrelated label must not cancel it.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.event_name == 'push' && github.run_id || github.ref }}
-  cancel-in-progress: ${{ github.event_name != 'push' }}
+  group: ci-${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || github.event.label.name == 'ci:full') && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  TURBO_TELEMETRY_DISABLED: "1"
+  TURBO_CACHE_MAX_AGE: 7d
 
 jobs:
-  # ----------------------------------------
-  # Detect affected applications
-  # ----------------------------------------
-  changes:
-    name: Select affected apps
-    if: ${{ github.event.repository.private == false && github.event_name != 'pull_request' }}
+  prepare:
+    name: Prepare
+    if: >-
+      !github.event.repository.private && github.event_name != 'schedule' &&
+      (github.event_name != 'workflow_dispatch' || inputs.target == 'verify' || inputs.target == 'studio') &&
+      (github.event.action != 'labeled' || github.event.label.name == 'ci:full')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-
+    timeout-minutes: 10
     outputs:
-      studio: ${{ steps.apps.outputs.studio }}
-
+      build: ${{ steps.plan.outputs.build }}
+      docsOnly: ${{ steps.plan.outputs.docsOnly }}
+      scan: ${{ steps.plan.outputs.docsOnly == 'true' || (github.event_name != 'push' && !github.event.pull_request.draft) }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      site: ${{ steps.plan.outputs.site }}
+      browser: ${{ steps.plan.outputs.browser }}
+      studioTests: ${{ steps.plan.outputs.studioTests }}
+      screenshots: ${{ steps.plan.outputs.screenshots }}
+      portfolio: ${{ steps.plan.outputs.portfolio }}
+      journeys: ${{ steps.plan.outputs.journeys }}
+      chromatic: ${{ steps.plan.outputs.chromatic }}
+      pages: ${{ steps.plan.outputs.pages }}
+      studio: ${{ steps.plan.outputs.studio }}
+      packages: ${{ steps.plan.outputs.packages }}
+      release: ${{ steps.plan.outputs.release }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
+          fetch-depth: 0
+      - uses: $/.github/actions/setup-workspace
+      - name: Select affected tasks and deliveries
+        id: plan
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          FULL_REVIEW: ${{ github.event.action == 'labeled' }}
+        run: node public-packages/devtools/mystudio/ci/prepare.ts "$BASE" "$HEAD_SHA" "$GITHUB_OUTPUT"
 
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
-
-      - name: Detect changed applications
-        id: apps
-        run: >-
-          node public-packages/devtools/mystudio/ci/changes.ts
-          --event-name "$GITHUB_EVENT_NAME" --event-path "$GITHUB_EVENT_PATH"
-          --head "$GITHUB_SHA" --github-output "$GITHUB_OUTPUT"
-          --step-summary "$GITHUB_STEP_SUMMARY"
-
-  # ----------------------------------------
-  # Code quality, security and build
-  # ----------------------------------------
   quality:
-    if: ${{ github.event.repository.private == false }}
     name: Code quality
-    outputs:
-      packages: ${{ steps.packages.outputs.changed }}
+    needs: prepare
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      TURBO_CACHE_MAX_AGE: 1d
-      TURBO_CACHE_MAX_SIZE: 8MB
-      NEXT_TELEMETRY_DISABLED: "1"
-      TURBO_TELEMETRY_DISABLED: "1"
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
-      - name: Set up workspace
-        uses: $/.github/actions/setup-workspace
-      # check:types runs Turbo across workspaces. The static and security checks
-      # have cache disabled and still run on every applicable revision.
-      - name: Cache Turbo typechecks
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+          fetch-depth: 0
+      - uses: $/.github/actions/setup-workspace
         with:
-          path: .turbo/cache
-          key: ${{ runner.os }}-${{ runner.arch }}-turbo-types-v1-${{ hashFiles('.nvmrc', 'pnpm-lock.yaml', 'turbo.json') }}-${{ github.sha }}
-          restore-keys: |
-            ${{ runner.os }}-${{ runner.arch }}-turbo-types-v1-${{ hashFiles('.nvmrc', 'pnpm-lock.yaml', 'turbo.json') }}-
-      - name: Lint (draft PR)
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
-        run: pnpm check:lint
-      - name: Typecheck (draft PR)
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
-        run: pnpm check:types
+          turbo: checks
+      - name: Documentation and agent guides
+        if: needs.prepare.outputs.docsOnly == 'true'
+        run: >-
+          pnpm exec turbo run '//#check:docs:tasks' '//#check:links' '//#check:skills'
+          '//#check:catalogs' '//#check:design' --env-mode=loose
+      - name: Lint and typecheck (draft PR)
+        if: needs.prepare.outputs.docsOnly != 'true' && github.event.pull_request.draft
+        run: pnpm exec turbo run '//#check:lint' '//#check:types' --env-mode=loose
       - name: Code quality
-        if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+        if: needs.prepare.outputs.docsOnly != 'true' && !github.event.pull_request.draft
         run: pnpm check:ci
       - name: New duplicate code
-        if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft }}
+        if: needs.prepare.outputs.docsOnly != 'true' && github.event_name == 'pull_request' && !github.event.pull_request.draft
         run: pnpm check:duplicates --baseline-from-ref origin/main --fail-on-new-clones
-
-      - name: Select npm validation from the full PR diff
-        id: packages
-        if: github.event_name == 'pull_request' && !github.event.pull_request.draft
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          # Missing history must never silently skip validation.
-          if git diff --quiet --no-renames "$BASE...$HEAD_SHA" -- \
-            .changeset/ public-packages/ package.json pnpm-lock.yaml pnpm-workspace.yaml \
-            .nvmrc .github/workflows/ci.yml .github/workflows/publish.yml .github/actions/setup-workspace/
-          then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
 
   secrets:
     name: Secret Scan
-    if: ${{ github.event.repository.private == false && (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft)) }}
+    needs: prepare
+    if: needs.prepare.outputs.scan == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -143,153 +125,154 @@ jobs:
           # Pin the scanner for the repository allowlists.
           GITLEAKS_VERSION: "8.30.1"
 
-  unit:
-    if: ${{ github.event.repository.private == false }}
-    name: Unit tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      NEXT_TELEMETRY_DISABLED: "1"
-      TURBO_TELEMETRY_DISABLED: "1"
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Set up workspace
-        uses: $/.github/actions/setup-workspace
-      - name: Unit tests
-        run: pnpm test
-
   build:
-    if: ${{ github.event.repository.private == false && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
-    name: Production and Storybook builds
+    name: Build affected apps and packages
+    needs: [ prepare, quality ]
+    if: ${{ !github.event.pull_request.draft && needs.prepare.outputs.build != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    outputs:
-      storybook: ${{ steps.pages.outputs.storybook }}
-      uploaded: ${{ steps.site.outcome }}
     env:
-      TURBO_CACHE_MAX_AGE: 1d
-      TURBO_CACHE_MAX_SIZE: 128MB
       STORYBOOK_SCOPE: combined
       STORYBOOK_DISABLE_TELEMETRY: "1"
-      NEXT_TELEMETRY_DISABLED: "1"
-      TURBO_TELEMETRY_DISABLED: "1"
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: ${{ github.event_name == 'push' && '0' || '1' }}
-      - name: Set up workspace
-        uses: $/.github/actions/setup-workspace
-      - name: Select Storybook publication
-        id: pages
-        if: github.event.repository.private == false && github.repository == 'yusufyilmz/mystudio' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - uses: $/.github/actions/setup-workspace
+        with:
+          turbo: build
+      - name: Compile the selected graph once
         env:
-          BEFORE: ${{ github.event.before }}
-        run: node public-packages/devtools/mystudio/ci/review.ts "$BEFORE" "$GITHUB_SHA" push "$GITHUB_OUTPUT"
-      # Restore a recent snapshot on any build. Only main refreshes it, once
-      # per UTC day and toolchain. Turbo checks each task's own input hash.
-      - name: Select UTC cache date
-        id: bucket
-        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
-      - name: Restore Turbo builds and Next.js compilers
-        id: build_cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            .turbo/cache
-            apps/devstudio/.next/cache/turbopack
-            apps/devportfolio/.next/cache/turbopack
-          key: ${{ runner.os }}-${{ runner.arch }}-turbo-build-v1-${{ hashFiles('.nvmrc', 'pnpm-lock.yaml', 'turbo.json') }}-${{ steps.bucket.outputs.day }}
-          restore-keys: |
-            ${{ runner.os }}-${{ runner.arch }}-turbo-build-v1-${{ hashFiles('.nvmrc', 'pnpm-lock.yaml', 'turbo.json') }}-
-      - name: Build production and Storybook
-        run: pnpm build:verify
-
-      - name: Verify output
+          TASKS: ${{ needs.prepare.outputs.build }}
         run: |
-          test -f apps/storybook-app/storybook-static/index.html
-          test -f apps/storybook-app/storybook-static/iframe.html
-          node --input-type=commonjs <<'NODE'
-          const assert = require("node:assert/strict");
-          const { entries } = require("./apps/storybook-app/storybook-static/index.json");
-          assert.equal(Object.keys(entries)[0], "storybook-welcome--welcome");
-          for (const id of [
-            "storybook-foundations--overview",
-            "storybook-foundations--colors",
-            "storybook-foundations--geometry",
-            "storybook-foundations--visual-effects",
-            "storybook-foundations--motion",
-            "storybook-foundations--themes",
-            "storybook-migration-qa--mixed-composition",
-            "storybook-migration-qa--keyboard-actions",
-            "storybook-migration-qa--reduced-motion",
-            "ui-typography-section-heading--responsive-compositions",
-          ]) assert.equal(entries[id]?.type, "story", `Missing Storybook entry: ${id}`);
-          NODE
-
-      - name: Save main build cache
-        if: >-
-          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-          steps.build_cache.outputs.cache-hit != 'true' && steps.build_cache.outputs.cache-primary-key != ''
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            .turbo/cache
-            apps/devstudio/.next/cache/turbopack
-            apps/devportfolio/.next/cache/turbopack
-          key: ${{ steps.build_cache.outputs.cache-primary-key }}
-
-      - name: Upload site
-        id: site
-        if: github.event.repository.private == false && github.repository == 'yusufyilmz/mystudio' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.pages.outputs.storybook == 'true'
-        # Pages reports its own failure without changing the app release gate.
-        continue-on-error: true
-        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+          read -ra tasks <<< "$TASKS"
+          pnpm exec turbo run "${tasks[@]}"
+      - uses: $/.github/actions/verify-storybook
+        if: needs.prepare.outputs.site == 'true'
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.prepare.outputs.pages == 'true'
         with:
           path: apps/storybook-app/storybook-static
           retention-days: 1
 
-  browser-studio:
-    # Switched off for now. Restore the condition to run Studio browser and visual tests:
-    # ${{ github.event.repository.private == false && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
-    if: false
-    name: Studio Playwright (non-blocking)
-    # Build once, shard the e2e journeys and run screenshots in the pinned
-    # Playwright image. Failures are reported without blocking `Verify`.
+  fixtures:
+    needs: [ prepare, quality ]
+    if: >-
+      !cancelled() && !github.event.repository.private &&
+      (inputs.target == 'browser' || (needs.quality.result == 'success' && !github.event.pull_request.draft &&
+       (needs.prepare.outputs.browser == 'true' || needs.prepare.outputs.screenshots == 'true')))
+    name: Build Studio for browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up workspace
+        uses: $/.github/actions/setup-workspace
+        with:
+          turbo: fixtures
+      # Not `build:devstudio`: the fixture `NEXT_PUBLIC_*` values must be inlined.
+      - name: Build Studio with fixture environment
+        run: pnpm exec turbo run devstudio#build:e2e
+      # Keep Turbopack's relative links to native pnpm dependencies such as sharp.
+      # Uploading .next directly copies their contents without their dependency graph.
+      - name: Archive Studio build
+        run: tar -cf studio-build.tar --exclude=.next/cache -C apps/devstudio .next
+      - name: Upload Studio build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: studio-build
+          path: studio-build.tar
+          retention-days: 1
+
+  unit:
+    name: Unit tests (${{ matrix.group }})
+    needs: [ prepare, quality, build ]
+    if: >-
+      !cancelled() && needs.quality.result == 'success' && needs.prepare.outputs.matrix != '[]' &&
+      (needs.build.result == 'success' || github.event.pull_request.draft || needs.prepare.outputs.build == '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup-workspace
+        with:
+          turbo: test-${{ matrix.group }}
+      - name: Test selected workspaces
+        env:
+          TASKS: ${{ matrix.tasks }}
+        run: |
+          read -ra tasks <<< "$TASKS"
+          pnpm exec turbo run "${tasks[@]}" --continue --concurrency=2
+
+  e2e:
+    name: E2E
+    needs: [ prepare, quality, build, fixtures ]
+    if: >-
+      !cancelled() && needs.quality.result == 'success' && needs.fixtures.result == 'success' &&
+      needs.prepare.outputs.browser == 'true' &&
+      (needs.build.result == 'success' || needs.prepare.outputs.build == '')
     uses: $/.github/workflows/e2e.yml
-    # The called workflow comments the results on the pull request.
-    permissions:
-      contents: read
-      pull-requests: write
     with:
-      blocking: false
+      studio: ${{ needs.prepare.outputs.studioTests == 'true' }}
+      portfolio: ${{ needs.prepare.outputs.portfolio == 'true' }}
+      journeys: ${{ needs.prepare.outputs.journeys }}
+
+  screenshots:
+    name: Screenshots
+    needs: [ prepare, quality, build, fixtures ]
+    if: >-
+      !cancelled() && needs.quality.result == 'success' && needs.fixtures.result == 'success' &&
+      needs.prepare.outputs.screenshots == 'true' &&
+      (needs.build.result == 'success' || needs.prepare.outputs.build == '')
+    uses: $/.github/workflows/e2e.yml
+    with:
+      screenshots: true
 
   verify:
     name: Verify
-    # Code quality reports separately so it cannot block deployment.
-    needs: [ unit, build ]
-    if: ${{ !cancelled() && github.event.repository.private == false && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    # App E2E reports separately for now. Selected screenshots still gate delivery.
+    needs: [ prepare, quality, secrets, build, unit, screenshots ]
+    if: ${{ !cancelled() && needs.prepare.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Require successful checks
+      - name: Check required results
         env:
-          UNIT_RESULT: ${{ needs.unit.result }}
-          BUILD_RESULT: ${{ needs.build.result }}
+          PREPARE: ${{ needs.prepare.result }}
+          QUALITY: ${{ needs.quality.result }}
+          SCAN: ${{ needs.secrets.result }}
+          BUILD: ${{ needs.build.result }}
+          UNIT: ${{ needs.unit.result }}
+          SHOTS: ${{ needs.screenshots.result }}
+          EXPECT_SHOTS: ${{ needs.prepare.outputs.screenshots == 'true' && !github.event.pull_request.draft }}
+          EXPECT_SCAN: ${{ needs.prepare.outputs.scan }}
+          EXPECT_BUILD: ${{ needs.prepare.outputs.build != '' && !github.event.pull_request.draft }}
+          EXPECT_UNIT: ${{ needs.prepare.outputs.matrix != '[]' }}
         run: |
-          test "$UNIT_RESULT" = success
-          test "$BUILD_RESULT" = success
+          test "$PREPARE" = success
+          test "$QUALITY" = success
+          for job in SCAN BUILD UNIT SHOTS; do
+            expected="EXPECT_$job"
+            if [[ "${!expected}" == false && "${!job}" == skipped ]]; then continue; fi
+            test "${!job}" = success || { echo "::error::$job was ${!job}"; exit 1; }
+          done
 
   packages:
     name: Validate npm archives
-    needs: [ verify, quality ]
+    needs: [ prepare, verify ]
     if: >-
+      !cancelled() && needs.verify.result == 'success' &&
       github.event_name == 'pull_request' && !github.event.pull_request.draft &&
-      needs.quality.outputs.packages == 'true'
+      needs.prepare.outputs.packages == 'true'
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -308,52 +291,141 @@ jobs:
       - run: pnpm changeset:status --since origin/main
       - run: node --test public-packages/devtools/mystudio/pack/release.node-test.mjs
       - name: Validate archives and run the npm publication dry run
-        env:
-          NPM_RELEASE_DIR: ${{ runner.temp }}/npm-release
         run: pnpm test:publish
 
-  review:
-    needs: [ verify, quality ]
+  # Independent deliveries of this verified commit.
+  deploy-studio:
+    name: Deploy Studio
+    needs: [ prepare, verify ]
     if: >-
-      github.event.repository.private == false && github.event_name == 'pull_request' &&
-      !github.event.pull_request.draft &&
-      (github.event.action == 'opened' || github.event.action == 'ready_for_review')
-    uses: $/.github/workflows/pr-health.yml
-    permissions:
-      contents: read
-      pull-requests: write
-    secrets:
-      CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+      !cancelled() && needs.verify.result == 'success' &&
+      github.repository == 'yusufyilmz/mystudio' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || inputs.target == 'studio') && needs.prepare.outputs.studio == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: production
+    concurrency:
+      group: deploy-studio-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: $/.github/actions/setup-workspace
+      - name: Skip superseded Studio releases
+        id: newer
+        run: |
+          git fetch --no-tags origin main
+          latest=$(git rev-parse origin/main)
+          # A later version-only release must not cancel an in-flight Studio deployment.
+          if [[ "$latest" == "$GITHUB_SHA" ]]; then
+            echo "studio=false" >> "$GITHUB_OUTPUT"
+          else
+            node public-packages/devtools/mystudio/ci/prepare.ts "$GITHUB_SHA" "$latest" "$GITHUB_OUTPUT"
+          fi
+      - uses: $/.github/actions/deploy-studio
+        if: steps.newer.outputs.studio == 'false'
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
   deploy-storybook:
-    needs: [ verify, build ]
+    needs: [ prepare, verify ]
     if: >-
-      github.event.repository.private == false && github.repository == 'yusufyilmz/mystudio' && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-      needs.build.outputs.storybook == 'true'
-    uses: $/.github/workflows/deploy-storybook.yml
+      !cancelled() && needs.verify.result == 'success' &&
+      github.repository == 'yusufyilmz/mystudio' && github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' && needs.prepare.outputs.pages == 'true'
+    uses: $/.github/workflows/storybook.yml
     with:
-      uploaded: ${{ needs.build.outputs.uploaded == 'success' }}
+      deploy: true
     permissions:
       contents: read
       pages: write
       id-token: write
 
-  deploy-studio:
-    name: Deploy Studio
-    needs: [ changes, verify ]
-
+  publish:
+    needs: [ prepare, verify ]
     if: >-
-      ${{ github.event.repository.private == false
-      && github.repository == 'yusufyilmz/mystudio'
-      && github.ref == 'refs/heads/main'
-      && github.event_name != 'pull_request'
-      && needs.changes.outputs.studio == 'true' }}
-    uses: $/.github/workflows/deploy-app.yml
-
-    with:
-      application: studio
-
+      !cancelled() && needs.verify.result == 'success' &&
+      github.repository == 'yusufyilmz/mystudio' && github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' && !github.event.forced && needs.prepare.outputs.release == 'true'
+    uses: $/.github/workflows/publish.yml
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
     secrets:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      DEPLOY_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  # Optional reviews and standalone manual checks.
+  storybook:
+    needs: [ prepare, verify ]
+    if: >-
+      !cancelled() && !github.event.repository.private &&
+      (inputs.target == 'storybook' || (needs.verify.result == 'success' && !github.event.pull_request.draft &&
+       (github.event.action == 'labeled' || (needs.prepare.outputs.chromatic == 'true' &&
+        (github.event_name == 'push' || github.event.action == 'opened' || github.event.action == 'ready_for_review')))))
+    uses: $/.github/workflows/storybook.yml
+    with:
+      smoke: ${{ github.event.action == 'labeled' || inputs.target == 'storybook' }}
+      chromatic: ${{ needs.prepare.outputs.chromatic == 'true' || inputs.target == 'storybook' }}
+    secrets:
+      CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+
+  browser:
+    needs: fixtures
+    if: ${{ !cancelled() && needs.fixtures.result == 'success' && inputs.target == 'browser' }}
+    uses: $/.github/workflows/e2e.yml
+    with:
+      full: true
+      screenshots: true
+      update_visual_baselines: ${{ inputs.update_visual_baselines }}
+
+  # Scheduled work never installs or builds the normal pipeline.
+  analysis:
+    name: Weekly analysis and quality
+    if: >-
+      !github.event.repository.private && (github.event.schedule == '17 9 * * 1' || inputs.target == 'weekly')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: $/.github/actions/setup-workspace
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          # Pin the scanner for the repository allowlists.
+          GITLEAKS_VERSION: "8.30.1"
+      - uses: $/.github/actions/weekly
+        if: ${{ !cancelled() }}
+
+  cleanup:
+    if: github.event.schedule == '23 3 * * *' && github.event.repository.private == false
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Delete browser reports older than 24 hours
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/actions/artifacts"
+          # Finish pagination before deleting anything so page offsets stay stable.
+          ids=$(gh api --paginate "$endpoint?per_page=100" | jq -r '
+            .artifacts[]
+            | select(.expired == false and (.created_at | fromdateiso8601) < now - 86400)
+            | select(.name | test("^(mydevportfolio-browser|blob-report-[0-9]+|playwright-report-attempt-[0-9]+|visual-diffs-attempt-[0-9]+|visual-report-attempt-[0-9]+[.]html)$"))
+            | .id | numbers
+          ')
+          for id in $ids; do
+            gh api --method DELETE "$endpoint/$id"
+          done

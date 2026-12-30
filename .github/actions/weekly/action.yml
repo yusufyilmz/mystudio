@@ -1,0 +1,46 @@
+name: Run weekly checks
+description: Run weekly checks on an isolated runner.
+runs:
+  using: composite
+  steps:
+    - name: Repository health and quality
+      id: health
+      continue-on-error: true
+      shell: bash
+      run: pnpm check:health
+
+    - name: UI catalog
+      id: ui_catalog
+      continue-on-error: true
+      shell: bash
+      run: pnpm check:ui-catalog
+
+    - name: Production vulnerability audit
+      id: security_prod
+      continue-on-error: true
+      shell: bash
+      run: pnpm check:security:prod
+
+    - name: Outdated dependencies
+      id: outdated
+      continue-on-error: true
+      shell: bash
+      run: pnpm check:outdated
+
+    - name: Unit test coverage
+      id: coverage
+      continue-on-error: true
+      shell: bash
+      run: pnpm check:coverage
+
+    - name: Summarize weekly checks and fail on required findings
+      id: findings
+      if: always()
+      env:
+        HEALTH: ${{ steps.health.outcome }}
+        UI_CATALOG: ${{ steps.ui_catalog.outcome }}
+        SECURITY_PROD: ${{ steps.security_prod.outcome }}
+        OUTDATED: ${{ steps.outdated.outcome }}
+        COVERAGE: ${{ steps.coverage.outcome }}
+      shell: bash
+      run: node public-packages/devtools/mystudio/ci/weekly.ts >> "$GITHUB_STEP_SUMMARY"

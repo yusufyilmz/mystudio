@@ -26,10 +26,7 @@ export const simulatedOrderSchema = z.object({
 export type SimulatedOrder = z.infer<typeof simulatedOrderSchema>;
 
 export type BillingErrorCode =
-  | "invalid_amount"
-  | "invalid_request"
-  | "not_payable"
-  | "amount_mismatch";
+  "invalid_amount" | "invalid_request" | "not_payable" | "amount_mismatch";
 
 const messages: Record<BillingErrorCode, string> = {
   amount_mismatch: "The payment amount does not match the order.",

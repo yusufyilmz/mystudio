@@ -1,6 +1,5 @@
 type JsonLdProps =
-  | { data: object; preserveContext?: false }
-  | { data: unknown; preserveContext: true };
+  { data: object; preserveContext?: false } | { data: unknown; preserveContext: true };
 
 /** Adds the schema.org context to objects unless preserveContext is set. Arrays keep their own contexts. */
 export function JsonLd({ data, preserveContext }: JsonLdProps) {

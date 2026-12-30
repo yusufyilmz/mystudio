@@ -1,7 +1,5 @@
-import type { UUID } from "node:crypto";
+import { generate } from "short-uuid";
 
-import short from "short-uuid";
-
-export const createUUID = (): UUID => {
-  return short.generate() as `${string}-${string}-${string}-${string}-${string}`;
+export const createUUID = () => {
+  return generate();
 };

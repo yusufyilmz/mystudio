@@ -1,25 +1,26 @@
 name: Publish npm packages
 
 on:
-  push:
-    branches: [ main ]
-    paths: [ ".changeset/**", "public-packages/*/package.json" ]
+  workflow_call:
+    secrets:
+      NPM_TOKEN:
+        required: false
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: npm-packages-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  packages:
-    name: Validate npm archives
+  select-mode:
+    name: Select Changesets mode
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'yusufyilmz/mystudio' && !github.event.forced
     permissions:
       contents: read
       pull-requests: read
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,11 +33,11 @@ jobs:
           release: "true"
       - name: Check for pending Changesets
         id: mode
-        if: github.event_name == 'push'
         uses: changesets/action/select-mode@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
       - name: Confirm the pushed commit merged the Changesets PR
         id: merge
         if: >-
+          steps.mode.outputs.mode == 'publish' &&
           github.event_name == 'push' && github.ref == 'refs/heads/main' &&
           github.repository == 'yusufyilmz/mystudio' && github.event.forced == false
         env:
@@ -51,43 +52,17 @@ jobs:
         run: |
           before=$(git rev-parse HEAD^1)
           node "$GITHUB_WORKSPACE/public-packages/devtools/mystudio/pack/release.mjs" --check-version "$before" >> "$GITHUB_OUTPUT"
-      # Main releases validate their own commit independently of PR checks.
-      - run: pnpm changeset:status
-      - run: pnpm check:security
-      - run: pnpm check:boundaries
-      - run: pnpm --filter '@mystudio/*' typecheck
-      - run: pnpm exec vitest run --project @mystudio/devtools --project @mystudio/services --project @mystudio/ui --maxWorkers=3
-      - run: node --test public-packages/devtools/mystudio/pack/release.node-test.mjs
-      - name: Validate archives and run the npm publication dry run
-        env:
-          NPM_RELEASE_DIR: ${{ runner.temp }}/npm-release
-        run: pnpm test:publish
-      - name: Record archive checksums
-        id: checksums
-        if: steps.release.outputs.releases != ''
-        working-directory: ${{ runner.temp }}/npm-release
-        run: |
-          sha512sum devtools.tgz services.tgz ui.tgz > SHA512SUMS
-          echo "digest=$(sha256sum SHA512SUMS | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.release.outputs.releases != ''
-        with:
-          name: npm-release
-          path: ${{ runner.temp }}/npm-release/
-          if-no-files-found: error
-          retention-days: 7
     outputs:
-      digest: ${{ steps.checksums.outputs.digest }}
       mode: ${{ steps.mode.outputs.mode }}
       merge: ${{ steps.merge.outputs.merge }}
       releases: ${{ steps.release.outputs.releases }}
 
   version:
     name: Open or update the release PR
-    needs: packages
+    needs: select-mode
     if: >-
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-      github.repository == 'yusufyilmz/mystudio' && needs.packages.outputs.mode == 'version'
+      github.repository == 'yusufyilmz/mystudio' && needs.select-mode.outputs.mode == 'version'
     permissions:
       contents: write
       pull-requests: write
@@ -109,14 +84,53 @@ jobs:
           # Keep the skip marker out of the PR title and the resulting merge commit.
           commit-message: "chore: release shared packages [skip ci]"
 
+  pack:
+    name: Pack and validate release archives
+    needs: select-mode
+    if: >-
+      needs.select-mode.outputs.mode == 'publish' &&
+      needs.select-mode.outputs.merge == github.sha &&
+      needs.select-mode.outputs.releases != ''
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      digest: ${{ steps.checksums.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up workspace
+        uses: $/.github/actions/setup-workspace
+        with:
+          release: "true"
+      - name: Validate archives and run the npm publication dry run
+        env:
+          NPM_RELEASE_DIR: ${{ runner.temp }}/npm-release
+          NPM_RELEASE_PACKAGES: ${{ needs.select-mode.outputs.releases }}
+        run: pnpm test:publish
+      - name: Record archive checksums
+        id: checksums
+        working-directory: ${{ runner.temp }}/npm-release
+        run: |
+          sha512sum -- *.tgz > SHA512SUMS
+          echo "digest=$(sha256sum SHA512SUMS | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-release
+          path: ${{ runner.temp }}/npm-release/
+          if-no-files-found: error
+          retention-days: 7
+
   publish:
     name: Publish validated packages
-    needs: packages
+    needs: [ select-mode, pack ]
     if: >-
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-      github.event.forced == false && needs.packages.outputs.merge == github.sha &&
+      github.event.forced == false && needs.select-mode.outputs.merge == github.sha &&
       github.repository == 'yusufyilmz/mystudio' && github.event.repository.private == false &&
-      needs.packages.outputs.releases != ''
+      needs.select-mode.outputs.releases != ''
     environment: npm
     permissions:
       contents: read
@@ -146,14 +160,14 @@ jobs:
       - name: Verify the exact archives checked by the previous job
         working-directory: ${{ runner.temp }}/npm-release
         env:
-          DIGEST: ${{ needs.packages.outputs.digest }}
+          DIGEST: ${{ needs.pack.outputs.digest }}
         run: |
           echo "$DIGEST  SHA512SUMS" | sha256sum --check
           sha512sum --check SHA512SUMS
       - name: Publish with npm trusted publishing or an initial release token
         env:
           NPM_RELEASE_DIR: ${{ runner.temp }}/npm-release
-          NPM_RELEASE_MERGE: ${{ needs.packages.outputs.merge }}
-          NPM_RELEASE_PACKAGES: ${{ needs.packages.outputs.releases }}
+          NPM_RELEASE_MERGE: ${{ needs.select-mode.outputs.merge }}
+          NPM_RELEASE_PACKAGES: ${{ needs.select-mode.outputs.releases }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: node public-packages/devtools/mystudio/pack/release.mjs

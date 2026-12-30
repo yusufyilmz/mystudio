@@ -4,8 +4,7 @@ import type { ReactNode } from "react";
 import { createContext, useContext } from "react";
 
 export type AssistantActionResult<T> =
-  | ({ ok: true } & T)
-  | { ok: false; error: string; status: number };
+  ({ ok: true } & T) | { ok: false; error: string; status: number };
 
 export type InterviewPrepInput = {
   evidence: { facts: string[]; title: string }[];

@@ -40,14 +40,7 @@ export type ConfiguredContent = {
 };
 
 type SectionView =
-  | "timeline"
-  | "accordion"
-  | "tabs"
-  | "carousel"
-  | "cards"
-  | "gallery"
-  | "list"
-  | "paragraphs";
+  "timeline" | "accordion" | "tabs" | "carousel" | "cards" | "gallery" | "list" | "paragraphs";
 export type ConfiguredSectionViewProps = {
   profile: ConfiguredContent;
   kind: "about" | "education" | "experience" | "languages" | "projects" | "skills";

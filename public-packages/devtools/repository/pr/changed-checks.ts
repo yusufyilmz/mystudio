@@ -1,8 +1,5 @@
 import { readFileSync } from "node:fs";
 
-import { Command } from "commander";
-
-import { formatError } from "../../shared/helpers.ts";
 import { mergeBase, resolveCommit } from "./affected.ts";
 import { pullRequestBase } from "./base.ts";
 import { runScripts } from "./scripts.ts";
@@ -44,47 +41,28 @@ export function selectPushBase(
   return { base: bases.every((base) => base === first) ? first : undefined };
 }
 
-type PrepushOptions = { base?: string; changed?: string; dryRun?: boolean; hook?: string };
-
-export function prepush(scripts: string[], options: PrepushOptions): number {
+export function runChangedChecks(
+  scripts: string[],
+  ref: string,
+  { dryRun, hook }: { dryRun?: boolean; hook?: string },
+): number {
   const head = resolveCommit("HEAD");
-  if (!head) throw new Error("Cannot resolve HEAD for pre-push checks.");
-  const target = pullRequestBase();
+  if (!head) throw new Error("Cannot resolve HEAD for changed checks.");
   let base: string | undefined;
-  if (options.hook) {
+  if (hook) {
     const selection = selectPushBase(
       readFileSync(0, "utf8"),
       head,
-      options.hook,
+      hook,
       mergeBase,
       resolveCommit,
-      target.branch,
+      pullRequestBase().branch,
     );
     if ("skip" in selection) return 0;
     base = selection.base;
   } else {
-    base = mergeBase(options.base ?? options.changed ?? target.ref);
-    if (options.base && !base) throw new Error(`Cannot compare with "${options.base}".`);
+    base = mergeBase(ref);
   }
   console.info(`Comparing with ${base ?? "nothing, so every check runs in full"}`);
-  const label = options.changed && !options.hook ? "changed" : "pre-push";
-  return runScripts(label, scripts, { base, dryRun: options.dryRun, head });
-}
-
-if (import.meta.main) {
-  try {
-    new Command("devtools pr prepush")
-      .description("Run package.json scripts before a push and stop at the first failure")
-      .argument("<scripts...>", "Root scripts. <name>:affected replaces <name> when it exists")
-      .option("--base <ref>", "Branch or commit to compare with (defaults to pr.base)")
-      .option("--hook <remote>", "Read the pushed refs from Git on stdin")
-      .option("--dry-run", "Show the selected scripts without running them")
-      .action((scripts: string[], options: PrepushOptions) => {
-        process.exitCode = prepush(scripts, options);
-      })
-      .parse();
-  } catch (error) {
-    console.error(formatError(error));
-    process.exitCode = 1;
-  }
+  return runScripts(hook ? "pre-push" : "changed", scripts, { base, dryRun, head });
 }

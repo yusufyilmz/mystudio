@@ -1,19 +1,53 @@
 version: 2
 
-# One routine update PR every other Monday. Security fixes can arrive sooner.
-multi-ecosystem-groups:
-  dependencies:
+# Every other Monday. Security updates do not wait for the cooldown.
+updates:
+  - package-ecosystem: npm
+    directory: /
     schedule:
       interval: cron
       cronjob: "0 9 * * mon%2"
       timezone: Europe/Madrid
+    groups:
+      production-dependencies:
+        dependency-type: production
+      development-dependencies:
+        dependency-type: development
+    cooldown:
+      default-days: 3
+      semver-major-days: 7
+    commit-message:
+      prefix: "fix(deps)"
+      prefix-development: "chore(deps)"
 
-updates:
-  - package-ecosystem: npm
-    directory: /
-    patterns: [ "*" ]
-    multi-ecosystem-group: dependencies
   - package-ecosystem: github-actions
     directory: /
-    patterns: [ "*" ]
-    multi-ecosystem-group: dependencies
+    schedule:
+      interval: cron
+      cronjob: "0 9 * * mon%2"
+      timezone: Europe/Madrid
+    groups:
+      actions:
+        patterns: [ "*" ]
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: "chore(actions)"
+
+  - package-ecosystem: docker
+    directories: [ "/.devcontainer", "/apps/devportfolio", "/apps/devstudio" ]
+    schedule:
+      interval: cron
+      cronjob: "0 9 * * mon%2"
+      timezone: Europe/Madrid
+    groups:
+      docker:
+        patterns: [ "*" ]
+        group-by: dependency-name
+    cooldown:
+      default-days: 3
+    ignore:
+      - dependency-name: node
+        update-types: [ "version-update:semver-major" ]
+    commit-message:
+      prefix: "chore(docker)"

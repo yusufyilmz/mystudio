@@ -96,7 +96,7 @@ gates: |-
   | Tooling, Turbo or CI | Run relevant Devtools tests, checks and affected builds. Inspect workflow changes. |
   | `public-packages/devtools` | Run matching tests, including any that read changed files directly from disk. |
 
-  **Use `pnpm test:changed` during development.** Pre-push and `pnpm verify --ai` share `pnpm test:verify` against `origin/main`, including affected Devtools tests. Both fall back to `pnpm test` when the branch base is unavailable. CI runs the full suite. Use `pnpm test:affected` only when you want every test in affected workspaces.
+  **Use `pnpm test:changed` during development.** Pre-push and `pnpm verify --ai` share `pnpm test:verify` against `origin/main`, including affected Devtools tests. Both fall back to `pnpm test` when the branch base is unavailable. CI runs Turbo tests for affected workspaces. Use `pnpm test:affected` only when you want every test in affected workspaces.
 
   **Run long checks in the background.** Start `pnpm verify --ai`, `pnpm test` and builds as background tasks when your agent supports it, and continue with work that does not edit files. An edit during the run can make its result wrong. Run one long check at a time. Read the exit code and the failures before you report a result. Run single test files in the foreground.
 
@@ -114,7 +114,7 @@ pullRequests: |-
 
   If a PR changes what an `@mystudio/*` package ships, run `pnpm changeset` and include the generated `.changeset/*.md` file in the PR. Check the planned releases with `pnpm changeset:status`. See [changesets](docs/conventions.md#changesets) for scope and version choices.
 
-  Before a PR run `pnpm verify --ai`; CI runs all typechecks, tests and builds on ready PRs. Report actual results, skipped checks and blockers. See [Verify](.github/workflows/ci.yml), [PR health and quality](.github/workflows/pr-health.yml) and [browser CI](.github/workflows/e2e.yml).
+  Before a PR run `pnpm verify --ai`. For [documentation-only changes](docs/testing.md#parallel-ci-jobs), CI runs documentation checks and Secret Scan in parallel. Other ready PRs get workspace typechecks, affected builds and tests, and screenshots for UI package changes. Report actual results, skipped checks and blockers. See [CI and weekly analysis](.github/workflows/ci.yml) and [browser CI](.github/workflows/e2e.yml).
 
 reading: |-
   Use the [workflow index](docs/README.md#current-studio-workflows) to locate a manual checklist and the [design system](DESIGN.md) for visual decisions. For package moves, read [placement rules](docs/conventions.md#where-code-goes) and [boundaries](docs/architecture.md#enforced-workspace-boundaries). When testing the design skills, use the evaluation cases for [design review](.agents/skills/design-review/references/evaluation.md) and [design implementation](.agents/skills/design-implementation/references/evaluation.md).

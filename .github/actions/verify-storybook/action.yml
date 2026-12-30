@@ -1,0 +1,29 @@
+name: Check the combined Storybook site
+description: Check the combined Storybook site on an isolated runner.
+runs:
+  using: composite
+  steps:
+    - name: Verify output
+      shell: bash
+      run: |
+        test -f apps/storybook-app/storybook-static/index.html
+        test -f apps/storybook-app/storybook-static/iframe.html
+        test ! -L apps/storybook-app/storybook-static/favicon.svg
+        cmp apps/storybook-app/public/favicon.svg apps/storybook-app/storybook-static/favicon.svg
+        node --input-type=commonjs <<'NODE'
+        const assert = require("node:assert/strict");
+        const { entries } = require("./apps/storybook-app/storybook-static/index.json");
+        assert.equal(Object.keys(entries)[0], "storybook-welcome--welcome");
+        for (const id of [
+          "storybook-foundations--overview",
+          "storybook-foundations--colors",
+          "storybook-foundations--geometry",
+          "storybook-foundations--visual-effects",
+          "storybook-foundations--motion",
+          "storybook-foundations--themes",
+          "storybook-migration-qa--mixed-composition",
+          "storybook-migration-qa--keyboard-actions",
+          "storybook-migration-qa--reduced-motion",
+          "ui-typography-section-heading--responsive-compositions",
+        ]) assert.equal(entries[id]?.type, "story", `Missing Storybook entry: ${id}`);
+        NODE

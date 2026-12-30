@@ -33,12 +33,7 @@ export type OwnerTemplate =
 
 // Templates that are an account only, with no portfolio profile row.
 export type AccountTemplate =
-  | "handle"
-  | "language"
-  | "manager"
-  | "pageforge"
-  | "recipient"
-  | "studio-creation";
+  "handle" | "language" | "manager" | "pageforge" | "recipient" | "studio-creation";
 export type ProfileTemplate = Exclude<OwnerTemplate, AccountTemplate>;
 
 export type SeededOwner = {

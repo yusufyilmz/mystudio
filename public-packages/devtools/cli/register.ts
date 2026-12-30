@@ -215,23 +215,7 @@ export function registerCommands(program: Command, output: OutputOptions = {}) {
   register("testing", "Convert mocks to import paths", "testing/cli", process.cwd());
 
   program.commandsGroup("Git workflows");
-  group(
-    program,
-    output,
-    "pr",
-    "Prepare, commit and push changes",
-    {
-      precommit: {
-        description: "Run package.json scripts before a commit",
-        module: "repository/pr/precommit",
-      },
-      prepush: {
-        description: "Run package.json scripts before a push",
-        module: "repository/pr/prepush",
-      },
-    },
-    "repository/pr/cli",
-  );
+  register("pr", "Prepare, commit and push changes", "repository/pr/cli");
 
   program.commandsGroup("Host integrations");
   group(

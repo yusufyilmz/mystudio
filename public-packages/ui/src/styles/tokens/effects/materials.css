@@ -138,18 +138,25 @@
   border: var(--border-width, 1px) solid color-mix(in srgb, var(--primary) 24%, transparent);
 }
 
-/* The floating bar (site header): a card tint over a strong blur, a lifted shadow and a white
- * top highlight. Shadow and highlight fade with the shadow-strength setting. */
+/* Floating navigation uses a light card tint or deep navy. Elevation follows shadow strength. */
 [data-material="floating"] {
-  background: color-mix(in srgb, var(--card) var(--floating-glass-opacity), transparent);
+  background: color-mix(
+    in srgb,
+    light-dark(var(--card), #080c16) var(--floating-glass-opacity),
+    transparent
+  );
   border: var(--border-width, 1px) solid
-    color-mix(in srgb, var(--foreground) var(--floating-glass-border-opacity), transparent);
+    color-mix(
+      in srgb,
+      light-dark(var(--foreground), var(--clr-white)) var(--floating-glass-border-opacity),
+      transparent
+    );
   box-shadow:
     0 var(--floating-glass-shadow-y) var(--floating-glass-shadow-blur)
     var(--floating-glass-shadow-spread)
     color-mix(
       in srgb,
-      var(--foreground) calc(var(--floating-glass-shadow-opacity) * var(--shadow-level, 1)),
+      var(--clr-black) calc(var(--floating-glass-shadow-opacity) * var(--shadow-level, 1)),
       transparent
     ),
     inset 0 1px 0

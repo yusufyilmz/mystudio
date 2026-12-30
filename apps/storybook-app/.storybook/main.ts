@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -43,12 +44,14 @@ function guideRank(id: string) {
 function getAbsolutePath(value: string) {
   return dirname(fileURLToPath(import.meta.resolve(`${value}/package.json`)));
 }
-const config: StorybookConfig = {
+const config: StorybookConfig & { favicon: string } = {
   addons: [
     getAbsolutePath("@chromatic-com/storybook"),
     getAbsolutePath("@storybook/addon-vitest"),
     getAbsolutePath("@storybook/addon-a11y"),
   ],
+  // Storybook copies public/ first, then copies the favicon again without following symlinks.
+  favicon: realpathSync(new URL("../public/favicon.svg", import.meta.url)),
   framework: getAbsolutePath("@storybook/react-vite"),
   previewAnnotations: scope === "combined" ? [`${storybookDir}providers.tsx`] : [],
   staticDirs: [

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { selectPushBase } from "./prepush.ts";
+import { selectPushBase } from "./changed-checks.ts";
 
 const head = "a".repeat(40);
 const base = "b".repeat(40);

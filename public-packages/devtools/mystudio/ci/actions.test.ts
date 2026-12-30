@@ -36,6 +36,9 @@ describe("shared workflow actions", () => {
     chromium,
     restore,
     "$/.github/actions/pr-comment",
+    "$/.github/actions/weekly",
+    "$/.github/actions/deploy-studio",
+    "$/.github/actions/verify-storybook",
     "$/public-packages/devtools/ci",
   ])("pins every external action and specifies the shell in %s", (path) => {
     const { runs } = yaml(`${path.slice(2)}/action.yml`);
@@ -80,7 +83,12 @@ describe("shared workflow actions", () => {
     });
     const workflow = yaml(".github/workflows/publish.yml");
     const ci = yaml(".github/workflows/ci.yml");
-    for (const job of [ci.jobs.packages, workflow.jobs.packages, workflow.jobs.version]) {
+    for (const job of [
+      ci.jobs.packages,
+      workflow.jobs["select-mode"],
+      workflow.jobs.version,
+      workflow.jobs.pack,
+    ]) {
       expect(job.steps).toContainEqual(
         expect.objectContaining({ uses: workspace, with: { release: "true" } }),
       );
@@ -105,7 +113,8 @@ describe("shared workflow actions", () => {
   });
 
   it("restores the same fixture archive for journeys and screenshots", () => {
-    const { e2e, visual, build } = yaml(".github/workflows/e2e.yml").jobs;
+    const { e2e, visual, fixtures } = yaml(".github/workflows/e2e.yml").jobs;
+    const build = yaml(".github/workflows/ci.yml").jobs.fixtures;
     expect(e2e.steps).toContainEqual(
       expect.objectContaining({ uses: chromium, with: { cache: "true" } }),
     );
@@ -116,21 +125,13 @@ describe("shared workflow actions", () => {
     const [download, extract] = yaml(".github/actions/restore-studio-build/action.yml").runs.steps;
     expect(download.with.name).toBe(archive.with.name);
     expect(extract.run).toBe(`tar -xf ${archive.with.path} -C apps/devstudio`);
-    for (const job of [e2e, visual]) {
+    for (const job of [e2e, visual, fixtures]) {
       expect(job.steps).toContainEqual(expect.objectContaining({ uses: restore }));
     }
   });
 
   it("checks out the repository before each workspace install and keeps Chromatic optional", () => {
-    for (const file of [
-      "ci",
-      "pr-health",
-      "weekly",
-      "test-storybook",
-      "chromatic-ui",
-      "e2e",
-      "publish",
-    ]) {
+    for (const file of ["ci", "storybook", "e2e", "publish"]) {
       const { jobs } = yaml(`.github/workflows/${file}.yml`);
       for (const { steps = [] } of Object.values<{ steps?: Step[] }>(jobs)) {
         const setup = steps.findIndex((step) => step.uses === workspace);
@@ -145,7 +146,7 @@ describe("shared workflow actions", () => {
         expect(steps.some((step) => step.run?.startsWith("pnpm install"))).toBe(false);
       }
     }
-    const { chromatic } = yaml(".github/workflows/chromatic-ui.yml").jobs;
+    const { chromatic } = yaml(".github/workflows/storybook.yml").jobs;
     expect(chromatic.steps).toContainEqual(
       expect.objectContaining({ if: "env.CHROMATIC_PROJECT_TOKEN != ''", uses: workspace }),
     );

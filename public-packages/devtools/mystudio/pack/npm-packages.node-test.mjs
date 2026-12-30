@@ -10,7 +10,7 @@ import { runInNewContext } from "node:vm";
 
 import { packCandidate } from "./candidate.mjs";
 import { checkClientCommands } from "./client-commands.mjs";
-import { retainCandidate } from "./release.mjs";
+import { releasePackages, retainCandidate } from "./release.mjs";
 
 const root = resolve(import.meta.dirname, "../../../..");
 const manifest = (dir) => JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
@@ -190,7 +190,8 @@ function checkUiImports(dir, imports) {
 }
 
 describe("npm package rehearsal", () => {
-  for (const name of ["ui", "services", "devtools"]) {
+  // Local and PR rehearsals cover all packages. Release merges check only the versions being shipped.
+  for (const name of releasePackages(process.env.NPM_RELEASE_PACKAGES ?? "ui,services,devtools")) {
     it(`previews and installs the @mystudio/${name} archive`, async (t) => {
       console.log(`Checking @mystudio/${name} in a temporary app…`);
       const dir = mkdtempSync(join(tmpdir(), "package-consumer-"));

@@ -2,6 +2,9 @@ name: Set up workspace
 description: Install the pinned toolchain and frozen workspace dependencies after checkout.
 
 inputs:
+  turbo:
+    description: Optional Turbo cache scope for this job.
+    default: ""
   release:
     description: Disable dependency caches and lifecycle scripts for package release jobs.
     default: "false"
@@ -28,3 +31,12 @@ runs:
       if: inputs.release != 'false'
       shell: bash
       run: pnpm install --frozen-lockfile --ignore-scripts
+    - name: Restore and save Turbo results
+      id: turbo
+      if: inputs.release == 'false' && inputs.turbo != ''
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .turbo/cache
+        key: ${{ runner.os }}-${{ runner.arch }}-turbo-${{ inputs.turbo }}-${{ hashFiles('.nvmrc', 'pnpm-lock.yaml', 'turbo.json') }}-${{ github.sha }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-turbo-${{ inputs.turbo }}-${{ hashFiles('.nvmrc', 'pnpm-lock.yaml', 'turbo.json') }}-

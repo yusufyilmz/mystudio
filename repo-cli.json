@@ -168,7 +168,7 @@
   },
   "figma": {
     "fileUrl": "https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio",
-    "pages": ["1174:1041", "2135:843"],
+    "pages": ["1174:1041"],
     "register": "public-packages/ui/docs/figma/ui-migration-register.csv"
   },
   "generators": {

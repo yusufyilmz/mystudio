@@ -27,7 +27,7 @@ The [19 December observation](section-native-variants.tsv) lists 534 distinct Fi
 
 ### Current library additions
 
-The [active Sections page](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=2135-843) contains 24 sets with 186 children and 16 standalone components. Sixteen pinned parents account for 85 of these 202 rows. The [additional 24 parents](section-library-additions.tsv) account for the other 117. The two lists have disjoint component IDs. This is a separate count from the [December 12 snapshot](../../../docs/plans/2026-12-12-ui-sections.md).
+The December 19 inventory of [Shared Packages - Sections](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=5752-20042) recorded 24 sets with 186 children and 16 standalone components. Sixteen pinned parents account for 85 of these 202 rows. The [additional 24 parents](section-library-additions.tsv) account for the other 117. The two lists have disjoint component IDs. This is a separate count from the [December 12 snapshot](../../../docs/plans/2026-12-12-ui-sections.md).
 
 - Twelve structural or compatibility parents cover the shell, background and presets, heading, content, footer, group, grid, split, legacy header and two SectionFrame identities. Keep `_Section content` separate from `SectionFrame`.
 - Five artwork parents support team, speakers and Atlas. The remaining seven are numbered service rows, index rows, a package item and plan comparison rows. Check them against the named family preset at each width. They do not create new saved block kinds.

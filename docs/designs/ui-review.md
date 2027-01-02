@@ -141,15 +141,15 @@ Review a single family or composition at a time. Start with the [existing master
 
 [Open MyStudio in Figma](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/MyStudio).
 
-| Area | Figma page | Review scope |
-| --- | --- | --- |
-| UI | [Design Library](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1174-1041) | Shared masters, [Foundations](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=3144-3723) and [Effects & Motion](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=3144-3733). |
-| Design Library categories | [Scheduling & Planning](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=4774-52035) · [Socials](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=4774-26828) · [Editors & Customizers](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=4774-72399) · [Chat & AI](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=4774-52061) | Shared masters, examples and interaction reviews in the same library. |
-| Sections | [Sections](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=2135-843) | Reusable section families, layouts and functional compositions. |
-| Platform | [Marketing & Access](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1196-57982) | Product discovery, entry and sign-in. |
-| Studio | [App Pages](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=753-10874) · [Site Editor](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1196-57985) · [Preview & Publishing](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1196-57986) | Signed-in screens, editing and release flows. |
-| Library | [Discovery & Details](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=741-57941) · [Preview & Application](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1196-57989) | Find a design, inspect it and apply it. |
-| Sites | [Website Pages](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=103-314) · [Template Pages](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=527-314) | Published page compositions and website starters. |
+| Figma page | Review scope |
+| --- | --- |
+| [DevStudio](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=753-10874) | Private [Home Page](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=5752-20010), Calendar, Jobs, Fitness and Reviews. |
+| [DevPortfolio](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1196-57982) | Onboarding, [Portfolio Editor](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=5752-20020), [CV Editor](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=5752-20021) and publishing. |
+| [PageForge](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1196-57985) | [Templates](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=5752-20025), [Create Website](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=5752-20026), [Page Editor](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=5752-20029), [Preview & Publish](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=5752-20030) and [Published Website](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=5752-20031). |
+| [Mezatonline](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=4355-24128) | Marketplace, [Auctions](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=5752-20033), moderation and [Live Auctions](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=5752-20037). Track design and implementation on its own board. |
+| [Shared Packages](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=1174-1041) | [Foundations](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=5752-20039), [Components](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=5752-20040), [Assets](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=5752-20041), [Sections](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=5752-20042) and [Section Builder](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=5751-272182). |
+
+For shared designs, review [Effects & Motion](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=3144-3733), [Scheduling & Planning](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=4774-52035), [Socials](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=4774-26828), [Editors & Customizers](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=4774-72399) and [Chat & AI](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=4774-52061) in Shared Packages.
 
 Confirm live page names, master IDs and approved variants before editing.
 
@@ -159,7 +159,7 @@ Use the [design review mode guide](../../.agents/skills/design-review/SKILL.md#c
 
 After the [Sections checks](../../docs/plans/2026-12-12-ui-sections.md), trace one Engineer portfolio through the public page, preview, editor and creation flow. Use the [Figma library](#figma-library) for the current designs.
 
-For P1B.5–10, review the homepage, [platform pages](https://app.notion.com/p/5cc31f7bdb56828d806b81a055a07fc1?v=43131f7bdb5681cb953f000cb6909bde), [user sites](https://app.notion.com/p/5cc31f7bdb56828d806b81a055a07fc1?v=43131f7bdb5681a0a939000c4a5db396), templates, user apps and finally cover and organization. Check template previews and starters before guided creation. Record each result on its owning task.
+For P1B.5–10, review the homepage, [platform pages](https://app.notion.com/p/5cc31f7bdb56828d806b81a055a07fc1?v=43131f7bdb5681cb953f000cb6909bde), [user sites](https://app.notion.com/p/5cc31f7bdb56828d806b81a055a07fc1?v=43131f7bdb5681a0a939000c4a5db396), templates, user apps and finally the organization of the five Figma pages. Check template previews and starters before guided creation. Record each result on its owning task.
 
 ### Editor selection
 

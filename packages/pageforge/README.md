@@ -272,7 +272,7 @@ The [migration](../../supabase/migrations/20261214090000_pageforge_builder_recor
 
 ## Coverage and next steps
 
-The [Page Builder board](https://app.notion.com/p/5cc31f7bdb56828d806b81a055a07fc1?v=43031f7bdb568158b943000cc72b09b8) and [Section Builder board](https://app.notion.com/p/5cc31f7bdb56828d806b81a055a07fc1?v=43131f7bdb56813db715000ca2576752) track delivery. The [Figma library](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=2135-843) defines visual examples. A ticket records planned implementation and does not imply design approval or production availability.
+The [Page Builder board](https://app.notion.com/p/5cc31f7bdb56828d806b81a055a07fc1?v=43031f7bdb568158b943000cc72b09b8) and [Section Builder board](https://app.notion.com/p/5cc31f7bdb56828d806b81a055a07fc1?v=43131f7bdb56813db715000ca2576752) track delivery. [Shared Packages - Sections](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=5752-20042) provides visual examples in Figma. A ticket records planned implementation and does not imply design approval or production availability.
 
 | Work | Tickets |
 | --- | --- |

@@ -260,6 +260,7 @@ Use the [workflow index](docs/README.md#current-studio-workflows) to locate a ma
 - [Figma CLI for coding agents plan](docs/plans/2026-12-29-figma-agent-cli.md) — Goal — An agent can inspect a Figma frame, generate reviewable React TSX, audit a library and preview layout or naming changes from the terminal.
 - [DTCG verification links](docs/plans/2026-12-29-ui-dtcg.md) — The DTCG adoption plan and its evidence moved to Notion.
 - [Affected CI and release plan](docs/plans/2026-12-30-ci.md) — Goal — One CI run selects affected work, verifies it and starts eligible deliveries together.
+- [MyStudio Figma sayfa planı](docs/plans/2027-01-02-figma-pages.md) — Amaç — Figma dosyasındaki 18 sayfayı beşe indirmek.
 - [Shared UI theme audit plan](docs/plans/ui-theme-audit-plan.md) — Goal — A developer can choose an effect or motion setting once, see it work on the page and in previews, and tell which Figma variable controls the result.
 - [Reference records](docs/reference/README.md) — Ownership, routing and access decisions for package integration and publishing.
 - [Testing and verification](docs/testing.md) — Use this guide to choose a check, run one suite or interpret CI.

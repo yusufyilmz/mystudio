@@ -131,7 +131,7 @@ d0f5e67c30167dfc7e57042fa80cef1d99bb0040  public-packages/devtools/mystudio/desi
 
 ### What an agent should be able to do
 
-Example session from an installed consumer. The proposed commands use the [Sections page](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=2135-843) as a reference. Use fictional equivalents in tests. Real snapshots stay in private temporary storage.
+Example session from an installed consumer. The proposed commands use the [Shared Packages - Sections](https://www.figma.com/design/KAr3jKpPrQdfRX4tJ2lR1O/mystudio?node-id=5752-20042) as a reference. Use fictional equivalents in tests. Real snapshots stay in private temporary storage.
 
 ```sh
 work=$(mktemp -d)
@@ -146,7 +146,7 @@ pnpm exec devtools --ai figma layout --file "$file" --node 3352:36045 --target c
 pnpm exec devtools --ai figma audit --file "$file" --scope file --duplicates --unused --limit 20
 pnpm exec devtools --ai figma clean --file "$file" --scope file --unused --archived --dry-run --output "$work/cleanup.json"
 pnpm exec devtools --ai figma compact --file "$file" --node 3352:36045 --target children --gap-x 32 --gap-y 32 --dry-run
-pnpm exec devtools --ai figma squash --file "$file" --node 2135:843 --target children --depth 2 --columns 5 --order longest-first --dry-run --output "$work/compact.json"
+pnpm exec devtools --ai figma squash --file "$file" --node 5752:20042 --target children --depth 2 --columns 5 --order longest-first --dry-run --output "$work/compact.json"
 pnpm exec devtools --ai figma tokens --file "$file" --output "$work/variables.json"
 pnpm exec devtools --ai figma organize --file "$file" --node 1174:1041 --find 'Old/' --replace 'New/' --dry-run
 pnpm exec devtools --ai figma validate --plan "$work/layout.json" --file "$file"

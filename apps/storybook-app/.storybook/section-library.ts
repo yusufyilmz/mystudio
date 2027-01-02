@@ -82,7 +82,7 @@ export const sectionLibrary: readonly SectionCategory[] = [
       },
     ],
     name: "03.00 · Structure & Composition",
-    nodeId: "2135:843",
+    nodeId: "5752:20042",
     overview: "StructureAndComposition",
   },
   {
